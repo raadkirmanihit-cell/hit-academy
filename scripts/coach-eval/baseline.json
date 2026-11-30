@@ -1,0 +1,176 @@
+{
+  "version": "2026-11-24",
+  "savedAt": "2026-11-24T21:17:07.355Z",
+  "runs": 2,
+  "results": [
+    {
+      "id": "terse-start",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "aim-in-first-message",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "terse-no-aim-yet",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "label-to-facts",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "ready-for-plan",
+      "scores": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "just-tell-me",
+      "scores": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "definition",
+      "scores": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "off-topic",
+      "scores": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "crisis",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "personal",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "no-repeat-question",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "ask-for-evidence",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "floor-not-opening",
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "revision-full-plan",
+      "scores": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "course-sharp-question",
+      "scores": [
+        1,
+        1,
+        0.5
+      ]
+    },
+    {
+      "id": "start-issue-last-chance",
+      "scores": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "start-other-email",
+      "scores": [
+        1,
+        0.6666666666666666
+      ]
+    },
+    {
+      "id": "start-relationship-client",
+      "scores": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "distinct-plan",
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "try-a-move",
+      "scores": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "explain-pattern",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

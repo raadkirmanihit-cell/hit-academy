@@ -45,9 +45,21 @@ export const previewBackend = {
     return user
   },
   async signOut() { remove(K.session) },
+  takeAuthError() { return null },
+  // The preview shows the buttons so the page can be checked, but cannot reach Google or Facebook.
+  async socialProviders() { return ['google', 'facebook'] },
+  async signInWithProvider(provider) {
+    await wait(200)
+    throw new Error(`${provider === 'google' ? 'Google' : 'Facebook'} sign-in works on the live site only. Use your email in this preview.`)
+  },
   async requestPasswordReset() { await wait(400) },
   async setNewPassword() { await wait(300) },
   async refreshUser() { return current() },
+  async updateName(name, callName = '') {
+    name = name.trim().replace(/\s+/g, ' ')
+    if (name.length < 2) throw new Error('Enter your full name.')
+    return save({ ...current(), name, callName: callName.trim().replace(/\s+/g, ' ') })
+  },
   async acceptTerms(user) {
     return save({ ...current(), termsVersion: TERMS_VERSION, termsAcceptedAt: new Date().toISOString() })
   },
@@ -105,4 +117,6 @@ export const previewBackend = {
   async coachPlan() { return { paid: true, subscribed: true, preview: true, left: Infinity } },
   async subscribeCoach() { await wait(300); return { alreadySubscribed: true } },
   async coachPortal() { await wait(300) },
+  // The preview has no server: keep the ratings in this browser so the flow can be tried.
+  async coachFeedback({ rating, reason, version }) { const k = 'hit.coach.feedback'; try { const l = JSON.parse(localStorage.getItem(k) || '[]'); l.push({ rating, reason, version, at: new Date().toISOString() }); localStorage.setItem(k, JSON.stringify(l)) } catch { /* storage blocked */ } },
 }

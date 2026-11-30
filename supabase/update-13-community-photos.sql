@@ -1,4 +1,4 @@
--- H.I.T. Academy update 11: profile photos in the members' community.
+-- H.I.T. Academy update 13: profile photos in the members' community.
 -- Run once in Supabase (SQL Editor -> New query -> paste -> Run). Safe to re-run.
 --
 -- The photo is a small square picture (about 10 KB) stored with the member's community profile.

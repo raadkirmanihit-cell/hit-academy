@@ -48,7 +48,7 @@ export default function AdminPage() {
         <button className="btn btn-ghost btn-sm" onClick={() => { setData(null); load() }}>Refresh</button>
       </div>
       <div className="tabs" role="tablist">
-        {[['overview', 'Overview'], ['students', `Students (${data.students.length})`], ['payments', 'Payments & refunds'], ['coach', 'AI coach'], ['practice', 'The Arena'], ['community', 'Community'], ['reviews', 'Reviews'], ['messages', `Messages${unread ? ` (${unread} new)` : ''}`]].map(([id, label]) => (
+        {[['overview', 'Overview'], ['students', `Students (${data.students.length})`], ['payments', 'Payments & refunds'], ['coach', 'HIT Mentor'], ['feedback', 'HIT Mentor feedback'], ['practice', 'The Arena'], ['community', 'Community'], ['reviews', 'Reviews'], ['messages', `Messages${unread ? ` (${unread} new)` : ''}`]].map(([id, label]) => (
           <button key={id} className="tab" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -56,6 +56,7 @@ export default function AdminPage() {
       {tab === 'students' && <Students data={data} act={act} />}
       {tab === 'payments' && <Payments data={data} act={act} />}
       {tab === 'coach' && <CoachSubs data={data} />}
+      {tab === 'feedback' && <CoachFeedback rows={data.coachFeedback} notify={notify} />}
       {tab === 'practice' && <Practice data={data} />}
       {tab === 'community' && <CommunityAdmin />}
       {tab === 'reviews' && <ReviewsAdmin notify={notify} />}
@@ -97,10 +98,10 @@ function Overview({ data, unread, setTab }) {
         <Stat label="Paid students" value={paidStudents} sub={students.length ? `${Math.round((paidStudents / students.length) * 100)}% of registered` : ''} />
         <Stat label="Active this week" value={active7} />
         <Stat label="Finished all 7 modules" value={finished} />
-        <button className="card admin-stat-btn" onClick={() => setTab('coach')}><span className="small muted">AI coach subscribers</span><strong className="tnum">{(data.coach?.subscriptions || []).filter((c) => c.live && ACTIVE.has(c.status)).length}</strong></button>
+        <button className="card admin-stat-btn" onClick={() => setTab('coach')}><span className="small muted">HIT Mentor subscribers</span><strong className="tnum">{(data.coach?.subscriptions || []).filter((c) => c.live && ACTIVE.has(c.status)).length}</strong></button>
         <button className="card admin-stat-btn" onClick={() => setTab('messages')}><span className="small muted">New messages</span><strong>{unread}</strong></button>
       </div>
-      <p className="small muted">Revenue here is course sales only; AI coach subscriptions are on the AI coach tab. It counts real payments only, before Stripe's fees.{testCount ? ` ${testCount} test payment${testCount > 1 ? 's are' : ' is'} left out.` : ''}</p>
+      <p className="small muted">Revenue here is course sales only; HIT Mentor subscriptions are on the HIT Mentor tab. It counts real payments only, before Stripe's fees.{testCount ? ` ${testCount} test payment${testCount > 1 ? 's are' : ' is'} left out.` : ''}</p>
       <div className="stack" style={{ gap: '.6rem' }}>
         <h3>Revenue by month</h3>
         <div className="card admin-scroll" style={{ padding: 0 }}>
@@ -186,7 +187,7 @@ function Students({ data, act }) {
                           if (window.confirm(`Send ${r.email} an email with a link to choose a new password?`)) act('reset', { email: r.email }, 'Password-reset email sent.')
                         }}>Send password-reset email</button>
                         <button className="btn btn-ghost btn-sm" style={{ color: 'var(--b-aggressive)' }} onClick={() => {
-                          const typed = window.prompt(`Delete ${r.name || r.email}'s account for good?\n\nThis cancels their AI coach subscription in Stripe and deletes their account, progress, Arena role-plays and community posts. It can't be undone. Payment records stay for tax purposes.\n\nType their email address to confirm:`)
+                          const typed = window.prompt(`Delete ${r.name || r.email}'s account for good?\n\nThis cancels their HIT Mentor subscription in Stripe and deletes their account, progress, Arena role-plays and community posts. It can't be undone. Payment records stay for tax purposes.\n\nType their email address to confirm:`)
                           if (typed == null) return
                           if (typed.trim().toLowerCase() !== String(r.email).toLowerCase()) return notify('The email didn\'t match, so nothing was deleted.', 5000)
                           act('delete-user', { userId: r.id }, 'Account deleted.')
@@ -272,19 +273,19 @@ function CoachSubs({ data }) {
     return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0]))
   }, [live])
 
-  if (!ready) return <p className="muted">Run database update 4 (supabase/update-4-coach-subscription.sql) in Supabase to see AI coach subscriptions here.</p>
+  if (!ready) return <p className="muted">Run database update 4 (supabase/update-4-coach-subscription.sql) in Supabase to see HIT Mentor subscriptions here.</p>
   return (
     <div className="stack" style={{ gap: '1.5rem' }}>
       <div className="admin-stats">
         <Stat label="Active subscribers" value={activeLive.length} sub={`${activeLive.filter((c) => c.cancelAtPeriodEnd).length} cancelled, running to month end`} />
         <Stat label="Monthly recurring revenue" value={money(mrr)} sub="from subscribers who haven't cancelled" />
-        <Stat label="Coach revenue so far (after refunds)" value={money(gross - refunded)} />
-        <Stat label="Coach included with course" value={includedLive.length} sub="3 free months, not paying yet" />
+        <Stat label="HIT Mentor revenue so far (after refunds)" value={money(gross - refunded)} />
+        <Stat label="HIT Mentor included with course" value={includedLive.length} sub="3 free months, not paying yet" />
         <Stat label="Ended subscriptions" value={subscriptions.filter((c) => c.live && c.status === 'canceled').length} />
       </div>
-      <p className="small muted">Real payments only, before Stripe's fees. To refund a coach payment or end a subscription early, open the customer in your Stripe dashboard; this board updates by itself.</p>
+      <p className="small muted">Real payments only, before Stripe's fees. To refund a HIT Mentor payment or end a subscription early, open the customer in your Stripe dashboard; this board updates by itself.</p>
       <div className="stack" style={{ gap: '.6rem' }}>
-        <h3>Coach revenue by month</h3>
+        <h3>HIT Mentor revenue by month</h3>
         <div className="card admin-scroll" style={{ padding: 0 }}>
           <table className="admin-table">
             <thead><tr><th>Month</th><th>Payments</th><th>Earned</th><th>Refunded</th><th>Net</th></tr></thead>
@@ -292,7 +293,7 @@ function CoachSubs({ data }) {
               {months.map(([k, r]) => (
                 <tr key={k}><td>{monthName(k)}</td><td className="tnum">{r.n}</td><td className="tnum">{money(r.gross)}</td><td className="tnum">{money(r.refunds)}</td><td className="tnum"><b>{money(r.gross - r.refunds)}</b></td></tr>
               ))}
-              {!months.length && <tr><td colSpan={5} className="muted">No real coach payments yet.</td></tr>}
+              {!months.length && <tr><td colSpan={5} className="muted">No real HIT Mentor payments yet.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -566,6 +567,127 @@ function ReviewsAdmin({ notify }) {
       <h3>Waiting for approval ({pending.length})</h3>
       {pending.length ? pending.map((r) => <Row key={r.id} r={r} />) : <p className="muted">Nothing waiting.</p>}
       {rest.length > 0 && <><h3>Decided</h3>{rest.map((r) => <Row key={r.id} r={r} />)}</>}
+    </div>
+  )
+}
+
+// Anonymous ratings of the coach's plans (database update 12). No chats and no names: only the
+// rating and the AI's short analysis. Used for the rule reviews in scripts/coach-eval/README.md.
+const pct = (a, n) => (n ? `${Math.round((a / n) * 100)}%` : '–')
+function countBy(rows, key) {
+  const m = new Map()
+  for (const r of rows) { const k = r[key] || 'unknown'; m.set(k, (m.get(k) || 0) + 1) }
+  return [...m.entries()].sort((a, b) => b[1] - a[1])
+}
+function FbBreakdown({ title, items, empty }) {
+  const max = items[0]?.[1] || 1
+  return (
+    <div className="fb-breakdown">
+      <h4>{title}</h4>
+      {items.length === 0 ? <p className="small muted">{empty}</p> : (
+        <ul>
+          {items.map(([k, n]) => (
+            <li key={k}>
+              <span className="fb-bar-label"><span>{k}</span><span className="tnum">{n}</span></span>
+              <span className="fb-bar"><span style={{ width: `${(n / max) * 100}%` }} /></span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+function CoachFeedback({ rows, notify }) {
+  const [only, setOnly] = useState('all')
+  if (!rows) return <p className="muted">Run database update 12 (supabase/update-12-coach-feedback.sql) in Supabase to see HIT Mentor feedback here.</p>
+  const ups = rows.filter((r) => r.rating === 'up').length
+  const recent = rows.filter((r) => Date.now() - new Date(r.created_at) < 30 * 864e5)
+  const downs = rows.filter((r) => r.rating === 'down')
+  const versions = [...new Set(rows.map((r) => r.version || 'unknown'))].map((v) => {
+    const vr = rows.filter((r) => (r.version || 'unknown') === v)
+    return [v, vr.length, vr.filter((r) => r.rating === 'up').length, vr.at(-1)?.created_at]
+  })
+  const reasons = countBy(downs, 'reason')
+  const areas = countBy(downs, 'area')
+  const counts = { all: rows.length, down: downs.length, up: ups }
+  const list = rows.filter((r) => only === 'all' || r.rating === only).slice(0, 60)
+  const date = (d) => new Date(d).toLocaleDateString('en-GB')
+  function copy() {
+    const text = [
+      `HIT Mentor feedback: ${rows.length} ratings, ${pct(ups, rows.length)} helpful.`,
+      `By rules version: ${versions.map(([v, n, u]) => `${v} ${pct(u, n)} of ${n}`).join('; ')}`,
+      `Thumbs-down reasons: ${reasons.map(([k, n]) => `${k} ${n}`).join(', ')}`,
+      `Thumbs-down areas: ${areas.map(([k, n]) => `${k} ${n}`).join(', ')}`,
+      '', 'Lessons (thumbs down):', ...downs.slice(0, 80).map((r) => `- [${r.situation}, ${r.area}] ${r.lesson || ''}${r.went_wrong?.length ? ` (wrong: ${r.went_wrong.join('; ')})` : ''}`),
+      '', 'Lessons (thumbs up, keep doing):', ...rows.filter((r) => r.rating === 'up').slice(0, 40).map((r) => `- [${r.situation}] ${r.lesson || ''}`),
+    ].join('\n')
+    navigator.clipboard.writeText(text).then(() => notify?.('Copied. Paste it into a chat with Claude for the rule review.'), () => {})
+  }
+  if (rows.length === 0) {
+    return (
+      <div className="card fb-card fb-empty">
+        <h3>No ratings yet</h3>
+        <p className="small muted">When learners rate a HIT Mentor plan with a thumbs up or down, the AI writes a short, anonymous note about the conversation. Those notes and the totals will appear here. No chat, no names and no learner id are ever stored.</p>
+      </div>
+    )
+  }
+  return (
+    <div className="stack" style={{ gap: '1.25rem' }}>
+      <p className="small muted" style={{ maxWidth: '80ch' }}>Learners rate HIT Mentor's plans with a thumbs up or down. The AI then writes a short, anonymous note on how the conversation went. Only that note is stored: no chat, no names, no learner id.</p>
+      <div className="admin-stats">
+        <Stat label="Ratings" value={rows.length} sub={`${recent.length} in the last 30 days`} />
+        <Stat label="Helpful" value={pct(ups, rows.length)} sub={`${ups} up, ${downs.length} down`} />
+        <div className="card"><span className="small muted">Top reason for thumbs down</span>{reasons[0] ? <><strong className="fb-stat-text">{reasons[0][0]}</strong><span className="small muted">{reasons[0][1]} of {downs.length}</span></> : <span className="fb-stat-none">No thumbs down yet</span>}</div>
+        <div className="card"><span className="small muted">Weakest area</span>{areas[0] ? <><strong className="fb-stat-text">{areas[0][0]}</strong><span className="small muted">{areas[0][1]} of {downs.length}</span></> : <span className="fb-stat-none">No thumbs down yet</span>}</div>
+      </div>
+
+      <section className="card fb-card">
+        <header className="fb-head">
+          <h3>By version of HIT Mentor's rules</h3>
+          <p className="small muted">After a rule change, the new version should be at least as helpful as the one before. If it is clearly worse, undo the change.</p>
+        </header>
+        <div className="admin-scroll">
+          <table className="admin-table"><thead><tr><th>Version</th><th>Ratings</th><th>Helpful</th><th>Since</th></tr></thead>
+            <tbody>{versions.map(([v, n, u, since]) => <tr key={v}><td>{v}</td><td className="tnum">{n}</td><td className="tnum">{pct(u, n)}</td><td>{since ? date(since) : ''}</td></tr>)}</tbody></table>
+        </div>
+      </section>
+
+      <section className="card fb-card">
+        <header className="fb-head"><h3>What the ratings are about</h3></header>
+        <div className="fb-breakdowns">
+          <FbBreakdown title="Situations" items={countBy(rows, 'situation')} empty="No ratings yet." />
+          <FbBreakdown title="Thumbs-down reasons" items={reasons} empty="No thumbs down yet." />
+          <FbBreakdown title="Areas behind a thumbs down" items={areas} empty="No thumbs down yet." />
+        </div>
+      </section>
+
+      <section className="card fb-card">
+        <header className="fb-head fb-head-row">
+          <h3>Notes</h3>
+          <div className="row" style={{ gap: '.4rem' }}>
+            <div className="fb-filter" role="group" aria-label="Show notes">
+              {[['all', 'All'], ['up', 'Thumbs up'], ['down', 'Thumbs down']].map(([k, l]) => <button key={k} aria-pressed={only === k} onClick={() => setOnly(k)}>{l} <span className="tnum">{counts[k]}</span></button>)}
+            </div>
+            <button className="btn btn-sm" onClick={copy}>Copy notes for a rule review</button>
+          </div>
+        </header>
+        {list.length === 0 ? <p className="small muted">{only === 'down' ? 'No thumbs-down notes yet.' : 'No thumbs-up notes yet.'}</p> : (
+          <ul className="fb-notes">
+            {list.map((r) => (
+              <li key={r.id} className={r.rating === 'up' ? 'up' : 'down'}>
+                <div className="fb-note-top">
+                  <span className={'pill ' + (r.rating === 'up' ? 'good' : 'bad')}>{r.rating === 'up' ? 'Helpful' : 'Not helpful'}</span>
+                  {r.reason && <strong className="small">{r.reason}</strong>}
+                  <span className="small muted">{[r.situation, r.area, date(r.created_at), r.version].filter(Boolean).join(' · ')}</span>
+                </div>
+                {r.summary && <p className="small muted">{r.summary}</p>}
+                {r.lesson && <p className="small"><span className="fb-label">Lesson</span>{r.lesson}</p>}
+                {r.went_wrong?.length > 0 && <p className="small"><span className="fb-label">Missed</span>{r.went_wrong.join('; ')}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   )
 }

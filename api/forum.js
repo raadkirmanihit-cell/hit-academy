@@ -44,7 +44,7 @@ async function servePhoto(res, token) {
 
 // The member columns we need for each request (the photo itself is only read by servePhoto).
 const MEMBER_COLS = 'user_id, display_name, rules_accepted_at, blocked_at, blocked_reason, avatar_v'
-// Until database update 11 has been run there is no photo column: carry on without photos.
+// Until database update 13 has been run there is no photo column: carry on without photos.
 async function members(build, cols) {
   const r = await build(cols)
   return r.error && /avatar/.test(r.error.message || '') ? build(cols.replace(/,\s*avatar_v/, '')) : r

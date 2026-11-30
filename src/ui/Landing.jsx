@@ -4,12 +4,14 @@ import { useApp } from '../App.jsx'
 import { LegalLinks } from './Terms.jsx'
 import { Icon } from './icons.jsx'
 import { StudentReviews } from './Reviews.jsx'
+import { ReviewCarousel } from './ReviewCarousel.jsx'
+import { pitch } from '../content/module-pitch.js'
 
 const features = [
   { icon: 'layers', title: 'Seven in-depth modules', text: 'From behaviour and strategy to empathy, body language, preparation, perception and objections.' },
   { icon: 'chat', title: 'Practise, not just read', text: 'Role-plays with branching dialogue, sorting exercises and real workplace scenarios.' },
   { icon: 'target', title: 'Graded quizzes', text: 'Feedback on every answer, so you know exactly why a response works or fails.' },
-  { icon: 'clock', title: 'Self-paced', text: 'Progress saves automatically. Pick up exactly where you left off.' },
+  { icon: 'clock', title: '15 hours of hands-on training', text: 'About 100 minutes per module, plus live AI role-plays in the Arena. Go at your own pace: progress saves automatically, so you pick up exactly where you left off.' },
   { icon: 'doc', title: 'Worksheets', text: 'A downloadable planning worksheet for every module to use before real negotiations.' },
   { icon: 'device', title: 'Any device', text: 'Learn on your laptop at work or your phone on the train.' },
   { icon: 'award', wide: true, title: 'Certificate of completion', text: 'Included with the complete course. Finish all seven modules and pass each quiz to earn your certificate, with your name and a unique ID.' },
@@ -35,7 +37,7 @@ export default function Landing() {
             <div className="stack" style={{ gap: '.9rem' }}>
               <div className="row" style={{ gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
                 <button className="btn btn-primary" onClick={cta}>{user ? 'Go to my course' : 'Start the first module free'} <Icon.arrowR /></button>
-                {!user && <span style={{ color: '#7fb2ff', fontWeight: 700, fontSize: '1.05rem' }}>Includes 10 AI coach messages</span>}
+                {!user && <span style={{ color: '#7fb2ff', fontWeight: 700, fontSize: '1.05rem' }}>Includes 10 HIT Mentor messages</span>}
               </div>
               {!user && <p style={{ margin: '0 0 1rem', fontSize: '1rem', lineHeight: 1.6, color: '#fff' }}>Sign up with your email, no card needed.</p>}
               <div className="price-tag"><strong>{euro(bundle)}</strong><span className="muted" style={{ color: '#9aa5c6' }}>{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena for AI role-plays ({BUNDLE_PRACTICE_MESSAGES} tokens) + certificate of completion · or {euro(MODULE_PRICE)} per module</span></div>
@@ -89,17 +91,13 @@ export default function Landing() {
 
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap stack" style={{ gap: '1.5rem' }}>
-          <span className="eyebrow">From Raad's coaching and training clients</span>
-          <div className="quote-grid">
-            <div className="quote"><span className="stars" aria-label="Rated 5 out of 5 stars">★★★★★</span><p>“I wanted to improve my confidence level in terms of communication with colleagues and customers… Moreover, he helped me to get a raise of my bonus from my supervisor.”</p><span className="reviewer"><img className="reviewer-avatar" src="img/reviews/ildar.webp" alt="" /><span className="small muted">Ildar A., Google review</span></span></div>
-            <div className="quote"><span className="stars" aria-label="Rated 5 out of 5 stars">★★★★★</span><p>“I was having a hard time and several issues overcoming some difficulties at the work place… a brilliant and well thought approach that helped improve my communication skills and my fear of conflict.”</p><span className="reviewer"><img className="reviewer-avatar" src="img/reviews/teji.webp" alt="" /><span className="small muted">Teji, Google review</span></span></div>
-            <div className="quote"><span className="stars" aria-label="Rated 5 out of 5 stars">★★★★★</span><p>“It completely transformed the way I perceive workplace relationships, approach challenges, and handle a wide range of client situations. The insights I gained have had an immediate and meaningful impact on how I work every day.”</p><span className="reviewer"><img className="reviewer-avatar" src="img/reviews/milica.webp" alt="" /><span className="small muted">Milica J., Google review</span></span></div>
-          </div>
+          <span className="eyebrow">What our clients have to say</span>
+          <ReviewCarousel />
           <a className="google-link" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer">
             <span className="stars" aria-hidden="true">★★★★★</span> Read our reviews on Google <Icon.arrowR />
           </a>
           {/* § 5b (3) UWG: say whether and how shown reviews are checked. */}
-          <p className="small muted review-note">Shortened excerpts from Google reviews by clients of Raad's coaching and training. Every review shown here is from a client Raad has worked with.</p>
+          <p className="small muted review-note">Shortened excerpts from Google reviews.</p>
           <StudentReviews />
                   </div>
       </section>
@@ -146,7 +144,7 @@ export default function Landing() {
             {course.modules.map((m) => (
               <li key={m.id}>
                 <span className="num">{String(m.number).padStart(2, '0')}</span>
-                <div><h4>{m.title}</h4><p className="muted small">{m.subtitle}</p></div>
+                <div><h4>{m.title}</h4><p className="muted small syl-sub">{m.subtitle}</p>{pitch[m.id]?.about && <><p className="syl-hook">{pitch[m.id].about.hook}</p><ul className="syl-points">{pitch[m.id].about.points.map((pt) => <li key={pt}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>{pt}</span></li>)}</ul></>}</div>
                 <span className={'pill' + (modules[m.id] ? ' good' : '')}>{!modules[m.id] ? 'Coming soon' : FREE_MODULES.includes(m.id) ? 'Free' : `Included · or ${euro(MODULE_PRICE)} alone`}</span>
               </li>
             ))}
