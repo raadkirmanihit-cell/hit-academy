@@ -13,7 +13,7 @@ import { CoachPanel } from './CoachPanel.jsx'
 import { SAFETY_TOKEN } from './safety.js'
 import { scenarios, scenarioById } from './scenarios.js'
 import { useVoice } from './voice.js'
-import { practiceTurn, practiceScore } from './practiceApi.js'
+import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary } from './scoring.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
@@ -22,6 +22,12 @@ const MicIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none
 const SpeakerIcon = ({ off }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" />{off ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />}</svg>
 
 // Voice replies on/off, shown when the browser can speak.
+const PersonIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+  </svg>
+)
+
 export function VoiceToggle({ voice, voiceLabel }) {
   if (!voice.canSpeak) return null
   return (
@@ -31,11 +37,15 @@ export function VoiceToggle({ voice, voiceLabel }) {
       <SpeakerIcon off={!voice.voiceOn} /> {voice.voiceOn ? 'Voice on' : 'Voice off'}
     </button>
     {voice.canChooseVoice && voice.voiceOn && (
-      <select className="btn btn-sm voice-gender" value={voice.gender} aria-label={voiceLabel || 'Which voice to hear'}
-        onChange={(e) => { voice.stopSpeaking(); voice.setGender(e.target.value) }}>
-        <option value="male">Male voice</option>
-        <option value="female">Female voice</option>
-      </select>
+      <div className="voice-pick" role="radiogroup" aria-label={voiceLabel || 'Which voice to hear'}>
+        <span className="voice-pick-label">{voiceLabel || 'Voice'}</span>
+        {[['female', 'Female'], ['male', 'Male']].map(([g, label]) => (
+          <button key={g} type="button" role="radio" aria-checked={voice.gender === g} className={'voice-pick-opt' + (voice.gender === g ? ' on' : '')}
+            onClick={() => { if (voice.gender !== g) { voice.stopSpeaking(); voice.setGender(g) } }}>
+            <PersonIcon /> {label}
+          </button>
+        ))}
+      </div>
     )}
     </>
   )
@@ -322,11 +332,22 @@ export function Spar({ scenarioId, compact }) {
   // Helps the speech service with names and numbers: the scenario and the counterpart's last lines.
   function sttContext() {
     const said = (turnsRef.current || []).filter((t) => t.role === 'assistant').slice(-2).map((t) => t.content).join(' ')
-    return `${sc.title}. ${sc.counterpart.name} (${sc.counterpart.role}) said: ${said}`
+    const facts = (sc.background || []).flatMap((b) => b.items).join(' ')
+    return `${sc.title}. ${sc.brief} ${facts} ${sc.counterpart.name} (${sc.counterpart.role}) just said: ${said}`.slice(-1400)
   }
+  // Response time: from the moment the counterpart has finished (spoken, or written when voice is off)
+  // to the moment the learner starts to answer (first word spoken, or first key typed).
+  const readyAt = useRef(0), typedAt = useRef(0)
+  function yourTurn() { readyAt.current = performance.now(); typedAt.current = 0 }
+  function waitOf(delivery) {
+    const startAt = delivery?.startedAt || typedAt.current
+    if (!readyAt.current || !startAt || startAt < readyAt.current) return null
+    return Math.round((startAt - readyAt.current) / 100) / 10
+  }
+  function afterSpeech() { yourTurn(); listenNext() }
   function say(text) {
-    if (voiceOn.current) voice.speak(text, listenNext)
-    else listenNext()
+    if (voiceOn.current) voice.speak(text, afterSpeech)
+    else { yourTurn(); listenNext() }
   }
 
   function start() {
@@ -334,6 +355,16 @@ export function Spar({ scenarioId, compact }) {
     session.current = null
     setTurns([{ role: 'assistant', content: sc.opening }]); setEnded(false); setReport(null); setScore(null); setErr(''); setHint('')
     if (voiceOn.current || hf.current) say(sc.opening)
+    else yourTurn()
+  }
+
+  // Picks up a saved, unfinished role-play where the learner left it.
+  function resume(saved) {
+    voice.stopSpeaking(); voice.cancelListen()
+    session.current = saved.id
+    setTurns(saved.turns.map((t) => ({ role: t.role, content: t.content, ...(t.delivery ? { delivery: t.delivery } : {}) })))
+    setEnded(false); endedRef.current = false; setReport(null); setScore(null); setErr(''); setHint(''); setDraft('')
+    yourTurn()
   }
 
   function toggleHandsFree() {
@@ -349,25 +380,37 @@ export function Spar({ scenarioId, compact }) {
     sending.current = true
     voice.cancelListen() // sent while the microphone was still open: stop it, so the words don't come back into the box
     setErr(''); setDraft(''); setHint('')
+    const wait = waitOf(delivery)
+    const { startedAt, ...said } = delivery || {}
+    delivery = wait != null || startedAt ? { ...said, ...(wait != null ? { wait } : {}) } : delivery
+    readyAt.current = 0
     const past = turns.filter(inPlay)
     const history = [...past, { role: 'user', content: msg, ...(delivery ? { delivery } : {}) }]
     setTurns(history); setBusy(true); setLive('')
     ctl.current = new AbortController()
+    // With the natural voice, the counterpart starts speaking while the reply is still being written.
+    const sp = (voiceOn.current || hf.current) && voice.naturalReady ? voice.speakStream(afterSpeech) : null
+    const onLive = (t) => {
+      t = t.replace('[END]', '')
+      setLive(t)
+      const head = t.trimStart().slice(0, SAFETY_TOKEN.length)
+      if (sp && head.length && !SAFETY_TOKEN.startsWith(head)) sp.push(t) // never read out a safety pause
+    }
     try {
       let text, free = false
       if (isLive) {
-        const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: (t) => setLive(t.replace('[END]', '')) })
+        const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive })
         session.current = r.sessionId || session.current // also when not saved: the server then scores what the browser sends
         text = r.text; free = r.free
       } else {
         // claude.ai preview: the conversation is built in the browser.
         const transcript = history.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
         const input = SPAR_RULES(sc) + `\n\nCONVERSATION SO FAR\n${transcript}\n\nWrite ${sc.counterpart.name}'s next reply only.`
-        text = (await sample(input, { cache: false, modelTier: 'quick', purpose: 'practice', signal: ctl.current.signal, onText: ({ text }) => setLive(text.replace('[END]', '')) })).text
+        text = (await sample(input, { cache: false, modelTier: 'quick', purpose: 'practice', signal: ctl.current.signal, onText: ({ text }) => onLive(text) })).text
       }
       if (text.trimStart().startsWith(SAFETY_TOKEN)) {
         // Stepped out of role for the learner's safety: pause, show help lines, keep both lines out of the role-play.
-        voice.stopSpeaking(); setHandsFree(false); hf.current = false
+        sp?.cancel(); voice.stopSpeaking(); setHandsFree(false); hf.current = false
         setTurns((t) => [...t.slice(0, -1), { ...t[t.length - 1], off: true }, { role: 'safety', content: text.trimStart().slice(SAFETY_TOKEN.length).trim() }])
         if (!free) usedOnePractice()
         return
@@ -376,9 +419,13 @@ export function Spar({ scenarioId, compact }) {
       const reply = text.replace('[END]', '').trim()
       setTurns((t) => [...t, { role: 'assistant', content: reply }])
       usedOnePractice()
-      if (done) { setEnded(true); endedRef.current = true; if (voiceOn.current) voice.speak(reply) }
+      if (done) { setEnded(true); endedRef.current = true }
+      if (sp) { sp.push(reply); sp.done() }
+      else if (done) { if (voiceOn.current) voice.speak(reply) }
       else if (voiceOn.current || hf.current) say(reply)
+      else yourTurn()
     } catch (e) {
+      sp?.cancel()
       noteError(e)
       if (e?.code !== 'cancelled') { setErr(errorText(e)); setTurns(past) }
     } finally { sending.current = false; setBusy(false); setLive('') }
@@ -436,6 +483,7 @@ export function Spar({ scenarioId, compact }) {
         </div>
       )}
       {history.length > 0 && <ScoreHistory attempts={history} />}
+      {isLive && <SavedChats sc={sc} refresh={`${report ? 'r' : ''}${session.current || ''}`} busy={busy || reporting} onContinue={resume} />}
       {!ready ? <p className="small muted">Starting…</p> : !sample ? <Unavailable /> : locked && !report ? (arenaAccess ? <TopUpCard /> : <ArenaUnlockCard compact />) : !turns ? (
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
           <button className="btn btn-primary" onClick={start}>Start the negotiation</button>
@@ -456,7 +504,7 @@ export function Spar({ scenarioId, compact }) {
           <PlanNote practice />
           {!ended && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft) }}>
-              <textarea rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : `Your reply to ${sc.counterpart.name}…`}
+              <textarea rows={2} value={draft} onChange={(e) => { if (!typedAt.current && readyAt.current) typedAt.current = performance.now(); setDraft(e.target.value) }} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : `Your reply to ${sc.counterpart.name}…`}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(draft) } }} aria-label="Your reply" disabled={busy} />
               <MicButton voice={voice} disabled={busy} measure context={sttContext} onText={setDraft} onFinal={(t, d) => { voice.setVoiceOn(true); voiceOn.current = true; send(t, d) }} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
@@ -496,6 +544,47 @@ function HandsFreeToggle({ on, onClick }) {
 }
 
 // Earlier scores for this scenario: best, latest and a small chart.
+// The learner's saved conversations for this scenario: read them again, or continue an unfinished one.
+function SavedChats({ sc, refresh, busy, onContinue }) {
+  const [list, setList] = useState(null)
+  const [open, setOpen] = useState(null)
+  useEffect(() => {
+    let on = true
+    practiceSessions().then((all) => on && setList(all.filter((x) => x.scenario_id === sc.id && x.turns?.some((t) => t.role === 'user')))).catch(() => on && setList([]))
+    return () => { on = false }
+  }, [sc.id, refresh])
+  if (!list?.length) return null
+  const date = (d) => new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  return (
+    <details className="saved-chats">
+      <summary><span className="eyebrow">Your saved role-plays</span> <span className="small muted">({list.length})</span></summary>
+      <ul className="saved-list">
+        {list.map((x) => {
+          const replies = x.turns.filter((t) => t.role === 'user').length
+          const a = x.attempt
+          return (
+            <li key={x.id}>
+              <div className="row saved-row">
+                <span className="small"><strong>{date(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : 'Not finished'}</span>
+                <span className="row" style={{ gap: '.4rem' }}>
+                  <button type="button" className="btn btn-sm" onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id}>{open === x.id ? 'Hide' : 'Read'}</button>
+                  {!x.scored && <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => { setOpen(null); onContinue(x) }}>Continue</button>}
+                </span>
+              </div>
+              {open === x.id && (
+                <div className="spar-log saved-log">
+                  {x.turns.map((t, i) => <SparLine key={i} t={t} sc={sc} />)}
+                  {a?.report?.outcome && <p className="small"><strong>Outcome:</strong> {a.report.outcome}</p>}
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </details>
+  )
+}
+
 function ScoreHistory({ attempts }) {
   const scored = attempts.filter((a) => a.overall != null)
   const best = scored.length ? Math.max(...scored.map((a) => a.overall)) : null
@@ -581,6 +670,26 @@ const HANDLED = { well: ['Handled well', 'var(--b-assertive)'], partly: ['Partly
 
 // How the learner sounded across their spoken turns, measured in the browser (the same readings as
 // the modules' "Say it out loud" exercises). Shown only when at least one turn was spoken.
+// How quickly the learner started each answer (measured in the browser, judged on the server).
+function ResponseTime({ rt }) {
+  if (!rt) return null
+  const tone = rt.deduction ? 'warn' : 'good'
+  return (
+    <div className="stack" style={{ gap: '.5rem' }}>
+      <h5>How quickly you answered ({rt.timed} timed {rt.timed === 1 ? 'reply' : 'replies'})</h5>
+      <div className="metric-grid">
+        <div className={'metric ' + tone}>
+          <span className="small muted">Typical time to start answering</span>
+          <strong className="tnum">{rt.median} s</strong>
+          <span className="small">{rt.deduction
+            ? `Slow for a live conversation: your composure score was lowered by ${rt.deduction}. Buy time the natural way: acknowledge what they said, or ask a "what" or "how" question while you think.`
+            : 'A natural pace for a live conversation.'}</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function VoiceReport({ turns }) {
   const v = combineVoice(turns.filter((t) => t.role === 'user').map((t) => t.delivery?.voice))
   if (!v) return null
@@ -672,6 +781,7 @@ function Report({ r, sc, score, turns = [] }) {
         </div>
       )}
       <VoiceReport turns={turns} />
+      <ResponseTime rt={r.responseTime} />
       {list(r.flags).length > 0 && <p className="small report-flags"><strong>Noted:</strong> {list(r.flags).join(' ')}</p>}
       {list(r.tactics).length > 0 && (
         <div className="stack" style={{ gap: '.5rem' }}>
@@ -790,7 +900,7 @@ export function PracticeStudio() {
                     <li>Treat it like a real meeting and stay in your role.</li>
                     <li>Ask questions, listen, and use what the course teaches.</li>
                     <li>Say your full point in one message.</li>
-                    <li>Take your time. Pauses are fine: hands-free waits for 4 seconds of silence.</li>
+                    <li>Answer at the pace of a real conversation. A short pause to think is fine (hands-free waits for 4 seconds of silence before sending), but if you usually take more than 8 seconds to start answering, your composure score drops.</li>
                   </ul>
                 </div>
                 <div className="donts">

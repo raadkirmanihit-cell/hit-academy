@@ -23,11 +23,15 @@ export function joinResults(results) {
   return { final, interim }
 }
 
+// Raw voice: the browser's voice clean-up can flatten pitch.
+export const openMic = () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+
 const pairOf = ([pitch, g]) => ({ pitch, g })
 
 // Records the microphone, samples loudness and pitch every 30 ms, and transcribes where the browser can.
-export async function startCapture({ onLevel, onWords, recognise = true, bits } = {}) {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }) // raw voice: the browser's voice clean-up can flatten pitch
+// stream: an open microphone to reuse (it is then left open on stop), so recording starts instantly.
+export async function startCapture({ onLevel, onWords, recognise = true, bits, stream: given } = {}) {
+  const stream = given || await openMic()
   const AC = window.AudioContext || window.webkitAudioContext
   const ctx = new AC()
   const src = ctx.createMediaStreamSource(stream)
@@ -87,7 +91,7 @@ export async function startCapture({ onLevel, onWords, recognise = true, bits } 
         try { sr.stop() } catch { finish() }
         setTimeout(finish, 1200)
       })
-      stream.getTracks().forEach((t) => t.stop())
+      if (!given) stream.getTracks().forEach((t) => t.stop())
       // The full pitch track is computed from the finished recording; the live readings are only a
       // fallback for browsers that cannot decode their own recording.
       let out = frames

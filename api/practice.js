@@ -41,14 +41,29 @@ function voiceOf(v) {
 // never trusted for anything else.
 function deliveryOf(turns) {
   const spoken = turns.filter((t) => t.role === 'user' && t.delivery?.secs > 0)
-  if (!spoken.length) return ''
+  const rt = responseTime(turns)
+  const timing = rt ? `\nRESPONSE TIME (seconds from the end of the counterpart's line to the learner starting to answer, per reply): ${rt.waits.join(', ')}. Typical: ${rt.median} s. ${rt.deduction ? `This is slow for a live conversation, so the system lowers the empathy score by ${rt.deduction} after your scoring: do not lower it yourself for this, but say in the empathy reason that answers came slowly and how to keep composure while thinking (a short acknowledgement or a calibrated question buys time).` : 'This is a natural pace for a live conversation; do not mention it unless it helps.'}` : ''
+  if (!spoken.length) return timing.trim()
   return spoken.map((t, i) => {
     const words = String(t.content).split(/\s+/).filter(Boolean).length
     const wpm = Math.round(words / (t.delivery.secs / 60))
     const v = t.delivery.voice
     const more = v ? ` Sentence endings: ${v.down} falling, ${v.level} level, ${v.up} rising. Pauses: ${v.strategic} strategic (after a complete point), ${v.hesitant} hesitant. Hedges and fillers: ${v.hedges}${v.hedgeWords?.length ? ` (${v.hedgeWords.join(', ')})` : ''}.` : ''
     return `Spoken turn ${i + 1}: ${words} words in ${t.delivery.secs.toFixed(1)} s (about ${wpm} words a minute).${more}`
-  }).join('\n') + '\nA calm, clear pace is roughly 120–160 words a minute; much faster can sound rushed or anxious. Falling endings on a position sound sure; rising ones can sound like asking permission (fine on a real question). A pause after a complete point lets it land; hedges soften a position.'
+  }).join('\n') + '\nA calm, clear pace is roughly 120–160 words a minute; much faster can sound rushed or anxious. Falling endings on a position sound sure; rising ones can sound like asking permission (fine on a real question). A pause after a complete point lets it land; hedges soften a position.' + timing
+}
+
+// How quickly the learner answered. A short pause to think is fine; habitually taking long to start costs
+// composure points (Raad's rule, 2026-12-01): typical (median) over 8 s lowers empathy by 1, over 15 s by 2.
+// Needs at least 3 timed replies.
+export const SLOW_SECS = 8, VERY_SLOW_SECS = 15
+export function responseTime(turns) {
+  const waits = turns.filter((t) => t.role === 'user' && t.delivery?.wait >= 0).map((t) => t.delivery.wait)
+  if (waits.length < 3) return null
+  const sorted = [...waits].sort((a, b) => a - b)
+  const median = Math.round(sorted[Math.floor((sorted.length - 1) / 2)] * 10) / 10
+  const deduction = median > VERY_SLOW_SECS ? 2 : median > SLOW_SECS ? 1 : 0
+  return { waits, median, deduction, timed: waits.length }
 }
 
 async function loadSession(id, userId) {
@@ -63,6 +78,17 @@ export default async function handler(req, res) {
   let user
   try { user = await requireUser(req) } catch (e) { return fail(res, e) }
 
+  if (req.method === 'GET' && /[?&]sessions=1\b/.test(req.url || '')) {
+    // The learner's saved role-plays (newest first), with the report of each scored one.
+    const { data, error } = await db().from('practice_sessions').select('id, scenario_id, turns, scored, created_at, updated_at')
+      .eq('user_id', user.id).order('updated_at', { ascending: false }).limit(60)
+    if (error && missingTable(error)) return res.status(200).json({ sessions: [] })
+    if (error) return fail(res, error)
+    const ids = (data || []).filter((x) => x.scored).map((x) => x.id)
+    const { data: att } = ids.length ? await db().from('practice_attempts').select('session_id, overall, passed, report').eq('user_id', user.id).in('session_id', ids) : { data: [] }
+    const by = new Map((att || []).map((a) => [a.session_id, a]))
+    return res.status(200).json({ sessions: (data || []).map((x) => ({ ...x, attempt: by.get(x.id) || null })) })
+  }
   if (req.method === 'GET') {
     const { data, error } = await db().from('practice_attempts').select('id, scenario_id, level, overall, passed, skills, created_at')
       .eq('user_id', user.id).order('created_at', { ascending: true }).limit(500)
@@ -88,7 +114,11 @@ async function turn(req, res, user, body) {
     return res.end(`${SAFETY_TOKEN} ${safetyReply(req.headers['x-vercel-ip-country'])}`)
   }
   const secs = Number(body.delivery?.secs)
-  const delivery = secs > 0 && secs < 600 ? { secs, ...(voiceOf(body.delivery.voice) ? { voice: voiceOf(body.delivery.voice) } : {}) } : undefined
+  const wait = Number(body.delivery?.wait)
+  const delivery = {
+    ...(secs > 0 && secs < 600 ? { secs, ...(voiceOf(body.delivery.voice) ? { voice: voiceOf(body.delivery.voice) } : {}) } : {}),
+    ...(wait >= 0 && wait < 600 ? { wait: Math.round(wait * 10) / 10 } : {}),
+  }
 
   let session, saved = true
   try {
@@ -122,7 +152,7 @@ async function turn(req, res, user, body) {
       else if (error) return fail(res, error)
     }
   }
-  const turns = [...session.turns, { role: 'user', content: message, ...(delivery ? { delivery } : {}) }]
+  const turns = [...session.turns, { role: 'user', content: message, ...(Object.keys(delivery).length ? { delivery } : {}) }]
   if (turns.filter((t) => t.role === 'user').length > MAX_TURNS) return res.status(413).json({ error: 'This role-play is very long. Ask for your feedback report, or start again.' })
 
   try {
@@ -148,7 +178,9 @@ async function turn(req, res, user, body) {
     const stream = client.beta.messages.stream({
       model: MODEL, max_tokens: 16000,
       messages: [{ role: 'user', content: input }],
-      output_config: { effort: 'medium' }, // a little more thought keeps each reply natural and in context
+      // The counterpart's lines are short, so 'low' effort answers noticeably faster with the same quality;
+      // PRACTICE_TURN_EFFORT=medium in Vercel switches back. The feedback report keeps 'medium'.
+      output_config: { effort: ['low', 'medium', 'high'].includes(process.env.PRACTICE_TURN_EFFORT) ? process.env.PRACTICE_TURN_EFFORT : 'low' },
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
     }, { signal: ctl.signal })
     for await (const ev of stream) {
@@ -220,6 +252,17 @@ async function score(req, res, user, body) {
     return { id, score: n >= 1 && n <= 5 && evidence ? n : null, evidence, reason: String(s.reason || '').slice(0, 400) }
   })
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
+  // Slow answers lower the empathy (composure) score; the report shows why.
+  const rt = responseTime(turns)
+  if (rt) {
+    report.responseTime = { median: rt.median, timed: rt.timed, deduction: 0 }
+    const emp = report.skills.find((x) => x.id === 'empathy')
+    if (rt.deduction && emp?.score) {
+      const before = emp.score
+      emp.score = Math.max(1, emp.score - rt.deduction)
+      report.responseTime.deduction = before - emp.score
+    }
+  }
   const result = computeScore(report.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: report.conduct })
   const attempt = {
     user_id: user.id, session_id: session.id, scenario_id: sc.id, level: sc.level,

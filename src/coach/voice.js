@@ -1,7 +1,7 @@
 // Voice for HIT Mentor and The Arena. Spoken replies use the browser's own voices. Speech-to-text uses
 // our speech service (api/_transcribe.js) on the live site when it is set up, else the browser's recogniser.
 import { useEffect, useRef, useState } from 'react'
-import { startCapture, analyse, voiceSummary, joinResults, addSegment } from '../activities/speechMetrics.js'
+import { startCapture, openMic, analyse, voiceSummary, joinResults, addSegment } from '../activities/speechMetrics.js'
 import { isLive, backend } from '../platform/backend.js'
 
 const synth = () => (typeof window !== 'undefined' ? window.speechSynthesis : null)
@@ -37,7 +37,7 @@ const micAllowedByPage = () => {
 
 // How long the learner can pause before their spoken turn is sent, and how long to wait for them to start.
 export const PAUSE_MS = 4000
-const NOTHING_MS = 12000
+const NOTHING_MS = 25000
 // Splits text at sentence ends into parts of at most about 600 characters (short first part, so the
 // voice starts quickly).
 export function splitForSpeech(text, first = 250, max = 600) {
@@ -54,7 +54,8 @@ export function splitForSpeech(text, first = 250, max = 600) {
 }
 const GENDER_KEY = 'hit-voice-gender'
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
-const MAX_TURN_MS = 150000 // one spoken turn is at most 2.5 minutes
+const MAX_TURN_MS = 150000
+const MIC_IDLE_MS = 45000 // how long the microphone stays open after a turn, ready for the next one // one spoken turn is at most 2.5 minutes
 
 const isPhone = () => /Android|iPhone|iPad/i.test(navigator.userAgent || '')
 const canRecord = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window.MediaRecorder !== 'undefined'
@@ -104,12 +105,16 @@ export function useVoice({ alt = false, natural = null } = {}) {
   const [speaking, setSpeaking] = useState(false)
   const [micNote, setMicNote] = useState('')
   const rec = useRef(null)
+  const mic = useRef(null) // the open microphone (a promise of the stream), reused between turns
+  const micIdle = useRef(0)
+  function closeMic() { const m = mic.current; mic.current = null; m?.then((st) => st.getTracks().forEach((t) => t.stop())).catch(() => {}) }
+  function closeMicLater() { clearTimeout(micIdle.current); micIdle.current = setTimeout(closeMic, MIC_IDLE_MS) }
   const cap = useRef(null) // the voice-measurement recording of the current turn
 
   useEffect(() => {
-    const s = synth(); if (!s) return
-    s.getVoices() // some browsers load the voice list lazily
-    return () => { s.cancel(); speakId.current++; fetching.current?.abort(); audioEl.current?.pause(); const r = rec.current; rec.current = null; r?.cancel ? r.cancel() : r?.abort?.(); Promise.resolve(cap.current).then((c) => c?.stop()).catch(() => {}) }
+    const s = synth()
+    s?.getVoices() // some browsers load the voice list lazily
+    return () => { s?.cancel(); clearTimeout(micIdle.current); closeMic(); speakId.current++; fetching.current?.abort(); audioEl.current?.pause(); const r = rec.current; rec.current = null; r?.cancel ? r.cancel() : r?.abort?.(); Promise.resolve(cap.current).then((c) => c?.stop()).catch(() => {}) }
   }, [])
   useEffect(() => {
     let on = true
@@ -132,9 +137,19 @@ export function useVoice({ alt = false, natural = null } = {}) {
 
   // onEnd runs when the reply has been spoken (used by hands-free mode to open the microphone).
   function speak(text, onEnd) {
+    const st = speakStream(onEnd)
+    st.push(text); st.done()
+  }
+  // Speaks a reply while it is still being written: push() the text so far as it streams in, done() when
+  // it is complete. With the natural voice, each finished sentence is sent to the voice service at once,
+  // so the character starts talking about a second after their first sentence appears.
+  function speakStream(onEnd) {
     stopSpeaking()
-    if (naturalRef.current && naturalOk.current) speakNatural(text, onEnd)
-    else speakDevice(text, onEnd)
+    if (!(naturalRef.current && naturalOk.current)) {
+      let full = ''
+      return { push: (t) => { full = String(t) }, done: () => speakDevice(full, onEnd), cancel: stopSpeaking }
+    }
+    return speakNatural(onEnd)
   }
   function speakDevice(text, onEnd) {
     const s = synth(); if (!s) { onEnd?.(); return }
@@ -147,43 +162,64 @@ export function useVoice({ alt = false, natural = null } = {}) {
     u.onerror = () => setSpeaking(false)
     s.speak(u)
   }
-  // A natural, human-sounding voice from our voice service (the role-play characters). The *stage
-  // direction* in the reply (for example *sighs*) sets the tone. Falls back to the device's voice.
-  // Long replies (HIT Mentor) are read in parts; the next part is fetched while one plays.
-  async function speakNatural(text, onEnd) {
+  // A natural, human-sounding voice from our voice service. The *stage direction* in the reply (for example
+  // *sighs*) sets the tone. Parts are fetched as soon as they are complete and played in order; if the
+  // service fails, the device's own voice reads the rest.
+  function speakNatural(onEnd) {
     const id = ++speakId.current
     const ac = new AbortController(); fetching.current = ac
-    setSpeaking(true)
     const live = () => speakId.current === id
-    const parts = splitForSpeech(speakable(text))
-    const tone = (String(text).match(/\*([^*]{2,80})\*/) || [])[1] || ''
     const nat = naturalRef.current || {}
-    let played = 0
-    // If the service fails before anything played, the device reads the whole reply; later, the rest.
-    const fallback = () => { if (live()) speakDevice(played ? parts.slice(played).join(' ') : text, onEnd) }
-    try {
-      const token = await backend.getToken()
-      if (!token || !parts.length) return fallback()
-      const get = (t) => fetch('/api/practice?tts=1', {
-        method: 'POST', signal: ac.signal,
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ text: t, voice: nat.voices?.[genderRef.current] || nat.voice, style: nat.style, tone }),
-      }).then((r) => (r.ok ? r.blob() : null))
-      let next = get(parts[0])
-      for (let i = 0; i < parts.length; i++) {
-        const blob = await next
-        if (!live()) return
-        if (!blob) return fallback()
-        next = i + 1 < parts.length ? get(parts[i + 1]) : null
-        next?.catch(() => {})
-        const ok = await playBlob(blob, live)
-        if (!live()) return
-        if (!ok) return fallback() // blocked autoplay or a broken file: use the device's voice
-        played = i + 1
+    const parts = [] // { text, blob: Promise }
+    let raw = '', sent = 0, finished = false, wake = null, tone = ''
+    const tokenP = backend.getToken().catch(() => null)
+    const get = (t) => tokenP.then((token) => (token ? fetch('/api/practice?tts=1', {
+      method: 'POST', signal: ac.signal,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ text: t, voice: nat.voices?.[genderRef.current] || nat.voice, style: nat.style, tone }),
+    }).then((r) => (r.ok ? r.blob() : null)) : null)).catch(() => null)
+    const add = (t) => { t = t.trim(); if (!t) return; const p = { text: t, blob: get(t) }; parts.push(p); wake?.() }
+    // Takes the newly finished sentences (never half a sentence, never inside an open *stage direction*).
+    function take(final) {
+      if (!tone) tone = (raw.match(/\*([^*\n]{2,80})\*/) || [])[1] || ''
+      let cut = raw.length
+      if (!final) {
+        let end = -1
+        for (const m of raw.matchAll(/[.!?…]+["'”’)]*\s/g)) end = m.index + m[0].length
+        if (end < 0) return
+        cut = end
+        const open = (raw.slice(0, cut).match(/\*/g) || []).length % 2
+        if (open) cut = raw.lastIndexOf('*', cut - 1)
       }
-      setSpeaking(false); onEnd?.()
-    } catch (e) {
-      if (e?.name !== 'AbortError') fallback()
+      const said = speakable(raw.slice(0, cut))
+      if (said.length <= sent) return
+      const fresh = said.slice(sent)
+      if (!final && parts.length && fresh.length < 60) return // wait for a bit more, fewer tiny parts
+      sent = said.length
+      for (const piece of splitForSpeech(fresh, parts.length ? 600 : 250)) add(piece)
+    }
+    setSpeaking(true)
+    ;(async () => {
+      let i = 0
+      try {
+        for (;;) {
+          if (!live()) return
+          if (i < parts.length) {
+            const blob = await parts[i].blob
+            if (!live()) return
+            if (!blob || !(await playBlob(blob, live))) break // service failed or playback blocked
+            i++
+          } else if (finished) { setSpeaking(false); onEnd?.(); return } else await new Promise((r) => { wake = r })
+        }
+        // Fallback: the device's own voice reads what is left, once the reply is complete.
+        while (!finished && live()) await new Promise((r) => { wake = r })
+        if (live()) speakDevice(parts.slice(i).map((p) => p.text).join(' '), onEnd)
+      } catch { if (live()) { setSpeaking(false); onEnd?.() } }
+    })()
+    return {
+      push(t) { if (!live() || finished) return; raw = String(t); take(false) },
+      done() { if (!live() || finished) return; take(true); finished = true; wake?.() },
+      cancel: stopSpeaking,
     }
   }
   // Plays one audio file; resolves true when it finished, false if it could not play.
@@ -255,7 +291,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       const secs = first ? Math.max(0.5, (last - first) / 1000 + 0.5) : 0
       let voice = null
       try { voice = rec2 ? voiceSummary(analyse(rec2.frames, text)) : null } catch { voice = null }
-      onFinal(text, { secs, ...(voice ? { voice } : {}) })
+      onFinal(text, { secs, startedAt: first ? first - 500 : 0, ...(voice ? { voice } : {}) })
     }
     rec.current = r
     try { r.start(); setListening(true); setMicNote('') } catch { rec.current = null; setListening(false); return }
@@ -268,7 +304,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     stopSpeaking()
     const turn = { stop: () => finish() } // stands in rec.current while this turn runs
     rec.current = turn
-    setListening(true); setMicNote('')
+    setMicNote('')
     let c = null, done = false, floor = 0, frames = 0, speechMs = 0, first = 0, last = 0, timer = 0
     const t0 = performance.now()
     const onLevel = (lv) => {
@@ -285,9 +321,14 @@ export function useVoice({ alt = false, natural = null } = {}) {
       else if (now - t0 > MAX_TURN_MS) finish()
     }
     const preview = (t) => { if (!done && rec.current === turn) onText(t) }
-    startCapture({ onLevel, onWords: preview, recognise: !isPhone(), bits: 48000 }).then((x) => {
+    // The microphone stays open between turns for a short while, so the next turn records from the very
+    // first word (opening it takes up to half a second, which used to cut off the start of a sentence).
+    clearTimeout(micIdle.current)
+    const streamP = mic.current ||= openMic().catch((e) => { mic.current = null; throw e })
+    streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, recognise: !isPhone(), bits: 48000 })).then((x) => {
       if (done || rec.current !== turn) { x.stop().catch(() => {}); return }
       c = x; cap.current = x
+      setListening(true) // shown only once recording really runs: "speak now" is then true
     }).catch(() => {
       rec.current = null; setListening(false); done = true
       setMicNote('The microphone isn\'t available here. Please type instead, or check your browser\'s microphone permission.')
@@ -296,7 +337,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
 
     async function finish() {
       if (done) return
-      done = true; clearTimeout(timer)
+      done = true; clearTimeout(timer); closeMicLater()
       if (rec.current === turn) rec.current = null
       setListening(false)
       if (!c) return
@@ -317,9 +358,9 @@ export function useVoice({ alt = false, natural = null } = {}) {
       const secs = Math.max(0.5, (last - first) / 1000)
       let voice = null
       try { voice = measure && r ? voiceSummary(analyse(r.frames, text)) : null } catch { voice = null }
-      onFinal(text, { secs, ...(voice ? { voice } : {}) })
+      onFinal(text, { secs, startedAt: first, ...(voice ? { voice } : {}) })
     }
-    turn.cancel = () => { turn.cancelled = true; done = true; clearTimeout(timer); if (rec.current === turn) rec.current = null; setListening(false); setTranscribing(false); c?.stop().catch(() => {}) }
+    turn.cancel = () => { turn.cancelled = true; done = true; closeMicLater(); clearTimeout(timer); if (rec.current === turn) rec.current = null; setListening(false); setTranscribing(false); c?.stop().catch(() => {}) }
   }
 
   // Drops the current spoken turn without sending it (used when the learner sends a typed message).
@@ -344,5 +385,5 @@ export function useVoice({ alt = false, natural = null } = {}) {
     setMicNote(`The microphone can't be used directly in this preview. To speak instead of typing, ${how}. Replies can still be read aloud with Voice on.`)
   }
 
-  return { canSpeak, naturalReady, canChooseVoice, gender, setGender, canListen, listening, transcribing, cancelListen, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
+  return { speakStream, canSpeak, naturalReady, canChooseVoice, gender, setGender, canListen, listening, transcribing, cancelListen, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
 }
