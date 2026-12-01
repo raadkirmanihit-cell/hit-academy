@@ -85,7 +85,7 @@ export function splitQuestions(text) {
 // "Something else" opens a small box under that question for the learner's own words; an open
 // question (no tap answers) shows the box straight away. The chat box below works too.
 const OTHER = 'Something else'
-function Diagnosis({ qs, active, onSend, onSkip }) {
+function Diagnosis({ qs, active, onSend, onSkip, voice }) {
   const [picks, setPicks] = useState(() => qs.map(() => ''))
   const [typed, setTyped] = useState(() => qs.map(() => ''))
   if (!active) return <ul className="coach-qs-done">{qs.map((x, i) => <li key={i}>{x.q}</li>)}</ul>
@@ -108,10 +108,15 @@ function Diagnosis({ qs, active, onSend, onSkip }) {
             <button type="button" key={o} className={'coach-chip' + (o === OTHER ? ' other' : '') + (picks[i] === o ? ' on' : '')} aria-pressed={picks[i] === o} onClick={() => tap(i, o)}>{o === OTHER ? 'Something else…' : o}</button>
           ))}</div>}
           {open(i) && (
-            <textarea className="coach-q-own" rows={x.opts.length ? 2 : 3} autoFocus={x.opts.length > 0}
-              value={typed[i]} placeholder={x.opts.length ? 'In your own words…' : 'Tell it in your own words. A few sentences is plenty.'}
-              onChange={(e) => { const v = e.target.value; setTyped((t) => t.map((w, j) => (j === i ? v : w))) }}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && ready) { e.preventDefault(); send() } }} />
+            <div className="coach-q-own-row">
+              <textarea className="coach-q-own" rows={x.opts.length ? 2 : 3} autoFocus={x.opts.length > 0}
+                value={typed[i]} placeholder={voice?.listening ? 'Listening… speak now' : voice?.transcribing ? 'Writing down what you said…' : x.opts.length ? 'In your own words, typed or spoken…' : 'Tell it in your own words, typed or spoken. A few sentences is plenty.'}
+                onChange={(e) => { const v = e.target.value; setTyped((t) => t.map((w, j) => (j === i ? v : w))) }}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && ready) { e.preventDefault(); send() } }} />
+              {voice && <MicButton voice={voice} context={x.q}
+                onText={() => {}} // the spoken words are added once written down, after anything already typed
+                onFinal={(v) => setTyped((t) => t.map((w, j) => (j === i ? [w, v].filter(Boolean).join(' ').trim() : w)))} />}
+            </div>
           )}
         </div>
       ))}
@@ -507,7 +512,7 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
                   <Rich text={text} onLesson={() => onLesson?.(full)} />
                 </MovesContext.Provider>
               )}
-              {qs.length > 0 && <Diagnosis qs={qs} active={i === lastAssistant && i === msgs.length - 1 && !busy} onSend={ask} onSkip={() => ask('Please skip the questions and give me your advice with what you know so far, and tell me what you assumed.')} />}
+              {qs.length > 0 && <Diagnosis voice={voice} qs={qs} active={i === lastAssistant && i === msgs.length - 1 && !busy} onSend={ask} onSkip={() => ask('Please skip the questions and give me your advice with what you know so far, and tell me what you assumed.')} />}
               <PlayButton voice={voice} text={lessonsAsText(text, modules)} />
               {i === lastPlan && <Rate rated={t.rated} onRate={(r, why) => rate(i, r, why)} />}
               {i === lastPlan && (
@@ -552,7 +557,7 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
             <button type="button" className="btn btn-sm coach-new-btn" onClick={newChat} aria-label="New chat">+ New</button>
             <button type="button" className={'btn btn-sm' + (screen === 'profile' ? ' on' : '')} onClick={() => setScreen(screen === 'profile' ? 'chat' : 'profile')} aria-label="About you (HIT Mentor profile)">About you</button>
           </>}
-          {sample && <VoiceToggle voice={voice} voiceLabel={rehearsing ? 'Voice of the other side' : 'HIT Mentor\'s voice'} />}
+          {sample && <VoiceToggle voice={voice} voiceLabel={rehearsing ? 'Other side' : 'Mentor'} />}
           <button type="button" className="btn btn-sm coach-full-btn" onClick={toggleFull} aria-pressed={full} aria-label={full ? 'Exit full screen' : 'Full screen'} title={full ? 'Exit full screen' : 'Full screen'}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{full ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg>
           </button>

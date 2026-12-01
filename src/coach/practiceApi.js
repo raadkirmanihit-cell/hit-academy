@@ -3,12 +3,12 @@ import { backend } from '../platform/backend.js'
 
 const err = (code, message) => Object.assign(new Error(message), { code })
 
-async function call(method, body, signal) {
+async function call(method, body, signal, query = '') {
   const token = await backend.getToken()
   if (!token) throw err('not_granted', 'Please sign in to practise.')
   let r
   try {
-    r = await fetch('/api/practice', {
+    r = await fetch('/api/practice' + query, {
       method,
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -54,4 +54,10 @@ export async function practiceScore({ sessionId, scenarioId, turns }) {
 export async function practiceHistory() {
   const r = await call('GET')
   return r.json()
+}
+
+// The learner's saved role-plays, newest first: [{ id, scenario_id, turns, scored, created_at, updated_at, attempt }].
+export async function practiceSessions() {
+  const r = await call('GET', null, undefined, '?sessions=1')
+  return (await r.json()).sessions || []
 }
