@@ -80,7 +80,9 @@ export async function speechHandler(req, res) {
     const voice = VOICES.includes(body.voice) ? body.voice : 'cedar'
     const style = clean(body.style, 200), tone = clean(body.tone, 120)
     const instructions = `You are ${style || 'a person in a professional conversation'}, speaking on a phone call. ` +
-      'Sound like a real person, not a narrator: natural conversational pace, small natural pauses, warmth and emotion that match the words. Never theatrical.' +
+      'Sound like a real person, not a narrator: natural conversational pace and small natural pauses. Match the emotion of the words fully: ' +
+      'warm when friendly, firm and assertive when holding a position, impatient, irritated or openly aggressive when the line is confrontational ' +
+      '(raised energy, sharper and faster delivery). Stay believable, never cartoonish.' +
       (tone ? ` In this line you are: ${tone}.` : '')
     const r = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',

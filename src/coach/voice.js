@@ -52,6 +52,7 @@ export function splitForSpeech(text, first = 250, max = 600) {
   if (cur.trim()) parts.push(cur.trim())
   return parts.filter(Boolean)
 }
+const GENDER_KEY = 'hit-voice-gender'
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
 const MAX_TURN_MS = 150000 // one spoken turn is at most 2.5 minutes
 
@@ -75,9 +76,20 @@ async function transcribe(blob, context) {
   return String((await r.json()).text || '').trim()
 }
 
-// natural: { voice, style } of a role-play character, for the natural voice service (live site).
+// natural: { voices: { male, female, default }, style, choose, key } of a role-play character or HIT Mentor,
+// for the natural voice service (live site). With choose, the learner can pick a male or female voice; the
+// choice is remembered on this device under key (HIT Mentor and rehearsals each have their own).
 export function useVoice({ alt = false, natural = null } = {}) {
   const [naturalReady, setNaturalReady] = useState(false)
+  const naturalRef = useRef(natural); naturalRef.current = natural
+  const key = natural?.key || GENDER_KEY
+  const [picks, setPicks] = useState({})
+  let picked = picks[key]
+  if (picked === undefined) { try { picked = localStorage.getItem(key) || '' } catch { picked = '' } }
+  const gender = natural?.choose && (picked === 'male' || picked === 'female') ? picked : natural?.voices?.default || 'male'
+  const genderRef = useRef(gender); genderRef.current = gender
+  const setGender = (g) => { genderRef.current = g; setPicks((p) => ({ ...p, [key]: g })); try { localStorage.setItem(key, g) } catch { /* private mode */ } }
+  const canChooseVoice = naturalReady && !!natural?.choose
   const canSpeak = !!synth() || naturalReady
   const naturalOk = useRef(false)
   const speakId = useRef(0)
@@ -121,7 +133,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
   // onEnd runs when the reply has been spoken (used by hands-free mode to open the microphone).
   function speak(text, onEnd) {
     stopSpeaking()
-    if (natural && naturalOk.current) speakNatural(text, onEnd)
+    if (naturalRef.current && naturalOk.current) speakNatural(text, onEnd)
     else speakDevice(text, onEnd)
   }
   function speakDevice(text, onEnd) {
@@ -145,6 +157,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const live = () => speakId.current === id
     const parts = splitForSpeech(speakable(text))
     const tone = (String(text).match(/\*([^*]{2,80})\*/) || [])[1] || ''
+    const nat = naturalRef.current || {}
     let played = 0
     // If the service fails before anything played, the device reads the whole reply; later, the rest.
     const fallback = () => { if (live()) speakDevice(played ? parts.slice(played).join(' ') : text, onEnd) }
@@ -154,7 +167,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       const get = (t) => fetch('/api/practice?tts=1', {
         method: 'POST', signal: ac.signal,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ text: t, voice: natural.voice, style: natural.style, tone }),
+        body: JSON.stringify({ text: t, voice: nat.voices?.[genderRef.current] || nat.voice, style: nat.style, tone }),
       }).then((r) => (r.ok ? r.blob() : null))
       let next = get(parts[0])
       for (let i = 0; i < parts.length; i++) {
@@ -331,5 +344,5 @@ export function useVoice({ alt = false, natural = null } = {}) {
     setMicNote(`The microphone can't be used directly in this preview. To speak instead of typing, ${how}. Replies can still be read aloud with Voice on.`)
   }
 
-  return { canSpeak, canListen, listening, transcribing, cancelListen, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
+  return { canSpeak, naturalReady, canChooseVoice, gender, setGender, canListen, listening, transcribing, cancelListen, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
 }
