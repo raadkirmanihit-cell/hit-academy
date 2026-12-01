@@ -59,6 +59,8 @@ export function VoiceToggle({ voice, voiceLabel }) {
     </>
   )
 }
+// Hands-free waits this long for the learner to start speaking before it stops listening.
+const HANDS_FREE_WAIT_MS = 60000
 export function MicButton({ voice, onText, onFinal, disabled, measure = false, context }) {
   if (!voice.canListen) return (
     <button type="button" className="btn btn-sm mic-btn off" disabled={disabled} aria-label="How to speak instead of typing" onClick={() => voice.dictationTip()}><MicIcon /></button>
@@ -342,7 +344,7 @@ export function Spar({ scenarioId, compact }) {
   function listenNext() {
     if (!hf.current || endedRef.current || !voice.canListen) return
     setHint('')
-    voice.listen(setDraft, (t, d) => sendRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { measure: true, context: sttContext() })
+    voice.listen(setDraft, (t, d) => sendRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { measure: true, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS })
   }
   // A spoken turn goes into the box first, so the learner can fix or delete a slip before sending it
   // (in hands-free mode it is sent straight away, as the learner chose).
@@ -374,7 +376,10 @@ export function Spar({ scenarioId, compact }) {
     if (!readyAt.current || !startAt || startAt < readyAt.current) return null
     return Math.round((startAt - readyAt.current) / 100) / 10
   }
-  function afterSpeech() { yourTurn(); listenNext() }
+  // Runs when a reply has been spoken. It may come from an older render (the reply started speaking before
+  // the screen updated), so it calls the newest listenNext, which sees the current microphone state.
+  const latest = useRef({}); latest.current = { yourTurn, listenNext }
+  function afterSpeech() { latest.current.yourTurn(); latest.current.listenNext() }
   function say(text) {
     if (voiceOn.current) voice.speak(text, afterSpeech)
     else { yourTurn(); listenNext() }
