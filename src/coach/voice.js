@@ -370,7 +370,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     // The microphone stays open between turns for a short while, so the next turn records from the very
     // first word (opening it takes up to half a second, which used to cut off the start of a sentence).
     clearTimeout(micIdle.current)
-    const streamP = mic.current ||= openMic().catch((e) => { mic.current = null; throw e })
+    const streamP = mic.current ||= openMic(!canMeasureVoice()).catch((e) => { mic.current = null; throw e })
     streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, recognise: !isPhone(), bits: 48000 })).then((x) => {
       if (done || rec.current !== turn) { x.stop().catch(() => {}); return }
       c = x; cap.current = x

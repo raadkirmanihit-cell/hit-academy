@@ -1866,3 +1866,4 @@ img.cm-avatar { object-fit: cover; background: var(--surface-2); }
 .saved-log { max-height: 360px; overflow: auto; margin-top: .5rem; }
 .coach-q-own-row { display: flex; gap: .4rem; align-items: flex-start; }
 .coach-q-own-row .coach-q-own { flex: 1; min-width: 0; }
+.coach-input .input-clear { background: transparent; border: 1px solid var(--line); color: var(--muted, var(--ink)); }
