@@ -125,11 +125,11 @@ export const quiz = {
     },
     {
       id: 'q13', added: true,
-      q: '"This bulb uses only 30% of the energy of a regular one" and "This bulb uses 70% less energy" describe the same fact. What is changing?',
+      q: '"Switching to this bulb saves you €60 a year" and "Every year you stay with the old bulbs costs you €60" describe the same fact. What is changing?',
       options: [
         { t: 'The facts', fb: 'The facts are identical. Only the frame changes.' },
         { t: 'The anchor', fb: 'No first number is being set here; the same fact is being framed two ways.' },
-        { t: 'The frame, and with it the perception', correct: true, fb: 'Correct. Reframing value presents the same fact so that the saving, or the loss avoided, feels stronger.' },
+        { t: 'The frame, and with it the perception', correct: true, fb: 'Correct. Reframing value presents the same fact as a loss to avoid, which weighs more than an equal gain.' },
         { t: 'The reciprocity', fb: 'Nothing is being given or returned.' },
       ],
     },

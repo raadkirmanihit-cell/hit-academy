@@ -4,7 +4,7 @@
 export const reframeCards = [
   { front: '"This course will boost your career."', sub: 'Selling a training course', layer: 'Opportunity cost', say: '"If you don\'t take this course now, you may have to wait six more months for the next intake."', why: 'The same course, but now the cost of waiting is visible.' },
   { front: '"Upgrading will increase your revenue."', sub: 'Proposing a software upgrade', layer: 'Opportunity cost', say: '"Every month you delay upgrading, you\'re missing out on potential revenue."', why: 'A future gain becomes a present, ongoing loss.' },
-  { front: '"This bulb uses only 30% of the energy of a regular one."', sub: 'Describing a product', layer: 'Reframing value', say: '"This bulb uses 70% less energy."', why: 'Same fact. The saving (the loss avoided) now leads.' },
+  { front: '"Switching to this bulb saves you €60 a year."', sub: 'Describing a product', layer: 'Reframing value', say: '"Every year you stay with the old bulbs costs you €60."', why: 'Same fact. The saving is now a loss they keep paying for.' },
   { front: '"We still have places in the programme."', sub: 'Inviting a client to a programme', layer: 'Scarcity', say: '"We only have three spots left in this program."', why: 'Limited availability, stated honestly, makes the place feel like something to lose.' },
   { front: '"You can accept this quote whenever you like."', sub: 'Sending a quote', layer: 'Time-based urgency', say: '"We can only honor this quote until the end of the week."', why: 'A real time window turns "later" into a possible loss.' },
 ]
@@ -23,7 +23,7 @@ export const lossStrategies = {
   ],
   cols: 2,
   items: [
-    { id: 'l1', text: '"This yogurt is 90% fat-free."', answer: 'reframe', why: 'The same fact as "10% fat", framed around what is absent.' },
+    { id: 'l1', text: '"Without the extended warranty, every repair is on you."', answer: 'reframe', why: 'The same fact as "the warranty covers repairs", framed as the loss without it.' },
     { id: 'l2', text: '"Every week without the new system costs your team about 12 hours."', answer: 'cost', why: 'It puts a number on the loss from waiting.' },
     { id: 'l3', text: '"This version is exclusive to early members. Once it\'s gone, it won\'t be offered again."', answer: 'scarcity', why: 'Exclusive access that will not come back.' },
     { id: 'l4', text: '"This offer expires in 24 hours."', answer: 'urgency', why: 'A limited time window for accepting.' },
