@@ -8,6 +8,9 @@
     },
     "api/practice.js": {
       "maxDuration": 300
+    },
+    "api/transcribe.js": {
+      "maxDuration": 60
     }
   }
 }

@@ -327,6 +327,7 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
   async function ask(q) {
     q = q.trim()
     if (!q || busy || !sample) return
+    voice.cancelListen() // sent while the microphone was still open: stop it, so the words don't come back into the box
     setErr(''); setDraft('')
     const base = chat
     const mine = { role: 'user', content: q, at: new Date().toISOString() }
@@ -556,7 +557,7 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
           {sample && !showPaywall && <PlanNote />}
           {canType && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); ask(draft) }}>
-              <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={voice.listening ? 'Listening… speak now' : rehearsing ? 'Your reply to the other side…' : 'Ask about a negotiation or a conflict…'}
+              <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : rehearsing ? 'Your reply to the other side…' : 'Ask about a negotiation or a conflict…'}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(draft) } }} aria-label={rehearsing ? 'Your reply' : 'Your question'} />
               <MicButton voice={voice} disabled={!!busy} onText={setDraft} onFinal={(t) => { voice.setVoiceOn(true); voiceOn.current = true; ask(t) }} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>

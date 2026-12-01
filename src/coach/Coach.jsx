@@ -31,14 +31,14 @@ export function VoiceToggle({ voice }) {
     </button>
   )
 }
-export function MicButton({ voice, onText, onFinal, disabled, measure = false }) {
+export function MicButton({ voice, onText, onFinal, disabled, measure = false, context }) {
   if (!voice.canListen) return (
     <button type="button" className="btn btn-sm mic-btn off" disabled={disabled} aria-label="How to speak instead of typing" onClick={() => voice.dictationTip()}><MicIcon /></button>
   )
   return (
-    <button type="button" className={'btn btn-sm mic-btn' + (voice.listening ? ' listening' : '')} disabled={disabled}
+    <button type="button" className={'btn btn-sm mic-btn' + (voice.listening ? ' listening' : '')} disabled={disabled || voice.transcribing}
       aria-label={voice.listening ? 'Stop listening' : 'Speak instead of typing'} aria-pressed={voice.listening}
-      onClick={() => voice.listen(onText, onFinal, undefined, { measure })}><MicIcon /></button>
+      onClick={() => voice.listen(onText, onFinal, undefined, { measure, context: typeof context === 'function' ? context() : context })}><MicIcon /></button>
   )
 }
 export function PlayButton({ voice, text }) {
@@ -298,6 +298,7 @@ export function Spar({ scenarioId, compact }) {
   const sendRef = useRef(null)
   const sending = useRef(false) // blocks a second send before the first has finished (state updates arrive too late)
   const endedRef = useRef(false); endedRef.current = ended
+  const turnsRef = useRef(null); turnsRef.current = turns
   useEffect(() => { if (turns) end.current?.scrollIntoView({ block: 'nearest' }) }, [turns, live])
   useEffect(() => () => ctl.current?.abort(), [])
   const history = practice.filter((a) => a.scenario_id === sc.id)
@@ -307,7 +308,12 @@ export function Spar({ scenarioId, compact }) {
   function listenNext() {
     if (!hf.current || endedRef.current || !voice.canListen) return
     setHint('')
-    voice.listen(setDraft, (t, d) => sendRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { measure: true })
+    voice.listen(setDraft, (t, d) => sendRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { measure: true, context: sttContext() })
+  }
+  // Helps the speech service with names and numbers: the scenario and the counterpart's last lines.
+  function sttContext() {
+    const said = (turnsRef.current || []).filter((t) => t.role === 'assistant').slice(-2).map((t) => t.content).join(' ')
+    return `${sc.title}. ${sc.counterpart.name} (${sc.counterpart.role}) said: ${said}`
   }
   function say(text) {
     if (voiceOn.current) voice.speak(text, listenNext)
@@ -332,6 +338,7 @@ export function Spar({ scenarioId, compact }) {
     msg = msg.trim()
     if (!msg || busy || sending.current || ended || !sample) return
     sending.current = true
+    voice.cancelListen() // sent while the microphone was still open: stop it, so the words don't come back into the box
     setErr(''); setDraft(''); setHint('')
     const past = turns.filter(inPlay)
     const history = [...past, { role: 'user', content: msg, ...(delivery ? { delivery } : {}) }]
@@ -436,13 +443,13 @@ export function Spar({ scenarioId, compact }) {
           {reporting && <ReportProgress />}
           {err && <p className="small coach-err" role="alert">{err}</p>}
           {voice.micNote && <p className="small muted">{voice.micNote}</p>}
-          {handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? 'Listening… speak now. Your turn is sent after a 4-second pause, or tap the microphone to send it straight away.' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
+          {handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? 'Listening… speak now. Your turn is sent after a 4-second pause, or tap the microphone to send it straight away.' : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!ended && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft) }}>
-              <textarea rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={voice.listening ? 'Listening… speak now' : `Your reply to ${sc.counterpart.name}…`}
+              <textarea rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : `Your reply to ${sc.counterpart.name}…`}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(draft) } }} aria-label="Your reply" disabled={busy} />
-              <MicButton voice={voice} disabled={busy} measure onText={setDraft} onFinal={(t, d) => { voice.setVoiceOn(true); voiceOn.current = true; send(t, d) }} />
+              <MicButton voice={voice} disabled={busy} measure context={sttContext} onText={setDraft} onFinal={(t, d) => { voice.setVoiceOn(true); voiceOn.current = true; send(t, d) }} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
                 : <button className="btn btn-primary btn-sm" disabled={!draft.trim()}>Send</button>}
             </form>

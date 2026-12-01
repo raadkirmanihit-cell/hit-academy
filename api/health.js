@@ -1,6 +1,6 @@
 // Shows which settings are present (yes/no only, never the values), to check a deployment.
 const NAMES = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET',
-  'ANTHROPIC_API_KEY', 'ADMIN_EMAILS', 'RESEND_API_KEY', 'NOTIFY_EMAIL']
+  'ANTHROPIC_API_KEY', 'ADMIN_EMAILS', 'RESEND_API_KEY', 'NOTIFY_EMAIL', 'OPENAI_API_KEY']
 
 export default function handler(req, res) {
   const settings = Object.fromEntries(NAMES.map((n) => [n, !!process.env[n]]))

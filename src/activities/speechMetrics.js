@@ -2,10 +2,31 @@
 // Nothing is uploaded: the recording and the measurements stay on the learner's device.
 const FRAME_MS = 30
 
+// Joins the browser recogniser's results into one text. Rebuilt from the start each time, because
+// Chrome on Android repeats earlier words in later results (each result holds everything so far),
+// which otherwise made a turn appear twice.
+export function addSegment(prev, t) {
+  t = (t || '').trim(); if (!t) return prev
+  const a = prev.toLowerCase(), b = t.toLowerCase()
+  if (!a) return t
+  if (b.startsWith(a)) return t
+  if (a.endsWith(b)) return prev
+  return prev + ' ' + t
+}
+export function joinResults(results) {
+  let final = '', interim = ''
+  for (let i = 0; i < results.length; i++) {
+    const t = results[i][0]?.transcript || ''
+    if (results[i].isFinal) final = addSegment(final, t)
+    else interim = addSegment(interim, t)
+  }
+  return { final, interim }
+}
+
 const pairOf = ([pitch, g]) => ({ pitch, g })
 
 // Records the microphone, samples loudness and pitch every 30 ms, and transcribes where the browser can.
-export async function startCapture({ onLevel, onWords, recognise = true } = {}) {
+export async function startCapture({ onLevel, onWords, recognise = true, bits } = {}) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }) // raw voice: the browser's voice clean-up can flatten pitch
   const AC = window.AudioContext || window.webkitAudioContext
   const ctx = new AC()
@@ -27,7 +48,7 @@ export async function startCapture({ onLevel, onWords, recognise = true } = {}) 
 
   let rec = null, chunks = []
   try {
-    rec = new MediaRecorder(stream)
+    rec = new MediaRecorder(stream, bits ? { audioBitsPerSecond: bits } : undefined)
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
     rec.start()
   } catch { rec = null }
@@ -40,12 +61,8 @@ export async function startCapture({ onLevel, onWords, recognise = true } = {}) 
       sr = new R()
       sr.lang = 'en-US'; sr.continuous = true; sr.interimResults = true
       sr.onresult = (e) => {
-        interim = ''
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          if (e.results[i].isFinal) finalText += e.results[i][0].transcript + ' '
-          else interim += e.results[i][0].transcript
-        }
-        onWords?.((finalText + interim).trim())
+        ({ final: finalText, interim } = joinResults(e.results))
+        onWords?.(addSegment(finalText, interim))
       }
       sr.onerror = () => {}
       sr.start()
