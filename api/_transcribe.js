@@ -1,4 +1,5 @@
-// Accurate speech-to-text for spoken turns (The Arena, HIT Mentor).
+// Accurate speech-to-text for spoken turns (The Arena, HIT Mentor). Served at /api/practice?stt=1
+// (a separate route would go over the Vercel Hobby plan's limit of 12 server functions).
 // The browser records one turn, sends it here, and we pass it to OpenAI's transcription model.
 // The audio is not stored: it is sent on once and then dropped.
 //   GET  -> { enabled } (is the OPENAI_API_KEY setting present?)
@@ -27,7 +28,7 @@ function promptFor(context) {
     (c ? `The conversation so far ends with: ${c}` : '')
 }
 
-export default async function handler(req, res) {
+export async function transcribeHandler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   try {
     if (req.method === 'GET') return res.status(200).json({ enabled: !!process.env.OPENAI_API_KEY })

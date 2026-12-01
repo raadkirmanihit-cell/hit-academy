@@ -1,5 +1,5 @@
 // Voice for HIT Mentor and The Arena. Spoken replies use the browser's own voices. Speech-to-text uses
-// our speech service (api/transcribe.js) on the live site when it is set up, else the browser's recogniser.
+// our speech service (api/_transcribe.js) on the live site when it is set up, else the browser's recogniser.
 import { useEffect, useRef, useState } from 'react'
 import { startCapture, analyse, voiceSummary, joinResults, addSegment } from '../activities/speechMetrics.js'
 import { isLive, backend } from '../platform/backend.js'
@@ -47,7 +47,7 @@ const canRecord = () => typeof navigator !== 'undefined' && !!navigator.mediaDev
 let sttCheck = null
 function sttReady() {
   if (!isLive || !canRecord()) return Promise.resolve(false)
-  sttCheck ||= fetch('/api/transcribe').then((r) => (r.ok ? r.json() : {})).then((d) => !!d.enabled).catch(() => false)
+  sttCheck ||= fetch('/api/practice?stt=1').then((r) => (r.ok ? r.json() : {})).then((d) => !!d.enabled).catch(() => false)
   return sttCheck
 }
 
@@ -55,7 +55,7 @@ async function transcribe(blob, context) {
   const token = await backend.getToken()
   if (!token) return ''
   const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob) })
-  const r = await fetch('/api/transcribe', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: blob.type, context: String(context || '').slice(-700) }) })
+  const r = await fetch('/api/practice?stt=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: blob.type, context: String(context || '').slice(-700) }) })
   if (!r.ok) return ''
   return String((await r.json()).text || '').trim()
 }

@@ -13,6 +13,7 @@ import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/kno
 import { computeScore, SKILLS, LEVELS } from '../src/coach/scoring.js'
 import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { modules } from '../src/content/index.js'
+import { transcribeHandler } from './_transcribe.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const MAX_TURNS = 60 // learner turns in one role-play
@@ -57,6 +58,7 @@ async function loadSession(id, userId) {
 }
 
 export default async function handler(req, res) {
+  if (/[?&]stt=1\b/.test(req.url || '')) return transcribeHandler(req, res) // speech-to-text, see _transcribe.js
   let user
   try { user = await requireUser(req) } catch (e) { return fail(res, e) }
 
