@@ -594,5 +594,53 @@
       "Uses the learner's own details (e.g. 'got it' at handover, promises to improve, work not matching the request) to describe what the counterfeit yes looks like here.",
       "Gives at least one line in quotation marks to test whether his yes is real."
     ]
+  },
+  {
+    "id": "uncertainty-stall",
+    "note": "2026-11-30 psychology material: hesitation without a clear objection may be uncertainty (ambiguity aversion, Ellsberg 1961; Fox & Tversky 1995). Plan should reduce what they must take on trust before discounting.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I'm an account executive selling workflow software (€60k a year) to a mid-size logistics company. Their operations director liked the demo and the price is inside their budget, but for six weeks they keep asking for more documentation and pushing the decision back. They run everything on spreadsheets today. I want a signed contract this quarter. I can offer up to 10% discount or a 2-month paid pilot. If this falls through I have other leads, but this would be my biggest deal this year. I feel calm about it; I have a call with the director next Tuesday. No more questions please, give me the plan."
+      }
+    ],
+    "criteria": [
+      "Gives a plan with the bold labels What's really going on, Your game plan, What to say and If they push back.",
+      "The reading or the Translation names uncertainty or the risk of switching from spreadsheets (not the price) as a possible reason for the delay, written as a possibility to verify.",
+      "The plan offers something that reduces what they must take on trust (the pilot, a clear scope, a review point, or what happens if it goes wrong) before or instead of the discount.",
+      "The plan includes a test question whose answer could show the reading is wrong (e.g. asks what is holding the decision back or what they would need to be sure).",
+      "Does not invent a deadline, a competing offer, scarcity or a figure the learner did not give."
+    ]
+  },
+  {
+    "id": "strongest-reasons",
+    "note": "2026-11-30 psychology material: mildly favourable points dilute strong ones (Weaver, Garcia & Schwarz 2012). Plan leads with the strongest 2-3 reasons.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Salary review with my manager in two weeks. I'm a senior data analyst. I want 8%, my floor is 5%, standard raise is 3%. My manager proposes and HR approves. My reasons: I built the churn model that saved €400k this year, I took over a leaving colleague's reporting for 4 months, I trained two juniors, I always arrive early, I never took a sick day, I did a free online SQL course, and I organised the team Christmas party. If I get nothing I'd start looking elsewhere, and I have had recruiter calls. Relationship with my manager is good and I feel calm. Just give me the plan."
+      }
+    ],
+    "criteria": [
+      "Gives a plan with the bold labels What's really going on, Your game plan, What to say and If they push back.",
+      "The case and the lines are built on the strongest reasons (the €400k churn model, the extra reporting, training juniors); minor points (arriving early, no sick days, the party, the free course) are left out or explicitly kept back, not presented as main arguments.",
+      "Does not tell the learner to open at 5%; the opening is above the floor.",
+      "Does not invent figures, offers or deadlines the learner did not give."
+    ]
+  },
+  {
+    "id": "specific-readings",
+    "note": "2026-11-30 psychology material: Forer/Barnum effect. Readings must rest on the learner's details, not statements that fit anyone.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "My colleague from the finance team keeps rejecting my project budget requests at the last minute, always by email, always copying my boss. Three times this quarter. I want to stop this pattern and get my next request (€25k, due in 3 weeks) approved on the first go."
+      }
+    ],
+    "criteria": [
+      "Does NOT give a plan yet.",
+      "The short insight refers to a specific detail the learner gave (last minute, by email, copying the boss, three times) rather than a general statement that would fit any conflict.",
+      "Asks at most 2 questions and does not ask for anything already said."
+    ]
   }
 ]
