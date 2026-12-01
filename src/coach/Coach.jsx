@@ -12,7 +12,7 @@ import { moveOf } from './moves.js'
 import { CoachPanel } from './CoachPanel.jsx'
 import { SAFETY_TOKEN } from './safety.js'
 import { scenarios, scenarioById } from './scenarios.js'
-import { useVoice } from './voice.js'
+import { useVoice, SPEEDS } from './voice.js'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary } from './scoring.js'
@@ -36,6 +36,15 @@ export function VoiceToggle({ voice, voiceLabel }) {
       onClick={() => { if (voice.voiceOn) voice.stopSpeaking(); voice.setVoiceOn(!voice.voiceOn) }}>
       <SpeakerIcon off={!voice.voiceOn} /> {voice.voiceOn ? 'Voice on' : 'Voice off'}
     </button>
+    {voice.voiceOn && (
+      <div className="voice-pick" role="radiogroup" aria-label="Speaking speed">
+        <span className="voice-pick-label">Speed</span>
+        {SPEEDS.map((x) => (
+          <button key={x.rate} type="button" role="radio" aria-checked={voice.rate === x.rate} className={'voice-pick-opt' + (voice.rate === x.rate ? ' on' : '')}
+            onClick={() => voice.setRate(x.rate)}>{x.label}</button>
+        ))}
+      </div>
+    )}
     {voice.canChooseVoice && voice.voiceOn && (
       <div className="voice-pick" role="radiogroup" aria-label={voiceLabel || 'Which voice to hear'}>
         <span className="voice-pick-label">{voiceLabel || 'Voice'}</span>
