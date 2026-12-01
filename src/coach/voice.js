@@ -52,6 +52,7 @@ export function splitForSpeech(text, first = 250, max = 600) {
   if (cur.trim()) parts.push(cur.trim())
   return parts.filter(Boolean)
 }
+const GENDER_KEY = 'hit-voice-gender'
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
 const MAX_TURN_MS = 150000 // one spoken turn is at most 2.5 minutes
 
@@ -75,9 +76,15 @@ async function transcribe(blob, context) {
   return String((await r.json()).text || '').trim()
 }
 
-// natural: { voice, style } of a role-play character, for the natural voice service (live site).
+// natural: { voices: { male, female, default }, style } of a role-play character or HIT Mentor, for the
+// natural voice service (live site). The learner can pick a male or female voice; the choice is remembered
+// on this device for all characters.
 export function useVoice({ alt = false, natural = null } = {}) {
   const [naturalReady, setNaturalReady] = useState(false)
+  const [picked, setPicked] = useState(() => { try { return localStorage.getItem(GENDER_KEY) || '' } catch { return '' } })
+  const gender = picked === 'male' || picked === 'female' ? picked : natural?.voices?.default || 'male'
+  const genderRef = useRef(gender); genderRef.current = gender
+  const setGender = (g) => { genderRef.current = g; setPicked(g); try { localStorage.setItem(GENDER_KEY, g) } catch { /* private mode */ } }
   const canSpeak = !!synth() || naturalReady
   const naturalOk = useRef(false)
   const speakId = useRef(0)
@@ -154,7 +161,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       const get = (t) => fetch('/api/practice?tts=1', {
         method: 'POST', signal: ac.signal,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ text: t, voice: natural.voice, style: natural.style, tone }),
+        body: JSON.stringify({ text: t, voice: natural.voices?.[genderRef.current] || natural.voice, style: natural.style, tone }),
       }).then((r) => (r.ok ? r.blob() : null))
       let next = get(parts[0])
       for (let i = 0; i < parts.length; i++) {
@@ -331,5 +338,5 @@ export function useVoice({ alt = false, natural = null } = {}) {
     setMicNote(`The microphone can't be used directly in this preview. To speak instead of typing, ${how}. Replies can still be read aloud with Voice on.`)
   }
 
-  return { canSpeak, canListen, listening, transcribing, cancelListen, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
+  return { canSpeak, naturalReady, gender, setGender, canListen, listening, transcribing, cancelListen, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
 }

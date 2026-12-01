@@ -18,7 +18,7 @@ import { PrepSheet } from './PrepSheet.jsx'
 import { Icon } from '../ui/icons.jsx'
 
 // HIT Mentor's natural voice (live site, when the voice service is set up).
-const MENTOR_VOICE = { voice: 'marin', style: 'HIT Mentor, an experienced, warm negotiation mentor talking one-to-one with a learner: calm, clear and encouraging' }
+const MENTOR_VOICE = { voices: { male: 'ash', female: 'marin', default: 'female' }, style: 'HIT Mentor, an experienced, warm negotiation mentor talking one-to-one with a learner: calm, clear and encouraging' }
 
 const NO_MOVES = { lines: null, onTry: null, onExplain: null }
 

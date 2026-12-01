@@ -25,10 +25,19 @@ const SpeakerIcon = ({ off }) => <svg width="16" height="16" viewBox="0 0 24 24"
 export function VoiceToggle({ voice }) {
   if (!voice.canSpeak) return null
   return (
+    <>
     <button type="button" className={'btn btn-sm voice-toggle' + (voice.voiceOn ? ' on' : '')} aria-pressed={voice.voiceOn}
       onClick={() => { if (voice.voiceOn) voice.stopSpeaking(); voice.setVoiceOn(!voice.voiceOn) }}>
       <SpeakerIcon off={!voice.voiceOn} /> {voice.voiceOn ? 'Voice on' : 'Voice off'}
     </button>
+    {voice.naturalReady && voice.voiceOn && (
+      <select className="btn btn-sm voice-gender" value={voice.gender} aria-label="Which voice to hear"
+        onChange={(e) => { voice.stopSpeaking(); voice.setGender(e.target.value) }}>
+        <option value="male">Male voice</option>
+        <option value="female">Female voice</option>
+      </select>
+    )}
+    </>
   )
 }
 export function MicButton({ voice, onText, onFinal, disabled, measure = false, context }) {
@@ -292,7 +301,7 @@ export function Spar({ scenarioId, compact }) {
   const { practiceLocked } = useCoachPlan()
   const arenaAccess = useArenaAccess()
   const locked = !arenaAccess || practiceLocked
-  const voice = useVoice({ alt: true, natural: sc.counterpart.voice ? { voice: sc.counterpart.voice, style: sc.counterpart.style } : null })
+  const voice = useVoice({ alt: true, natural: sc.counterpart.voices ? { voices: sc.counterpart.voices, style: sc.counterpart.style } : null })
   const voiceOn = useRef(false); voiceOn.current = voice.voiceOn
   const hf = useRef(false); hf.current = handsFree
   const sendRef = useRef(null)
