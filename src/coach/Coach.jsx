@@ -292,7 +292,7 @@ export function Spar({ scenarioId, compact }) {
   const { practiceLocked } = useCoachPlan()
   const arenaAccess = useArenaAccess()
   const locked = !arenaAccess || practiceLocked
-  const voice = useVoice({ alt: true })
+  const voice = useVoice({ alt: true, natural: sc.counterpart.voice ? { voice: sc.counterpart.voice, style: sc.counterpart.style } : null })
   const voiceOn = useRef(false); voiceOn.current = voice.voiceOn
   const hf = useRef(false); hf.current = handsFree
   const sendRef = useRef(null)

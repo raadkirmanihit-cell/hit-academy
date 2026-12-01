@@ -38,6 +38,7 @@ const micAllowedByPage = () => {
 // How long the learner can pause before their spoken turn is sent, and how long to wait for them to start.
 export const PAUSE_MS = 4000
 const NOTHING_MS = 12000
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
 const MAX_TURN_MS = 150000 // one spoken turn is at most 2.5 minutes
 
 const isPhone = () => /Android|iPhone|iPad/i.test(navigator.userAgent || '')
@@ -60,8 +61,14 @@ async function transcribe(blob, context) {
   return String((await r.json()).text || '').trim()
 }
 
-export function useVoice({ alt = false } = {}) {
-  const canSpeak = !!synth()
+// natural: { voice, style } of a role-play character, for the natural voice service (live site).
+export function useVoice({ alt = false, natural = null } = {}) {
+  const [naturalReady, setNaturalReady] = useState(false)
+  const canSpeak = !!synth() || naturalReady
+  const naturalOk = useRef(false)
+  const speakId = useRef(0)
+  const fetching = useRef(null)
+  const audioEl = useRef(null)
   const [canListen, setCanListen] = useState(() => !!Recognition() && micAllowedByPage())
   const [listening, setListening] = useState(false)
   const [transcribing, setTranscribing] = useState(false) // the recorded turn is being written down
@@ -75,16 +82,34 @@ export function useVoice({ alt = false } = {}) {
   useEffect(() => {
     const s = synth(); if (!s) return
     s.getVoices() // some browsers load the voice list lazily
-    return () => { s.cancel(); const r = rec.current; rec.current = null; r?.cancel ? r.cancel() : r?.abort?.(); Promise.resolve(cap.current).then((c) => c?.stop()).catch(() => {}) }
+    return () => { s.cancel(); speakId.current++; fetching.current?.abort(); audioEl.current?.pause(); const r = rec.current; rec.current = null; r?.cancel ? r.cancel() : r?.abort?.(); Promise.resolve(cap.current).then((c) => c?.stop()).catch(() => {}) }
   }, [])
   useEffect(() => {
     let on = true
-    sttReady().then((ok) => { if (on && ok && micAllowedByPage()) { accurate.current = true; setCanListen(true) } })
+    sttReady().then((ok) => {
+      if (!on || !ok) return
+      if (natural) {
+        naturalOk.current = true; setNaturalReady(true)
+        // Phones only let a page play sound it started from a tap. Playing a moment of silence on the first
+        // tap unlocks the player, so later replies can play by themselves (hands-free).
+        const unlock = () => {
+          const a = audioEl.current ||= new Audio()
+          if (!a.src) { a.src = SILENCE; a.play().catch(() => {}) }
+        }
+        document.addEventListener('pointerdown', unlock, { once: true, capture: true })
+      }
+      if (micAllowedByPage()) { accurate.current = true; setCanListen(true) }
+    })
     return () => { on = false }
   }, [])
 
   // onEnd runs when the reply has been spoken (used by hands-free mode to open the microphone).
   function speak(text, onEnd) {
+    stopSpeaking()
+    if (natural && naturalOk.current) speakNatural(text, onEnd)
+    else speakDevice(text, onEnd)
+  }
+  function speakDevice(text, onEnd) {
     const s = synth(); if (!s) { onEnd?.(); return }
     s.cancel()
     const u = new SpeechSynthesisUtterance(speakable(text))
@@ -95,7 +120,41 @@ export function useVoice({ alt = false } = {}) {
     u.onerror = () => setSpeaking(false)
     s.speak(u)
   }
-  function stopSpeaking() { synth()?.cancel(); setSpeaking(false) }
+  // A natural, human-sounding voice from our voice service (the role-play characters). The *stage
+  // direction* in the reply (for example *sighs*) sets the tone. Falls back to the device's voice.
+  async function speakNatural(text, onEnd) {
+    const id = ++speakId.current
+    const ac = new AbortController(); fetching.current = ac
+    setSpeaking(true)
+    const fallback = () => { if (speakId.current === id) speakDevice(text, onEnd) }
+    try {
+      const token = await backend.getToken()
+      if (!token) return fallback()
+      const tone = (String(text).match(/\*([^*]{2,80})\*/) || [])[1] || ''
+      const r = await fetch('/api/practice?tts=1', {
+        method: 'POST', signal: ac.signal,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ text: speakable(text), voice: natural.voice, style: natural.style, tone }),
+      })
+      if (!r.ok) return fallback()
+      const url = URL.createObjectURL(await r.blob())
+      if (speakId.current !== id) { URL.revokeObjectURL(url); return }
+      const a = audioEl.current ||= new Audio()
+      const done = () => { URL.revokeObjectURL(url); if (speakId.current === id) { setSpeaking(false); onEnd?.() } }
+      a.onended = done
+      a.onerror = () => { URL.revokeObjectURL(url); fallback() }
+      a.src = url
+      await a.play().catch(() => { URL.revokeObjectURL(url); fallback() }) // blocked autoplay: use the device's voice
+    } catch (e) {
+      if (e?.name !== 'AbortError') fallback()
+    }
+  }
+  function stopSpeaking() {
+    speakId.current++
+    fetching.current?.abort(); fetching.current = null
+    const a = audioEl.current; if (a) { a.onended = null; a.onerror = null; a.pause() }
+    synth()?.cancel(); setSpeaking(false)
+  }
 
   // Listens for one turn; streams the words into onText and calls onFinal with the full text and how long
   // the learner spoke ({ secs }), measured from the first to the last word heard.
