@@ -18,7 +18,11 @@ import { PrepSheet } from './PrepSheet.jsx'
 import { Icon } from '../ui/icons.jsx'
 
 // HIT Mentor's natural voice (live site, when the voice service is set up).
-const MENTOR_VOICE = { voices: { male: 'ash', female: 'marin', default: 'female' }, style: 'HIT Mentor, an experienced, warm negotiation mentor talking one-to-one with a learner: calm, clear and encouraging' }
+const MENTOR_VOICE = { voices: { male: 'ash', female: 'marin', default: 'female' }, choose: true, key: 'hit-voice-mentor',
+  style: 'HIT Mentor, an experienced, warm negotiation mentor talking one-to-one with a learner: calm, clear and encouraging' }
+// In a rehearsal the voice plays the other side, and the learner picks whether it is a man or a woman.
+const REHEARSAL_VOICE = { voices: { male: 'cedar', female: 'sage', default: 'male' }, choose: true, key: 'hit-voice-rehearsal',
+  style: 'the other side in a realistic workplace negotiation, playing the role from the scenario as written' }
 
 const NO_MOVES = { lines: null, onTry: null, onExplain: null }
 
@@ -233,7 +237,8 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
   const scrollMode = useRef('end') // after a send: bring the learner's message to the top; after opening a chat: the end
   const [scrollTick, setScrollTick] = useState(0)
   const userScrolled = useRef(false) // the learner scrolled the chat after sending: leave the view where they put it
-  const voice = useVoice({ natural: MENTOR_VOICE })
+  const inRehearsal = (chats.find((c) => c.id === activeId) || fresh).kind === 'rehearsal'
+  const voice = useVoice({ natural: inRehearsal ? REHEARSAL_VOICE : MENTOR_VOICE })
   const voiceOn = useRef(false); voiceOn.current = voice.voiceOn
   const chatsRef = useRef(chats); chatsRef.current = chats
 
@@ -547,7 +552,7 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
             <button type="button" className="btn btn-sm coach-new-btn" onClick={newChat} aria-label="New chat">+ New</button>
             <button type="button" className={'btn btn-sm' + (screen === 'profile' ? ' on' : '')} onClick={() => setScreen(screen === 'profile' ? 'chat' : 'profile')} aria-label="About you (HIT Mentor profile)">About you</button>
           </>}
-          {sample && <VoiceToggle voice={voice} />}
+          {sample && <VoiceToggle voice={voice} voiceLabel={rehearsing ? 'Voice of the other side' : 'HIT Mentor\'s voice'} />}
           <button type="button" className="btn btn-sm coach-full-btn" onClick={toggleFull} aria-pressed={full} aria-label={full ? 'Exit full screen' : 'Full screen'} title={full ? 'Exit full screen' : 'Full screen'}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{full ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg>
           </button>
