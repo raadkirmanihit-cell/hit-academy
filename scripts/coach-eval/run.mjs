@@ -30,7 +30,14 @@ const kb = buildChunks(modules)
 const owned = new Set(['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'])
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 
-async function ask(prompt) {
+// Retries a failed call a few times, so one network hiccup doesn't abort the whole run.
+async function ask(prompt, tries = 3) {
+  for (let i = 1; ; i++) {
+    try { return await askOnce(prompt) } catch (e) { if (i >= tries) throw e; await new Promise((r) => setTimeout(r, 5000 * i)) }
+  }
+}
+
+async function askOnce(prompt) {
   if (process.env.ANTHROPIC_API_KEY) {
     const { default: Anthropic } = await import('@anthropic-ai/sdk')
     const r = await new Anthropic().messages.create({ model: MODEL, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] })
