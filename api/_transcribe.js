@@ -5,6 +5,7 @@
 //   GET  -> { enabled } (is the OPENAI_API_KEY setting present?)
 // Natural voices for the role-play characters are served here too, at /api/practice?tts=1 (see speechHandler).
 //   POST { audio: base64, type: 'audio/webm', context?: string } -> { text }
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { requireUser, readJson, fail, env } from './_lib.js'
 
 const MODEL = () => process.env.OPENAI_STT_MODEL || 'gpt-4o-transcribe'
@@ -12,11 +13,11 @@ const MAX_BYTES = 3 * 1024 * 1024 // about 3 minutes of speech; Vercel accepts r
 
 // A simple brake against misuse, per server instance: 120 turns an hour per learner.
 const recent = new Map()
-function tooMany(userId) {
+function tooMany(userId, max = 120) {
   const now = Date.now(), hour = 3600_000
   const list = (recent.get(userId) || []).filter((t) => now - t < hour)
   list.push(now); recent.set(userId, list)
-  return list.length > 120
+  return list.length > max
 }
 
 const EXT = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'mp4', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-m4a': 'm4a', 'audio/aac': 'm4a' }
@@ -67,36 +68,74 @@ const VOICES = ['alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'nova', 'ony
 const TTS_MODEL = () => process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts'
 const clean = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n)
 
+// Voice tickets: a short-lived signed pass (10 minutes) so the browser can stream a reply straight into
+// its audio player with a plain GET (an <audio> element can't send an Authorization header). The first
+// sentence of every reply is played this way and starts as soon as the first audio arrives.
+const TICKET_MS = 10 * 60 * 1000
+const secret = () => createHash('sha256').update('hit-voice-ticket:' + env('SUPABASE_SERVICE_ROLE_KEY')).digest()
+const sign = (data) => createHmac('sha256', secret()).update(data).digest('base64url')
+function makeTicket(userId) {
+  const data = `${userId}.${Date.now() + TICKET_MS}`
+  return `${Buffer.from(data).toString('base64url')}.${sign(data)}`
+}
+function readTicket(t) {
+  const [b64, mac] = String(t || '').split('.')
+  if (!b64 || !mac) return null
+  const data = Buffer.from(b64, 'base64url').toString()
+  const want = Buffer.from(sign(data)), got = Buffer.from(mac)
+  if (want.length !== got.length || !timingSafeEqual(want, got)) return null
+  const [userId, exp] = data.split('.')
+  return Number(exp) > Date.now() ? userId : null
+}
+
+function instructionsFor(style, tone) {
+  return `You are ${style || 'a person in a professional conversation'}, speaking on a phone call. ` +
+    'Sound like a real person on a call, not a narrator or an audiobook: a lively, natural conversational pace (never slow or drawn out), varied intonation, short natural pauses only where a person would pause. Match the emotion of the words fully: ' +
+    'warm when friendly, firm and assertive when holding a position, impatient, irritated or openly aggressive when the line is confrontational ' +
+    '(raised energy, sharper and faster delivery). Stay believable, never cartoonish.' +
+    (tone ? ` In this line you are: ${tone}.` : '')
+}
+
 export async function speechHandler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   try {
-    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-    const user = await requireUser(req)
-    if (tooMany(user.id + ':tts')) return res.status(429).json({ error: 'Too many voice replies in a short time.' })
+    let userId, opts
+    if (req.method === 'GET') {
+      const q = new URL(req.url, 'http://x').searchParams
+      userId = readTicket(q.get('k'))
+      if (!userId) return res.status(401).json({ error: 'Please sign in again.' })
+      opts = { text: q.get('text'), voice: q.get('v'), style: q.get('s'), tone: q.get('tone') }
+    } else if (req.method === 'POST') {
+      const user = await requireUser(req)
+      const body = await readJson(req)
+      if (body.ticket) return res.status(200).json({ ticket: makeTicket(user.id), ttl: TICKET_MS })
+      userId = user.id; opts = body
+    } else return res.status(405).json({ error: 'Method not allowed' })
+    if (tooMany(userId + ':tts', 400)) return res.status(429).json({ error: 'Too many voice replies in a short time.' })
     const key = env('OPENAI_API_KEY')
-    const body = await readJson(req)
-    const text = clean(body.text, 2000)
+    const text = clean(opts.text, 2000)
     if (!text) return res.status(400).json({ error: 'Nothing to say.' })
-    const voice = VOICES.includes(body.voice) ? body.voice : 'cedar'
-    const style = clean(body.style, 200), tone = clean(body.tone, 120)
-    const instructions = `You are ${style || 'a person in a professional conversation'}, speaking on a phone call. ` +
-      'Sound like a real person on a call, not a narrator or an audiobook: a lively, natural conversational pace (never slow or drawn out), varied intonation, short natural pauses only where a person would pause. Match the emotion of the words fully: ' +
-      'warm when friendly, firm and assertive when holding a position, impatient, irritated or openly aggressive when the line is confrontational ' +
-      '(raised energy, sharper and faster delivery). Stay believable, never cartoonish.' +
-      (tone ? ` In this line you are: ${tone}.` : '')
+    const voice = VOICES.includes(opts.voice) ? opts.voice : 'cedar'
     const r = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: TTS_MODEL(), voice, input: text, instructions, response_format: 'mp3' }),
+      body: JSON.stringify({ model: TTS_MODEL(), voice, input: text, instructions: instructionsFor(clean(opts.style, 200), clean(opts.tone, 120)), response_format: 'mp3' }),
     })
-    if (!r.ok) {
+    if (!r.ok || !r.body) {
       console.error('tts failed', r.status, (await r.text().catch(() => '')).slice(0, 300))
       return res.status(502).json({ error: 'The voice service did not answer.' })
     }
-    const audio = Buffer.from(await r.arrayBuffer())
-    res.setHeader('Content-Type', 'audio/mpeg')
-    res.status(200).send(audio)
+    // Passed on as it is generated, so playback can start before the whole line is ready.
+    res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' })
+    const reader = r.body.getReader()
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      res.write(Buffer.from(value))
+    }
+    res.end()
   } catch (e) {
+    if (res.headersSent) { console.error(e); return res.end() }
     fail(res, e)
   }
 }

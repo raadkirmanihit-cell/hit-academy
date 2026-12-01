@@ -80,6 +80,22 @@ async function transcribe(blob, context) {
   return String((await r.json()).text || '').trim()
 }
 
+// A short-lived voice pass from the server, so the first sentence of a reply can stream straight into the
+// audio player (which can't send a sign-in header). Fetched ahead of time and renewed before it runs out.
+let ticket = null // { p: Promise<string|null>, until }
+function voiceTicket() {
+  if (ticket && ticket.until > Date.now()) return ticket.p
+  const p = backend.getToken()
+    .then((token) => (token ? fetch('/api/practice?tts=1', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ ticket: true }),
+    }).then((r) => (r.ok ? r.json() : null)).then((j) => j?.ticket || null) : null))
+    .catch(() => null)
+  const t = { p, until: Date.now() + 8 * 60 * 1000 }
+  ticket = t
+  p.then((k) => { if (!k && ticket === t) ticket = null })
+  return p
+}
+
 // natural: { voices: { male, female, default }, style, choose, key } of a role-play character or HIT Mentor,
 // for the natural voice service (live site). With choose, the learner can pick a male or female voice; the
 // choice is remembered on this device under key (HIT Mentor and rehearsals each have their own).
@@ -129,6 +145,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       if (!on || !ok) return
       if (natural) {
         naturalOk.current = true; setNaturalReady(true)
+        voiceTicket()
         // Phones only let a page play sound it started from a tap. Playing a moment of silence on the first
         // tap unlocks the player, so later replies can play by themselves (hands-free).
         const unlock = () => {
@@ -177,15 +194,22 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const ac = new AbortController(); fetching.current = ac
     const live = () => speakId.current === id
     const nat = naturalRef.current || {}
-    const parts = [] // { text, blob: Promise }
+    const parts = [] // { text, src: Promise<string|Blob|null> }
     let raw = '', sent = 0, finished = false, wake = null, tone = ''
     const tokenP = backend.getToken().catch(() => null)
+    const ticketP = voiceTicket()
+    const voiceName = () => nat.voices?.[genderRef.current] || nat.voice || ''
     const get = (t) => tokenP.then((token) => (token ? fetch('/api/practice?tts=1', {
       method: 'POST', signal: ac.signal,
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ text: t, voice: nat.voices?.[genderRef.current] || nat.voice, style: nat.style, tone }),
+      body: JSON.stringify({ text: t, voice: voiceName(), style: nat.style, tone }),
     }).then((r) => (r.ok ? r.blob() : null)) : null)).catch(() => null)
-    const add = (t) => { t = t.trim(); if (!t) return; const p = { text: t, blob: get(t) }; parts.push(p); wake?.() }
+    // The first part streams straight into the player (sound starts with the first audio the service makes);
+    // later parts are fetched whole in the background while the earlier ones play, so there are no gaps.
+    const streamUrl = (t) => ticketP.then((k) => (k ? '/api/practice?' + new URLSearchParams({
+      tts: '1', k, text: t, v: voiceName(), s: nat.style || '', tone,
+    }) : get(t)))
+    const add = (t) => { t = t.trim(); if (!t) return; const p = { text: t, src: parts.length ? get(t) : streamUrl(t) }; parts.push(p); wake?.() }
     // Takes the newly finished sentences (never half a sentence, never inside an open *stage direction*).
     function take(final) {
       if (!tone) tone = (raw.match(/\*([^*\n]{2,80})\*/) || [])[1] || ''
@@ -212,9 +236,12 @@ export function useVoice({ alt = false, natural = null } = {}) {
         for (;;) {
           if (!live()) return
           if (i < parts.length) {
-            const blob = await parts[i].blob
+            let src = await parts[i].src
             if (!live()) return
-            if (!blob || !(await playBlob(blob, live))) break // service failed or playback blocked
+            let ok = !!src && await playBlob(src, live)
+            if (!ok && typeof src === 'string' && live()) { src = await get(parts[i].text); ok = !!src && live() && await playBlob(src, live) } // stream failed: fetch it whole
+            if (!live()) return
+            if (!ok) break // service failed or playback blocked
             i++
           } else if (finished) { setSpeaking(false); onEnd?.(); return } else await new Promise((r) => { wake = r })
         }
@@ -229,17 +256,28 @@ export function useVoice({ alt = false, natural = null } = {}) {
       cancel: stopSpeaking,
     }
   }
-  // Plays one audio file; resolves true when it finished, false if it could not play.
+  // Plays one audio file (a downloaded file, or the address of a stream); resolves true when it finished,
+  // false if it could not play.
   function playBlob(blob, live) {
     return new Promise((resolve) => {
-      const url = URL.createObjectURL(blob)
+      const own = typeof blob !== 'string'
+      const url = own ? URL.createObjectURL(blob) : blob
       const a = audioEl.current ||= new Audio()
-      const end = (ok) => { a.onended = null; a.onerror = null; URL.revokeObjectURL(url); resolve(ok) }
+      let done = false, stall = 0
+      const end = (ok) => {
+        if (done) return; done = true; clearTimeout(stall)
+        a.onended = null; a.onerror = null; if (own) URL.revokeObjectURL(url)
+        resolve(ok)
+      }
+      // A stream that breaks after it was mostly heard counts as heard (never repeat it); one that never
+      // starts within a few seconds is given up, so it can be fetched whole instead.
+      const failed = () => end(!own && a.currentTime > 0.5)
       a.onended = () => end(true)
-      a.onerror = () => end(false)
+      a.onerror = failed
+      if (!own) stall = setTimeout(() => { if (a.currentTime === 0) { a.pause(); failed() } }, 5000)
       a.src = url
       a.defaultPlaybackRate = rateRef.current; a.playbackRate = rateRef.current; a.preservesPitch = true // loading a new file resets the rate to the default
-      a.play().catch(() => end(false))
+      a.play().catch(() => { if (!own) a.pause(); end(false) })
       stopAudio.current = () => end(true) // stopSpeaking ends the wait; live() then turns false
       if (!live()) end(true)
     })
