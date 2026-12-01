@@ -53,6 +53,9 @@ export function splitForSpeech(text, first = 250, max = 600) {
   return parts.filter(Boolean)
 }
 const GENDER_KEY = 'hit-voice-gender'
+const RATE_KEY = 'hit-voice-rate'
+export const SPEEDS = [{ rate: 1, label: 'Normal' }, { rate: 1.1, label: 'Faster' }, { rate: 1.25, label: 'Fastest' }]
+const DEFAULT_RATE = 1.1
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
 const MAX_TURN_MS = 150000
 const MIC_IDLE_MS = 45000 // how long the microphone stays open after a turn, ready for the next one // one spoken turn is at most 2.5 minutes
@@ -91,6 +94,10 @@ export function useVoice({ alt = false, natural = null } = {}) {
   const genderRef = useRef(gender); genderRef.current = gender
   const setGender = (g) => { genderRef.current = g; setPicks((p) => ({ ...p, [key]: g })); try { localStorage.setItem(key, g) } catch { /* private mode */ } }
   const canChooseVoice = naturalReady && !!natural?.choose
+  // Speaking speed, chosen by the learner and remembered on this device (default a little faster than normal).
+  const [rate, setRateState] = useState(() => { try { const r = Number(localStorage.getItem(RATE_KEY)); return SPEEDS.some((x) => x.rate === r) ? r : DEFAULT_RATE } catch { return DEFAULT_RATE } })
+  const rateRef = useRef(rate); rateRef.current = rate
+  const setRate = (r) => { rateRef.current = r; setRateState(r); try { localStorage.setItem(RATE_KEY, String(r)) } catch { /* private mode */ } if (audioEl.current) { audioEl.current.defaultPlaybackRate = r; audioEl.current.playbackRate = r } }
   const canSpeak = !!synth() || naturalReady
   const naturalOk = useRef(false)
   const speakId = useRef(0)
@@ -156,7 +163,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     s.cancel()
     const u = new SpeechSynthesisUtterance(speakable(text))
     const v = pickVoice(alt); if (v) { u.voice = v; u.lang = v.lang } else u.lang = 'en-GB'
-    u.rate = 1; u.pitch = alt ? 0.95 : 1
+    u.rate = rateRef.current; u.pitch = alt ? 0.95 : 1
     u.onstart = () => setSpeaking(true)
     u.onend = () => { setSpeaking(false); onEnd?.() }
     u.onerror = () => setSpeaking(false)
@@ -231,6 +238,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       a.onended = () => end(true)
       a.onerror = () => end(false)
       a.src = url
+      a.defaultPlaybackRate = rateRef.current; a.playbackRate = rateRef.current; a.preservesPitch = true // loading a new file resets the rate to the default
       a.play().catch(() => end(false))
       stopAudio.current = () => end(true) // stopSpeaking ends the wait; live() then turns false
       if (!live()) end(true)
@@ -385,5 +393,5 @@ export function useVoice({ alt = false, natural = null } = {}) {
     setMicNote(`The microphone can't be used directly in this preview. To speak instead of typing, ${how}. Replies can still be read aloud with Voice on.`)
   }
 
-  return { speakStream, canSpeak, naturalReady, canChooseVoice, gender, setGender, canListen, listening, transcribing, cancelListen, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
+  return { speakStream, rate, setRate, canSpeak, naturalReady, canChooseVoice, gender, setGender, canListen, listening, transcribing, cancelListen, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
 }
