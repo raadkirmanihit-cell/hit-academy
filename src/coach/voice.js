@@ -38,6 +38,20 @@ const micAllowedByPage = () => {
 // How long the learner can pause before their spoken turn is sent, and how long to wait for them to start.
 export const PAUSE_MS = 4000
 const NOTHING_MS = 12000
+// Splits text at sentence ends into parts of at most about 600 characters (short first part, so the
+// voice starts quickly).
+export function splitForSpeech(text, first = 250, max = 600) {
+  const sentences = String(text).match(/[^.!?…]+(?:[.!?…]+[\"'”’)]*\s*|$)/g) || []
+  const parts = []; let cur = ''
+  for (const s of sentences) {
+    const lim = parts.length ? max : first
+    if (cur && (cur + s).length > lim) { parts.push(cur.trim()); cur = '' }
+    cur += s
+    while (cur.length > max * 1.5) { const cut = cur.lastIndexOf(' ', max) > 0 ? cur.lastIndexOf(' ', max) : max; parts.push(cur.slice(0, cut).trim()); cur = cur.slice(cut) }
+  }
+  if (cur.trim()) parts.push(cur.trim())
+  return parts.filter(Boolean)
+}
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
 const MAX_TURN_MS = 150000 // one spoken turn is at most 2.5 minutes
 
@@ -69,6 +83,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
   const speakId = useRef(0)
   const fetching = useRef(null)
   const audioEl = useRef(null)
+  const stopAudio = useRef(null)
   const [canListen, setCanListen] = useState(() => !!Recognition() && micAllowedByPage())
   const [listening, setListening] = useState(false)
   const [transcribing, setTranscribing] = useState(false) // the recorded turn is being written down
@@ -122,37 +137,61 @@ export function useVoice({ alt = false, natural = null } = {}) {
   }
   // A natural, human-sounding voice from our voice service (the role-play characters). The *stage
   // direction* in the reply (for example *sighs*) sets the tone. Falls back to the device's voice.
+  // Long replies (HIT Mentor) are read in parts; the next part is fetched while one plays.
   async function speakNatural(text, onEnd) {
     const id = ++speakId.current
     const ac = new AbortController(); fetching.current = ac
     setSpeaking(true)
-    const fallback = () => { if (speakId.current === id) speakDevice(text, onEnd) }
+    const live = () => speakId.current === id
+    const parts = splitForSpeech(speakable(text))
+    const tone = (String(text).match(/\*([^*]{2,80})\*/) || [])[1] || ''
+    let played = 0
+    // If the service fails before anything played, the device reads the whole reply; later, the rest.
+    const fallback = () => { if (live()) speakDevice(played ? parts.slice(played).join(' ') : text, onEnd) }
     try {
       const token = await backend.getToken()
-      if (!token) return fallback()
-      const tone = (String(text).match(/\*([^*]{2,80})\*/) || [])[1] || ''
-      const r = await fetch('/api/practice?tts=1', {
+      if (!token || !parts.length) return fallback()
+      const get = (t) => fetch('/api/practice?tts=1', {
         method: 'POST', signal: ac.signal,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ text: speakable(text), voice: natural.voice, style: natural.style, tone }),
-      })
-      if (!r.ok) return fallback()
-      const url = URL.createObjectURL(await r.blob())
-      if (speakId.current !== id) { URL.revokeObjectURL(url); return }
-      const a = audioEl.current ||= new Audio()
-      const done = () => { URL.revokeObjectURL(url); if (speakId.current === id) { setSpeaking(false); onEnd?.() } }
-      a.onended = done
-      a.onerror = () => { URL.revokeObjectURL(url); fallback() }
-      a.src = url
-      await a.play().catch(() => { URL.revokeObjectURL(url); fallback() }) // blocked autoplay: use the device's voice
+        body: JSON.stringify({ text: t, voice: natural.voice, style: natural.style, tone }),
+      }).then((r) => (r.ok ? r.blob() : null))
+      let next = get(parts[0])
+      for (let i = 0; i < parts.length; i++) {
+        const blob = await next
+        if (!live()) return
+        if (!blob) return fallback()
+        next = i + 1 < parts.length ? get(parts[i + 1]) : null
+        next?.catch(() => {})
+        const ok = await playBlob(blob, live)
+        if (!live()) return
+        if (!ok) return fallback() // blocked autoplay or a broken file: use the device's voice
+        played = i + 1
+      }
+      setSpeaking(false); onEnd?.()
     } catch (e) {
       if (e?.name !== 'AbortError') fallback()
     }
   }
+  // Plays one audio file; resolves true when it finished, false if it could not play.
+  function playBlob(blob, live) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(blob)
+      const a = audioEl.current ||= new Audio()
+      const end = (ok) => { a.onended = null; a.onerror = null; URL.revokeObjectURL(url); resolve(ok) }
+      a.onended = () => end(true)
+      a.onerror = () => end(false)
+      a.src = url
+      a.play().catch(() => end(false))
+      stopAudio.current = () => end(true) // stopSpeaking ends the wait; live() then turns false
+      if (!live()) end(true)
+    })
+  }
   function stopSpeaking() {
     speakId.current++
     fetching.current?.abort(); fetching.current = null
-    const a = audioEl.current; if (a) { a.onended = null; a.onerror = null; a.pause() }
+    const a = audioEl.current; if (a) a.pause()
+    stopAudio.current?.(); stopAudio.current = null
     synth()?.cancel(); setSpeaking(false)
   }
 

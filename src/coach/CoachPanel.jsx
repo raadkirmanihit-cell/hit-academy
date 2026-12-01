@@ -17,6 +17,9 @@ import { useKb, useSample, noteError, errorText, Rich, MovesContext, VoiceToggle
 import { PrepSheet } from './PrepSheet.jsx'
 import { Icon } from '../ui/icons.jsx'
 
+// HIT Mentor's natural voice (live site, when the voice service is set up).
+const MENTOR_VOICE = { voice: 'marin', style: 'HIT Mentor, an experienced, warm negotiation mentor talking one-to-one with a learner: calm, clear and encouraging' }
+
 const NO_MOVES = { lines: null, onTry: null, onExplain: null }
 
 // ---- Profile ---------------------------------------------------------------
@@ -230,7 +233,7 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
   const scrollMode = useRef('end') // after a send: bring the learner's message to the top; after opening a chat: the end
   const [scrollTick, setScrollTick] = useState(0)
   const userScrolled = useRef(false) // the learner scrolled the chat after sending: leave the view where they put it
-  const voice = useVoice()
+  const voice = useVoice({ natural: MENTOR_VOICE })
   const voiceOn = useRef(false); voiceOn.current = voice.voiceOn
   const chatsRef = useRef(chats); chatsRef.current = chats
 
