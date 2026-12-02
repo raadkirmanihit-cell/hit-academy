@@ -11,6 +11,7 @@ import Checkout from './ui/Checkout.jsx'
 import Dashboard from './ui/Dashboard.jsx'
 import Player from './ui/Player.jsx'
 import CertificatePage from './ui/Certificate.jsx'
+import ProgressPage from './ui/Progress.jsx'
 import SelfEvalPage, { needsBeforeGate } from './ui/SelfEval.jsx'
 import { CoachLauncher, PracticeStudio } from './coach/Coach.jsx'
 import { refreshCoachPlan } from './coach/plan.jsx'
@@ -271,6 +272,7 @@ export default function App() {
   else if (view.name === 'reviews') screen = <ReviewsPage />
   else if (view.name === 'selfeval') screen = <SelfEvalPage key={view.phase} phase={view.phase} />
   else if (view.name === 'certificate') screen = <CertificatePage />
+  else if (view.name === 'progress' && user) screen = <ProgressPage />
   else if (view.name === 'account' && user) screen = <AccountName />
   else if (view.name === 'practice') screen = <PracticeStudio />
   else if (view.name === 'admin' && admin) screen = <AdminPage />

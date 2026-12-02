@@ -1,5 +1,5 @@
 import { CertificateSample } from './Certificate.jsx'
-import { MODULE_PRICE, euro, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES } from '../content/pricing.js'
+import { MODULE_PRICE, euro, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, ARENA_PRICE } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 import { LegalLinks } from './Terms.jsx'
 import { Icon } from './icons.jsx'
@@ -11,10 +11,10 @@ const features = [
   { icon: 'layers', title: 'Seven in-depth modules', text: 'From behaviour and strategy to empathy, body language, preparation, perception and objections.' },
   { icon: 'chat', title: 'Practise, not just read', text: 'Role-plays with branching dialogue, sorting exercises and real workplace scenarios.' },
   { icon: 'target', title: 'Graded quizzes', text: 'Feedback on every answer, so you know exactly why a response works or fails.' },
-  { icon: 'clock', title: '15 hours of hands-on training', text: 'About 100 minutes per module, plus live AI role-plays in the Arena. Go at your own pace: progress saves automatically, so you pick up exactly where you left off.' },
+  { icon: 'clock', title: '15 hours of hands-on training', text: 'About 100 minutes per module, plus the Arena, our live AI role-play practice. Go at your own pace: progress saves automatically, so you pick up exactly where you left off.' },
   { icon: 'doc', title: 'Worksheets', text: 'A downloadable planning worksheet for every module to use before real negotiations.' },
   { icon: 'device', title: 'Any device', text: 'Learn on your laptop at work or your phone on the train.' },
-  { icon: 'award', wide: true, title: 'Certificate of completion', text: 'Included with the complete course. Finish all seven modules and pass each quiz to earn your certificate, with your name and a unique ID.' },
+  { icon: 'award', wide: true, title: 'Certificate of completion', text: 'Included with the complete course. To earn it, finish all seven modules, pass each module quiz and pass the three levels of the Arena, our live AI role-play practice where you negotiate with an AI counterpart who answers back. Your certificate carries your name and a unique ID.' },
 ]
 
 const GOOGLE_REVIEWS = 'https://www.google.com/search?hl=en-DE&q=human+interactions+translated+reviews&uds=AJ5uw1_a2D0D09lxm8gpKKOTUn4rroxomuMMUq4TL01afLYbLYTGJTCwJBttE7EAUtqS7M1aSAZ4IWT2caGTJcBh38e1ba0um6AOxqeTu4b8W2r0P9q6UHGeDKLbbuRvn9S7ldp_NcG85hie7zP-hXGc8cY_P-SxnaB0dr2xelUR4hKL7JWMFNp0PiQVPP-4U187VeE_iIJg&si=APenkKm7iecQ4G6P-TsbSMFKIQtv3EFIqRAFw-i8uEbk55Z-_4t2CVO9nnawaUR0K28fQryOQFqUeZ_9xiSZKejFYGP84ZpGz4SKlJgvDV0I7peLkJxuGNHUOidZ2hAyg1KNEpdOOcBFOZL33iNSSh4L_3wuPnI_RA%3D%3D'
@@ -40,7 +40,7 @@ export default function Landing() {
                 {!user && <span style={{ color: '#7fb2ff', fontWeight: 700, fontSize: '1.05rem' }}>Includes 10 HIT Mentor messages</span>}
               </div>
               {!user && <p style={{ margin: '0 0 1rem', fontSize: '1rem', lineHeight: 1.6, color: '#fff' }}>Sign up with your email, no card needed.</p>}
-              <div className="price-tag"><strong>{euro(bundle)}</strong><span className="muted" style={{ color: '#9aa5c6' }}>{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena for AI role-plays ({BUNDLE_PRACTICE_MESSAGES} tokens) + certificate of completion · or {euro(MODULE_PRICE)} per module</span></div>
+              <div className="price-tag"><strong>{euro(bundle)}</strong><span className="muted" style={{ color: '#9aa5c6' }}>{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens) + certificate of completion once you finish both · or {euro(MODULE_PRICE)} per module</span></div>
               <div className="guarantee">
                 <span className="guarantee-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z" /><path d="M8.5 12.2l2.4 2.4 4.6-4.8" /></svg></span>
                 <span><strong>14-day money-back guarantee</strong>On every purchase. Not happy? Full refund, no questions asked.</span>
@@ -67,7 +67,7 @@ export default function Landing() {
               <div className="stack" style={{ gap: '.6rem', padding: '1.25rem', alignContent: 'start' }}>
                 <span className="pill orange" style={{ justifySelf: 'start' }}>Now open</span>
                 <h3 style={{ margin: 0 }}>{course.title}</h3>
-                <p className="muted small" style={{ margin: 0 }}>Seven in-depth modules on behaviour, empathy, body language, preparation, perception and objections, with AI role-play practice and a certificate of completion.</p>
+                <p className="muted small" style={{ margin: 0 }}>Seven in-depth modules on behaviour, empathy, body language, preparation, perception and objections, plus the Arena, our live AI role-play practice. Finish the modules and pass the Arena to earn your certificate of completion.</p>
                 <p className="small" style={{ margin: 0 }}><strong>{euro(bundle)}</strong>{launch.launch ? <> <s className="muted">{euro(BUNDLE_PRICE)}</s> launch price</> : null} · or {euro(MODULE_PRICE)} per module · first module free</p>
                 <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
                   <button className="btn btn-primary btn-sm" onClick={cta}>{user ? 'Go to my course' : 'Start free'} <Icon.arrowR /></button>
@@ -148,6 +148,13 @@ export default function Landing() {
                 <span className={'pill' + (modules[m.id] ? ' good' : '')}>{!modules[m.id] ? 'Coming soon' : FREE_MODULES.includes(m.id) ? 'Free' : `Included · or ${euro(MODULE_PRICE)} alone`}</span>
               </li>
             ))}
+            {(course.certificate.practiceLevels || []).length > 0 && (
+              <li>
+                <span className="num"><Icon.chat width="20" height="20" /></span>
+                <div><h4>The Arena: live AI role-play practice</h4><p className="muted small syl-sub">The final step before your certificate</p><p className="syl-hook">Negotiate live with an AI counterpart who answers back, by typing or speaking, then get a score on five skills. Pass one role-play at each level ({course.certificate.practiceLevels.join(', ')}) to complete the course and earn your certificate of completion.</p></div>
+                <span className="pill good">Included · or {euro(ARENA_PRICE)} alone</span>
+              </li>
+            )}
           </ol>
           <div><button className="btn btn-dark" onClick={cta}>{user ? 'Go to my course' : 'Start the first module free'} <Icon.arrowR /></button></div>
         </div>

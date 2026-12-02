@@ -44,7 +44,7 @@ export default function Topbar() {
           {user && <button className="btn btn-ghost btn-sm nav-courses hide-phone" aria-current={view.name === 'community' ? 'page' : undefined} onClick={() => go('community')}>Community</button>}
           {stats && view.name !== 'dashboard' && (
             <button className={'btn btn-ghost btn-sm' + (user ? '' : ' hide-phone')} onClick={() => go('dashboard')}>
-              <span className="hide-phone">Dashboard</span> <span className="pill orange tnum">{stats.pctAll}%</span>
+              <span className="hide-phone">Dashboard</span> <span className="pill orange tnum">{stats.pctCert}%</span>
             </button>
           )}
           {!user && (
@@ -66,6 +66,7 @@ export default function Topbar() {
                   </div>
                   {paid && <button role="menuitem" onClick={() => { setOpen(false); go('dashboard') }}>My dashboard</button>}
                   <button role="menuitem" onClick={() => { setOpen(false); go('account') }}>My name</button>
+                  <button role="menuitem" onClick={() => { setOpen(false); go('progress') }}>My progress</button>
                   {paid && <button role="menuitem" onClick={() => { setOpen(false); go('certificate') }}>My certificate</button>}
                   <button role="menuitem" onClick={() => { setOpen(false); go('community') }}>Community</button>
                   {paid && <button role="menuitem" onClick={() => { setOpen(false); go('reviews') }}>Review the course</button>}

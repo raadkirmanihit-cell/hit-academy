@@ -9,6 +9,7 @@ import { pitch, moduleInside, previewBlock } from '../content/module-pitch.js'
 import { Blocks } from './Blocks.jsx'
 import { SelfEvalCard, selfEvalOf } from './SelfEval.jsx'
 import { ReviewPanel } from './Reviews.jsx'
+import { ProgressSummaryCard } from './Progress.jsx'
 
 export default function Dashboard() {
   const { course, modules, user, progress, openModule, go, view, owned, launch, practice } = useApp()
@@ -30,10 +31,12 @@ export default function Dashboard() {
           <h1>{view.welcome ? `Welcome aboard, ${first}` : last ? `Welcome back, ${first}` : `Let's begin, ${first}`}</h1>
           <p className="muted">
             {stats.doneSteps} of {stats.totalSteps} sections completed · {stats.completeCount} of {course.modules.length} modules complete
+            {stats.practiceLevels.length > 0 && <> · {stats.practicePassed.length} of {stats.practiceLevels.length} Arena levels passed</>}
           </p>
+          <div><button className="btn btn-sm" onClick={() => go('progress')}>See my progress summary</button></div>
         </div>
-        <div className="ring" style={{ '--p': stats.pctAll }} aria-label={`Course ${stats.pctAll}% complete`}>
-          <div><span><strong className="tnum">{stats.pctAll}%</strong><br /><span className="small muted">course</span></span></div>
+        <div className="ring" style={{ '--p': stats.pctCert }} aria-label={`Course ${stats.pctCert}% complete, including the Arena`}>
+          <div><span><strong className="tnum">{stats.pctCert}%</strong><br /><span className="small muted">course</span></span></div>
         </div>
       </div>
 
@@ -82,7 +85,7 @@ export default function Dashboard() {
             <div className="card upgrade-card">
               <div>
                 <strong>Unlock all 7 modules for {euro(o.bundle.price)}{o.bundle.launch && !o.bundle.credit ? ` (launch price, normally ${euro(o.bundle.regular)})` : ''}</strong>
-                <p className="small muted">{o.bundle.credit ? `You pay only the difference: ${euro(o.bundle.full)} less ${euro(o.bundle.credit)} for what you already bought. ` : ''}Save {euro(o.bundle.saving)} compared with buying them one by one. Includes the Arena for AI role-plays ({BUNDLE_PRACTICE_MESSAGES} tokens, valid for a year) and the certificate.</p>
+                <p className="small muted">{o.bundle.credit ? `You pay only the difference: ${euro(o.bundle.full)} less ${euro(o.bundle.credit)} for what you already bought. ` : ''}Save {euro(o.bundle.saving)} compared with buying them one by one. Includes the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, valid for a year), and the certificate of completion once you finish all 7 modules and pass the Arena's three levels.</p>
               </div>
               <button className="btn btn-primary btn-sm" onClick={() => go('checkout', { choice: 'bundle' })}>Unlock all</button>
             </div>
@@ -127,7 +130,7 @@ export default function Dashboard() {
                   <div style={{ minWidth: 0 }}>
                     <span className="practice-row-step">Final step before your certificate</span>
                     <h4>The Arena</h4>
-                    <p className="small muted"><strong>Put your skills to the test.</strong> Pass one AI role-play at each level ({stats.practiceLevels.join(', ')}).</p>
+                    <p className="small muted"><strong>Live AI role-play practice.</strong> Negotiate with an AI counterpart who answers back. Pass one role-play at each level ({stats.practiceLevels.join(', ')}) to complete the course.</p>
                     <div className="row small muted" style={{ marginTop: '.35rem' }}>
                       <div className="bar" style={{ width: 140 }}><span style={{ width: Math.round((n / total) * 100) + '%' }} /></div>
                       <span className="tnum">{n} of {total} levels</span>
@@ -142,21 +145,7 @@ export default function Dashboard() {
 
         {selfEvalOf(progress).before && <SelfEvalCard modulesOk={stats.modulesOk} />}
 
-        <div className="card cert-teaser">
-          <Icon.award />
-          <div>
-            <h4>Certificate of completion</h4>
-            <p className="small muted">
-              {stats.eligible ? 'Your certificate is ready.' : <>
-                {course.certificate.requires === 'all'
-                  ? `Complete all ${course.modules.length} modules and pass each quiz (${stats.completeCount} of ${stats.required} done)`
-                  : `Complete every released module and pass each quiz (${stats.completeCount} of ${stats.required} done)`}
-                {stats.practiceLevels.length > 0 && `, and pass one Arena role-play at each level: ${stats.practiceLevels.join(', ')} (${stats.practicePassed.length} of ${stats.practiceLevels.length} done)`}.
-              </>}
-            </p>
-          </div>
-          <button className={'btn ' + (stats.eligible ? 'btn-primary' : '')} onClick={() => go('certificate')}>{stats.eligible ? 'View certificate' : 'Preview'}</button>
-        </div>
+        <ProgressSummaryCard />
 
         <div className="card cert-teaser">
           <span style={{ color: 'var(--orange)' }}><Icon.chat width="40" height="40" /></span>
@@ -233,11 +222,11 @@ function CourseBanner({ course, stats, owned }) {
         <div className="course-banner-stats">
           <span><strong className="tnum">{stats.completeCount}</strong> of {total} modules complete</span>
           <span><strong className="tnum">{unlocked}</strong> unlocked</span>
-          <span>Certificate of completion</span>
+          <span>Certificate of completion: 7 modules + the Arena</span>
         </div>
       </div>
-      <div className="ring course-banner-ring" style={{ '--p': stats.pctAll }} aria-label={`${name}: ${stats.pctAll}% complete`}>
-        <div><span><strong className="tnum">{stats.pctAll}%</strong><br /><span className="small">done</span></span></div>
+      <div className="ring course-banner-ring" style={{ '--p': stats.pctCert }} aria-label={`${name}: ${stats.pctCert}% complete, including the Arena`}>
+        <div><span><strong className="tnum">{stats.pctCert}%</strong><br /><span className="small">done</span></span></div>
       </div>
     </div>
   )

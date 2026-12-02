@@ -51,7 +51,7 @@ export default function Checkout({ choice }) {
                   <strong>Complete course: all 7 modules</strong>
                   <span className="small muted">
                     {o.bundle.credit ? `You pay only the difference: ${euro(o.bundle.full)} less ${euro(o.bundle.credit)} for what you already bought. ` : ''}
-                    Save {euro(o.bundle.saving)} compared with buying the remaining modules one by one ({euro(o.bundle.separately)}). Includes the Arena for AI role-plays ({BUNDLE_PRACTICE_MESSAGES} tokens, valid for a year) and the certificate.
+                    Save {euro(o.bundle.saving)} compared with buying the remaining modules one by one ({euro(o.bundle.separately)}). Includes the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, valid for a year), and the certificate of completion once you finish all 7 modules and pass the Arena.
                   </span>
                   {o.bundle.launch && <span className="small" style={{ color: 'var(--orange-ink)', fontWeight: 600 }}>Launch price: {euro(o.bundle.full)} instead of {euro(o.bundle.regular)}{launch.left ? ` for the first 100 students (${launch.left} places left)` : ''}{launch.until ? `, until ${new Date(launch.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : ''}.</span>}
                 </span>
@@ -70,7 +70,7 @@ export default function Checkout({ choice }) {
             </label>
           </div>
           <ul className="prose" style={{ listStyle: 'none', padding: 0, gap: '.6rem' }}>
-            {['Interactive role-plays, activities and a graded quiz in every module', 'Downloadable worksheet for every module', 'Lifetime access, at your own pace', 'The certificate once you complete all seven modules', '14-day money-back guarantee'].map((t) => (
+            {['Interactive role-plays, activities and a graded quiz in every module', 'Downloadable worksheet for every module', 'Lifetime access, at your own pace', 'A certificate of completion once you finish all seven modules and pass the Arena, our live AI role-play practice', '14-day money-back guarantee'].map((t) => (
               <li key={t} className="row" style={{ gap: '.6rem', flexWrap: 'nowrap', alignItems: 'start' }}><span style={{ color: 'var(--good)', marginTop: 3 }}><Icon.check /></span>{t}</li>
             ))}
           </ul>

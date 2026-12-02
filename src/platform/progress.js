@@ -43,7 +43,39 @@ export function courseStats(course, modules, progress, practice = []) {
     practiceLevels: needLevels, practicePassed: practiceDone, practiceOk,
     modulesOk: completeCount >= required && required > 0,
     eligible: completeCount >= required && required > 0 && practiceOk,
+    // Progress towards the certificate: each module and the Arena count as one equal part,
+    // so finishing the seven modules alone never shows 100%.
+    pctCert: certificatePct(course, stats, needLevels.length, practiceDone.length),
   }
+}
+
+function certificatePct(course, stats, levels, passed) {
+  const parts = course.modules.length + (levels ? 1 : 0)
+  const sum = stats.reduce((a, s) => a + (s.complete ? 100 : Math.min(s.pct, 99)), 0) + (levels ? (passed / levels) * 100 : 0)
+  return parts ? Math.floor(sum / parts) : 0
+}
+
+// Everything the certificate needs, item by item, for the progress summary.
+// Per module: each lesson group with its done and pending sections, and the quiz.
+export function certificateChecklist(course, modules, progress, practice = []) {
+  const items = course.modules.map((m) => {
+    const mod = modules[m.id]
+    if (!mod) return { id: m.id, kind: 'module', number: m.number, title: m.title, released: false, complete: false, groups: [], quiz: null }
+    const ms = moduleState(progress, m.id)
+    const s = moduleStats(mod, progress)
+    const groups = mod.sections.filter((sec) => sec.kind !== 'quiz').map((sec) => {
+      const steps = sec.steps.map((st) => ({ id: st.id, title: st.title, done: !!ms.done[st.id] }))
+      return { id: sec.id, title: sec.title, steps, done: steps.filter((x) => x.done).length, total: steps.length }
+    })
+    const quiz = { passed: s.quizPassed, best: s.best, attempts: ms.quiz?.attempts || 0, passMark: mod.quiz?.passMark ?? null }
+    return { id: m.id, kind: 'module', number: m.number, title: m.title, released: true, complete: s.complete, pct: s.pct, groups, quiz }
+  })
+  const levels = course.certificate.practiceLevels || []
+  if (levels.length) {
+    const passed = new Set((practice || []).filter((a) => a.passed).map((a) => a.level))
+    items.push({ id: 'arena', kind: 'arena', title: 'The Arena', levels: levels.map((l) => ({ level: l, passed: passed.has(l) })), complete: levels.every((l) => passed.has(l)) })
+  }
+  return items
 }
 
 export function update(progress, moduleId, fn) {
