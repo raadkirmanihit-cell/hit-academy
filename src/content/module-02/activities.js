@@ -213,10 +213,10 @@ export const angryClient = {
     start: {
       say: 'Two weeks late. Again! I promised my board this would be live by the first of the month. Do you have any idea how this makes me look?',
       choices: [
-        { t: '"The delay was caused by the late approvals on your side, to be fair."', tag: 'Defensive', d: [0, -25], next: 'escalated', fb: 'Even if it is partly true, you answered anger with blame. The conversation is now about who is at fault.' },
-        { t: '"Daniel, please calm down so we can talk about this properly."', tag: 'Dismissive', d: [0, -20], next: 'escalated', fb: '"Calm down" signals that his feelings are the problem. It rarely calms anyone.' },
-        { t: '(Slow, low, steady) "I\'m sorry, Daniel. That puts you in a really difficult position with your board."', tag: 'Empathetic', d: [5, 20], next: 'opening', fb: 'Midnight voice plus "I\'m sorry" and an acknowledgement. You have not admitted fault; you have shown you understand.' },
-        { t: '"Let me send you a revised plan by email and we can pick this up later."', tag: 'Avoidant', d: [-5, -10], next: 'brushed', fb: 'You avoided the heat, but Daniel feels brushed off at the moment he most needs to be heard.' },
+        { t: '"To be fair, Daniel, the delay was caused by the late approvals on your side, not by our team."', tag: 'Defensive', d: [0, -25], next: 'escalated', fb: 'Even if it is partly true, you answered anger with blame. The conversation is now about who is at fault.' },
+        { t: '"Daniel, please calm down for a moment, so we can talk about this properly."', tag: 'Dismissive', d: [0, -20], next: 'escalated', fb: '"Calm down" signals that his feelings are the problem. It rarely calms anyone.' },
+        { t: '(Slow, low, steady) "I\'m sorry, Daniel. That puts you in a really difficult spot with your board."', tag: 'Empathetic', d: [5, 20], next: 'opening', fb: 'Midnight voice plus "I\'m sorry" and an acknowledgement. You have not admitted fault; you have shown you understand.' },
+        { t: '"Let me send you a revised plan by email, and we can pick this up later today."', tag: 'Avoidant', d: [-5, -10], next: 'brushed', fb: 'You avoided the heat, but Daniel feels brushed off at the moment he most needs to be heard.' },
       ],
     },
     escalated: {
@@ -258,7 +258,7 @@ export const angryClient = {
     reveal: {
       say: 'Exactly. (He exhales.) I don\'t even mind the two weeks that much. I mind walking into that meeting with nothing.',
       choices: [
-        { t: '"I understand. To make up for it, we could give you a 10% discount on this phase, and I\'ll make sure the team prioritises your project from now on."', tag: 'Risky', d: [10, 0], next: 'endDiscount', fb: 'A concession he didn\'t ask for. It costs you, and it doesn\'t solve his real problem: credibility.' },
+        { t: '"I understand. To make up for it, we could give you a 10% discount on this phase, and I\'ll personally make sure the team prioritises your project from now on."', tag: 'Risky', d: [10, 0], next: 'endDiscount', fb: 'A concession he didn\'t ask for. It costs you, and it doesn\'t solve his real problem: credibility.' },
         { t: '"Then what you really need is something solid to take to your board: a date we\'ll stand behind, and a reason to trust it. Let\'s build that together now."', tag: 'Assertive', d: [25, 15], next: 'plan', fb: 'Repetition and reframing: you reflect his real need, then move calmly towards a joint solution.' },
       ],
     },

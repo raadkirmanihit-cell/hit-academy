@@ -18,7 +18,7 @@ const yourTurnInterests = {
       options: [
         { t: 'Twenty per cent is a big number. Help me understand: what is behind it for you this year?', best: true, fb: 'A "what" question that moves the conversation from the position to the interest behind it.' },
         { t: 'We can do 5%, but honestly, that\'s really our limit. Anything more and the contract stops making sense for us.', fb: 'Positional bargaining. You start haggling over his number before you know why he needs it.' },
-        { t: 'Our prices are fair. Everyone else pays the same.', fb: 'You defend your position against his. That is the start of a stalemate.' },
+        { t: 'Our prices are fair. Everyone else pays the same, and we haven\'t raised them in two years.', fb: 'You defend your position against his. That is the start of a stalemate.' },
       ],
       expert: 'Twenty per cent is a big number. Help me understand: what is behind it for you this year?',
       why: 'Stage 2: positions are what people say they want; interests are why. Ask "what" and "how" to find out.',
@@ -27,9 +27,9 @@ const yourTurnInterests = {
     { pause: {
       prompt: 'Now you know an interest: visible savings for his review. What next?',
       options: [
-        { t: 'Then 20% it is, if that\'s what you need. I\'d rather keep you happy than argue about it.', fb: 'Soft bargaining. You yield the whole position without exploring other ways to meet the interest.' },
+        { t: 'Then 20% it is, if that\'s what you need for your review. I\'d rather keep you happy than argue about it all afternoon.', fb: 'Soft bargaining. You yield the whole position without exploring other ways to meet the interest.' },
         { t: 'So what matters most is showing a clear saving to the board this quarter. Is that the main thing, or is there more?', best: true, fb: 'You summarise the interest and check for others. There may be more than one need behind the demand.' },
-        { t: 'That\'s your board\'s problem, not ours.', fb: 'Hard on the person, not just the problem. You damage the relationship and learn nothing more.' },
+        { t: 'With respect, that\'s your board\'s problem, not ours. Our prices are already the lowest we can go.', fb: 'Hard on the person, not just the problem. You damage the relationship and learn nothing more.' },
       ],
       expert: 'So what matters most is showing a clear saving to the board this quarter. Is that the main thing, or is there more?',
       why: 'Check your understanding and dig for more interests. Security, recognition and control often sit behind an economic demand.',
@@ -38,9 +38,9 @@ const yourTurnInterests = {
     { pause: {
       prompt: 'Two interests now: budget savings and reliability. How do you respond?',
       options: [
-        { t: 'The breakdowns weren\'t our fault. Your staff reported them late, and our engineers were sent to the wrong site twice. That\'s why the response times looked bad.', fb: 'Even if it is true, you are now arguing about the past instead of solving the problem.' },
-        { t: 'Okay, 10% and we\'ll call it even.', fb: 'You split the difference on price and ignore the reliability interest he just told you about.' },
-        { t: 'Let\'s put a few options on the table before we judge any of them: a lower annual fee with fewer scheduled visits, a guaranteed four-hour response time with a penalty if we miss it, or a two-year term at a reduced rate. Which of those would work best for your review?', best: true, fb: 'You invent several options that meet both of his interests, and invite him to shape them. That is Stage 3 in action.' },
+        { t: 'The breakdowns weren\'t our fault. Your staff reported them late, and our engineers were sent to the wrong site twice. That\'s why the response times looked bad on paper, and we can show you the logs.', fb: 'Even if it is true, you are now arguing about the past instead of solving the problem.' },
+        { t: 'Okay, I hear you on both points. Let\'s not overcomplicate it: 10% off the annual fee and we\'ll call it even. That should cover your saving for the review, and we\'ll do our best on reliability.', fb: 'You split the difference on price and ignore the reliability interest he just told you about.' },
+        { t: 'Let\'s put a few options on the table before we judge any of them: a lower fee with fewer visits, a guaranteed four-hour response with a penalty if we miss it, or a two-year term at a reduced rate. Which would work best?', best: true, fb: 'You invent several options that meet both of his interests, and invite him to shape them. That is Stage 3 in action.' },
       ],
       expert: 'Let\'s put a few options on the table before we judge any of them: a lower annual fee with fewer scheduled visits, a guaranteed four-hour response time with a penalty if we miss it, or a two-year term at a reduced rate. Which of those would work best for your review?',
       why: 'Once you know the interests, generate options that meet them. Price is only one lever.',
@@ -64,7 +64,7 @@ const yourTurnPressure = {
       options: [
         { t: 'I understand you need to close this today. Let\'s stick to the standard we agreed: the published market rate. Can you show me how €750 fits it?', best: true, fb: 'You acknowledge the time pressure and bring the conversation back to the agreed criteria. Open to reasons, closed to pressure.' },
         { t: 'Fine, €750 it is. I don\'t want to lose the contract over this, and I\'m sure we can make the numbers work somehow.', fb: 'You yield to pressure, not to principle. You also teach her that pressure works with you.' },
-        { t: 'Then go with someone else.', fb: 'Matching pressure with pressure turns a negotiation into a contest of wills.' },
+        { t: 'Then go with someone else. If €750 is really your final number and you need an answer today, we\'re simply not the right fit for you.', fb: 'Matching pressure with pressure turns a negotiation into a contest of wills.' },
       ],
       expert: 'I understand you need to close this today. Let\'s stick to the standard we agreed: the published market rate. Can you show me how €750 fits it?',
       why: 'Stage 4: never yield to pressure. Invite her to justify the number against the standard you both accepted.',
@@ -75,7 +75,7 @@ const yourTurnPressure = {
       options: [
         { t: 'No, I\'m sorry. We agreed to use the survey, and that\'s that. We can\'t keep changing the standard halfway through.', fb: 'Being closed to pressure does not mean being closed to reasons. Refusing a fair point makes you the rigid one.' },
         { t: 'That\'s a fair point. Let\'s look at the survey\'s figures for firms of our size and use that range instead.', best: true, fb: 'She gave a reason, not pressure. Reasoning openly means you accept a better standard when you see one.' },
-        { t: 'Our overheads are none of your business.', fb: 'Defensive and personal. Stay soft on the person and focus on the standard.' },
+        { t: 'Our overheads are none of your business. The survey is the survey, and we\'re not going to argue about it.', fb: 'Defensive and personal. Stay soft on the person and focus on the standard.' },
       ],
       expert: 'That\'s a fair point. Let\'s look at the survey\'s figures for firms of our size and use that range instead.',
       why: 'Changing your mind because of a better standard is not a concession: it is the method working.',

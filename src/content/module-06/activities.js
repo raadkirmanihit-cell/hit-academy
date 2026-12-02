@@ -257,23 +257,23 @@ export const renewalRoleplay = {
     explore: {
       say: 'Leadership wants every tool to prove its impact. Honestly, the onboarding courses get used the most; the leadership academy, less so.',
       choices: [
-        { t: '"I hear you. Rather than going back and forth all afternoon, shall we just meet in the middle at 10% off and call it a deal?"', tag: 'Splits', d: [0, 0], next: 'endSplit', fb: 'Quick, but it accepts her 20% as a valid reference point.' },
-        { t: '"Based on the market and your usage, platforms of this size typically run between €52,000 and €56,000. Your renewal at €47,850 already sits below that, and your completion rates are up 18%."', tag: 'Anchor with data', d: [15, 5], next: 'anchor', fb: 'You re-anchor to the market, with precise, justified numbers, and link the price to the impact she must prove.' },
+        { t: '"I hear you. Rather than going back and forth all afternoon about usage figures, shall we just meet in the middle at 10% off and call it a deal for this year?"', tag: 'Splits', d: [0, 0], next: 'endSplit', fb: 'Quick, but it accepts her 20% as a valid reference point.' },
+        { t: '"Platforms of this size typically run between €52,000 and €56,000. Your renewal at €47,850 already sits below that, and your completion rates are up 18%."', tag: 'Anchor with data', d: [15, 5], next: 'anchor', fb: 'You re-anchor to the market, with precise, justified numbers, and link the price to the impact she must prove.' },
       ],
     },
     anchor: {
       say: 'Maybe. But €47,850 is still more than I have. My budget is €40,000.',
       choices: [
-        { t: '"Fine, €40,000 for everything."', tag: 'Concedes', d: [-15, 0], next: 'endCave', fb: 'Below your floor, and the full platform for less: nothing traded in return.' },
+        { t: '"Fine, €40,000 for everything. I\'d rather keep you as a client than lose you over a few thousand euros, and I\'m sure we can make it work on our side somehow."', tag: 'Concedes', d: [-15, 0], next: 'endCave', fb: 'Below your floor, and the full platform for less: nothing traded in return.' },
         { t: '"I want to be fair to both of us. If the price comes down, the scope needs to change too. Would you prefer the full platform at €47,850, or the onboarding courses only, at €39,900?"', tag: 'Fairness and choice', d: [20, 10], next: 'options', fb: 'You frame the trade-off as fairness, and offer two options that both work for you.' },
-        { t: '"With respect, that\'s unfair to us. We\'ve already given you a great price, and you\'re being unreasonable asking for more."', tag: 'Accuses', d: [-10, -15], next: 'defensive', fb: 'Calling her unfair makes her defensive. Point to norms instead.' },
+        { t: '"With respect, that\'s unfair to us. We\'ve already given you a great price, below the market, and you\'re being unreasonable asking for even more after everything we\'ve done."', tag: 'Accuses', d: [-10, -15], next: 'defensive', fb: 'Calling her unfair makes her defensive. Point to norms instead.' },
       ],
     },
     options: {
       say: 'Onboarding only is tempting, but the leadership academy matters for our new managers this year.',
       choices: [
-        { t: '"I can do that, but only today. This offer expires in one hour, so I\'ll need your answer before the end of this call."', tag: 'False urgency', d: [0, -25], next: 'endPressure', fb: 'An invented deadline. Loss aversion used without integrity.' },
-        { t: '"Then here\'s an idea: keep the full platform at €47,850, and we\'ll add the manager toolkit at no cost. And so you can plan: today\'s price is locked until 30 June. After that it moves to the new list price of €52,400."', tag: 'Loss frame, honestly', d: [20, 10], next: 'close', fb: 'A small extra (reciprocity), and a real deadline that makes waiting a loss. The urgency is true, so it builds trust.' },
+        { t: '"I can do the full platform at €47,850 with the toolkit, but only today. This offer expires in one hour, so I\'ll need your answer before the end of this call, I\'m afraid."', tag: 'False urgency', d: [0, -25], next: 'endPressure', fb: 'An invented deadline. Loss aversion used without integrity.' },
+        { t: '"Then here\'s an idea: keep the full platform at €47,850, and we\'ll add the manager toolkit at no cost. So you can plan: today\'s price is locked until 30 June, then the list price is €52,400."', tag: 'Loss frame, honestly', d: [20, 10], next: 'close', fb: 'A small extra (reciprocity), and a real deadline that makes waiting a loss. The urgency is true, so it builds trust.' },
       ],
     },
     close: {

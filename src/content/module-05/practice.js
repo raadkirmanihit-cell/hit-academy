@@ -16,8 +16,8 @@ const yourTurnTrade = {
     { pause: {
       prompt: 'He opens by lowering your expectations. How do you respond?',
       options: [
-        { t: 'If we can\'t get at least 3% off this year, I\'m afraid we\'re moving to another supplier. We\'ve already had other quotes.', fb: 'You reveal your walk-away point in the first minute and turn your BATNA into a threat.' },
-        { t: 'Okay, holding the price is fine then.', fb: 'You abandon your goal before exploring anything. Aim at your ideal, not at your minimum.' },
+        { t: 'If we can\'t get at least 3% off this year, I\'m afraid we\'re moving to another supplier. We\'ve already had other quotes, and some are much lower.', fb: 'You reveal your walk-away point in the first minute and turn your BATNA into a threat.' },
+        { t: 'Okay, I understand. Costs are going up everywhere, so holding the price is fine then. Let\'s just keep things as they are this year.', fb: 'You abandon your goal before exploring anything. Aim at your ideal, not at your minimum.' },
         { t: 'I hear you on costs. Before we talk numbers, can we agree the agenda? I\'d like to cover volumes for next year, delivery terms and then price.', best: true, fb: 'You set the stage: a clear agenda, a cooperative tone, and the easier issues first to build momentum.' },
       ],
       expert: 'I hear you on costs. Before we talk numbers, can we agree the agenda? I\'d like to cover volumes for next year, delivery terms and then price.',
@@ -29,7 +29,7 @@ const yourTurnTrade = {
       options: [
         { t: 'Planning is your problem, not ours. Our ordering won\'t change, and we need the price to come down regardless.', fb: 'You throw away the most valuable thing you could trade.' },
         { t: 'If we commit to a twelve-month volume forecast with quarterly call-offs, could you do 6% off the unit price?', best: true, fb: 'A structured trade linked to his interest: "If we do X, could you do Y?" You give him what he values and ask for what you value.' },
-        { t: 'We\'ll commit to a forecast, no problem.', fb: 'You give a concession for free. Every concession should be traded, not given.' },
+        { t: 'That makes sense. We\'ll commit to a twelve-month forecast, no problem, if it helps your planning.', fb: 'You give a concession for free. Every concession should be traded, not given.' },
       ],
       expert: 'If we commit to a twelve-month volume forecast with quarterly call-offs, could you do 6% off the unit price?',
       why: 'Shape and trade: present offers linked to their interests, and always tie what you give to what you get.',
@@ -38,9 +38,9 @@ const yourTurnTrade = {
     { pause: {
       prompt: 'Four per cent: above your walk-away, below your goal, and equal to your BATNA without the six-week switch. What now?',
       options: [
-        { t: 'Done. Four per cent.', fb: 'Acceptable, but you stop trading while you still have something he values (a longer term).' },
-        { t: 'We\'re also talking to another supplier, but I\'d genuinely rather make this work with you. If we add a two-year term on top of the forecast, could you meet us at 5%?', best: true, fb: 'You signal your BATNA as confidence, not a threat, and you add another trade to move closer to your goal.' },
-        { t: 'Four per cent? That\'s nowhere near enough. Then we\'re leaving, and we\'ll take the six-week switch to the other supplier.', fb: 'Four per cent beats your walk-away point. Walking away now would leave you worse off than this deal.' },
+        { t: 'Done. Four per cent works for us. Thanks for meeting us part of the way, and let\'s get the paperwork moving so we can start next month.', fb: 'Acceptable, but you stop trading while you still have something he values (a longer term).' },
+        { t: 'We\'re also talking to another supplier, but I\'d rather make this work with you. If we add a two-year term on top of the forecast, could you meet us at 5%?', best: true, fb: 'You signal your BATNA as confidence, not a threat, and you add another trade to move closer to your goal.' },
+        { t: 'Four per cent? That\'s nowhere near enough for us. Then we\'re leaving, and we\'ll take the six-week switch to the other supplier instead.', fb: 'Four per cent beats your walk-away point. Walking away now would leave you worse off than this deal.' },
       ],
       expert: 'We\'re also talking to another supplier, but I\'d genuinely rather make this work with you. If we add a two-year term on top of the forecast, could you meet us at 5%?',
       why: 'Use your BATNA subtly, after rapport and understanding, and keep trading towards your ideal.',
@@ -49,9 +49,9 @@ const yourTurnTrade = {
     { pause: {
       prompt: 'You have a deal. How do you close?',
       options: [
-        { t: 'Great, thanks so much for your time today. I\'m really pleased we got there in the end. Talk soon, and say hello to the team for me!', fb: 'Relief, not a close. Without a summary and next steps, details will drift.' },
-        { t: 'So, could you maybe do 6% after all?', fb: 'Re-opening a closed point damages trust. It is the nibble you will learn about in Module 7.' },
-        { t: 'Let me summarise: 5% off unit prices, a two-year term, a twelve-month forecast with quarterly call-offs. I\'ll send the written summary today; could you have the revised contract to us by Friday? Thanks for working this through with us.', best: true, fb: 'Close and confirm: summarise, agree next steps and owners, and end on respect.' },
+        { t: 'Great, thanks so much for your time today. I\'m really pleased we got there in the end, it\'s been a good discussion. Talk soon, and say hello to the team for me!', fb: 'Relief, not a close. Without a summary and next steps, details will drift.' },
+        { t: 'Great. Before we wrap up, since we\'re committing to two years and a forecast, could you maybe do 6% after all? It would make it much easier for me to sell internally.', fb: 'Re-opening a closed point damages trust. It is the nibble you will learn about in Module 7.' },
+        { t: 'Let me summarise: 5% off unit prices, a two-year term, a twelve-month forecast with quarterly call-offs. I\'ll send the written summary today. Could you have the revised contract to us by Friday?', best: true, fb: 'Close and confirm: summarise, agree next steps and owners, and end on respect.' },
       ],
       expert: 'Let me summarise: 5% off unit prices, a two-year term, a twelve-month forecast with quarterly call-offs. I\'ll send the written summary today; could you have the revised contract to us by Friday? Thanks for working this through with us.',
       why: 'Summarise agreements clearly, confirm next steps and timing, and reinforce the relationship.',

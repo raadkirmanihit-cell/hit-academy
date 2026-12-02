@@ -147,9 +147,9 @@ export const handleNo = {
     start: {
       say: 'I\'ll be straight with you. We\'re not renewing next quarter. We\'ve decided to go in a different direction.',
       choices: [
-        { t: '"That\'s a shame. Can I offer you a 15% discount to stay?"', tag: 'Risky', d: [-5, -5], next: 'discount', fb: 'You improved the offer before knowing the reason. You may be solving the wrong problem, and paying for it.' },
+        { t: '"That\'s a shame, after four years. Can I offer you a 15% discount to stay with us?"', tag: 'Risky', d: [-5, -5], next: 'discount', fb: 'You improved the offer before knowing the reason. You may be solving the wrong problem, and paying for it.' },
         { t: '"Really? You\'ve been with us for four years. Honestly, I think that would be a big mistake for your business."', tag: 'Defensive', d: [-5, -20], next: 'defended', fb: 'Arguing with a no makes people defend it. Now she has to justify her decision instead of explaining it.' },
-        { t: '"Okay, understood. Thanks for letting me know."', tag: 'Avoidant', d: [-10, 0], next: 'endWithdraw', fb: 'Withdrawing avoids discomfort, but a no is often the start of the real conversation.' },
+        { t: '"Okay, understood. That\'s disappointing, but thanks for letting me know so early."', tag: 'Avoidant', d: [-10, 0], next: 'endWithdraw', fb: 'Withdrawing avoids discomfort, but a no is often the start of the real conversation.' },
         { t: '"I appreciate you telling me directly. What are your main concerns?" (Then stay silent.)', tag: 'Strategic', d: [20, 15], next: 'concern', fb: 'An open-ended question followed by silence. You treat the no as information, not as rejection.' },
       ],
     },
@@ -170,9 +170,9 @@ export const handleNo = {
     concern: {
       say: 'Honestly? The last two system updates broke our warehouse integration. My team spent a week on workarounds. I can\'t keep defending the platform internally.',
       choices: [
-        { t: '"It sounds like you\'ve been carrying the cost of our updates, and it\'s put you in a tough spot with your team."', tag: 'Empathetic', d: [15, 20], next: 'deeper', fb: 'Validation followed by strategic empathy: you label what she is dealing with, before you try to fix anything.' },
+        { t: '"It sounds like you\'ve been carrying the cost of our updates, and it\'s put you in a tough spot."', tag: 'Empathetic', d: [15, 20], next: 'deeper', fb: 'Validation followed by strategic empathy: you label what she is dealing with, before you try to fix anything.' },
         { t: '"Those updates were necessary for security reasons. Every customer had to take them, not just you, and most had no problems at all."', tag: 'Defensive', d: [-5, -20], next: 'endCold', fb: 'True, perhaps, but it explains your side while she is telling you about hers.' },
-        { t: '"We can fix the integration. I\'ll get our engineers on it today."', tag: 'Risky', d: [10, 0], next: 'deeper', fb: 'Helpful in spirit, but you jumped to a fix before understanding everything. Some of the concern may still be hidden.' },
+        { t: '"We can fix the integration, I promise. I\'ll get our engineers on it first thing today."', tag: 'Risky', d: [10, 0], next: 'deeper', fb: 'Helpful in spirit, but you jumped to a fix before understanding everything. Some of the concern may still be hidden.' },
       ],
     },
     deeper: {
@@ -185,15 +185,15 @@ export const handleNo = {
     reveal: {
       say: 'Nine days. And the vendor we\'re looking at has promised a dedicated contact. That\'s really what my CEO wants: someone who picks up the phone.',
       choices: [
-        { t: '"We can give you a dedicated contact too, and I\'ll make sure they pick up the phone. So that settles it, you\'ll renew with us?"', tag: 'Risky', d: [5, -10], next: 'endPushed', fb: 'Matching the offer and pushing for yes in one breath invites a counterfeit yes.' },
-        { t: '"It sounds like we\'re getting closer to what\'s really important to you: reliable updates and a person who responds fast. What other concerns do you have that we can work through?"', tag: 'Strategic', d: [20, 15], next: 'proposal', fb: 'You reframe the no positively, summarise her real needs, and keep the door open for any remaining concerns.' },
+        { t: '"We can give you a dedicated contact too, and I\'ll personally make sure they always pick up the phone. So that settles it, then. You\'ll renew with us for another year?"', tag: 'Risky', d: [5, -10], next: 'endPushed', fb: 'Matching the offer and pushing for yes in one breath invites a counterfeit yes.' },
+        { t: '"It sounds like we\'re getting closer to what really matters to you: reliable updates and a person who responds fast. What other concerns could we work through?"', tag: 'Strategic', d: [20, 15], next: 'proposal', fb: 'You reframe the no positively, summarise her real needs, and keep the door open for any remaining concerns.' },
       ],
     },
     proposal: {
       say: 'That\'s most of it. If those two things changed, I\'d have a reason to stay.',
       choices: [
-        { t: '"Would it be a bad idea to try a 90-day plan: a named engineer for your integration, updates tested on your setup first, and a direct line to me? If it doesn\'t work, you walk away."', tag: 'Strategic', d: [20, 10], next: 'test', fb: 'A no-oriented question around a concrete proposal that addresses her real needs.' },
-        { t: '"Great, that\'s good news. I\'ll put those two points in an email today, and we\'ll get the renewal signed by the end of the week."', tag: 'Risky', d: [0, -10], next: 'endPushed', fb: 'You skipped from concerns to signature. Her "if" was not yet a commitment.' },
+        { t: '"Would it be a bad idea to try a 90-day plan: a named engineer for your integration, updates tested on your setup first, and a direct line to me?"', tag: 'Strategic', d: [20, 10], next: 'test', fb: 'A no-oriented question around a concrete proposal that addresses her real needs.' },
+        { t: '"Great, that\'s really good news. I\'ll put those two points in an email to you today, and then we can get the renewal signed by the end of the week, before anything else changes."', tag: 'Risky', d: [0, -10], next: 'endPushed', fb: 'You skipped from concerns to signature. Her "if" was not yet a commitment.' },
       ],
     },
     test: {

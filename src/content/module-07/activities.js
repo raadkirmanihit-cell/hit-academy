@@ -325,8 +325,8 @@ export const vendorRoleplay = {
     anchor: {
       say: 'There\'s a lot of value in our platform. But I hear you. Look, I can do €118,000, but only if you sign today. This price expires at 5 p.m.',
       choices: [
-        { t: '"I understand the urgency. What happens if we take another day to decide?"', tag: 'Test the deadline', d: [10, 15], next: 'deadline', fb: 'A calm question to test whether the deadline is real.' },
-        { t: '"Okay, if it really expires at five, we\'ll sign today."', tag: 'Rushed', d: [-10, -15], next: 'endRushed', fb: 'A deadline without rationale pushed you into a rushed decision.' },
+        { t: '"I understand the urgency. What happens if we take a day to decide?"', tag: 'Test the deadline', d: [10, 15], next: 'deadline', fb: 'A calm question to test whether the deadline is real.' },
+        { t: '"Okay. If it really expires at five, we\'ll sign today."', tag: 'Rushed', d: [-10, -15], next: 'endRushed', fb: 'A deadline without rationale pushed you into a rushed decision.' },
       ],
     },
     deadline: {
@@ -334,21 +334,21 @@ export const vendorRoleplay = {
       choices: [
         { t: '"Then let\'s involve your VP now. Before we go further: who has final approval, and can they join a call tomorrow?"', tag: 'Confirm authority', d: [15, 15], next: 'vp', fb: 'Confirm the decision-maker and ask for access.' },
         { t: '"No problem, take as long as you need. Just let me know when your VP has had a look, and we\'ll pick it up from there."', tag: 'Open-ended', d: [-5, -15], next: 'endDrift', fb: 'An open-ended wait hands control to an unseen authority.' },
-        { t: '"If you can\'t decide, what\'s the point of this meeting?"', tag: 'Accusing', d: [-5, -5], next: 'vp', fb: 'Right instinct, wrong tone. Ask calmly for the decision-maker.' },
+        { t: '"With respect, if you can\'t decide anything yourself, what\'s the point of this meeting?"', tag: 'Accusing', d: [-5, -5], next: 'vp', fb: 'Right instinct, wrong tone. Ask calmly for the decision-maker.' },
       ],
     },
     vp: {
       say: 'Fair. My VP joined the call: we can do €104,000 a year. Oh, and our implementation fee is separate, of course.',
       choices: [
-        { t: '"The implementation fee is a new term. Let\'s review how it affects the total. What is included in it, and was it in your €148,000 package?"', tag: 'Slow down', d: [15, 10], next: 'package', fb: 'New terms late in the process: slow down and review all impacts.' },
-        { t: '"Great, let\'s go. Send it over and we\'ll sign it."', tag: 'Momentum', d: [-10, -10], next: 'endHidden', fb: 'A late addition, accepted on momentum.' },
+        { t: '"The implementation fee is a new term. How does it affect the total? What is included in it, and was it in your €148,000 package?"', tag: 'Slow down', d: [15, 10], next: 'package', fb: 'New terms late in the process: slow down and review all impacts.' },
+        { t: '"Great, €104,000 a year works for us. Let\'s go. Send the contract over today and we\'ll get it signed before the end of the week."', tag: 'Momentum', d: [-10, -10], next: 'endHidden', fb: 'A late addition, accepted on momentum.' },
       ],
     },
     package: {
       say: 'It\'s €12,000. Alright: we\'ll include implementation if you sign a three-year contract at €104,000 a year.',
       choices: [
-        { t: '"Done. Three years at €104,000, implementation included. That\'s a fair deal, and I\'m glad we got there in the end without too much back and forth."', tag: 'Good, not great', d: [10, 0], next: 'endGood', fb: 'A reasonable deal, but €104,000 is above your second quote at €98,000.' },
-        { t: '"A three-year commitment has real value for you. With implementation included, we can commit for three years at €97,500 a year. Our other written quote is €98,000, but we\'d prefer to work with you."', tag: 'Trade and BATNA', d: [20, 15], next: 'nibble', fb: 'You trade the commitment they want for price, and reference your BATNA as confidence, not a threat.' },
+        { t: '"Done. Three years at €104,000 a year, implementation included. That\'s a fair deal, and I\'m glad we got there in the end without too much back and forth. Let\'s get it signed."', tag: 'Good, not great', d: [10, 0], next: 'endGood', fb: 'A reasonable deal, but €104,000 is above your second quote at €98,000.' },
+        { t: '"A three-year commitment has real value for you. With implementation included, we can commit for three years at €97,500 a year. Our other quote is €98,000, but we\'d prefer you."', tag: 'Trade and BATNA', d: [20, 15], next: 'nibble', fb: 'You trade the commitment they want for price, and reference your BATNA as confidence, not a threat.' },
       ],
     },
     nibble: {

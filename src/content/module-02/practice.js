@@ -18,7 +18,7 @@ const yourTurnStakeholder = {
       options: [
         { t: 'To be fair, the delay isn\'t our fault. The vendor changed the specification late, and we\'ve been working evenings to catch up ever since.', fb: 'You defend the logic before meeting the emotion. Even if it is true, Priya hears an excuse and feels more exposed.' },
         { t: 'It sounds like this puts you in a really difficult position with the board. That matters, and I want to help you handle it.', best: true, fb: 'You label the emotion and the real concern (her standing with the board) before any explanation. That lowers the heat and opens the conversation.' },
-        { t: 'Please calm down. Two weeks isn\'t the end of the world.', fb: '"Calm down" dismisses the feeling and usually raises the temperature. It also plays down what matters to her: her credibility with the board.' },
+        { t: 'Please calm down. Two weeks isn\'t the end of the world, and the board will understand once they see the new plan.', fb: '"Calm down" dismisses the feeling and usually raises the temperature. It also plays down what matters to her: her credibility with the board.' },
       ],
       expert: 'It sounds like this puts you in a really difficult position with the board. That matters, and I want to help you handle it.',
       why: 'Decode, don\'t dismiss: the rational issue is two weeks, the emotional issue is status and trust. Naming the emotion first makes the rational conversation possible.',
@@ -38,9 +38,9 @@ const yourTurnStakeholder = {
     { pause: {
       prompt: 'Her real need is now clear: a credible plan for the board. How do you move the conversation forward?',
       options: [
-        { t: 'I\'ll send you an email with all the details after this call, so you have everything in writing before your board meeting.', fb: 'Polite, but it leaves her alone with the problem. The emotional conversation is not finished yet.' },
-        { t: 'Let\'s build that plan together. I can give you a one-page recovery timeline and two options to win back a week. Could we go through it on Thursday, before your board meeting?', best: true, fb: 'You turn the emotion into a shared next step that meets her real need, and you give her a choice. That restores her sense of control.' },
-        { t: 'Honestly, there\'s not much we can do now.', fb: 'Passive and hopeless. It confirms her worst fear instead of giving her something to take to the board.' },
+        { t: 'I\'ll send you an email with all the details straight after this call, so you have everything in writing well before your board meeting on Friday morning.', fb: 'Polite, but it leaves her alone with the problem. The emotional conversation is not finished yet.' },
+        { t: 'Let\'s build that plan together. I can give you a one-page recovery timeline and two options to win back a week. Could we go through it on Thursday?', best: true, fb: 'You turn the emotion into a shared next step that meets her real need, and you give her a choice. That restores her sense of control.' },
+        { t: 'Honestly, there\'s not much more we can do now. The dates are what they are, and the board will just have to accept them, I\'m afraid.', fb: 'Passive and hopeless. It confirms her worst fear instead of giving her something to take to the board.' },
       ],
       expert: 'Let\'s build that plan together. I can give you a one-page recovery timeline and the two options we have to win back a week. Would Thursday morning work to go through it before your board meeting?',
       why: 'Once the feeling has been heard, logic can lead. A concrete plan with a choice gives her back control, which is what she was missing.',
@@ -62,9 +62,9 @@ const yourTurnInterrupt = {
     { pause: {
       prompt: 'How do you open, knowing Lukas may feel criticised?',
       options: [
-        { t: 'Yes, it\'s about Anna. You keep interrupting her in meetings, and it has to stop, because the whole team has noticed it.', fb: 'Direct, but it starts with an accusation. Lukas will defend himself instead of listening.' },
-        { t: 'It\'s nothing really, forget it. It can wait.', fb: 'Avoiding. The behaviour continues and Anna keeps paying the price.' },
-        { t: 'Sorry to grab you between things, I know your week is packed. You might think I\'m about to criticise your work. I\'m not: your input in meetings is some of the most valuable we get.', best: true, fb: '"I\'m sorry" plus acknowledgement, then a short Allegation Assessment. You lower his guard before you raise the issue.' },
+        { t: 'Yes, it\'s about Anna. You keep interrupting her in meetings, Lukas, and it has to stop, because the whole team has noticed it and some people are starting to talk.', fb: 'Direct, but it starts with an accusation. Lukas will defend himself instead of listening.' },
+        { t: 'Ah, it\'s nothing really, forget it. It can wait until next week, when you\'re less busy. It\'s not urgent, and I\'m sure it will sort itself out anyway.', fb: 'Avoiding. The behaviour continues and Anna keeps paying the price.' },
+        { t: 'Sorry to grab you between things. You might think I\'m about to criticise your work. I\'m not: your input in meetings is some of the most valuable we get.', best: true, fb: '"I\'m sorry" plus acknowledgement, then a short Allegation Assessment. You lower his guard before you raise the issue.' },
       ],
       expert: 'I\'m sorry to grab you between things, I know your week is packed. You might think I\'m about to criticise your work. I\'m not: your input in meetings is some of the most valuable we get.',
       why: 'Steps 1 and 2 of the flow: calm tone, apology and acknowledgement. Naming his likely fear first takes the sting out of what comes next.',
@@ -74,8 +74,8 @@ const yourTurnInterrupt = {
       prompt: 'Now raise the issue. What do you say?',
       options: [
         { t: 'In the last few meetings, Anna has been cut off when she started to speak, and she has gone quiet. It seems like you\'re frustrated with how slowly some discussions move. Is that fair?', best: true, fb: 'You describe what happened without judging, then label the feeling that may be driving it. That invites him to explain rather than defend.' },
-        { t: 'People are saying you\'re rude to Anna. I haven\'t seen it all myself, but a few colleagues have mentioned it, so I thought I should raise it with you before it goes any further.', fb: 'Vague, second-hand and judgemental. It starts an argument about who said what.' },
-        { t: 'You\'re always so impatient in meetings, Lukas. Anna has gone quiet because of it, and honestly, the rest of the team finds it hard to get a word in too.', fb: '"Always" and a personal label: he will push back on the label and miss the point.' },
+        { t: 'People are saying you\'re rude to Anna, Lukas. I haven\'t seen it all myself, but a few colleagues have mentioned it, so I thought I should raise it with you now, before it goes any further.', fb: 'Vague, second-hand and judgemental. It starts an argument about who said what.' },
+        { t: 'You\'re always so impatient in meetings, Lukas. Anna has gone quiet because of it, and honestly, the rest of the team finds it hard to get a word in too. It needs to change.', fb: '"Always" and a personal label: he will push back on the label and miss the point.' },
       ],
       expert: 'In the last few meetings, Anna has been cut off when she started to speak, and she has gone quiet. It seems like you\'re frustrated with how slowly some discussions move. Is that fair?',
       why: 'Step 3, label. Facts first, then the emotion behind the behaviour. The question gives him room to correct you.',

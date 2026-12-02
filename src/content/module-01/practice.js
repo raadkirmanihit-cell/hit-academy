@@ -14,7 +14,7 @@ export const yourTurnWorkload = {
     { pause: {
       prompt: 'Jordan has asked you to own the proposal. Your week is already full. What do you say?',
       options: [
-        { t: 'Sure, no problem. I\'ll find the time somehow.', fb: 'Passive. You avoid an awkward moment, but you take on work you can\'t deliver well, and Jordan never learns about the clash.' },
+        { t: 'Sure, no problem. I\'ll find the time somehow, even if it means a few late nights. I know everyone is stretched at the moment, and I don\'t want to let the team down.', fb: 'Passive. You avoid an awkward moment, but you take on work you can\'t deliver well, and Jordan never learns about the clash.' },
         { t: 'Seriously? I\'m already drowning in the Henley launch. You can\'t keep dumping things on me every time someone else is too busy to take them.', fb: 'Aggressive. Your point is valid, but the tone makes the conversation about your attitude, not the workload.' },
         { t: 'Of course. I\'ll just work the weekend again, like last time, and the time before that. Honestly, it\'s fine. Someone has to keep things running around here.', fb: 'Manipulative (passive-aggressive). You say yes but use guilt to make the point. Jordan feels blamed and still doesn\'t know what you need.' },
         { t: 'I\'d be glad to own it. To do it well by Friday, we need to talk about the Henley launch, which is due the same day. Can we look at priorities together?', best: true, fb: 'Assertive. You show willingness, state the real constraint as a fact, and invite Jordan to solve it with you.' },
@@ -26,7 +26,7 @@ export const yourTurnWorkload = {
     { pause: {
       prompt: 'Jordan pushes back. You want to keep a good relationship and protect the quality of both projects. What do you say next?',
       options: [
-        { t: 'Okay, forget I said anything. I\'ll do both.', fb: 'You drop your position at the first push. That is passive, and it teaches Jordan that your concerns disappear under pressure.' },
+        { t: 'Okay, I hear you. Forget I said anything. I\'ll do both, the Morgan proposal and the Henley launch, and I\'ll just have to make it work somehow by Friday.', fb: 'You drop your position at the first push. That is passive, and it teaches Jordan that your concerns disappear under pressure.' },
         { t: 'Here\'s what I can do: I\'ll own the Morgan proposal if Sam takes the Henley status report, or if Henley moves to Monday. Which works better for you?', best: true, fb: 'Firm on the substance, flexible on the solution. Assertive behaviour combined with a collaborative strategy.' },
         { t: 'If everyone is stretched, maybe you should hire more people or push back on the client, instead of asking me to carry even more. That\'s not my problem to solve.', fb: 'A fair point delivered as an attack. Jordan will defend instead of solving the problem with you.' },
       ],
@@ -52,7 +52,7 @@ export const yourTurnSupplier = {
         { t: 'Thanks for telling me early. Three weeks would stop our production line, so we need to solve this together. Which parts of the order could you ship sooner?', best: true, fb: 'Assertive and collaborating: you value the early warning, state the impact clearly, and open a joint search for options.' },
         { t: 'That\'s unacceptable. We have a contract, and three weeks would stop our whole line. Deliver on time or we cancel the contract and move to another supplier for good.', fb: 'Competing, delivered aggressively. It may force a short-term fix, but it puts a long partnership at risk and gives Mia no reason to go the extra mile.' },
         { t: 'Oh dear. Well, these things happen, and we\'ve worked together for years. Don\'t worry about us, we\'ll manage somehow. Just send it when you can.', fb: 'Accommodating, delivered passively. The relationship is safe for now, but your production plan pays the price.' },
-        { t: 'Let\'s talk about it next month, when things are clearer.', fb: 'Avoiding. The delay is happening now; postponing the conversation only shrinks your options.' },
+        { t: 'Thanks for letting me know. Let\'s talk about it properly next month, when things are clearer on both sides and you know more about the factory\'s schedule.', fb: 'Avoiding. The delay is happening now; postponing the conversation only shrinks your options.' },
       ],
       expert: 'Thanks for telling me early. Three weeks would stop our production line, so we need to solve this together. Which parts of the order could you ship sooner?',
       why: 'The outcome and the relationship both matter and there is time to problem-solve, which points to collaborating. Assertive behaviour makes the collaboration work: clear about the impact, respectful of Mia.',
@@ -61,7 +61,7 @@ export const yourTurnSupplier = {
     { pause: {
       prompt: 'Mia offers a partial shipment but mentions the extra freight cost. What do you say?',
       options: [
-        { t: 'The freight is your problem, not ours. You caused the delay, so you cover every extra cost, including express shipping for the rest of the order and any storage.', fb: 'Perhaps true, but it turns a joint solution into a blame contest. Mia now has less reason to speed up the rest.' },
+        { t: 'The freight is your problem, not ours. You caused the delay, so you cover every extra cost, including express shipping for the rest of the order and any storage costs too.', fb: 'Perhaps true, but it turns a joint solution into a blame contest. Mia now has less reason to speed up the rest.' },
         { t: 'Fine, we\'ll pay all the extra costs, including express freight on both shipments. Whatever helps you get it here, we\'ll find the money somewhere.', fb: 'Generous, but you give away value without asking for anything in return. That slides into accommodating.' },
         { t: 'Half next week works. We\'ll cover the extra freight on the first shipment if you can bring the rest forward by a week. Could you check that with the factory today?', best: true, fb: 'You trade something you can give (the freight cost) for something you need (time). Both sides gain: that is collaborating.' },
       ],

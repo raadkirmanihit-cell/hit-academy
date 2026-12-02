@@ -16,9 +16,9 @@ const yourTurnClosing = {
     { pause: {
       prompt: 'A last-minute change, plus an appeal to higher authority. What do you say?',
       options: [
-        { t: 'Fine, we\'ll include the training. Let\'s just get it signed.', fb: 'Relief makes you concede. Training days are worth real money, and you have taught them that last-minute asks work.' },
-        { t: 'I want to get this signed today too. Training wasn\'t part of what we agreed, so let\'s look at it properly. Could your director join us for ten minutes so we can hear her concern directly?', best: true, fb: 'You stay calm, name the change without accusing anyone, and ask to involve the real decision-maker.' },
-        { t: 'That\'s a classic negotiation trick, Henrik, and I\'m not falling for it. We agreed the scope last week, and I\'m not reopening it.', fb: 'You recognise the tactic, but attacking it puts Henrik on the defensive and risks the whole deal.' },
+        { t: 'Fine, we\'ll include the training days. I don\'t want this to fall apart now, after everything. Let\'s just get it signed today.', fb: 'Relief makes you concede. Training days are worth real money, and you have taught them that last-minute asks work.' },
+        { t: 'I want to get this signed today too. Training wasn\'t part of what we agreed, so let\'s look at it properly. Could your director join us for ten minutes?', best: true, fb: 'You stay calm, name the change without accusing anyone, and ask to involve the real decision-maker.' },
+        { t: 'That\'s a classic negotiation trick, Henrik, and I\'m not falling for it. We agreed the scope last week, and I\'m not reopening it now.', fb: 'You recognise the tactic, but attacking it puts Henrik on the defensive and risks the whole deal.' },
       ],
       expert: 'I want to get this signed today too. Training wasn\'t part of what we agreed, so let\'s look at it properly. Could your director join us for ten minutes so we can hear her concern directly?',
       why: 'Counter higher authority by asking to involve the decision-maker, and counter last-minute changes by treating them as a new item, not a formality.',
@@ -27,9 +27,9 @@ const yourTurnClosing = {
     { pause: {
       prompt: 'The decision-maker is out of reach. How do you handle the new request?',
       options: [
-        { t: 'I understand. If training is now part of the scope, then something else needs to move too. We could include two training days if we move the go-live from March to April, or keep March and price the training at our standard day rate. Which would she prefer?', best: true, fb: 'Any new request reopens the trade. You give two genuine options, and nothing is free.' },
-        { t: 'Then we\'ll wait until she\'s back.', fb: 'Delaying may be fine, but you leave the request unanswered and lose momentum.' },
-        { t: 'Okay, one free training day, but that\'s it. I\'m doing this to get it over the line, so please don\'t ask for anything else.', fb: 'Still a free concession at the last minute. A nibble that works once will come back.' },
+        { t: 'I understand. If training is now part of the scope, something else needs to move too. We could include two training days if go-live moves to April, or keep March and charge our standard day rate. Which would she prefer?', best: true, fb: 'Any new request reopens the trade. You give two genuine options, and nothing is free.' },
+        { t: 'Then we\'ll wait until she\'s back from leave. There\'s no point agreeing anything without her, so let\'s pause it here and pick it up again when she can join us properly.', fb: 'Delaying may be fine, but you leave the request unanswered and lose momentum.' },
+        { t: 'Okay, one free training day, but that\'s it. I\'m doing this to get the deal over the line before the end of the month, so please don\'t ask for anything else after this.', fb: 'Still a free concession at the last minute. A nibble that works once will come back.' },
       ],
       expert: 'I understand. If training is now part of the scope, then something else needs to move too. We could include two training days if we move the go-live from March to April, or keep March and price the training at our standard day rate. Which would she prefer?',
       why: 'Never give a last-minute concession for free: link it to a trade, and offer a choice.',
@@ -38,9 +38,9 @@ const yourTurnClosing = {
     { pause: {
       prompt: 'Close it so it doesn\'t move again.',
       options: [
-        { t: 'Great, talk soon.', fb: 'Without a written summary, the next last-minute change is only an email away.' },
-        { t: 'Perfect. I\'ll send a written summary now: €180,000, two training days included, go-live in April. Once she confirms, could we sign on Thursday? And is there anything else that might come up before then, so we can deal with it now?', best: true, fb: 'You summarise in writing, set a date, and invite any other surprises before signing, not after.' },
-        { t: 'And nothing else changes after this, okay? If anything else comes up, we walk.', fb: 'A threat at the close damages the relationship you just protected.' },
+        { t: 'Great, that\'s settled then. Thanks for your patience, Henrik. Please pass on my thanks to your director too, and talk soon. I\'m looking forward to the go-live in April!', fb: 'Without a written summary, the next last-minute change is only an email away.' },
+        { t: 'Perfect. I\'ll send a written summary now: €180,000, two training days included, go-live in April. Once she confirms, could we sign on Thursday? Is there anything else we should settle now?', best: true, fb: 'You summarise in writing, set a date, and invite any other surprises before signing, not after.' },
+        { t: 'Good. But I want to be clear: nothing else changes after this, okay? If anything else comes up before Thursday, we walk away from the deal, whatever stage we\'re at.', fb: 'A threat at the close damages the relationship you just protected.' },
       ],
       expert: 'Perfect. I\'ll send a written summary now: €180,000, two training days included, go-live in April. Once she confirms, could we sign on Thursday? And is there anything else that might come up before then, so we can deal with it now?',
       why: 'Confirm everything in writing and ask for any remaining issues before the close, so the deal stops moving.',

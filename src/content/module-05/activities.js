@@ -166,7 +166,7 @@ export const salaryRoleplay = {
       choices: [
         { t: '"Thank you. Honestly, though, €64,000 is too low for this role. I have other offers on the table, so I\'d need you to do quite a bit better than that."', tag: 'Bluff', d: [-5, -15], next: 'bluff', fb: 'You have no written offer, so this is a bluff, and you lead with it before any rapport.' },
         { t: '"Thank you, I\'m excited too. Could we agree how to use the time? I\'d like to understand the role\'s priorities first, then talk about the package."', tag: 'Set the stage', d: [15, 15], next: 'explore', fb: 'Step 2: you open with a clear agenda and a cooperative tone.' },
-        { t: '"It\'s great, I accept!"', tag: 'Unprepared', d: [-15, 5], next: 'endAccept', fb: 'You abandon your preparation: the offer is below your walk-away point.' },
+        { t: '"It\'s great, thank you. Honestly, I\'m just happy to have an offer from a company like this. I accept, and I\'m ready to start whenever suits you!"', tag: 'Unprepared', d: [-15, 5], next: 'endAccept', fb: 'You abandon your preparation: the offer is below your walk-away point.' },
       ],
     },
     bluff: {
@@ -186,15 +186,15 @@ export const salaryRoleplay = {
     cold: {
       say: 'Well, in our case it\'s true.',
       choices: [
-        { t: '"Then I\'ll need €75,000, or this won\'t work for me."', tag: 'Ultimatum', d: [-10, -15], next: 'endBreak', fb: 'An ultimatum with a moderate BATNA is a gamble you are likely to lose.' },
-        { t: '"I\'m sorry, that came out wrong. Help me understand how the bands work."', tag: 'Recover', d: [10, 10], next: 'band', fb: 'You repair the relationship and return to exploring.' },
+        { t: '"Then I\'ll need €75,000, or I\'m afraid this won\'t work for me."', tag: 'Ultimatum', d: [-10, -15], next: 'endBreak', fb: 'An ultimatum with a moderate BATNA is a gamble you are likely to lose.' },
+        { t: '"Sorry, that came out wrong. Help me understand how the bands work."', tag: 'Recover', d: [10, 10], next: 'band', fb: 'You repair the relationship and return to exploring.' },
       ],
     },
     band: {
       say: 'The band for this level is €62,000 to €72,000. Moving up depends on taking on leadership responsibilities.',
       choices: [
-        { t: '"So it sounds like the priority is someone who can lead client projects quickly, within a fixed band. I\'ve led three similar projects. Given that, I\'d propose €71,000, with two home-working days a week."', tag: 'Shape and trade', d: [20, 5], next: 'counter', fb: 'Step 4: you summarise her interests, then present an offer linked to them, inside her own standard (the band).' },
-        { t: '"Then I want the top of the band, €72,000. I\'ve led three similar projects, so I\'m sure I\'ll be at that level quickly. That\'s my final answer."', tag: 'Positional', d: [0, -10], next: 'counter', fb: 'Within the band, but stated as a demand, not linked to her interests.' },
+        { t: '"So the priority is someone who can lead client projects quickly, within a fixed band. I\'ve led three similar projects. Given that, I\'d propose €71,000, with two home-working days a week."', tag: 'Shape and trade', d: [20, 5], next: 'counter', fb: 'Step 4: you summarise her interests, then present an offer linked to them, inside her own standard (the band).' },
+        { t: '"Then I want the top of the band, €72,000. I\'ve led three similar projects, so I\'m sure I\'ll reach that level quickly. That\'s my final answer, and I\'d like it confirmed in writing today."', tag: 'Positional', d: [0, -10], next: 'counter', fb: 'Within the band, but stated as a demand, not linked to her interests.' },
       ],
     },
     counter: {
@@ -208,8 +208,8 @@ export const salaryRoleplay = {
     review: {
       say: 'I like that: it\'s tied to exactly what we need. I can get a six-month review approved. Shall we leave it there?',
       choices: [
-        { t: '"Great, that all sounds perfect to me. Thank you so much for your time today. I\'m really looking forward to starting, see you soon!"', tag: 'Loose close', d: [0, 5], next: 'endLoose', fb: 'Without a summary and written confirmation, details can get lost.' },
-        { t: '"Let me summarise: €68,000 now, two home days a week, client-lead role from month three, and a written review to €72,000 at six months. Could you send that in writing by Thursday? I\'m really looking forward to this."', tag: 'Close and confirm', d: [20, 15], next: 'endStrong', fb: 'Step 5: summarise, confirm next steps and timing, and end on respect.' },
+        { t: '"Great, that all sounds perfect to me. Thank you so much for your time today, and for being so open about the bands. I\'m really looking forward to starting with the team. See you soon!"', tag: 'Loose close', d: [0, 5], next: 'endLoose', fb: 'Without a summary and written confirmation, details can get lost.' },
+        { t: '"Let me summarise: €68,000 now, two home days a week, client-lead role from month three, and a written review to €72,000 at six months. Could you send that in writing by Thursday?"', tag: 'Close and confirm', d: [20, 15], next: 'endStrong', fb: 'Step 5: summarise, confirm next steps and timing, and end on respect.' },
       ],
     },
     endStrong: { end: true, verdict: 'Prepared, and it paid off', say: 'Absolutely. You\'ll have it on Thursday. Welcome aboard.', summary: 'You never went below your walk-away point, protected your must-have, used her own standard (the salary band) and traded early leadership for a written review. That is the five-step framework at work: plan the path, set the stage, explore interests, shape and trade, close and confirm.' },

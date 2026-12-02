@@ -18,7 +18,7 @@ const yourTurnYes = {
       options: [
         { t: 'Fantastic! I\'ll tell my team we\'ve got the deal, and we\'ll start planning the pilot for next month straight away.', fb: 'You treat a possibly counterfeit yes as a commitment. If nothing happens, you have raised false expectations inside your own company.' },
         { t: 'Great to hear. Just so we\'re aligned, what would be the first step on your side to get the pilot started?', best: true, fb: 'You welcome the yes and test it with a specific, easy question. A real yes has an answer; a counterfeit one starts to wobble.' },
-        { t: 'Are you sure? You don\'t sound convinced.', fb: 'You may be right, but challenging him directly puts him on the defensive. Test with specifics instead.' },
+        { t: 'Are you sure? You don\'t sound convinced, to be honest. I\'d rather you told me now if you have doubts.', fb: 'You may be right, but challenging him directly puts him on the defensive. Test with specifics instead.' },
       ],
       expert: 'Great to hear. Just so we\'re aligned, what would be the first step on your side to get the pilot started?',
       why: 'A counterfeit yes is tested with specifics, not with confrontation. "What is the first step?" forces clarity without accusing anyone.',
@@ -27,7 +27,7 @@ const yourTurnYes = {
     { pause: {
       prompt: 'Hesitation has appeared. What do you do next?',
       options: [
-        { t: 'Of course. Let me know when you\'re ready.', fb: 'You let the hesitation go unexplored. The proposal will most likely sit in his inbox.' },
+        { t: 'Of course, no rush at all. Take the time you need, and just let me know when you\'re ready to go ahead.', fb: 'You let the hesitation go unexplored. The proposal will most likely sit in his inbox.' },
         { t: 'Finance always says that, honestly. Don\'t worry about it, they\'ll come round once they see the results of the pilot in a few weeks.', fb: 'Dismissing his concern does not make it disappear. It just stops him telling you about it.' },
         { t: 'It sounds like there may be a concern you\'d need to answer for finance. Would it be unreasonable to ask what they\'ll push back on?', best: true, fb: 'You label the hesitation and use a no-oriented question. It is safe for him to tell you the real objection.' },
       ],
@@ -39,8 +39,8 @@ const yourTurnYes = {
       prompt: 'Now you know the real issue. How do you test the agreement?',
       options: [
         { t: 'What if we split the pilot, so the first phase falls in this year\'s budget? Could we take thirty minutes with your finance lead on Thursday to check that?', best: true, fb: 'You answer the real objection and ask for a small, immediate action: a meeting with a date and a person. If he agrees, the yes is becoming real.' },
-        { t: 'Then let\'s just sign now and sort out the budget later. I\'m sure finance will find the money once the pilot is under way.', fb: 'Pushing for a signature when you know the budget is missing invites another counterfeit yes.' },
-        { t: 'Okay, maybe next year then.', fb: 'You give up at the moment the real conversation started.' },
+        { t: 'Then let\'s just sign now and sort out the budget later. I\'m sure finance will find the money once they see the pilot is under way and the first results come in.', fb: 'Pushing for a signature when you know the budget is missing invites another counterfeit yes.' },
+        { t: 'Okay, I understand. If the budget isn\'t there this year, maybe next year then. I\'ll check in with you again in January.', fb: 'You give up at the moment the real conversation started.' },
       ],
       expert: 'What if we split the pilot so the first phase falls in this year\'s budget? Could we take thirty minutes with your finance lead on Thursday to check whether that works?',
       why: 'Test the agreement with a small, specific action. Willingness to act now is the clearest signal of a commitment yes.',
@@ -74,7 +74,7 @@ const yourTurnNo = {
       prompt: 'Now you know the concern. What do you say?',
       options: [
         { t: 'I\'m sure your team can cope for a few weeks. Everyone is busy at quarter-end, and they always manage somehow in the end.', fb: 'You dismiss the concern she has just shared. She will stop sharing.' },
-        { t: 'Quarter-end isn\'t my problem, though.', fb: 'True, but it tells her you don\'t care about her problem, so why should she care about yours?' },
+        { t: 'Quarter-end isn\'t really my problem, though. We have deadlines too, and this project was agreed months ago.', fb: 'True, but it tells her you don\'t care about her problem, so why should she care about yours?' },
         { t: 'That makes sense. It sounds like you\'re worried about being exposed at quarter-end if your team is stretched.', best: true, fb: 'Validation followed by a label. She feels understood, which lowers her guard.' },
       ],
       expert: 'That makes sense. It sounds like you\'re worried about being exposed at quarter-end if your team is stretched.',
@@ -84,8 +84,8 @@ const yourTurnNo = {
     { pause: {
       prompt: 'Reframe the no positively and move forward.',
       options: [
-        { t: 'It sounds like we\'re getting closer to what matters to you. If the timing worked around your close, say from the second week of April, would that be out of the question?', best: true, fb: 'A positive reframe plus a no-oriented question. You show progress and make it safe for her to say what would work.' },
-        { t: 'So you\'re saying no to the whole thing, then.', fb: 'You turn a specific objection into a total rejection. She only said no to March.' },
+        { t: 'It sounds like we\'re getting closer to what matters to you. If the timing worked around your close, say from mid-April, would that be out of the question?', best: true, fb: 'A positive reframe plus a no-oriented question. You show progress and make it safe for her to say what would work.' },
+        { t: 'So you\'re saying no to the whole thing, then. That\'s a real pity, after all the work both our teams have put into the plan over the last few months.', fb: 'You turn a specific objection into a total rejection. She only said no to March.' },
         { t: 'Then I\'ll take it to the leadership team and let them decide. They signed off the project, so it should be their call, not ours.', fb: 'Escalating now damages the relationship when a solution is within reach.' },
       ],
       expert: 'It sounds like we\'re getting closer to what matters to you. If the timing worked around your close, say from the second week of April, would that be out of the question?',

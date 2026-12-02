@@ -191,7 +191,7 @@ export const stalledRenewal = {
       choices: [
         { t: '"I hear you, but our position is zero per cent, and that hasn\'t changed since last time. So where exactly does that leave us?"', tag: 'Positional', d: [-5, -15], next: 'deadlock', fb: 'Position against position: the same deadlock as last time.' },
         { t: '"I\'m glad you came. Last meeting got tense, and I think we both dug in. I\'d like to understand what\'s behind the 12%."', tag: 'Principled', d: [15, 20], next: 'people', fb: 'Stage 1: you acknowledge the emotion, separate the people from the problem and turn towards interests.' },
-        { t: '"Fine, we can probably accept 10%."', tag: 'Soft', d: [5, -5], next: 'soft', fb: 'A concession with no understanding of the reason, and against your boss\'s instructions.' },
+        { t: '"Fine. I don\'t want to lose you as a partner, so we can probably accept 10%. Let\'s not fight about it again."', tag: 'Soft', d: [5, -5], next: 'soft', fb: 'A concession with no understanding of the reason, and against your boss\'s instructions.' },
       ],
     },
     deadlock: {
@@ -205,7 +205,7 @@ export const stalledRenewal = {
       say: 'Ten? I\'d need to check. But honestly, even twelve is tight for us.',
       choices: [
         { t: '"Let\'s step back. Before we talk numbers, help me understand what\'s happening on your side."', tag: 'Principled', d: [10, 10], next: 'people', fb: 'Good recovery: from haggling over numbers to exploring interests.' },
-        { t: '"Okay, twelve it is."', tag: 'Soft', d: [-5, 0], next: 'endSoft', fb: 'You yielded to pressure, and you now have a difficult conversation with your boss.' },
+        { t: '"Okay, twelve it is, then. I can\'t keep going round in circles with you, and I\'d rather keep the trucks running."', tag: 'Soft', d: [-5, 0], next: 'endSoft', fb: 'You yielded to pressure, and you now have a difficult conversation with your boss.' },
       ],
     },
     people: {
@@ -239,8 +239,8 @@ export const stalledRenewal = {
     pressure: {
       say: 'The index works for me. But my CEO will want a decision today, or he\'ll push for the full 12% again.',
       choices: [
-        { t: '"Fine. I don\'t want to lose this now. I\'ll sign whatever you need today, and I\'ll explain it to my boss when I\'m back in the office."', tag: 'Soft', d: [-10, 0], next: 'endSoft', fb: 'Yielding to pressure at the last step undoes careful work.' },
-        { t: '"I understand the pressure. Let\'s write down what we\'ve agreed in principle: three delivery days, a volume floor, a 2% base increase and the diesel index. I\'ll confirm with my boss tomorrow."', tag: 'Principled', d: [20, 10], next: 'endStrong', fb: 'You do not yield to pressure, only to principle, and you still give him something solid to take back.' },
+        { t: '"Fine. I don\'t want to lose this now, after all the work we\'ve done. I\'ll sign whatever you need today, and I\'ll explain it to my boss when I\'m back in the office tomorrow."', tag: 'Soft', d: [-10, 0], next: 'endSoft', fb: 'Yielding to pressure at the last step undoes careful work.' },
+        { t: '"I understand the pressure. Let\'s write down what we\'ve agreed in principle: three delivery days, a volume floor, 2% plus the diesel index. I\'ll confirm with my boss tomorrow."', tag: 'Principled', d: [20, 10], next: 'endStrong', fb: 'You do not yield to pressure, only to principle, and you still give him something solid to take back.' },
       ],
     },
     endStrong: { end: true, verdict: 'Stalemate broken', say: 'That I can sell to my CEO. Send it over and we\'ll formalise it this week.', summary: 'You used all four stages: you separated the people from the problem, uncovered his real interest (half-empty trucks) and yours (cost control and reliability), generated several options before judging them, and replaced guesswork with an objective fuel index. The result is better for both sides than 0% or 12%.' },

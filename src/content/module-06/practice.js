@@ -16,9 +16,9 @@ const yourTurnAnchor = {
     { pause: {
       prompt: 'She has anchored low, far below market. What do you say?',
       options: [
-        { t: 'Hmm, that\'s quite a bit below what we usually charge. Could we meet in the middle, at €30,000?', fb: 'You negotiate from her anchor. "The middle" is now defined by her number, not by the market.' },
+        { t: 'Hmm, that\'s quite a bit below what we usually charge for a rebrand. I\'d like to make this work for you, though. Could we meet in the middle, at €30,000?', fb: 'You negotiate from her anchor. "The middle" is now defined by her number, not by the market.' },
         { t: 'I appreciate you sharing that. For a full rebrand of this scope, comparable projects run between €38,000 and €48,000. Based on what you\'ve described, we\'d be at €43,750.', best: true, fb: 'You counter-anchor quickly, with market data and a precise number. The frame moves back to fair value.' },
-        { t: 'That\'s ridiculous. Nobody does a full rebrand for that, and you won\'t find a serious agency that will.', fb: 'You challenge the anchor, but confrontationally. She may dig in to save face.' },
+        { t: 'That\'s ridiculous, I\'m afraid. Nobody does a full rebrand for that, and you won\'t find a serious agency that will. You\'d need at least double that budget.', fb: 'You challenge the anchor, but confrontationally. She may dig in to save face.' },
       ],
       expert: 'I appreciate you sharing that. For a full rebrand of this scope, comparable projects run between €38,000 and €48,000. Based on what you\'ve described, we\'d be at €43,750.',
       why: 'Counter-anchor immediately, frame your number as reasonable with data, and use a precise figure to signal careful calculation.',
@@ -38,9 +38,9 @@ const yourTurnAnchor = {
     { pause: {
       prompt: 'Now design the choice. What do you offer?',
       options: [
-        { t: 'Sure, whatever you think is best. Tell me what you\'d like to include, and we\'ll work out a price that fits your budget.', fb: 'You hand over control of the structure, and probably of the price.' },
-        { t: 'Take it or leave it: €43,750 for the full rebrand. That is a fair price for this scope, and it\'s the best we can do.', fb: 'A yes-or-no ultimatum invites a no. Options give her a sense of control.' },
-        { t: 'Two options, both priced fairly. Option A: strategy, logo and core identity now for €22,400, with the full roll-out next year. Option B: the complete rebrand now at €41,500 if you confirm this month. Which works better for you?', best: true, fb: 'Two genuine options, both good for you and for her, with a real reason to decide. That is the illusion of choice used honestly.' },
+        { t: 'Sure, whatever you think is best. Tell me what you\'d like to include in the rebrand, and we\'ll work out a price that fits your budget, even if it means cutting a few corners.', fb: 'You hand over control of the structure, and probably of the price.' },
+        { t: 'Take it or leave it: €43,750 for the full rebrand. That is a fair price for this scope, it\'s below the market average, and honestly it\'s the best we can do for you.', fb: 'A yes-or-no ultimatum invites a no. Options give her a sense of control.' },
+        { t: 'Two options, both priced fairly. A: strategy, logo and core identity now for €22,400, with the roll-out next year. B: the complete rebrand now at €41,500 if you confirm this month. Which works better?', best: true, fb: 'Two genuine options, both good for you and for her, with a real reason to decide. That is the illusion of choice used honestly.' },
       ],
       expert: 'Two options, both priced fairly. Option A: strategy, logo and core identity now for €22,400, with the full roll-out next year. Option B: the complete rebrand now at €41,500 if you confirm this month. Which works better for you?',
       why: 'Choices make people feel empowered. Design each option so it works for both sides, and only use a deadline that is real.',
