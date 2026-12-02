@@ -78,8 +78,8 @@ const qc = (id, q, options) => ({ t: 'quickCheck', id, q, options })
 export const checks = {
   define: qc('qc-define', 'Which statement matches the module\'s definition of negotiation?', [
     { t: 'Getting as much as you can from the other side.', fb: 'The definition says nothing about "getting the most". It is about reaching a mutually acceptable agreement.' },
-    { t: 'A process of communication where parties with different interests work toward a mutually acceptable agreement.', correct: true, fb: 'Right: communication, different interests, and an agreement both sides can accept.' },
-    { t: 'Persuading the other side to accept your position.', fb: 'Persuasion can be part of it, but negotiation is a two-way process toward an agreement that works for both sides.' },
+    { t: 'A process of communication where parties with different interests work towards a mutually acceptable agreement.', correct: true, fb: 'Right: communication, different interests, and an agreement both sides can accept.' },
+    { t: 'Persuading the other side to accept your position.', fb: 'Persuasion can be part of it, but negotiation is a two-way process towards an agreement that works for both sides.' },
   ]),
   overview: qc('qc-behaviours', 'In a meeting, a colleague smiles and says "Sure, great idea", then quietly misses every deadline linked to it. Which behaviour is this?', [
     { t: 'Assertive', fb: 'Assertive behaviour states needs openly. Here the real message is hidden.' },

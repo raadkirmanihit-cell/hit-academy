@@ -5,41 +5,41 @@ export const quiz = {
   questions: [
     {
       id: 'q1',
-      q: 'Which of the following best explains why assertiveness is considered the most adaptable negotiation behavior?',
+      q: 'Which of the following best explains why assertiveness is considered the most adaptable negotiation behaviour?',
       options: [
         { t: 'It eliminates the need for compromise', fb: 'Assertive negotiators still compromise when it makes sense. Assertiveness is about how you communicate, not about refusing concessions.' },
         { t: 'It allows for respect, boundary-setting, and collaboration across contexts', correct: true, fb: 'Correct. Assertiveness sets clear boundaries, communicates with respect and confidence, and enables both collaboration and control. That is why it works as a default anchor.' },
-        { t: 'It prioritizes speed over long-term outcomes', fb: 'Speed at the expense of the relationship is closer to aggressive behavior. Assertiveness protects long-term outcomes.' },
-        { t: 'It guarantees a win-win solution', fb: 'No behavior guarantees a result. Assertiveness makes balanced agreements more likely, but the other side and the context still matter.' },
+        { t: 'It prioritises speed over long-term outcomes', fb: 'Speed at the expense of the relationship is closer to aggressive behaviour. Assertiveness protects long-term outcomes.' },
+        { t: 'It guarantees a win-win solution', fb: 'No behaviour guarantees a result. Assertiveness makes balanced agreements more likely, but the other side and the context still matter.' },
       ],
     },
     {
       id: 'q2',
       q: 'A negotiator who says, "I\'ll take the offer for now, but I did receive another higher offer recently" is most likely using:',
       options: [
-        { t: 'Passive behavior', fb: 'A passive negotiator would accept without signalling leverage. This statement is applying pressure, just indirectly.' },
-        { t: 'Aggressive behavior', fb: 'Aggressive behavior is open and forceful ("15% or I leave"). This statement hides the pressure behind apparent acceptance.' },
-        { t: 'Manipulative (Passive-Aggressive) behavior', correct: true, fb: 'Correct. It looks cooperative on the surface while quietly applying pressure, just like Riley mentioning the outside offer in the manipulative salary example.' },
-        { t: 'Assertive behavior', fb: 'An assertive negotiator would state the outside offer and the request directly, with reasons, instead of hinting.' },
+        { t: 'Passive behaviour', fb: 'A passive negotiator would accept without signalling leverage. This statement is applying pressure, just indirectly.' },
+        { t: 'Aggressive behaviour', fb: 'Aggressive behaviour is open and forceful ("15% or I leave"). This statement hides the pressure behind apparent acceptance.' },
+        { t: 'Manipulative (Passive-Aggressive) behaviour', correct: true, fb: 'Correct. It looks cooperative on the surface while quietly applying pressure, just like Riley mentioning the outside offer in the manipulative salary example.' },
+        { t: 'Assertive behaviour', fb: 'An assertive negotiator would state the outside offer and the request directly, with reasons, instead of hinting.' },
       ],
     },
     {
       id: 'q3',
-      q: 'In which situation would aggressive negotiation behavior potentially be more effective than assertive negotiation behavior?',
+      q: 'In which situation would aggressive negotiation behaviour potentially be more effective than assertive negotiation behaviour?',
       options: [
         { t: 'When the relationship is critical for future deals', fb: 'Aggression harms relationships and fosters resentment, so it is a poor fit when future deals depend on goodwill.' },
-        { t: 'When the outcome matters more than long-term goodwill', correct: true, fb: 'Correct. The module lists high-stakes, one-time negotiations with significant leverage as the situations where aggressive behavior can produce quick results.' },
-        { t: 'When trust-building is the top priority', fb: 'Trust-building calls for assertive behavior. Aggression sacrifices long-term goodwill.' },
-        { t: 'When both parties have equal stakes and need cooperation', fb: 'Equal stakes and a need to cooperate point to assertive behavior and a collaborative or compromise strategy.' },
+        { t: 'When the outcome matters more than long-term goodwill', correct: true, fb: 'Correct. The module lists high-stakes, one-time negotiations with significant leverage as the situations where aggressive behaviour can produce quick results.' },
+        { t: 'When trust-building is the top priority', fb: 'Trust-building calls for assertive behaviour. Aggression sacrifices long-term goodwill.' },
+        { t: 'When both parties have equal stakes and need cooperation', fb: 'Equal stakes and a need to cooperate point to assertive behaviour and a collaborative or compromise strategy.' },
       ],
     },
     {
       id: 'q4',
-      q: 'Which risk is shared by both passive negotiating behavior and the accommodating negotiation strategy?',
+      q: 'Which risk is shared by both passive negotiating behaviour and the accommodating negotiation strategy?',
       options: [
-        { t: 'Damaging long-term trust', fb: 'Both passive behavior and accommodating usually protect the relationship in the short term. Damaged trust is the typical risk of manipulative behavior.' },
+        { t: 'Damaging long-term trust', fb: 'Both passive behaviour and accommodating usually protect the relationship in the short term. Damaged trust is the typical risk of manipulative behaviour.' },
         { t: 'Being exploited or overlooked by the other party', correct: true, fb: 'Correct. Both put the other side first, so your own needs can be ignored, and repeated use invites the other party to take advantage.' },
-        { t: 'Escalating conflicts unnecessarily', fb: 'Escalation is a risk of aggressive behavior and competing, not of yielding.' },
+        { t: 'Escalating conflicts unnecessarily', fb: 'Escalation is a risk of aggressive behaviour and competing, not of yielding.' },
         { t: 'Forcing premature agreements', fb: 'Forcing agreement is a competitive move. Passive and accommodating negotiators tend to give way rather than force.' },
       ],
     },
@@ -55,12 +55,12 @@ export const quiz = {
     },
     {
       id: 'q6',
-      q: 'Which combination of behavior and strategy is most likely to create distrust in negotiations?',
+      q: 'Which combination of behaviour and strategy is most likely to create distrust in negotiations?',
       options: [
         { t: 'Assertive + Collaborative', fb: 'This is the combination most likely to build trust and lead to win-win outcomes.' },
         { t: 'Aggressive + Competing', fb: 'This might win a deal but harm the relationship. It is open about its intent, so it creates resentment more than distrust.' },
         { t: 'Passive + Compromising', fb: 'This risks a weak deal for you, but it does not usually create distrust.' },
-        { t: 'Manipulative + Accommodating', correct: true, fb: 'Correct. The module notes that an accommodating strategy used with manipulative behavior may seem helpful but can create distrust, because the help comes with hidden strings.' },
+        { t: 'Manipulative + Accommodating', correct: true, fb: 'Correct. The module notes that an accommodating strategy used with manipulative behaviour may seem helpful but can create distrust, because the help comes with hidden strings.' },
       ],
     },
     {
@@ -85,7 +85,7 @@ export const quiz = {
     },
     {
       id: 'q9',
-      q: 'A negotiator prioritizes the relationship over the outcome in a minor issue. Which style are they applying?',
+      q: 'A negotiator prioritises the relationship over the outcome in a minor issue. Which style are they applying?',
       options: [
         { t: 'Accommodating', correct: true, fb: 'Correct. Accommodating is low assertiveness and high cooperativeness: you yield on a minor issue because the relationship matters more.' },
         { t: 'Avoiding', fb: 'Avoiding is low on both concerns. Here the negotiator clearly cares about the relationship.' },
@@ -118,9 +118,9 @@ export const quiz = {
       q: 'Which of these describes a negotiation STRATEGY rather than a negotiation BEHAVIOR?',
       options: [
         { t: 'Speaking calmly and holding steady eye contact', fb: 'Tone and body language are part of behavior: how you show up and communicate.' },
-        { t: 'Raising your voice and interrupting', fb: 'This is aggressive behavior, part of how you communicate.' },
+        { t: 'Raising your voice and interrupting', fb: 'This is aggressive behaviour, part of how you communicate.' },
         { t: 'Deciding to look for a solution where both sides gain', correct: true, fb: 'Correct. Choosing a win-win approach is a strategy (collaborating). It is about the method you use to reach your goals.' },
-        { t: 'Hinting at problems instead of stating them', fb: 'Indirect communication is manipulative behavior, part of how you express yourself.' },
+        { t: 'Hinting at problems instead of stating them', fb: 'Indirect communication is manipulative behaviour, part of how you express yourself.' },
       ],
     },
     {

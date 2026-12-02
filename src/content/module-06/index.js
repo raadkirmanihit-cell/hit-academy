@@ -76,8 +76,8 @@ const m6 = {
             { t: 'steps', items: [
               { title: 'Reframing value', list: ['Present the same fact as a loss to avoid, rather than an equal gain.', 'Energy costs: "Switching to this bulb saves you €60 a year." → **"Every year you stay with the old bulbs costs you €60."**', 'Pricing: "Renewing now gets you this year\'s rate." → **"Waiting until January means losing this year\'s rate."**'] },
               { title: 'Highlight opportunity costs', list: ['Outline potential losses from inaction.', '**"If you don\'t take this course now, you may have to wait six more months for the next intake."**', '**"Every month you delay upgrading, you\'re missing out on potential revenue."**'] },
-              { title: 'Leverage scarcity', list: ['Suggest limited availability or exclusive access.', '**"We only have three spots left in this program."**', '**"This version is exclusive to early members. Once it\'s gone, it won\'t be offered again."**'] },
-              { title: 'Create time-based urgency', list: ['Emphasise a limited time window for accepting the offer.', '**"This offer expires in 24 hours."**', '**"We can only honor this quote until the end of the week."**'] },
+              { title: 'Leverage scarcity', list: ['Suggest limited availability or exclusive access.', '**"We only have three spots left in this programme."**', '**"This version is exclusive to early members. Once it\'s gone, it won\'t be offered again."**'] },
+              { title: 'Create time-based urgency', list: ['Emphasise a limited time window for accepting the offer.', '**"This offer expires in 24 hours."**', '**"We can only honour this quote until the end of the week."**'] },
             ] },
             { t: 'research', added: true, title: 'Not every reframe is about loss', text: `Calling yogurt "90% fat-free" instead of "10% fat" also changes how people judge it, but for a different reason. In a classic study, people rated beef labelled "75% lean" more favourably than beef labelled "25% fat", even though the facts were identical. That works by leading with the **positive** label, not by showing a loss. Both are framing. Only a frame that shows what the other side stands to lose uses loss aversion.`, cite: ['levin1988'] },
             { t: 'diagram', name: 'LossCycle', caption: 'Apply the four strategies cyclically, to keep reinforcing the cost of not acting.' },
@@ -171,7 +171,7 @@ const m6 = {
           id: 'l5-how', title: 'How to use the illusion of choice',
           blocks: [
             { t: 'steps', items: [
-              { title: 'Create multiple options', list: ['Present two or more distinct options rather than forcing a yes/no decision.', 'This gives the other party a sense of control and autonomy in the negotiation.', 'Instead of "Do you want to buy?", say: **"Would you prefer to pay in installments or upfront?"**', 'Instead of "Do you want to move forward?", ask: **"Would you like to start this week or next?"**'] },
+              { title: 'Create multiple options', list: ['Present two or more distinct options rather than forcing a yes/no decision.', 'This gives the other party a sense of control and autonomy in the negotiation.', 'Instead of "Do you want to buy?", say: **"Would you prefer to pay in instalments or upfront?"**', 'Instead of "Do you want to move forward?", ask: **"Would you like to start this week or next?"**'] },
               { title: 'Design strategic alternatives', list: ['Structure the options so that one choice appears slightly more attractive than the others.', 'This subtly guides the decision-making process.'] },
               { title: 'Ensure win-win outcomes', list: ['Carefully craft each option to lead to favourable results for your position.', 'This creates a scenario where any choice benefits your objectives.'] },
             ] },
@@ -208,7 +208,7 @@ const m6 = {
             { t: 'callout', tone: 'key', title: 'Examples', list: ['"What about this is important to you?"', '"How can I help to make this better for us?"', '"How would you like me to proceed?"', '"What is it that brought us into this situation?"', '"How can we solve this problem?"', '"What\'s the objective? What are we trying to accomplish here?"', '"How am I supposed to do that?"'] },
             { t: 'flipCards', items: act.questionCards, frontLabel: 'Instead of', backLabel: 'Ask', hint: 'Rewrite it in your head, then tap →' },
             { t: 'activity', ...act.calibratedOrNot },
-            { t: 'research', added: true, title: 'Skilled negotiators ask twice as many questions', text: `When Neil Rackham's team observed negotiators at work, the skilled ones spent **21%** of their behaviour asking questions, more than **twice** the 10% of average negotiators. Questions gave them information, time to think, and control over the direction of the talk, without the confrontation that comes with stating demands. Calibrated questions are the most useful kind: open, and pointed toward a solution.`, cite: ['rackham1980'] },
+            { t: 'research', added: true, title: 'Skilled negotiators ask twice as many questions', text: `When Neil Rackham's team observed negotiators at work, the skilled ones spent **21%** of their behaviour asking questions, more than **twice** the 10% of average negotiators. Questions gave them information, time to think, and control over the direction of the talk, without the confrontation that comes with stating demands. Calibrated questions are the most useful kind: open, and pointed towards a solution.`, cite: ['rackham1980'] },
           ],
         },
       ],

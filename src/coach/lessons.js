@@ -28,7 +28,7 @@ export const LESSONS = [
   ['m2/l4-voices', 'voice tonality: Midnight voice (FM RJ), assertive voice, playful voice'],
   ['m2/l5-signs', 'de-escalation: when a conversation is heating up'],
   ['m2/l5-allegation', 'Allegation Assessment: naming the accusations before they make them'],
-  ['m2/l5-empathy', 'strategic empathy, labeling and verbal mirroring'],
+  ['m2/l5-empathy', 'strategic empathy, labelling and verbal mirroring'],
   ['m2/l6-flow', 'confronting someone without confrontation; difficult conversations with colleagues or clients; giving hard feedback'],
   // Module 3: The Silent Advantage
   ['m3/l1-counterfeit', 'counterfeit yes: agreement that is not real, people who say yes and don\'t follow through'],

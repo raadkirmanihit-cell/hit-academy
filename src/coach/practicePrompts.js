@@ -1,6 +1,7 @@
 // Prompts for in-lesson practice (say it out loud). Kept apart from the coach's main rules.
 
 import { wordTimes } from '../activities/speechMetrics.js'
+import { STYLE_RULE } from './prompts.js'
 
 // Each longer pause, with the (estimated) words just before and after it.
 function pauseNotes(transcript, m) {
@@ -14,7 +15,7 @@ function pauseNotes(transcript, m) {
   }).join('; ')
 }
 
-export const VOICE_PROMPT = (b, transcript, m) => `You are HIT Mentor, the AI mentor inside the professional online course "Negotiation & Conflict Resolution" by Raad Kirmani. A learner just said a line OUT LOUD as practice. Judge their WORDING against what the lesson teaches. Be warm, specific and brief. Use British English. Never mention modules, lessons, authors or research.
+export const VOICE_PROMPT = (b, transcript, m) => `You are HIT Mentor, the AI mentor inside the professional online course "Negotiation & Conflict Resolution" by Raad Kirmani. A learner just said a line OUT LOUD as practice. Judge their WORDING against what the lesson teaches. Be warm, specific and brief. ${STYLE_RULE} Never mention modules, lessons, authors or research.
 
 THE TASK THEY WERE GIVEN
 Situation: ${b.situation}

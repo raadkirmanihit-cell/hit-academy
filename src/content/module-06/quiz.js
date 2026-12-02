@@ -98,7 +98,7 @@ export const quiz = {
       q: 'The Reciprocity Bias relies on which psychological principle?',
       options: [
         { t: 'People tend to mirror emotions unconsciously.', fb: 'That is emotional contagion, not reciprocity.' },
-        { t: 'People feel obligated to return favors or kindnesses.', correct: true, fb: 'Correct. Even a small, unrequested favour creates a sense of obligation.' },
+        { t: 'People feel obligated to return favours or kindnesses.', correct: true, fb: 'Correct. Even a small, unrequested favour creates a sense of obligation.' },
         { t: 'People respond best to firm authority.', fb: 'Authority is a different principle.' },
         { t: 'People ignore small gestures in negotiations.', fb: 'The opposite: small gestures can trigger large concessions.' },
       ],
@@ -108,7 +108,7 @@ export const quiz = {
       q: 'What is a key guideline for using Reciprocity Bias ethically?',
       options: [
         { t: 'Make gestures manipulative to gain quick results.', fb: 'Obvious manipulation backfires and damages trust.' },
-        { t: 'Offer genuine, personalized value before making a request.', correct: true, fb: 'Correct. Tailor the gesture to their needs. Authenticity amplifies the effect.' },
+        { t: 'Offer genuine, personalised value before making a request.', correct: true, fb: 'Correct. Tailor the gesture to their needs. Authenticity amplifies the effect.' },
         { t: 'Only give when you expect something immediately in return.', fb: 'Give first and ask later. An instant demand feels like a transaction.' },
         { t: 'Focus on large gestures for maximum impact.', fb: 'Small courtesies are often enough.' },
       ],

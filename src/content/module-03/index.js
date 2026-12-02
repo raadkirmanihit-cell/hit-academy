@@ -226,7 +226,7 @@ const m3 = {
             { t: 'img', src: img('silence'), alt: 'A man and a woman in quiet, thoughtful reflection', ratio: '1200/226' },
             { t: 'lead', text: `Silence is not the absence of communication. Used deliberately, it is one of the most powerful things you can "say".` },
             { t: 'cards', cols: 4, items: [
-              { eyebrow: '1', title: 'Promotes reflection', color: 'var(--navy-2)', text: 'Creates essential space for processing complex information, calming heightened emotions and reorienting discussions toward productive outcomes.' },
+              { eyebrow: '1', title: 'Promotes reflection', color: 'var(--navy-2)', text: 'Creates essential space for processing complex information, calming heightened emotions and reorienting discussions towards productive outcomes.' },
               { eyebrow: '2', title: 'Uncovers information', color: 'var(--orange)', text: 'Creates a vacuum that naturally draws out additional details, concerns and priorities the other party might otherwise withhold.' },
               { eyebrow: '3', title: 'Projects confidence', color: 'var(--b-assertive)', text: 'Demonstrates conviction in your position, communicates patience, and prevents the appearance of anxiety or eagerness to compromise.' },
               { eyebrow: '4', title: 'Enables constructive dialogue', color: '#6b5bd2', text: 'Transforms exchanges from impulsive reactions into thoughtful responses, creating space for meaningful, solution-oriented conversations.' },

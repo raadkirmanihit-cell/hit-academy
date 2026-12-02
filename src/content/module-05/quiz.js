@@ -45,7 +45,7 @@ export const quiz = {
     },
     {
       id: 'q5',
-      q: 'What is a Strong BATNA characterized by?',
+      q: 'What is a Strong BATNA characterised by?',
       options: [
         { t: 'Being uncertain but emotionally satisfying', fb: 'Uncertainty makes a BATNA weaker, not stronger.' },
         { t: 'Being less valuable but emotionally safe', fb: 'That describes a moderate BATNA at best.' },
@@ -115,12 +115,12 @@ export const quiz = {
     },
     {
       id: 'q12',
-      q: 'Why is "value creation" emphasized in preparation?',
+      q: 'Why is "value creation" emphasised in preparation?',
       options: [
         { t: 'It shifts focus from competition to collaboration', correct: true, fb: 'Correct. Brainstorming ways to create mutual value beyond price focuses on shared interests (Module 4).' },
         { t: 'It eliminates the need for leverage', fb: 'Value creation and leverage work together.' },
         { t: 'It ensures the negotiation ends quickly', fb: 'Speed is not the goal; better outcomes for both sides are.' },
-        { t: 'It prioritizes emotion over logic', fb: 'Value creation is a structured, logical search for mutual gains.' },
+        { t: 'It prioritises emotion over logic', fb: 'Value creation is a structured, logical search for mutual gains.' },
       ],
     },
     {
@@ -148,7 +148,7 @@ export const quiz = {
       q: 'This is your only qualified lead this quarter (a weak BATNA). What does the module suggest?',
       options: [
         { t: 'Bluff about other buyers to create pressure', fb: 'Bluffing is risky and, if discovered, damages trust. The module says to avoid ultimatums.' },
-        { t: 'Focus on relationship-building, extended contracts or pilot programs', correct: true, fb: 'Correct. With a weak BATNA, shift from leverage to value, relationship and creative options.' },
+        { t: 'Focus on relationship-building, extended contracts or pilot programmes', correct: true, fb: 'Correct. With a weak BATNA, shift from leverage to value, relationship and creative options.' },
         { t: 'Walk away to show strength', fb: 'Walking away without a real alternative leaves you with nothing.' },
         { t: 'Accept any terms they offer', fb: 'A weak BATNA is a reason to work on value and on strengthening your alternatives, not to give up your walk-away point.' },
       ],

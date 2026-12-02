@@ -352,7 +352,7 @@ export function NoOutcomes() {
   const out = [
     { k: 'clar', eyebrow: 'Outcome 1', title: 'Clarification', text: 'You uncover a hidden objection or concern.', you: '"Does the plan not feel fine to you?"', them: '"No, the plan\'s fine. It\'s just the timeline that worries me."', c: 'var(--s-accommodating)' },
     { k: 'corr', eyebrow: 'Outcome 2', title: 'Correction', text: 'They shift your thinking.', you: '"Would you say this idea is completely unreasonable?"', them: '"No, I wouldn\'t call it unreasonable, but we\'d need to change a few things."', c: 'var(--orange)' },
-    { k: 'comm', eyebrow: 'Outcome 3', title: 'Commitment', text: 'Once people are free to say no, they often move toward yes on their own.', you: '"Do you think it is a bad idea to move forward?"', them: '"No, it\'s not a bad idea at all. Let\'s do it."', c: 'var(--b-assertive)' },
+    { k: 'comm', eyebrow: 'Outcome 3', title: 'Commitment', text: 'Once people are free to say no, they often move towards yes on their own.', you: '"Do you think it is a bad idea to move forward?"', them: '"No, it\'s not a bad idea at all. Let\'s do it."', c: 'var(--b-assertive)' },
   ]
   return (
     <div className="noout">
@@ -438,7 +438,7 @@ export function DealZone() {
         <div className="dz-pos">
           <div className="dz-side me">
             <span className="eyebrow">Me</span>
-            <strong>"I want a 15% raise."</strong>
+            <strong>"I want a 15% pay rise."</strong>
             <span className="small muted">My position</span>
           </div>
           <div className="dz-gap" aria-hidden="true">

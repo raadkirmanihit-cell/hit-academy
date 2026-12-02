@@ -58,7 +58,7 @@ const sayUltimatum = {
   criteria: [
     'Stay calm: acknowledge the pressure without matching it.',
     'Test the ultimatum with a calibrated question.',
-    'Move the conversation toward a mutual solution.',
+    'Move the conversation towards a mutual solution.',
     'Show you have options, without threatening.',
   ],
   modelLine: 'I can hear this is important to you, and I want to keep working together. Is 8% truly your final position, or is there room to look at the whole package, such as volumes or payment terms? We have options, but we\'d much rather make this work with you.',

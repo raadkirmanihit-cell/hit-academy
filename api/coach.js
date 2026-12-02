@@ -10,7 +10,7 @@ import { INCOMPLETE } from '../src/coach/stream.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const MAX_CHARS = 120_000
-// Room for the model's (hidden) thinking plus a full plan. Thinking counts toward this cap, so the
+// Room for the model's (hidden) thinking plus a full plan. Thinking counts towards this cap, so the
 // old 4,000 often ran out halfway through a long plan. Only tokens actually written are paid for.
 const MAX_TOKENS = 16_000
 // If a reply still hits the cap, the server asks the model to carry on where it stopped (no extra message charged).

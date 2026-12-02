@@ -185,7 +185,7 @@ export const spotTheTechnique = {
   buckets: [
     { id: 'allegation', label: 'Allegation Assessment', hint: 'Names their concerns first', color: 'var(--navy-2)' },
     { id: 'listening', label: 'Active listening', hint: 'Acknowledges without agreeing', color: 'var(--b-assertive)' },
-    { id: 'label', label: 'Labeling', hint: 'Names the emotion', color: 'var(--orange)' },
+    { id: 'label', label: 'Labelling', hint: 'Names the emotion', color: 'var(--orange)' },
     { id: 'mirror', label: 'Verbal Mirroring', hint: 'Repeats key words', color: '#6b5bd2' },
   ],
   items: [
@@ -207,7 +207,7 @@ export const angryClient = {
   intro: 'You are an account manager. Daniel, a long-standing client, has just learned that his project will be delivered two weeks late, for the second time this year. He has called you, and he is angry. Your goal: lower the temperature, understand what is really at stake for him, and agree a way forward. Watch the two meters.',
   img: 'img/m2/deescalate.webp',
   counterpart: { name: 'Daniel', initials: 'DA', role: 'Client' },
-  meterLabels: ['Progress toward a solution', 'Trust'],
+  meterLabels: ['Progress towards a solution', 'Trust'],
   start: { outcome: 20, relationship: 35 },
   nodes: {
     start: {
@@ -229,7 +229,7 @@ export const angryClient = {
     brushed: {
       say: 'An email? I don\'t want another email. I want someone to actually deal with this.',
       choices: [
-        { t: '"You\'re right. I\'m sorry. Let\'s deal with it now. That sounds incredibly frustrating."', tag: 'Empathetic', d: [5, 20], next: 'opening', fb: 'You owned the misstep and turned back toward him.' },
+        { t: '"You\'re right. I\'m sorry. Let\'s deal with it now. That sounds incredibly frustrating."', tag: 'Empathetic', d: [5, 20], next: 'opening', fb: 'You owned the misstep and turned back towards him.' },
         { t: '"I understand, but I don\'t have all the details yet."', tag: 'Avoidant', d: [-5, -10], next: 'endCold', fb: 'True perhaps, but it leaves him alone with the problem again.' },
       ],
     },
@@ -258,7 +258,7 @@ export const angryClient = {
     reveal: {
       say: 'Exactly. (He exhales.) I don\'t even mind the two weeks that much. I mind walking into that meeting with nothing.',
       choices: [
-        { t: '"Then what you really need is something solid to take to your board: a date we\'ll stand behind, and a reason to trust it. Let\'s build that together now."', tag: 'Assertive', d: [25, 15], next: 'plan', fb: 'Repetition and reframing: you reflect his real need, then move calmly toward a joint solution.' },
+        { t: '"Then what you really need is something solid to take to your board: a date we\'ll stand behind, and a reason to trust it. Let\'s build that together now."', tag: 'Assertive', d: [25, 15], next: 'plan', fb: 'Repetition and reframing: you reflect his real need, then move calmly towards a joint solution.' },
         { t: '"We could give you a 10% discount on this phase."', tag: 'Risky', d: [10, 0], next: 'endDiscount', fb: 'A concession he didn\'t ask for. It costs you, and it doesn\'t solve his real problem: credibility.' },
       ],
     },
@@ -269,7 +269,7 @@ export const angryClient = {
         { t: '"We\'ll do our very best to get it done as soon as possible."', tag: 'Avoidant', d: [-10, -10], next: 'endCold', fb: 'Vague reassurance is exactly what he cannot take to his board.' },
       ],
     },
-    endStrong: { end: true, verdict: 'Trust restored, plan agreed', say: 'Okay. Yes. Thank you for actually listening. Send me the date in writing today and let\'s get it done.', summary: 'You used the module\'s full flow: midnight voice, "I\'m sorry" plus acknowledgement, labeling, mirroring, silence and repetition. Once Daniel felt heard, the real issue (his credibility) surfaced, and the solution addressed it.' },
+    endStrong: { end: true, verdict: 'Trust restored, plan agreed', say: 'Okay. Yes. Thank you for actually listening. Send me the date in writing today and let\'s get it done.', summary: 'You used the module\'s full flow: midnight voice, "I\'m sorry" plus acknowledgement, labelling, mirroring, silence and repetition. Once Daniel felt heard, the real issue (his credibility) surfaced, and the solution addressed it.' },
     endDiscount: { end: true, verdict: 'Calmer, but you paid for it', say: 'Fine. I suppose that\'s something. I\'ll let the board know.', summary: 'The temperature dropped, but you solved the wrong problem. Daniel needed something credible to show his board, not a discount. Listen for the need before you offer a concession.' },
     endCold: { end: true, verdict: 'The call ended, the problem didn\'t', say: 'Right. I\'ll wait for the email then.', summary: 'Daniel is calmer but not convinced. His real concern was never fully heard, so it will come back, perhaps as a decision to switch providers. Look for the moments where a label or a mirror would have opened him up.' },
     endBreakdown: { end: true, verdict: 'Breakdown', say: 'I\'ll be speaking to your director. (He hangs up.)', summary: 'The conversation became a contest about respect. When someone is flooded with emotion, logic and boundaries cannot land until the emotion is acknowledged. Try the midnight voice and an acknowledgement first.' },

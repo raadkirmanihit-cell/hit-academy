@@ -28,7 +28,7 @@ const m1 = {
   id: 'm1',
   number: 1,
   title: "The Negotiator's Blueprint",
-  subtitle: 'Behavior, Style vs Strategies & Adaptability',
+  subtitle: 'Behaviour, Style vs Strategies & Adaptability',
   cover: img('cover'),
   coverAlt: 'Colleagues smiling during a discussion',
   tags: ['Behaviour', 'Strategy', 'Adaptability'],
@@ -59,7 +59,7 @@ const m1 = {
         {
           id: 'l1-define', title: 'Defining negotiation',
           blocks: [
-            { t: 'lead', text: 'Negotiation is a process of communication where two or more parties with different interests work toward a mutually acceptable agreement.' },
+            { t: 'lead', text: 'Negotiation is a process of communication where two or more parties with different interests work towards a mutually acceptable agreement.' },
             { t: 'img', src: img('handshake'), alt: 'Two professionals shaking hands across a table', ratio: '16/7' },
             { t: 'quote', text: 'A wise negotiated agreement meets the key interests of all parties, resolves conflicts fairly, is long-lasting, and considers the broader community.', by: 'Fisher, Ury & Patton (2011)' },
             { t: 'p', text: 'Notice what this definition does *not* say. It does not say "getting the most" or "beating the other side". A good negotiator is judged by the quality of the agreement and what it leaves behind.' },
@@ -156,7 +156,7 @@ const m1 = {
         {
           id: 'l2-salary', title: 'One conversation, four behaviours',
           blocks: [
-            { t: 'p', text: 'Alex, a manager, offers Riley a 5% raise. Riley has had a strong year. Switch between the four versions of the same conversation and notice how Riley\'s behaviour changes Alex\'s response.' },
+            { t: 'p', text: 'Alex, a manager, offers Riley a 5% pay rise. Riley has had a strong year. Switch between the four versions of the same conversation and notice how Riley\'s behaviour changes Alex\'s response.' },
             { t: 'compareDialogues', dialogues: salary, cast, order: ['aggressive', 'passive', 'manipulative', 'assertive'] },
             { t: 'callout', tone: 'tip', title: 'What changed?', text: 'Riley\'s achievements were the same in every version. Only the behaviour changed, and with it Alex\'s willingness to help. In the assertive version, Alex ends up advocating for Riley.' },
             { t: 'yourTurn', ...P.yourTurnWorkload },
@@ -376,7 +376,7 @@ const m1 = {
     },
   ],
   takeaways: [
-    'Negotiation is communication between parties with different interests, working toward a mutually acceptable agreement.',
+    'Negotiation is communication between parties with different interests, working towards a mutually acceptable agreement.',
     'Judge every negotiation on three tests: a wise agreement, efficiency, and an improved or preserved relationship.',
     'Every negotiation has two dimensions: behaviour (how you show up) and strategy (the approach you take).',
     'There are four behaviours. Aggressive, passive and manipulative each have narrow uses and real risks; assertive works in most situations.',

@@ -17,10 +17,10 @@ const yourTurnInterests = {
       prompt: 'A hard position. What is your first move?',
       options: [
         { t: 'We can do 5%, but that\'s really our limit.', fb: 'Positional bargaining. You start haggling over his number before you know why he needs it.' },
-        { t: 'Twenty percent is a big number. Help me understand: what is behind it for you this year?', best: true, fb: 'A "what" question that moves the conversation from the position to the interest behind it.' },
+        { t: 'Twenty per cent is a big number. Help me understand: what is behind it for you this year?', best: true, fb: 'A "what" question that moves the conversation from the position to the interest behind it.' },
         { t: 'Our prices are fair. Everyone else pays the same.', fb: 'You defend your position against his. That is the start of a stalemate.' },
       ],
-      expert: 'Twenty percent is a big number. Help me understand: what is behind it for you this year?',
+      expert: 'Twenty per cent is a big number. Help me understand: what is behind it for you this year?',
       why: 'Stage 2: positions are what people say they want; interests are why. Ask "what" and "how" to find out.',
     } },
     ['Jonas', 'The board has cut my operating budget, and I have to show savings in my next quarterly review.'],
@@ -104,7 +104,7 @@ const sayAboutMe = {
 export const inserts = {
   'l1-positional': [qc('qc4-position', 'Which statement is a position rather than an interest?', [
     { t: '"We need to stay within this quarter\'s budget."', fb: 'That is an interest: the reason behind a demand. It opens several options.' },
-    { t: '"I want a 15% raise."', correct: true, fb: 'Right. A specific demand is a position. The interest might be recognition, security or fairness.' },
+    { t: '"I want a 15% pay rise."', correct: true, fb: 'Right. A specific demand is a position. The interest might be recognition, security or fairness.' },
     { t: '"Our team needs to feel the process is fair."', fb: 'That is an interest: the need for fairness.' },
   ])],
   'l1-compare': [qc('qc4-approach', 'A negotiator is friendly and respectful, but refuses to move unless the other side shows a fair standard. Which approach is this?', [

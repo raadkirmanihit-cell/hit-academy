@@ -262,7 +262,7 @@ export function Unavailable() {
 }
 
 export const SUGGESTIONS = [
-  'I need to ask my manager for a raise next week.',
+  'I need to ask my manager for a pay rise next week.',
   'A key supplier wants to raise prices by 15%.',
   'My business partner and I keep arguing about priorities.',
   'How do I respond to "this is our final offer"?',

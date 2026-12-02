@@ -8,7 +8,7 @@ export const quiz = {
       q: 'Dr. Antonio Damasio\'s research demonstrated that people primarily make decisions based on:',
       options: [
         { t: 'Logical reasoning and cost-benefit analysis', fb: 'Damasio\'s patients kept their logic and their IQ, yet struggled to decide. Logic alone was not enough to choose.' },
-        { t: 'Emotional processes that precede rationalization', correct: true, fb: 'Correct. People decide based on emotion, then use logic to justify the decision afterwards.' },
+        { t: 'Emotional processes that precede rationalisation', correct: true, fb: 'Correct. People decide based on emotion, then use logic to justify the decision afterwards.' },
         { t: 'Cognitive shortcuts and heuristics', fb: 'Shortcuts do shape decisions, but Damasio\'s point was about emotion: without it, people could not decide at all.' },
         { t: 'Moral or ethical frameworks', fb: 'Values matter, but Damasio\'s research showed that emotion comes first and reasoning follows.' },
       ],
@@ -40,14 +40,14 @@ export const quiz = {
         { t: 'Detect unspoken emotions and shifts in group dynamics', correct: true, fb: 'Correct. Social awareness is reading the room: tone shifts, body language, energy and unspoken dynamics.' },
         { t: 'Maintain composure under stress', fb: 'Staying composed is self-regulation, which is about you, not the room.' },
         { t: 'Control emotional expression', fb: 'Controlling your own expression is self-regulation.' },
-        { t: 'Memorize negotiation scripts', fb: 'Scripts can help preparation, but social awareness is about noticing what is happening live.' },
+        { t: 'Memorise negotiation scripts', fb: 'Scripts can help preparation, but social awareness is about noticing what is happening live.' },
       ],
     },
     {
       id: 'q5',
       q: 'When a negotiator says, "It sounds like you\'re feeling pressured by your team," they are applying:',
       options: [
-        { t: 'Strategic empathy', correct: true, fb: 'Correct. Naming the emotion you sense ("It sounds like…") is labeling, a core tool of strategic empathy.' },
+        { t: 'Strategic empathy', correct: true, fb: 'Correct. Naming the emotion you sense ("It sounds like…") is labelling, a core tool of strategic empathy.' },
         { t: 'Emotional detachment', fb: 'Detachment would ignore the feeling. This sentence names it.' },
         { t: 'Logical reframing', fb: 'Nothing is being reframed. The negotiator is reflecting an emotion back.' },
         { t: 'Power mirroring', fb: 'Verbal mirroring repeats the other person\'s own words. This sentence names a feeling they did not state.' },
@@ -67,10 +67,10 @@ export const quiz = {
       id: 'q7',
       q: 'Which of the following voice styles is best for building rapport and trust during tense discussions?',
       options: [
-        { t: 'Assertive voice – firm and commanding', fb: 'The assertive voice projects authority. In a tense moment it can feel cold or intimidating.' },
-        { t: 'Midnight voice (FM RJ) – calm, steady and low', correct: true, fb: 'Correct. The midnight voice is slow, low and soft. It signals "you\'re safe here", which builds trust and de-escalates.' },
-        { t: 'Playful voice – fast and upbeat', fb: 'The playful voice builds energy, but in a tense discussion it can feel dismissive or unprofessional.' },
-        { t: 'Authoritative voice – loud and direct', fb: 'Volume and force raise the temperature further.' },
+        { t: 'Assertive voice: firm and commanding', fb: 'The assertive voice projects authority. In a tense moment it can feel cold or intimidating.' },
+        { t: 'Midnight voice (FM RJ): calm, steady and low', correct: true, fb: 'Correct. The midnight voice is slow, low and soft. It signals "you\'re safe here", which builds trust and de-escalates.' },
+        { t: 'Playful voice: fast and upbeat', fb: 'The playful voice builds energy, but in a tense discussion it can feel dismissive or unprofessional.' },
+        { t: 'Authoritative voice: loud and direct', fb: 'Volume and force raise the temperature further.' },
       ],
     },
     {
@@ -89,7 +89,7 @@ export const quiz = {
       options: [
         { t: 'Build calm and emotional safety', fb: 'That is the job of the midnight (FM RJ) voice.' },
         { t: 'Project confidence, leadership, and clarity of intent', correct: true, fb: 'Correct. Use it to lead, set boundaries or pitch: clear, firm and steady, with a downward inflection.' },
-        { t: 'Create humor and informality in the discussion', fb: 'That is the playful voice.' },
+        { t: 'Create humour and informality in the discussion', fb: 'That is the playful voice.' },
         { t: 'Encourage relaxation and empathy', fb: 'That is closer to the midnight voice.' },
       ],
     },
@@ -125,10 +125,10 @@ export const quiz = {
     },
     {
       id: 'q13', added: true,
-      q: 'A colleague says, "I\'m not sure this contract is in our favor." Which reply is an example of verbal mirroring?',
+      q: 'A colleague says, "I\'m not sure this contract is in our favour." Which reply is an example of verbal mirroring?',
       options: [
         { t: '"It sounds like you\'re worried about the terms."', fb: 'That is a label: it names an emotion. Verbal mirroring repeats their own key words.' },
-        { t: '"Not in your favor?"', correct: true, fb: 'Correct. Repeating the last few key words, with a curious tone, invites them to explain which parts worry them.' },
+        { t: '"Not in your favour?"', correct: true, fb: 'Correct. Repeating the last few key words, with a curious tone, invites them to explain which parts worry them.' },
         { t: '"The contract is standard. You\'ll be fine."', fb: 'This reassures and closes the topic instead of drawing them out.' },
         { t: '"Why would you think that?"', fb: '"Why" questions can sound accusatory and make people defend their position.' },
       ],

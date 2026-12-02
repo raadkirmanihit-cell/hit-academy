@@ -380,7 +380,7 @@ export function combineVoice(list) {
 // Plain-language reading of each measurement. Tone: 'good' | 'warn'.
 export function readings(m) {
   const r = []
-  if (m.wpm == null) r.push({ k: 'Pace', v: '—', tone: 'neutral', t: 'Add the words you said in the box below to measure your pace.' })
+  if (m.wpm == null) r.push({ k: 'Pace', v: 'Not measured', tone: 'neutral', t: 'Add the words you said in the box below to measure your pace.' })
   else if (m.wpm < 100) r.push({ k: 'Pace', v: `${m.wpm} words/min`, tone: 'warn', t: 'Slow. Calm is good, but this may sound unsure. Aim for about 120–160.' })
   else if (m.wpm > 170) r.push({ k: 'Pace', v: `${m.wpm} words/min`, tone: 'warn', t: 'Fast. Rushing can sound nervous. Slow down to about 120–160.' })
   else r.push({ k: 'Pace', v: `${m.wpm} words/min`, tone: 'good', t: 'A steady, confident pace.' })
@@ -394,7 +394,7 @@ export function readings(m) {
   else r.push({ k: 'Pauses', v: pv, tone: 'neutral', t: 'Only short breathing pauses. Try one deliberate pause (about a second) right after your key point.' })
 
   const E = m.endings.length, up = m.endings.filter((e) => e === 'up').length, down = m.endings.filter((e) => e === 'down').length
-  const v = E ? [down && `${down} down`, E - up - down && `${E - up - down} level`, up && `${up} up`].filter(Boolean).join(', ') : '—'
+  const v = E ? [down && `${down} down`, E - up - down && `${E - up - down} level`, up && `${up} up`].filter(Boolean).join(', ') : 'Not measured'
   if (!E) r.push({ k: 'Sentence endings', v, tone: 'neutral', t: 'Not enough clear voice to read the pitch. Try again a little closer to the microphone.' })
   else if (up > down && up >= E / 3) r.push({ k: 'Sentence endings', v, tone: 'warn', t: 'Your voice went up at the end, which can sound like asking permission. On your position, let the pitch drop. A rise is fine on a yes/no question.' })
   else if (up >= 2 && up >= E / 3) r.push({ k: 'Sentence endings', v, tone: 'warn', t: 'Mixed: several endings rose, which can sound like asking permission. Let the pitch settle or drop at the end of each point.' })
@@ -402,7 +402,7 @@ export function readings(m) {
   else r.push({ k: 'Sentence endings', v, tone: 'neutral', t: 'Your endings stayed level: calm, but not yet firm. Let the pitch drop slightly on your key point.' })
 
   const n = m.hedges.reduce((a, h) => a + h.n, 0)
-  if (!m.words) r.push({ k: 'Hedges and fillers', v: '—', tone: 'neutral', t: 'Add the words you said to check for hedges.' })
+  if (!m.words) r.push({ k: 'Hedges and fillers', v: 'Not measured', tone: 'neutral', t: 'Add the words you said to check for hedges.' })
   else if (n >= 2) r.push({ k: 'Hedges and fillers', v: `${n}: ${m.hedges.map((h) => `"${h.word}"`).join(', ')}`, tone: 'warn', t: 'Hedges soften your position and sound passive. Cut them.' })
   else if (n === 1) r.push({ k: 'Hedges and fillers', v: `1: "${m.hedges[0].word}"`, tone: 'warn', t: 'Almost clean. Cut that one hedge and your position sounds firmer.' })
   else r.push({ k: 'Hedges and fillers', v: 'None', tone: 'good', t: 'Clean, direct wording.' })

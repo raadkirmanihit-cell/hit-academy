@@ -274,7 +274,7 @@ export const salaryRolePlay = {
     endPassive: { end: true, verdict: 'Pleasant, but you left value on the table', say: 'Great. Thanks for being understanding, Riley. Let\'s check in at your next review.', summary: 'The relationship is intact, but the first push-back ended the conversation. Real managers often open with "everyone gets the standard" or "my hands are tied". Treat these as positions to explore, not final answers.' },
     endSoft: { end: true, verdict: 'Good case, weak close', say: 'Good. We\'ll see how things look next year.', summary: 'You made progress, then accepted a vague promise with no amount, date or commitment. Assertive negotiators stay open to options without dropping what matters most, and they close with a concrete next step.' },
     endHard: { end: true, verdict: 'Deal at risk', say: 'Then I can\'t promise you anything. I\'ll pass it on.', summary: 'Your case had merit, but the ultimatum made Alex defensive. Firm on the goal, flexible on the route, and calm in tone.' },
-    endBreakdown: { end: true, verdict: 'Breakdown', say: 'I think we should stop here. I\'ll let HR know you\'re unhappy.', summary: 'Aggression turned a pay discussion into a power struggle. At best you get a grudging concession, at worst a damaged relationship with the person who decides your next raise.' },
+    endBreakdown: { end: true, verdict: 'Breakdown', say: 'I think we should stop here. I\'ll let HR know you\'re unhappy.', summary: 'Aggression turned a pay discussion into a power struggle. At best you get a grudging concession, at worst a damaged relationship with the person who decides your next pay rise.' },
     endManipulative: { end: true, verdict: 'Uncertain result, eroded trust', say: 'I see. I\'ll look into it.', summary: 'Hints and guilt might move Alex once, but now they are wondering what else you are not saying. Manipulative tactics buy short-term leverage with long-term distrust.' },
   },
 }
@@ -283,7 +283,7 @@ export const moscowSort = {
   id: 'a-moscow',
   kind: 'classify',
   open: true,
-  title: 'Prioritize a job offer (MoSCoW)',
+  title: 'Prioritise a job offer (MoSCoW)',
   prompt: 'You have a job offer and one conversation to negotiate it. Sort the issues into Must, Should, Could and Won\'t. There is no single right answer; afterwards, compare with a common way to rank them.',
   buckets: [
     { id: 'must', label: 'Must', hint: 'Deal-breakers', color: '#e0a400' },
@@ -292,7 +292,7 @@ export const moscowSort = {
     { id: 'wont', label: 'Won\'t', hint: 'Not worth negotiating now', color: 'var(--b-aggressive)' },
   ],
   items: [
-    { id: 'm1', text: 'Base salary', answer: 'must', why: 'It compounds every year and anchors future raises.' },
+    { id: 'm1', text: 'Base salary', answer: 'must', why: 'It compounds every year and anchors future pay rises.' },
     { id: 'm2', text: 'Remote days per week', answer: 'should', why: 'Often high value to you and low cost to the employer.' },
     { id: 'm3', text: 'Start date', answer: 'should', why: 'Matters if you need notice time; usually easy to agree.' },
     { id: 'm4', text: 'Signing bonus', answer: 'could', why: 'A useful trade if base salary is capped.' },

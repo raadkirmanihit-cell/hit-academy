@@ -17,7 +17,7 @@ export const quiz = {
     ] },
     { id: 'q3', q: 'Red Herring: Which of the following best defines a Red Herring tactic?', options: [
       { t: 'A distraction by focusing on exaggerated or irrelevant issues', correct: true, fb: 'Correct. It sidetracks the discussion away from the critical terms.' },
-      { t: 'Presenting favorable options late in the process', fb: 'That is closer to a last-minute change.' },
+      { t: 'Presenting favourable options late in the process', fb: 'That is closer to a last-minute change.' },
       { t: 'Using silence to manipulate emotions', fb: 'That is the silence tactic.' },
       { t: 'Raising authority concerns without proof', fb: 'That is limited or higher authority.' },
     ] },
@@ -28,7 +28,7 @@ export const quiz = {
       { t: 'Agree quickly to avoid conflict', fb: 'That locks in the extreme number.' },
     ] },
     { id: 'q5', q: 'The Bogey: What is the purpose of the Bogey tactic?', options: [
-      { t: 'To emphasize irrelevant deadlines', fb: 'That is a false deadline.' },
+      { t: 'To emphasise irrelevant deadlines', fb: 'That is a false deadline.' },
       { t: 'To delay the conversation', fb: 'That is deliberate delay.' },
       { t: 'To feign that a minor issue is critical', correct: true, fb: 'Correct. The "critical" issue is later traded away for a bigger concession.' },
       { t: 'To escalate emotions for leverage', fb: 'That is an emotional outburst.' },
@@ -36,7 +36,7 @@ export const quiz = {
     { id: 'q6', q: 'Nibbling: What makes the Nibbling tactic effective?', options: [
       { t: 'It\'s based on legal threats', fb: 'Nibbling is small and friendly, not a threat.' },
       { t: 'It creates silence', fb: 'Silence is a different tactic.' },
-      { t: 'It asks for extras after the main deal is done, capitalizing on deal fatigue', correct: true, fb: 'Correct. After a long negotiation, people want to conclude, so they give in to "just one more thing".' },
+      { t: 'It asks for extras after the main deal is done, capitalising on deal fatigue', correct: true, fb: 'Correct. After a long negotiation, people want to conclude, so they give in to "just one more thing".' },
       { t: 'It reveals cost structures early', fb: 'Nibbling happens at the end, not early.' },
     ] },
     { id: 'q7', q: 'Strawman Proposal: Which of the following best defines the Strawman tactic?', options: [
@@ -81,9 +81,9 @@ export const quiz = {
       { t: 'Ask for final sign-off', fb: 'Asking alone doesn\'t create a timeline.' },
       { t: 'Ignore and wait them out', fb: 'Waiting is exactly what the tactic wants.' },
     ] },
-    { id: 'q14', q: 'Cherry Picking: How should you respond if someone cherry-picks only the favorable parts of your offer?', options: [
+    { id: 'q14', q: 'Cherry Picking: How should you respond if someone cherry-picks only the favourable parts of your offer?', options: [
       { t: 'Allow them to take what they want', fb: 'That weakens the whole value of your proposal.' },
-      { t: 'Emphasize that all terms are independent', fb: 'The opposite: the terms are linked.' },
+      { t: 'Emphasise that all terms are independent', fb: 'The opposite: the terms are linked.' },
       { t: 'Reinforce how deal components are interlinked', correct: true, fb: 'Correct. "This pricing is tied to that commitment. They\'re part of a single package."' },
       { t: 'Change your pricing model', fb: 'Offer alternatives, but keep the linkages.' },
     ] },

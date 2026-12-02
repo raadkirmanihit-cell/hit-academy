@@ -68,7 +68,7 @@ export const pitch = {
       'Know your BATNA and theirs, and find the zone where a deal is possible.',
       'Spot your leverage and build a full preparation plan with one checklist.',
     ],
-    useIt: ['Job offer or raise', 'Contract negotiation', 'Supplier renewal'],
+    useIt: ['Job offer or pay rise', 'Contract negotiation', 'Supplier renewal'],
     preview: { step: 'l3-strengthen', t: 'batnaMeter', label: 'Try the BATNA meter' },
   },
   m6: {

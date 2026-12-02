@@ -5,8 +5,8 @@ export const reframeCards = [
   { front: '"This course will boost your career."', sub: 'Selling a training course', layer: 'Opportunity cost', say: '"If you don\'t take this course now, you may have to wait six more months for the next intake."', why: 'The same course, but now the cost of waiting is visible.' },
   { front: '"Upgrading will increase your revenue."', sub: 'Proposing a software upgrade', layer: 'Opportunity cost', say: '"Every month you delay upgrading, you\'re missing out on potential revenue."', why: 'A future gain becomes a present, ongoing loss.' },
   { front: '"Switching to this bulb saves you €60 a year."', sub: 'Describing a product', layer: 'Reframing value', say: '"Every year you stay with the old bulbs costs you €60."', why: 'Same fact. The saving is now a loss they keep paying for.' },
-  { front: '"We still have places in the programme."', sub: 'Inviting a client to a programme', layer: 'Scarcity', say: '"We only have three spots left in this program."', why: 'Limited availability, stated honestly, makes the place feel like something to lose.' },
-  { front: '"You can accept this quote whenever you like."', sub: 'Sending a quote', layer: 'Time-based urgency', say: '"We can only honor this quote until the end of the week."', why: 'A real time window turns "later" into a possible loss.' },
+  { front: '"We still have places in the programme."', sub: 'Inviting a client to a programme', layer: 'Scarcity', say: '"We only have three spots left in this programme."', why: 'Limited availability, stated honestly, makes the place feel like something to lose.' },
+  { front: '"You can accept this quote whenever you like."', sub: 'Sending a quote', layer: 'Time-based urgency', say: '"We can only honour this quote until the end of the week."', why: 'A real time window turns "later" into a possible loss.' },
 ]
 
 // Lesson 2: the four loss-aversion strategies.
@@ -117,7 +117,7 @@ export const choiceScenarios = {
       scene: 'A client has agreed that your service fits their needs. You want to move to agreement.',
       options: [
         { t: '"So, do you want to buy?"', fb: 'A yes/no question makes "no" an easy answer.' },
-        { t: '"Would you prefer to pay in installments or upfront?"', correct: true, fb: 'Both answers move the deal forward, and the client feels in control.' },
+        { t: '"Would you prefer to pay in instalments or upfront?"', correct: true, fb: 'Both answers move the deal forward, and the client feels in control.' },
         { t: '"Let me know if you\'d like to go ahead at some point."', fb: 'No choice and no next step. The decision drifts.' },
       ],
     },
@@ -236,7 +236,7 @@ export const renewalRoleplay = {
   intro: 'You sell an online training platform. Priya, Head of HR at a client with 400 users, is up for renewal at €47,850 a year. Last week, you sent her a free usage report with tips to boost course completion. Your floor is €42,000, and the current price is genuinely locked only until 30 June, when list prices rise. Use the six principles, with integrity. Watch the two meters.',
   img: 'img/m6/handshake.webp',
   counterpart: { name: 'Priya', initials: 'PR', role: 'Head of HR' },
-  meterLabels: ['Progress toward a good deal', 'Trust'],
+  meterLabels: ['Progress towards a good deal', 'Trust'],
   start: { outcome: 20, relationship: 45 },
   nodes: {
     start: {
