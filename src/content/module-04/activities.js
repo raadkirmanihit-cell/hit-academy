@@ -34,7 +34,7 @@ export const peopleProblem = {
       who: 'Consider perception', scene: 'A partner has missed two deadlines. Before the meeting, a colleague says: "They obviously don\'t care about this project."',
       options: [
         { t: '"Maybe. Let\'s first find out what has been happening on their side."', fb: 'Put yourself in their shoes before you decide what their behaviour means.', correct: true },
-        { t: 'Agree, and go in ready to call out their lack of commitment.', fb: 'You are deducing their intentions through your fears. If you are wrong, you will damage the relationship for nothing.' },
+        { t: 'Agree, and go into the meeting ready to call out their lack of commitment to the project.', fb: 'You are deducing their intentions through your fears. If you are wrong, you will damage the relationship for nothing.' },
         { t: 'Cancel the meeting and escalate to their manager.', fb: 'You treat the people as the problem before you understand the problem.' },
       ],
     },
@@ -42,14 +42,14 @@ export const peopleProblem = {
       who: 'Acknowledge emotion', scene: 'The other side\'s project lead bursts out: "We\'ve bent over backwards for you, and this is how you repay us?"',
       options: [
         { t: '"That\'s not fair, and you know it."', fb: 'Reacting to an outburst escalates it. The problem gets lost in the fight.' },
-        { t: '"Let\'s keep emotions out of this, please."', fb: 'Asking someone to stop feeling usually makes the feeling louder.' },
+        { t: '"Let\'s keep emotions out of this, please. We\'re here to talk about the contract, not about feelings."', fb: 'Asking someone to stop feeling usually makes the feeling louder.' },
         { t: 'Let them finish. Then: "It sounds like your team feels taken for granted. Tell me more."', fb: 'Allow them to let off steam, do not react, and recognise the emotion.', correct: true },
       ],
     },
     {
       who: 'Speak about yourself', scene: 'You need to raise a quality problem with a supplier\'s last delivery.',
       options: [
-        { t: '"Your team was careless with the last shipment."', fb: 'Speaking about them invites defence, not solutions.' },
+        { t: '"Your team was careless with the last shipment. Twelve units failed our checks, and frankly that\'s not good enough from a partner."', fb: 'Speaking about them invites defence, not solutions.' },
         { t: '"I\'m worried about the last shipment. Twelve units failed our checks, and I need to understand how we fix that."', fb: 'Speak about yourself and your concern, not about them, and speak for a purpose.', correct: true },
         { t: 'Say nothing this time and hope the next delivery is better.', fb: 'Being soft on the problem lets it continue.' },
       ],
@@ -57,7 +57,7 @@ export const peopleProblem = {
     {
       who: 'Don\'t blame', scene: 'A client\'s late approvals have delayed your project. They now ask why you are behind schedule.',
       options: [
-        { t: '"We\'re behind because you took three weeks to approve the designs."', fb: 'It may be true, but blame turns a scheduling problem into a personal one.' },
+        { t: '"We\'re behind because you took three weeks to approve the designs. That\'s where the time went, not on our side."', fb: 'It may be true, but blame turns a scheduling problem into a personal one.' },
         { t: '"We\'re working on it. It will be fine."', fb: 'You avoid blame, but also avoid the problem.' },
         { t: '"The approvals took longer than we planned for, so let\'s look at how we speed that step up together."', fb: 'You describe the problem neutrally and invite them to solve it with you.', correct: true },
       ],
@@ -66,7 +66,7 @@ export const peopleProblem = {
       who: 'Speak for a purpose', scene: 'The discussion has drifted into a long complaint about last year\'s contract.',
       options: [
         { t: '"That history matters, and I hear it. What would make this year\'s agreement work better for you?"', fb: 'Acknowledge, then redirect the focus back to the issue.', correct: true },
-        { t: 'Point out every inaccuracy in their account of last year.', fb: 'Winning the history debate does not solve this year\'s problem.' },
+        { t: 'Point out, politely but clearly, every single inaccuracy in their account of what happened last year.', fb: 'Winning the history debate does not solve this year\'s problem.' },
         { t: 'Let them talk until the meeting runs out of time.', fb: 'Listening matters, but without purpose the meeting ends with nothing solved.' },
       ],
     },
@@ -138,15 +138,15 @@ export const pressureOrPrinciple = {
       options: [
         { t: '"Okay, we can do 25%."', fb: 'Yielding to pressure. You have also taught them that threats work.' },
         { t: '"I want a price that\'s fair to both of us. Let\'s look at current market rates for this scope and see where we stand."', fb: 'You redirect the conversation from pressure to an objective standard.', correct: true },
-        { t: '"Then go to our competitor."', fb: 'Answering pressure with pressure turns it into a contest of will.' },
+        { t: '"Then go to our competitor. Let\'s see whether they give you the same quality, reliability and service for that kind of price."', fb: 'Answering pressure with pressure turns it into a contest of will.' },
       ],
     },
     {
       who: 'The appeal to the relationship', scene: 'A long-standing client says: "After ten years together, you can surely just waive the price increase."',
       options: [
-        { t: '"You\'re right. For you, we\'ll waive it."', fb: 'A soft concession to cultivate the relationship. It may feel good now and hurt later.' },
+        { t: '"You\'re right, you\'ve been loyal to us for ten years. For you, we\'ll waive the increase this time."', fb: 'A soft concession to cultivate the relationship. It may feel good now and hurt later.' },
         { t: '"I value our ten years together. Let\'s look at what\'s driving the increase, our costs and the industry index, and find what\'s fair."', fb: 'Soft on the people, hard on the problem, and anchored in objective criteria.', correct: true },
-        { t: '"Business is business. The increase stands."', fb: 'Hard on the people. You may keep the price and lose the client.' },
+        { t: '"I\'m sorry, but business is business. The increase stands, whatever the history between our two companies has been until now."', fb: 'Hard on the people. You may keep the price and lose the client.' },
       ],
     },
     {
@@ -154,23 +154,23 @@ export const pressureOrPrinciple = {
       options: [
         { t: '"That\'s a fair point. How do you see this benchmark applying to our scope?"', fb: 'Reason openly and stay flexible when a better standard emerges.', correct: true },
         { t: 'Reject it. You proposed your standard first.', fb: 'Never yielding to pressure does not mean never yielding. A better standard is a principle.' },
-        { t: 'Accept it without looking at whether it covers the same scope.', fb: 'Being open to reasons still means checking that the standard fits.' },
+        { t: 'Accept their benchmark, without checking whether it covers the same scope as yours.', fb: 'Being open to reasons still means checking that the standard fits.' },
       ],
     },
     {
       who: 'The time pressure', scene: 'Late in the day, the other side says: "We need an answer in the next ten minutes or the deal\'s off."',
       options: [
-        { t: '"I want to get this right for both of us. Let\'s agree on the criteria we\'ll use, and I\'ll confirm against them by tomorrow morning."', fb: 'Calm and composed: you redirect pressure towards the agreed criteria and a fair procedure.', correct: true },
-        { t: 'Agree to everything to avoid losing the deal.', fb: 'An artificial deadline is a form of pressure. Yielding to it rarely produces a wise agreement.' },
+        { t: '"I want to get this right for both of us. Let\'s agree the criteria we\'ll use, and I\'ll confirm against them by tomorrow."', fb: 'Calm and composed: you redirect pressure towards the agreed criteria and a fair procedure.', correct: true },
+        { t: 'Agree to everything they have asked for, so you don\'t lose the deal at the last minute.', fb: 'An artificial deadline is a form of pressure. Yielding to it rarely produces a wise agreement.' },
         { t: '"That\'s a ridiculous way to negotiate."', fb: 'Attacking the tactic personally escalates instead of redirecting.' },
       ],
     },
     {
       who: 'The emotional appeal', scene: 'A colleague says: "If you don\'t give my team the bigger budget, I\'ll take it as a personal insult."',
       options: [
-        { t: 'Give them the budget to avoid conflict.', fb: 'You yield to emotional pressure, and other teams will notice.' },
+        { t: 'Give them the budget they\'ve asked for, to avoid a conflict and keep the peace between the teams.', fb: 'You yield to emotional pressure, and other teams will notice.' },
         { t: '"Then take it personally."', fb: 'Hard on the people, and the problem remains.' },
-        { t: '"I don\'t want this to feel personal. Can we agree on how we decide budgets, say by project size and expected impact, and apply it to every team?"', fb: 'You acknowledge the emotion and move to a fair, transparent procedure applied consistently.', correct: true },
+        { t: '"I don\'t want this to feel personal. Can we agree how we decide budgets, say by project size and impact, and apply it to every team?"', fb: 'You acknowledge the emotion and move to a fair, transparent procedure applied consistently.', correct: true },
       ],
     },
   ],
@@ -189,7 +189,7 @@ export const stalledRenewal = {
     start: {
       say: 'I\'ll be honest, I nearly didn\'t come. Twelve per cent is what we need. If your company can\'t accept that, maybe we\'re not the right partner.',
       choices: [
-        { t: '"And our position is zero per cent. So where does that leave us?"', tag: 'Positional', d: [-5, -15], next: 'deadlock', fb: 'Position against position: the same deadlock as last time.' },
+        { t: '"I hear you, but our position is zero per cent, and that hasn\'t changed since last time. So where exactly does that leave us?"', tag: 'Positional', d: [-5, -15], next: 'deadlock', fb: 'Position against position: the same deadlock as last time.' },
         { t: '"I\'m glad you came. Last meeting got tense, and I think we both dug in. I\'d like to understand what\'s behind the 12%."', tag: 'Principled', d: [15, 20], next: 'people', fb: 'Stage 1: you acknowledge the emotion, separate the people from the problem and turn towards interests.' },
         { t: '"Fine, we can probably accept 10%."', tag: 'Soft', d: [5, -5], next: 'soft', fb: 'A concession with no understanding of the reason, and against your boss\'s instructions.' },
       ],
@@ -197,7 +197,7 @@ export const stalledRenewal = {
     deadlock: {
       say: 'It leaves us nowhere. Again.',
       choices: [
-        { t: '"Then I guess we\'ll have to go to tender."', tag: 'Hard', d: [-10, -20], next: 'endBreak', fb: 'A threat ends the conversation, and a ten-year relationship with it.' },
+        { t: '"Then I guess we\'ll have to go out to tender. My boss has been asking me to do that for a while anyway."', tag: 'Hard', d: [-10, -20], next: 'endBreak', fb: 'A threat ends the conversation, and a ten-year relationship with it.' },
         { t: '"You\'re right, and that\'s on both of us. Can we start over? What\'s driving the 12% on your side?"', tag: 'Principled', d: [15, 15], next: 'people', fb: 'You recover by shifting from positions to interests.' },
       ],
     },
@@ -211,14 +211,14 @@ export const stalledRenewal = {
     people: {
       say: 'Fuel and driver wages are up. And frankly, your volumes dropped 20% last year, so our trucks run half-empty on your routes. We\'re losing money on them.',
       choices: [
-        { t: '"Our volumes are our business. That\'s not a reason to charge us more."', tag: 'Hard', d: [-10, -15], next: 'deadlock', fb: 'You dismiss his interest as illegitimate, so he will defend the position harder.' },
+        { t: '"With respect, our volumes are our business. That\'s not a reason to charge us more, and it\'s certainly not a reason for 12%."', tag: 'Hard', d: [-10, -15], next: 'deadlock', fb: 'You dismiss his interest as illegitimate, so he will defend the position harder.' },
         { t: '"So it\'s not only rising costs. The half-empty trucks on our routes are what really hurts."', tag: 'Principled', d: [15, 10], next: 'interests', fb: 'Stage 2: you isolate his interests (economic well-being, predictability) from his position (12%).' },
       ],
     },
     interests: {
       say: 'Exactly. If I could fill those trucks, I wouldn\'t need anything like 12%. What\'s your side of it?',
       choices: [
-        { t: '"My side is that we\'re not paying more. Full stop."', tag: 'Positional', d: [-10, -10], next: 'deadlock', fb: 'You repeated a position just as he asked for your interests.' },
+        { t: '"My side is simple. We\'re not paying more. Full stop. My boss has made that very clear to me, and I\'m not going back to him with anything else."', tag: 'Positional', d: [-10, -10], next: 'deadlock', fb: 'You repeated a position just as he asked for your interests.' },
         { t: '"My boss needs to show cost control this year, and we need reliability during our peak season. A big increase is very hard for me to take back to him."', tag: 'Principled', d: [15, 10], next: 'options', fb: 'You bring your own interests to life and present the problem before any proposal.' },
       ],
     },
@@ -226,20 +226,20 @@ export const stalledRenewal = {
       say: 'Okay. So what do we do?',
       choices: [
         { t: '"Let\'s brainstorm for ten minutes, no judging yet: longer contract, guaranteed minimum volumes, consolidated deliveries, shared fuel index…"', tag: 'Principled', d: [20, 10], next: 'criteria', fb: 'Stage 3: you separate inventing from judging and broaden the options on the table.' },
-        { t: '"Let\'s split the difference: 6%."', tag: 'Positional', d: [5, 0], next: 'endSplit', fb: 'A quick compromise. It ends the deadlock but ignores the half-empty trucks, the real problem.' },
+        { t: '"We\'ve both been round in circles long enough. Let\'s just split the difference at 6% and move on, so we can both report back today."', tag: 'Positional', d: [5, 0], next: 'endSplit', fb: 'A quick compromise. It ends the deadlock but ignores the half-empty trucks, the real problem.' },
       ],
     },
     criteria: {
       say: 'I like the minimum-volume idea. If you consolidate deliveries to three days a week and guarantee volumes, I could do it for… let\'s say 5%. But I\'m guessing at the fuel part.',
       choices: [
         { t: '"Instead of guessing, could we tie the fuel part to the published national diesel index, adjusted every quarter, both ways?"', tag: 'Principled', d: [20, 10], next: 'pressure', fb: 'Stage 4: a fair, external standard replaces guesswork, and it protects both sides.' },
-        { t: '"Five per cent is still too much. Make it two."', tag: 'Positional', d: [-5, -5], next: 'endSplit', fb: 'Back to haggling. You had an objective standard within reach.' },
+        { t: '"Five per cent is still too much for us. Make it two, and I think we\'ve got a deal we can both sign off today."', tag: 'Positional', d: [-5, -5], next: 'endSplit', fb: 'Back to haggling. You had an objective standard within reach.' },
       ],
     },
     pressure: {
       say: 'The index works for me. But my CEO will want a decision today, or he\'ll push for the full 12% again.',
       choices: [
-        { t: '"Fine, I\'ll sign whatever you need today."', tag: 'Soft', d: [-10, 0], next: 'endSoft', fb: 'Yielding to pressure at the last step undoes careful work.' },
+        { t: '"Fine. I don\'t want to lose this now. I\'ll sign whatever you need today, and I\'ll explain it to my boss when I\'m back in the office."', tag: 'Soft', d: [-10, 0], next: 'endSoft', fb: 'Yielding to pressure at the last step undoes careful work.' },
         { t: '"I understand the pressure. Let\'s write down what we\'ve agreed in principle: three delivery days, a volume floor, a 2% base increase and the diesel index. I\'ll confirm with my boss tomorrow."', tag: 'Principled', d: [20, 10], next: 'endStrong', fb: 'You do not yield to pressure, only to principle, and you still give him something solid to take back.' },
       ],
     },

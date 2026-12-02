@@ -16,9 +16,9 @@ const yourTurnAnchor = {
     { pause: {
       prompt: 'She has anchored low, far below market. What do you say?',
       options: [
-        { t: 'Hmm, could we meet in the middle, at €30,000?', fb: 'You negotiate from her anchor. "The middle" is now defined by her number, not by the market.' },
+        { t: 'Hmm, that\'s quite a bit below what we usually charge. Could we meet in the middle, at €30,000?', fb: 'You negotiate from her anchor. "The middle" is now defined by her number, not by the market.' },
         { t: 'I appreciate you sharing that. For a full rebrand of this scope, comparable projects run between €38,000 and €48,000. Based on what you\'ve described, we\'d be at €43,750.', best: true, fb: 'You counter-anchor quickly, with market data and a precise number. The frame moves back to fair value.' },
-        { t: 'That\'s ridiculous. Nobody does a rebrand for that.', fb: 'You challenge the anchor, but confrontationally. She may dig in to save face.' },
+        { t: 'That\'s ridiculous. Nobody does a full rebrand for that, and you won\'t find a serious agency that will.', fb: 'You challenge the anchor, but confrontationally. She may dig in to save face.' },
       ],
       expert: 'I appreciate you sharing that. For a full rebrand of this scope, comparable projects run between €38,000 and €48,000. Based on what you\'ve described, we\'d be at €43,750.',
       why: 'Counter-anchor immediately, frame your number as reasonable with data, and use a precise figure to signal careful calculation.',
@@ -27,9 +27,9 @@ const yourTurnAnchor = {
     { pause: {
       prompt: 'She has a real constraint. What do you do next?',
       options: [
-        { t: 'Why did you set such a low budget?', fb: '"Why" sounds accusing and makes her defend herself.' },
+        { t: 'Why did you set such a low budget for a project this size?', fb: '"Why" sounds accusing and makes her defend herself.' },
         { t: 'How would you like us to approach this, given the budget you have this year?', best: true, fb: 'A calibrated "how" question. She now helps solve the problem instead of defending her number.' },
-        { t: 'Then we can do it for €25,000.', fb: 'A big, unearned concession. It also tells her your first price wasn\'t real.' },
+        { t: 'Then we can do it for €25,000 instead, if that\'s what you have available this year.', fb: 'A big, unearned concession. It also tells her your first price wasn\'t real.' },
       ],
       expert: 'How would you like us to approach this, given the budget you have this year?',
       why: 'Calibrated questions start with "what" or "how" and turn resistance into joint problem-solving.',
@@ -38,8 +38,8 @@ const yourTurnAnchor = {
     { pause: {
       prompt: 'Now design the choice. What do you offer?',
       options: [
-        { t: 'Sure, whatever you think is best.', fb: 'You hand over control of the structure, and probably of the price.' },
-        { t: 'Take it or leave it: €43,750.', fb: 'A yes-or-no ultimatum invites a no. Options give her a sense of control.' },
+        { t: 'Sure, whatever you think is best. Tell me what you\'d like to include, and we\'ll work out a price that fits your budget.', fb: 'You hand over control of the structure, and probably of the price.' },
+        { t: 'Take it or leave it: €43,750 for the full rebrand. That is a fair price for this scope, and it\'s the best we can do.', fb: 'A yes-or-no ultimatum invites a no. Options give her a sense of control.' },
         { t: 'Two options, both priced fairly. Option A: strategy, logo and core identity now for €22,400, with the full roll-out next year. Option B: the complete rebrand now at €41,500 if you confirm this month. Which works better for you?', best: true, fb: 'Two genuine options, both good for you and for her, with a real reason to decide. That is the illusion of choice used honestly.' },
       ],
       expert: 'Two options, both priced fairly. Option A: strategy, logo and core identity now for €22,400, with the full roll-out next year. Option B: the complete rebrand now at €41,500 if you confirm this month. Which works better for you?',
@@ -99,18 +99,18 @@ const writeFairness = {
 export const inserts = {
   'l1-six': [qc('qc6-integrity', 'What makes the principles in this module ethical to use?', [
     { t: 'Using them with real facts: real losses, justified anchors, genuine fairness and options that work for both sides.', correct: true, fb: 'Right. The same principle can be honest or manipulative; the difference is whether it is true.' },
-    { t: 'They are legal, so anything goes.', fb: 'Legal is not the same as honest. A fake deadline can be legal and still destroy trust.' },
-    { t: 'Only using them on people you don\'t know.', fb: 'Integrity doesn\'t depend on the relationship.' },
+    { t: 'They are legal, so anything goes, as long as you win the deal.', fb: 'Legal is not the same as honest. A fake deadline can be legal and still destroy trust.' },
+    { t: 'Only using them on people you don\'t know well, and never on friends.', fb: 'Integrity doesn\'t depend on the relationship.' },
   ])],
   'l2-apply': [qc('qc6-loss', 'Why does the module insist that you only use real losses, deadlines and scarcity?', [
-    { t: 'Because invented ones are illegal everywhere.', fb: 'Not always illegal, but always risky for trust.' },
+    { t: 'Because invented ones are illegal almost everywhere, and you could be taken to court for using them.', fb: 'Not always illegal, but always risky for trust.' },
     { t: 'Because an invented deadline may work once, but when it is discovered it destroys your credibility.', correct: true, fb: 'Right. Loss aversion is powerful, which is why it must be honest.' },
-    { t: 'Because real losses are always bigger.', fb: 'Size is not the point. Truth is.' },
+    { t: 'Because real losses are always bigger and more convincing than invented ones.', fb: 'Size is not the point. Truth is.' },
   ])],
   'l3-how': [qc('qc6-anchor', 'When is it risky to set the first anchor?', [
-    { t: 'When you know the market well.', fb: 'That is exactly when anchoring first works best.' },
+    { t: 'When you know the market and the going rates well.', fb: 'That is exactly when anchoring first works best.' },
     { t: 'When you don\'t know the market or their limits, because you may anchor far too low (or too high).', correct: true, fb: 'Right. Anchoring works best when you understand the market and what the other side can accept.' },
-    { t: 'Never: going first is always best.', fb: 'Going first is powerful, but only when you have the information to set a good anchor.' },
+    { t: 'Never: going first is always the best move, whatever you really know about the market or the other side.', fb: 'Going first is powerful, but only when you have the information to set a good anchor.' },
   ])],
   'l4-how': [sayFairness, writeFairness],
   'l5-how': [qc('qc6-choice', 'How many options should you usually put in front of the other side?', [
@@ -121,7 +121,7 @@ export const inserts = {
   'l6-how': [yourTurnAnchor],
   'l7-how': [qc('qc6-reciprocity', 'You introduced a client to a useful contact last month. They thank you. Which reply reinforces reciprocity without sounding transactional?', [
     { t: '"Great. So now you owe me one."', fb: 'It turns a gift into a debt, and the goodwill disappears.' },
-    { t: '"Remember this when we discuss the renewal."', fb: 'Linking it openly to a future ask makes the gesture look manipulative.' },
+    { t: '"Remember this when we discuss the renewal next month."', fb: 'Linking it openly to a future ask makes the gesture look manipulative.' },
     { t: '"I was happy to help. I know you\'d do the same."', correct: true, fb: 'Right. It gently names the norm of mutual help while keeping it warm.' },
   ])],
 }
