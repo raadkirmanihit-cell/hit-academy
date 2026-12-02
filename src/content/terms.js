@@ -8,8 +8,8 @@
 
 import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS } from './pricing.js'
 
-export const TERMS_VERSION = '2026-11-30'
-export const TERMS_UPDATED = '30 November 2026'
+export const TERMS_VERSION = '2026-12-02'
+export const TERMS_UPDATED = '2 December 2026'
 
 export const LEGAL = {
   name: 'Human Interactions Translated',
@@ -64,7 +64,7 @@ export const TERMS = [
     id: 'access',
     title: '4. What you get and how long you have access',
     body: [
-      'Every account has access to Module 1. After payment you also get online access to what you bought: all seven modules with the complete course, or the module you bought on its own, each with its worksheet and quiz. The certificate of completion requires all seven modules, so you can earn it once you own and complete every module.',
+      'Every account has access to Module 1. After payment you also get online access to what you bought: all seven modules with the complete course, or the module you bought on its own, each with its worksheet and quiz. The certificate of completion requires all seven modules and the Arena (our live AI role-plays, see section 10): you earn it once you have completed every module, passed each module quiz and passed one Arena role-play at each of the three levels. The complete course includes everything you need for it.',
       '"Lifetime access" means access for as long as we offer the course online. If we ever stop offering it, we will tell you by email at least 3 months in advance, so that you can finish the course and download your worksheets and certificate.',
       'The course is delivered online only. You need a current web browser and an internet connection. We aim to keep the platform available at all times, but there may be short interruptions for maintenance, updates or reasons outside our control.',
       'We may update, improve, reorganise or replace parts of the Course Materials from time to time, for example to add new research or examples. We will not remove the core content of what you paid for without offering you a fair alternative.',
@@ -131,7 +131,7 @@ export const TERMS = [
     body: [
       'Negotiations and conflicts depend on many things outside our control: the other people involved, the context, timing and your own choices. **We do not promise or guarantee any particular result**, such as a better deal, a higher salary, a promotion, more sales, a resolved conflict or an improved relationship.',
       'Examples, testimonials and success stories describe individual experiences. They are not typical or guaranteed results.',
-      'Completing the course and passing the quizzes earns a **certificate of completion** from H.I.T. It confirms that you completed the course. It is not an academic degree, a state-recognised qualification or a professional licence.',
+      'Completing all seven modules, passing their quizzes and passing the three levels of the Arena earns a **certificate of completion** from H.I.T. It confirms that you completed the course. It is not an academic degree, a state-recognised qualification or a professional licence.',
     ],
   },
   {

@@ -115,10 +115,11 @@ export default function CertificatePage() {
         <div className="stack" style={{ gap: '.4rem' }}>
           <span className="eyebrow">Certificate</span>
           <h1 style={{ fontSize: 'clamp(1.8rem,4vw,2.4rem)' }}>{stats.eligible ? 'Congratulations, ' + firstName(user) : 'Your certificate'}</h1>
-          <p className="muted">{stats.eligible ? `Verified completion · ID ${id}` : `To unlock it: complete ${course.certificate.requires === 'all' ? 'all modules' : 'every released module'} and pass each quiz (${stats.completeCount} of ${stats.required} done)${stats.practiceLevels.length ? `, and pass one Arena role-play at each level (${stats.practicePassed.length} of ${stats.practiceLevels.length} done)` : ''}.`}</p>
+          <p className="muted">{stats.eligible ? `Verified completion · ID ${id}` : `To unlock it: complete ${course.certificate.requires === 'all' ? `all ${course.modules.length} modules` : 'every released module'} and pass each quiz (${stats.completeCount} of ${stats.required} done)${stats.practiceLevels.length ? `, and pass one role-play at each level in the Arena, our live AI role-play practice (${stats.practicePassed.length} of ${stats.practiceLevels.length} done)` : ''}.`}</p>
         </div>
         <div className="row">
           <button className="btn" onClick={() => go('dashboard')}><Icon.arrowL /> Dashboard</button>
+          {!stats.eligible && <button className="btn btn-primary" onClick={() => go('progress')}>See what is left</button>}
           {stats.eligible && <button className="btn btn-primary" disabled={!ready} onClick={download}><Icon.download /> Download PNG</button>}
         </div>
       </div>

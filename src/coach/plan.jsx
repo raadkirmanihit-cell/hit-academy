@@ -204,9 +204,9 @@ export function ArenaUnlockCard({ compact }) {
       <ul className="small">
         <li>Live role-plays with AI counterparts at three levels, scored on five skills</li>
         <li>{ARENA_TOKENS} Arena tokens included (about 9 full role-plays), valid for 12 months</li>
-        <li>Earn the three badges you need for your certificate</li>
+        <li>Earn the three badges you need for your certificate of completion (together with all 7 modules)</li>
       </ul>
-      {o.bundle && <p className="small muted">Or get the complete course for {euro(o.bundle.price)}: all 7 modules with the Arena included. <button type="button" className="linklike" onClick={() => go('checkout', { choice: 'bundle' })}>See the complete course</button></p>}
+      {o.bundle && <p className="small muted">Or get the complete course for {euro(o.bundle.price)}: all 7 modules with the Arena included, everything you need for the certificate of completion. <button type="button" className="linklike" onClick={() => go('checkout', { choice: 'bundle' })}>See the complete course</button></p>}
       {LEGAL.smallBusiness && <p className="small muted">No VAT is charged: small business under § 19 UStG.</p>}
       <label className="waiver">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
