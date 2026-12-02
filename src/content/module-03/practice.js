@@ -16,7 +16,7 @@ const yourTurnYes = {
     { pause: {
       prompt: 'His yes is quick, warm and vague. What do you say?',
       options: [
-        { t: 'Fantastic! I\'ll tell my team we\'ve got the deal.', fb: 'You treat a possibly counterfeit yes as a commitment. If nothing happens, you have raised false expectations inside your own company.' },
+        { t: 'Fantastic! I\'ll tell my team we\'ve got the deal, and we\'ll start planning the pilot for next month straight away.', fb: 'You treat a possibly counterfeit yes as a commitment. If nothing happens, you have raised false expectations inside your own company.' },
         { t: 'Great to hear. Just so we\'re aligned, what would be the first step on your side to get the pilot started?', best: true, fb: 'You welcome the yes and test it with a specific, easy question. A real yes has an answer; a counterfeit one starts to wobble.' },
         { t: 'Are you sure? You don\'t sound convinced.', fb: 'You may be right, but challenging him directly puts him on the defensive. Test with specifics instead.' },
       ],
@@ -28,7 +28,7 @@ const yourTurnYes = {
       prompt: 'Hesitation has appeared. What do you do next?',
       options: [
         { t: 'Of course. Let me know when you\'re ready.', fb: 'You let the hesitation go unexplored. The proposal will most likely sit in his inbox.' },
-        { t: 'Finance always says that. Don\'t worry about it.', fb: 'Dismissing his concern does not make it disappear. It just stops him telling you about it.' },
+        { t: 'Finance always says that, honestly. Don\'t worry about it, they\'ll come round once they see the results of the pilot in a few weeks.', fb: 'Dismissing his concern does not make it disappear. It just stops him telling you about it.' },
         { t: 'It sounds like there may be a concern you\'d need to answer for finance. Would it be unreasonable to ask what they\'ll push back on?', best: true, fb: 'You label the hesitation and use a no-oriented question. It is safe for him to tell you the real objection.' },
       ],
       expert: 'It sounds like there may be a concern you\'d need to answer for finance. Would it be unreasonable to ask what they\'ll push back on?',
@@ -38,8 +38,8 @@ const yourTurnYes = {
     { pause: {
       prompt: 'Now you know the real issue. How do you test the agreement?',
       options: [
-        { t: 'What if we split the pilot so the first phase falls in this year\'s budget? Could we take thirty minutes with your finance lead on Thursday to check whether that works?', best: true, fb: 'You answer the real objection and ask for a small, immediate action: a meeting with a date and a person. If he agrees, the yes is becoming real.' },
-        { t: 'Then let\'s just sign now and sort out the budget later.', fb: 'Pushing for a signature when you know the budget is missing invites another counterfeit yes.' },
+        { t: 'What if we split the pilot, so the first phase falls in this year\'s budget? Could we take thirty minutes with your finance lead on Thursday to check that?', best: true, fb: 'You answer the real objection and ask for a small, immediate action: a meeting with a date and a person. If he agrees, the yes is becoming real.' },
+        { t: 'Then let\'s just sign now and sort out the budget later. I\'m sure finance will find the money once the pilot is under way.', fb: 'Pushing for a signature when you know the budget is missing invites another counterfeit yes.' },
         { t: 'Okay, maybe next year then.', fb: 'You give up at the moment the real conversation started.' },
       ],
       expert: 'What if we split the pilot so the first phase falls in this year\'s budget? Could we take thirty minutes with your finance lead on Thursday to check whether that works?',
@@ -63,8 +63,8 @@ const yourTurnNo = {
       prompt: 'A firm no. What is your first move?',
       options: [
         { t: 'Okay. What would be the main problem for your team if they were away for six weeks?', best: true, fb: 'An open question that treats the no as information. You find out what is behind it.' },
-        { t: 'But this project is a company priority. The leadership team signed it off.', fb: 'You defend and escalate. She hears pressure, not interest, and digs in.' },
-        { t: 'What if it\'s just one person?', fb: 'You sweeten the offer before you know what the problem is. You may be giving away something that wasn\'t the issue.' },
+        { t: 'But this project is a company priority. The leadership team signed it off last month, so it has to happen.', fb: 'You defend and escalate. She hears pressure, not interest, and digs in.' },
+        { t: 'What if it\'s just one person from your team, and only for part of the six weeks?', fb: 'You sweeten the offer before you know what the problem is. You may be giving away something that wasn\'t the issue.' },
       ],
       expert: 'Okay. What would be the main problem for your team if they were away for six weeks?',
       why: 'Your first job after a no is to understand, not to defend, withdraw or sweeten the offer.',
@@ -73,7 +73,7 @@ const yourTurnNo = {
     { pause: {
       prompt: 'Now you know the concern. What do you say?',
       options: [
-        { t: 'I\'m sure your team can cope for a few weeks.', fb: 'You dismiss the concern she has just shared. She will stop sharing.' },
+        { t: 'I\'m sure your team can cope for a few weeks. Everyone is busy at quarter-end, and they always manage somehow in the end.', fb: 'You dismiss the concern she has just shared. She will stop sharing.' },
         { t: 'Quarter-end isn\'t my problem, though.', fb: 'True, but it tells her you don\'t care about her problem, so why should she care about yours?' },
         { t: 'That makes sense. It sounds like you\'re worried about being exposed at quarter-end if your team is stretched.', best: true, fb: 'Validation followed by a label. She feels understood, which lowers her guard.' },
       ],
@@ -86,7 +86,7 @@ const yourTurnNo = {
       options: [
         { t: 'It sounds like we\'re getting closer to what matters to you. If the timing worked around your close, say from the second week of April, would that be out of the question?', best: true, fb: 'A positive reframe plus a no-oriented question. You show progress and make it safe for her to say what would work.' },
         { t: 'So you\'re saying no to the whole thing, then.', fb: 'You turn a specific objection into a total rejection. She only said no to March.' },
-        { t: 'I\'ll take it to the leadership team and let them decide.', fb: 'Escalating now damages the relationship when a solution is within reach.' },
+        { t: 'Then I\'ll take it to the leadership team and let them decide. They signed off the project, so it should be their call, not ours.', fb: 'Escalating now damages the relationship when a solution is within reach.' },
       ],
       expert: 'It sounds like we\'re getting closer to what matters to you. If the timing worked around your close, say from the second week of April, would that be out of the question?',
       why: 'The no was about March, not about you. Reframing turns it into a design brief for the next proposal.',
@@ -144,18 +144,18 @@ const writeNoQuestions = {
 
 export const inserts = {
   'l1-counterfeit': [qc('qc3-counterfeit', 'Why does the module tell you to test a yes with specific questions, rather than judge it from body language?', [
-    { t: 'Because body language never tells you anything.', fb: 'Mismatched signals are worth noticing. They just aren\'t proof.' },
+    { t: 'Because body language never tells you anything useful about what someone means.', fb: 'Mismatched signals are worth noticing. They just aren\'t proof.' },
     { t: 'Because people spot lies only about half the time, so a specific question is more reliable than reading a face.', correct: true, fb: 'Right. Research puts lie detection at about 54%, barely better than chance. Questions about the next step reveal far more.' },
-    { t: 'Because asking questions makes you look more confident.', fb: 'It may, but the main reason is reliability: specifics expose an empty yes.' },
+    { t: 'Because asking questions makes you look more confident and in control, which puts pressure on the other side to commit.', fb: 'It may, but the main reason is reliability: specifics expose an empty yes.' },
   ])],
   'l1-confirmation': [qc('qc3-confirmation', 'Your manager says, "Yes, I\'ve read your proposal." What has she committed to?', [
     { t: 'Nothing yet: she has confirmed a fact, which is a good bridge to ask what she thinks of it.', correct: true, fb: 'Right. A confirmation yes acknowledges, it doesn\'t decide. Use it to open the next question.' },
-    { t: 'Approving the proposal.', fb: 'Reading is not approving. Treating it as approval could embarrass you later.' },
+    { t: 'Approving the proposal as it stands.', fb: 'Reading is not approving. Treating it as approval could embarrass you later.' },
     { t: 'Funding it this quarter.', fb: 'Nothing in her words points to a decision or a budget.' },
   ])],
   'l1-commitment': [qc('qc3-commitment', 'A client says, "Absolutely. Send the contract." What is your job now?', [
     { t: 'Confirm and support execution: send the paperwork and agree the next steps.', correct: true, fb: 'Right. At this stage you reinforce the yes and make acting on it easy.' },
-    { t: 'Keep probing for doubts until you are completely sure.', fb: 'Over-testing a real commitment can create the doubts you were looking for.' },
+    { t: 'Keep probing for doubts, until you are completely sure that the yes is real.', fb: 'Over-testing a real commitment can create the doubts you were looking for.' },
     { t: 'Ask for a slightly better deal while they are positive.', fb: 'Re-opening terms after a real yes damages trust.' },
   ])],
   'l2-ensure': [yourTurnYes],
@@ -167,7 +167,7 @@ export const inserts = {
   'l3-practice': [sayAskForNo, writeNoQuestions],
   'l3-handling': [
     qc('qc3-handling', 'You hear "no" to your proposal. What should you do first?', [
-      { t: 'Explain your proposal again, more clearly.', fb: 'That is defending. You still don\'t know why they said no.' },
+      { t: 'Explain your proposal again, more clearly and with better examples.', fb: 'That is defending. You still don\'t know why they said no.' },
       { t: 'Offer a discount straight away.', fb: 'Sweetening the deal before you understand the no gives away value.' },
       { t: 'Ask an open-ended question to understand the concern behind it.', correct: true, fb: 'Right. "What are your main concerns?" turns the no into information.' },
     ]),
@@ -181,7 +181,7 @@ export const inserts = {
   'l4-pauses': [qc('qc3-pauses', 'A colleague says, "The deadline is just… unrealistic." Which pause helps most here?', [
     { t: 'Pause after you speak, to let your point land.', fb: 'Useful when you\'ve said something important, but here they have the information you need.' },
     { t: 'Pause to encourage elaboration, with a mirror: "Unrealistic?" and then silence.', correct: true, fb: 'Right. The mirror plus silence invites them to explain what is behind "unrealistic".' },
-    { t: 'No pause: reply with the reasons the deadline is fine.', fb: 'Arguing first means you never find out what makes it unrealistic for them.' },
+    { t: 'No pause: reply straight away with all the reasons why the deadline is actually fine.', fb: 'Arguing first means you never find out what makes it unrealistic for them.' },
   ])],
 }
 

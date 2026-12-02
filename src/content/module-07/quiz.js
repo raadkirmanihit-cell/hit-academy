@@ -5,7 +5,7 @@ export const quiz = {
   questions: [
     { id: 'q1', q: 'Good Cop / Bad Cop: Which of the following is a warning sign of the Good Cop / Bad Cop tactic?', options: [
       { t: 'One is aggressive while the other is overly agreeable', correct: true, fb: 'Correct. One is harsh and inflexible, the other warm and understanding, and they bounce you between them.' },
-      { t: 'One negotiator offers consistent terms throughout', fb: 'Consistency is the opposite of the contrast this tactic relies on.' },
+      { t: 'One negotiator offers the same, consistent terms throughout', fb: 'Consistency is the opposite of the contrast this tactic relies on.' },
       { t: 'Both negotiators are neutral and data-driven', fb: 'Neutral, data-driven negotiators are not playing roles.' },
       { t: 'They quickly agree to your requests', fb: 'Quick agreement is not a sign of this tactic.' },
     ] },
@@ -16,7 +16,7 @@ export const quiz = {
       { t: '"We\'ll revisit this later."', fb: 'That postpones; it does not force a decision.' },
     ] },
     { id: 'q3', q: 'Red Herring: Which of the following best defines a Red Herring tactic?', options: [
-      { t: 'Presenting favourable options late in the process', fb: 'That is closer to a last-minute change.' },
+      { t: 'Presenting more favourable options late in the process, to close quickly', fb: 'That is closer to a last-minute change.' },
       { t: 'Using silence to manipulate emotions', fb: 'That is the silence tactic.' },
       { t: 'Raising authority concerns without proof', fb: 'That is limited or higher authority.' },
       { t: 'A distraction by focusing on exaggerated or irrelevant issues', correct: true, fb: 'Correct. It sidetracks the discussion away from the critical terms.' },
@@ -28,25 +28,25 @@ export const quiz = {
       { t: 'Re-anchor using market data', correct: true, fb: 'Correct. Re-anchor with market benchmarks, and ask how they arrived at their number.' },
     ] },
     { id: 'q5', q: 'The Bogey: What is the purpose of the Bogey tactic?', options: [
-      { t: 'To emphasise irrelevant deadlines', fb: 'That is a false deadline.' },
+      { t: 'To emphasise irrelevant deadlines and time pressure', fb: 'That is a false deadline.' },
       { t: 'To feign that a minor issue is critical', correct: true, fb: 'Correct. The "critical" issue is later traded away for a bigger concession.' },
       { t: 'To delay the conversation', fb: 'That is deliberate delay.' },
       { t: 'To escalate emotions for leverage', fb: 'That is an emotional outburst.' },
     ] },
     { id: 'q6', q: 'Nibbling: What makes the Nibbling tactic effective?', options: [
-      { t: 'It\'s based on legal threats', fb: 'Nibbling is small and friendly, not a threat.' },
+      { t: 'It is based on legal threats and penalty clauses in the contract', fb: 'Nibbling is small and friendly, not a threat.' },
       { t: 'It creates silence', fb: 'Silence is a different tactic.' },
       { t: 'It asks for extras after the main deal is done, capitalising on deal fatigue', correct: true, fb: 'Correct. After a long negotiation, people want to conclude, so they give in to "just one more thing".' },
-      { t: 'It reveals cost structures early', fb: 'Nibbling happens at the end, not early.' },
+      { t: 'It reveals the other side\'s cost structures early on', fb: 'Nibbling happens at the end, not early.' },
     ] },
     { id: 'q7', q: 'Strawman Proposal: Which of the following best defines the Strawman tactic?', options: [
-      { t: 'Repeating valid objections multiple times', fb: 'Repetition is not distortion.' },
+      { t: 'Repeating valid objections multiple times, to wear you down', fb: 'Repetition is not distortion.' },
       { t: 'Overwhelming with data', fb: 'That is information overload.' },
       { t: 'Misrepresenting your position to attack it', correct: true, fb: 'Correct. Often it begins with "So you\'re saying…" followed by an exaggeration.' },
       { t: 'Appealing to higher authority', fb: 'That is a different tactic.' },
     ] },
     { id: 'q8', q: 'Silence: How does the Silence tactic typically influence negotiators?', options: [
-      { t: 'It encourages joint decision-making', fb: 'Used as a tactic, silence creates pressure, not collaboration.' },
+      { t: 'It encourages joint decision-making between both parties', fb: 'Used as a tactic, silence creates pressure, not collaboration.' },
       { t: 'It pressures the other side to fill the void', correct: true, fb: 'Correct. People dislike silence and often fill it, sometimes with concessions.' },
       { t: 'It builds rapport', fb: 'Used as pressure, silence creates discomfort.' },
       { t: 'It clarifies misunderstandings', fb: 'Silence adds no information.' },
@@ -65,13 +65,13 @@ export const quiz = {
     ] },
     { id: 'q11', q: 'Emotional Outbursts: Which of the following is a counter to an emotional outburst?', options: [
       { t: 'Respond with similar intensity', fb: 'Mirroring the emotion escalates the situation.' },
-      { t: 'Take a break and walk away', fb: 'A pause can help, but you propose it, and then you return to the issue.' },
+      { t: 'Take a break, walk away and let them calm down on their own', fb: 'A pause can help, but you propose it, and then you return to the issue.' },
       { t: 'Escalate to senior management', fb: 'That avoids the conversation rather than handling it.' },
       { t: 'Calmly acknowledge and refocus on the issue', correct: true, fb: 'Correct. "I can see this is important to you. Let\'s work through it constructively."' },
     ] },
     { id: 'q12', q: 'Playing Dumb: Which counter best addresses someone "playing dumb"?', options: [
       { t: 'Reframe the concept and use documentation', correct: true, fb: 'Correct. Show it in writing, go step by step, and ask which part is unclear.' },
-      { t: 'Use more technical jargon', fb: 'That gives them more to "not understand".' },
+      { t: 'Use more technical jargon to show you know the subject well', fb: 'That gives them more to "not understand".' },
       { t: 'Restart the entire negotiation', fb: 'That rewards the stalling.' },
       { t: 'Repeat yourself with emphasis', fb: 'Repetition shows frustration and doesn\'t move things forward.' },
     ] },
@@ -84,7 +84,7 @@ export const quiz = {
     { id: 'q14', q: 'Cherry Picking: How should you respond if someone cherry-picks only the favourable parts of your offer?', options: [
       { t: 'Reinforce how deal components are interlinked', correct: true, fb: 'Correct. "This pricing is tied to that commitment. They\'re part of a single package."' },
       { t: 'Allow them to take what they want', fb: 'That weakens the whole value of your proposal.' },
-      { t: 'Emphasise that all terms are independent', fb: 'The opposite: the terms are linked.' },
+      { t: 'Emphasise that all the terms are independent of each other', fb: 'The opposite: the terms are linked.' },
       { t: 'Change your pricing model', fb: 'Offer alternatives, but keep the linkages.' },
     ] },
     { id: 'q15', q: 'Threats and Warnings: Which is the best way to reframe a threat?', options: [
@@ -95,12 +95,12 @@ export const quiz = {
     ] },
     { id: 'q16', q: 'Appealing to Higher Authority: What is an effective counter to someone appealing to a higher authority?', options: [
       { t: 'Ask to speak directly with the decision-maker', correct: true, fb: 'Correct. Request access or accountable representation, and confirm who decides as early as possible.' },
-      { t: 'Pause the discussion', fb: 'Pausing hands control to the unseen authority.' },
+      { t: 'Pause the discussion until the authority has decided', fb: 'Pausing hands control to the unseen authority.' },
       { t: 'Agree to wait indefinitely', fb: 'Set a clear approval timeline instead.' },
       { t: 'Say you\'ll follow up later', fb: 'That lets the stall continue.' },
     ] },
     { id: 'q17', q: 'Bracketing: How is the Bracketing tactic typically used?', options: [
-      { t: 'By ignoring your position completely', fb: 'Bracketing uses your range; it doesn\'t ignore it.' },
+      { t: 'By ignoring your stated position completely and starting fresh', fb: 'Bracketing uses your range; it doesn\'t ignore it.' },
       { t: 'By delaying the offer until later', fb: 'That is a delay tactic.' },
       { t: 'By placing their offer at the edge of your stated range', correct: true, fb: 'Correct. The midpoint then shifts in their favour.' },
       { t: 'By threatening to walk away', fb: 'That is a threat or ultimatum.' },
@@ -109,7 +109,7 @@ export const quiz = {
       { t: 'To buy time for a counter-offer', fb: 'Its aim is emotional, not time.' },
       { t: 'To avoid setting a precedent', fb: 'A flinch is about reaction, not precedent.' },
       { t: 'To express surprise and provoke doubt', correct: true, fb: 'Correct. It triggers self-doubt in the proposer, which often leads to a quick concession.' },
-      { t: 'To stall and gather more information', fb: 'That is closer to playing dumb.' },
+      { t: 'To stall and gather more information about you', fb: 'That is closer to playing dumb.' },
     ] },
     { id: 'q19', q: 'Last-Minute Changes: How do you handle last-minute changes to a previously settled agreement?', options: [
       { t: 'Accept them to maintain momentum', fb: 'Momentum is exactly what the tactic exploits.' },
@@ -132,20 +132,20 @@ export const quiz = {
     { id: 'q22', added: true, q: 'Which sentence best describes the difference between anchoring and bracketing?', options: [
       { t: 'Anchoring decides where the conversation starts; bracketing decides where it settles', correct: true, fb: 'Correct. You anchor first, then place your number deliberately within their range.' },
       { t: 'They are two names for the same tactic', fb: 'They work together, but at different moments.' },
-      { t: 'Anchoring is for buyers, bracketing is for sellers', fb: 'Both sides can use either.' },
+      { t: 'Anchoring is a tactic for buyers, while bracketing is mostly a tactic for sellers', fb: 'Both sides can use either.' },
       { t: 'Bracketing comes first, anchoring later', fb: 'The other way round.' },
     ] },
     { id: 'q23', added: true, q: 'After agreeing the price, a vendor says: "Just one more thing: could you add free onboarding?" What is the best response?', options: [
       { t: '"Sure, no problem."', fb: 'Deal fatigue at work: you give away value for nothing.' },
       { t: '"If onboarding is added, what can you offer on your side to balance that?"', correct: true, fb: 'Correct. You recognise the nibble and tie any concession to reciprocation.' },
-      { t: '"Then the whole deal is off."', fb: 'An overreaction that risks a good agreement.' },
+      { t: '"Then the whole deal is off. We agreed the price, and that included everything."', fb: 'An overreaction that risks a good agreement.' },
       { t: 'Ignore the request and sign', fb: 'Unresolved, it will come back later.' },
     ] },
     { id: 'q24', added: true, q: 'According to the module, when is it ethical to state the consequences of not agreeing?', options: [
       { t: 'Whenever it speeds things up', fb: 'Speed alone does not make it ethical.' },
       { t: 'When it is a natural consequence and you are prepared to follow through', correct: true, fb: 'Correct. "If we don\'t sign by Friday, the schedule will shift." It informs rather than threatens.' },
-      { t: 'When the consequence is invented but plausible', fb: 'An invented consequence is a bluff, and destroys trust when discovered.' },
-      { t: 'Only with colleagues inside your own company', fb: 'The principle is the same with clients, suppliers and colleagues.' },
+      { t: 'When the consequence is invented, but plausible enough that they will believe it', fb: 'An invented consequence is a bluff, and destroys trust when discovered.' },
+      { t: 'Only with colleagues inside your own company, never with clients or suppliers', fb: 'The principle is the same with clients, suppliers and colleagues.' },
     ] },
   ],
 }

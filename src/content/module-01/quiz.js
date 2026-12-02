@@ -8,9 +8,9 @@ export const quiz = {
       q: 'Which of the following best explains why assertiveness is considered the most adaptable negotiation behaviour?',
       options: [
         { t: 'It allows for respect, boundary-setting, and collaboration across contexts', correct: true, fb: 'Correct. Assertiveness sets clear boundaries, communicates with respect and confidence, and enables both collaboration and control. That is why it works as a default anchor.' },
-        { t: 'It eliminates the need for compromise', fb: 'Assertive negotiators still compromise when it makes sense. Assertiveness is about how you communicate, not about refusing concessions.' },
+        { t: 'It removes the need to compromise, because you always state exactly what you want', fb: 'Assertive negotiators still compromise when it makes sense. Assertiveness is about how you communicate, not about refusing concessions.' },
         { t: 'It prioritises speed over long-term outcomes', fb: 'Speed at the expense of the relationship is closer to aggressive behaviour. Assertiveness protects long-term outcomes.' },
-        { t: 'It guarantees a win-win solution', fb: 'No behaviour guarantees a result. Assertiveness makes balanced agreements more likely, but the other side and the context still matter.' },
+        { t: 'It guarantees a win-win solution, whoever is on the other side', fb: 'No behaviour guarantees a result. Assertiveness makes balanced agreements more likely, but the other side and the context still matter.' },
       ],
     },
     {
@@ -18,9 +18,9 @@ export const quiz = {
       q: 'A negotiator who says, "I\'ll take the offer for now, but I did receive another higher offer recently" is most likely using:',
       options: [
         { t: 'Manipulative (Passive-Aggressive) behaviour', correct: true, fb: 'Correct. It looks cooperative on the surface while quietly applying pressure, just like Riley mentioning the outside offer in the manipulative salary example.' },
-        { t: 'Passive behaviour', fb: 'A passive negotiator would accept without signalling leverage. This statement is applying pressure, just indirectly.' },
-        { t: 'Aggressive behaviour', fb: 'Aggressive behaviour is open and forceful ("15% or I leave"). This statement hides the pressure behind apparent acceptance.' },
-        { t: 'Assertive behaviour', fb: 'An assertive negotiator would state the outside offer and the request directly, with reasons, instead of hinting.' },
+        { t: 'Passive (yielding to avoid conflict) behaviour', fb: 'A passive negotiator would accept without signalling leverage. This statement is applying pressure, just indirectly.' },
+        { t: 'Aggressive (open pressure) behaviour', fb: 'Aggressive behaviour is open and forceful ("15% or I leave"). This statement hides the pressure behind apparent acceptance.' },
+        { t: 'Assertive (direct and respectful) behaviour', fb: 'An assertive negotiator would state the outside offer and the request directly, with reasons, instead of hinting.' },
       ],
     },
     {
@@ -37,9 +37,9 @@ export const quiz = {
       id: 'q4',
       q: 'Which risk is shared by both passive negotiating behaviour and the accommodating negotiation strategy?',
       options: [
-        { t: 'Damaging long-term trust', fb: 'Both passive behaviour and accommodating usually protect the relationship in the short term. Damaged trust is the typical risk of manipulative behaviour.' },
+        { t: 'Damaging long-term trust with the other side', fb: 'Both passive behaviour and accommodating usually protect the relationship in the short term. Damaged trust is the typical risk of manipulative behaviour.' },
         { t: 'Escalating conflicts unnecessarily', fb: 'Escalation is a risk of aggressive behaviour and competing, not of yielding.' },
-        { t: 'Forcing premature agreements', fb: 'Forcing agreement is a competitive move. Passive and accommodating negotiators tend to give way rather than force.' },
+        { t: 'Forcing premature agreements before the facts are clear', fb: 'Forcing agreement is a competitive move. Passive and accommodating negotiators tend to give way rather than force.' },
         { t: 'Being exploited or overlooked by the other party', correct: true, fb: 'Correct. Both put the other side first, so your own needs can be ignored, and repeated use invites the other party to take advantage.' },
       ],
     },
@@ -78,7 +78,7 @@ export const quiz = {
       q: 'Which scenario best demonstrates the compromise approach?',
       options: [
         { t: "A consultant demanding their full rate despite the client's budget", fb: 'That is the competing example from the module: firm, outcome-first, relationship secondary.' },
-        { t: 'A negotiator walking away from a low-priority issue', fb: 'Walking away from a low-value issue is avoiding.' },
+        { t: 'A negotiator walking away from a low-priority issue to focus on bigger ones', fb: 'Walking away from a low-value issue is avoiding.' },
         { t: 'A manager offering full concessions to preserve goodwill', fb: 'Giving everything to protect goodwill is accommodating.' },
         { t: 'Two team members co-hosting a client meeting after disagreeing on ownership', correct: true, fb: 'Correct. Both give a little ("co-host this one, you take full lead next time") to reach a quick, balanced solution.' },
       ],
@@ -99,8 +99,8 @@ export const quiz = {
       options: [
         { t: '"I do care about the team. That\'s why I want our decision to rest on facts and fairness, not pressure."', correct: true, fb: 'Correct. This is transparent assertiveness: it names your commitment, refuses the guilt frame, and moves the conversation back to facts.' },
         { t: '"You\'re right, I\'m sorry. I\'ll do it."', fb: 'This rewards the guilt tactic. You give up your position because of pressure, not because of the merits.' },
-        { t: '"Don\'t lecture me about caring. I\'ve done more for this team than you."', fb: 'This matches manipulation with aggression and escalates the conflict.' },
-        { t: '"Let\'s just talk about it some other time."', fb: 'Postponing can be useful when emotions run high, but here it leaves the manipulative tactic unaddressed and likely to return.' },
+        { t: '"Don\'t lecture me about caring. I\'ve done more for this team than you have, and everyone in this room knows it."', fb: 'This matches manipulation with aggression and escalates the conflict.' },
+        { t: '"I can tell this matters to you. Let\'s just talk about it some other time, when we both have more space."', fb: 'Postponing can be useful when emotions run high, but here it leaves the manipulative tactic unaddressed and likely to return.' },
       ],
     },
     {
@@ -108,29 +108,29 @@ export const quiz = {
       q: 'According to Fisher, Ury & Patton, a negotiation method should be judged on which three criteria?',
       options: [
         { t: 'Speed, leverage and final price', fb: 'Price and leverage matter in practice, but they are not the three criteria quoted in the module.' },
-        { t: 'Winning, saving face and avoiding conflict', fb: 'These describe common instincts in a negotiation, not the evaluation criteria.' },
+        { t: 'Winning the main points, saving face for both sides, and avoiding open conflict where possible', fb: 'These describe common instincts in a negotiation, not the evaluation criteria.' },
         { t: 'A wise agreement (if one is possible), efficiency, and improving or at least preserving the relationship', correct: true, fb: 'Correct. These are the three tests from Getting to Yes, quoted at the start of the module.' },
-        { t: 'Assertiveness, cooperativeness and timing', fb: 'Assertiveness and cooperativeness are the two axes for choosing a strategy, not criteria for judging a method.' },
+        { t: 'Assertiveness, cooperativeness and timing, measured at each stage of the negotiation', fb: 'Assertiveness and cooperativeness are the two axes for choosing a strategy, not criteria for judging a method.' },
       ],
     },
     {
       id: 'q12', added: true,
-      q: 'Which of these describes a negotiation STRATEGY rather than a negotiation BEHAVIOR?',
+      q: 'Which of these describes a negotiation STRATEGY rather than a negotiation BEHAVIOUR?',
       options: [
-        { t: 'Speaking calmly and holding steady eye contact', fb: 'Tone and body language are part of behavior: how you show up and communicate.' },
+        { t: 'Speaking calmly and holding steady eye contact throughout', fb: 'Tone and body language are part of behavior: how you show up and communicate.' },
         { t: 'Raising your voice and interrupting', fb: 'This is aggressive behaviour, part of how you communicate.' },
         { t: 'Deciding to look for a solution where both sides gain', correct: true, fb: 'Correct. Choosing a win-win approach is a strategy (collaborating). It is about the method you use to reach your goals.' },
-        { t: 'Hinting at problems instead of stating them', fb: 'Indirect communication is manipulative behaviour, part of how you express yourself.' },
+        { t: 'Hinting at problems instead of stating them openly', fb: 'Indirect communication is manipulative behaviour, part of how you express yourself.' },
       ],
     },
     {
       id: 'q13', added: true,
       q: 'You are a freelancer quoting a one-time project. The client offers well below your rate and you are unlikely to work together again. Which strategy fits best?',
       options: [
-        { t: 'Accommodating: accept their budget to keep them happy', fb: 'Accommodating fits when the relationship matters more than the outcome. Here the opposite is true.' },
+        { t: 'Accommodating: accept their budget to keep them happy and get the work', fb: 'Accommodating fits when the relationship matters more than the outcome. Here the opposite is true.' },
         { t: 'Competing: hold firm on your rate, and adjust scope instead of price', correct: true, fb: 'Correct. High stakes for you and a short-term relationship point to competing, delivered assertively, like the $4,500 consultant example.' },
         { t: 'Avoiding: stop replying and see if they come back', fb: 'Avoiding wastes a valuable opportunity and may look like disinterest.' },
-        { t: 'Collaborating: run several workshops to explore shared interests', fb: 'Collaborating takes time and pays off in long-term relationships. For a one-off project it is usually more effort than the situation needs.' },
+        { t: 'Collaborating: run several workshops to explore both sides\' shared interests', fb: 'Collaborating takes time and pays off in long-term relationships. For a one-off project it is usually more effort than the situation needs.' },
       ],
     },
     {
@@ -147,10 +147,10 @@ export const quiz = {
       id: 'q15', added: true,
       q: 'The Pareto chart in this module suggests that, when you prepare for a negotiation, most of your effort should go to:',
       options: [
-        { t: 'Every issue equally, so nothing is missed', fb: 'Spreading effort evenly means the few issues that drive most of the value get the same attention as trivial ones.' },
+        { t: 'Every issue equally, so that nothing important is missed', fb: 'Spreading effort evenly means the few issues that drive most of the value get the same attention as trivial ones.' },
         { t: 'The small number of "must-have" issues that create most of the value', correct: true, fb: 'Correct. In the chart, the first 20% of effort delivers around 90% of the benefit. Focus first on your Musts and Shoulds.' },
         { t: 'The issues the other side cares about least', fb: 'Low-priority issues for them can be useful trades, but they are not where your preparation effort pays off most.' },
-        { t: 'Small "won\'t-have" items, because they are easy wins', fb: 'In the chart, the Won\'t zone takes half of the effort and adds almost no benefit.' },
+        { t: 'The small "won\'t-have" items, because they are quick and easy wins to collect', fb: 'In the chart, the Won\'t zone takes half of the effort and adds almost no benefit.' },
       ],
     },
   ],

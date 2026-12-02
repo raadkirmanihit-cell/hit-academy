@@ -7,7 +7,7 @@ export const quiz = {
       id: 'q1',
       q: 'Dr. Antonio Damasio\'s research demonstrated that people primarily make decisions based on:',
       options: [
-        { t: 'Logical reasoning and cost-benefit analysis', fb: 'Damasio\'s patients kept their logic and their IQ, yet struggled to decide. Logic alone was not enough to choose.' },
+        { t: 'Logical reasoning and a careful cost-benefit analysis of the options', fb: 'Damasio\'s patients kept their logic and their IQ, yet struggled to decide. Logic alone was not enough to choose.' },
         { t: 'Cognitive shortcuts and heuristics', fb: 'Shortcuts do shape decisions, but Damasio\'s point was about emotion: without it, people could not decide at all.' },
         { t: 'Emotional processes that precede rationalisation', correct: true, fb: 'Correct. People decide based on emotion, then use logic to justify the decision afterwards.' },
         { t: 'Moral or ethical frameworks', fb: 'Values matter, but Damasio\'s research showed that emotion comes first and reasoning follows.' },
@@ -17,7 +17,7 @@ export const quiz = {
       id: 'q2',
       q: 'The "emotional layer" in negotiation primarily includes factors such as:',
       options: [
-        { t: 'Deadlines, deliverables, and pricing', fb: 'These belong to the rational conversation: what is said.' },
+        { t: 'Deadlines, deliverables, pricing and payment terms', fb: 'These belong to the rational conversation: what is said.' },
         { t: 'Contracts, terms, and objectives', fb: 'These are the content of the deal, part of the rational conversation.' },
         { t: 'Planning, data, and preparation', fb: 'These support the rational conversation. The emotional layer is about how the issue feels.' },
         { t: 'Tone, status, trust, and perceived fairness', correct: true, fb: 'Correct. The emotional conversation is about trust, respect, status, fairness, control and fear, often carried by tone.' },
@@ -37,7 +37,7 @@ export const quiz = {
       id: 'q4',
       q: 'The main function of social awareness is to:',
       options: [
-        { t: 'Maintain composure under stress', fb: 'Staying composed is self-regulation, which is about you, not the room.' },
+        { t: 'Maintain your composure under stress and pressure', fb: 'Staying composed is self-regulation, which is about you, not the room.' },
         { t: 'Control emotional expression', fb: 'Controlling your own expression is self-regulation.' },
         { t: 'Memorise negotiation scripts', fb: 'Scripts can help preparation, but social awareness is about noticing what is happening live.' },
         { t: 'Detect unspoken emotions and shifts in group dynamics', correct: true, fb: 'Correct. Social awareness is reading the room: tone shifts, body language, energy and unspoken dynamics.' },
@@ -67,17 +67,17 @@ export const quiz = {
       id: 'q7',
       q: 'Which of the following voice styles is best for building rapport and trust during tense discussions?',
       options: [
-        { t: 'Assertive voice: firm and commanding', fb: 'The assertive voice projects authority. In a tense moment it can feel cold or intimidating.' },
+        { t: 'Assertive voice: firm, clear and commanding', fb: 'The assertive voice projects authority. In a tense moment it can feel cold or intimidating.' },
         { t: 'Midnight voice (FM RJ): calm, steady and low', correct: true, fb: 'Correct. The midnight voice is slow, low and soft. It signals "you\'re safe here", which builds trust and de-escalates.' },
         { t: 'Playful voice: fast and upbeat', fb: 'The playful voice builds energy, but in a tense discussion it can feel dismissive or unprofessional.' },
-        { t: 'Authoritative voice: loud and direct', fb: 'Volume and force raise the temperature further.' },
+        { t: 'Authoritative voice: loud, direct and forceful', fb: 'Volume and force raise the temperature further.' },
       ],
     },
     {
       id: 'q8',
       q: 'What does an Allegation Assessment accomplish in negotiation?',
       options: [
-        { t: 'Strengthens logical arguments before presenting them', fb: 'An Allegation Assessment works on emotions, not arguments.' },
+        { t: 'Strengthens your logical arguments before you present them to the other side', fb: 'An Allegation Assessment works on emotions, not arguments.' },
         { t: 'Anticipates and names negative assumptions to reduce defensiveness', correct: true, fb: 'Correct. By naming the other side\'s likely fears first ("You might be thinking…"), you disarm resistance. If they say it, it\'s a problem; if you say it first, it\'s connection.' },
         { t: 'Forces the counterpart to admit guilt', fb: 'It is about naming their concerns about you. Nobody is asked to admit anything.' },
         { t: 'Encourages one-sided discussion of objections', fb: 'It opens a two-way dialogue: you name the concerns, then follow with a question or proposal.' },
@@ -87,9 +87,9 @@ export const quiz = {
       id: 'q9',
       q: 'The Assertive Voice is most effective when you need to:',
       options: [
-        { t: 'Project confidence, leadership, and clarity of intent', correct: true, fb: 'Correct. Use it to lead, set boundaries or pitch: clear, firm and steady, with a downward inflection.' },
+        { t: 'Project confidence, leadership and clear intent', correct: true, fb: 'Correct. Use it to lead, set boundaries or pitch: clear, firm and steady, with a downward inflection.' },
         { t: 'Build calm and emotional safety', fb: 'That is the job of the midnight (FM RJ) voice.' },
-        { t: 'Create humour and informality in the discussion', fb: 'That is the playful voice.' },
+        { t: 'Create humour and informality in the discussion, to relax the room', fb: 'That is the playful voice.' },
         { t: 'Encourage relaxation and empathy', fb: 'That is closer to the midnight voice.' },
       ],
     },
@@ -98,7 +98,7 @@ export const quiz = {
       q: 'The "Name & Reframe" technique helps negotiators by:',
       options: [
         { t: 'Avoiding emotional discussions altogether', fb: 'The technique does the opposite: it starts by naming the emotion.' },
-        { t: 'Repeating key phrases to gain time', fb: 'Repeating phrases describes anchor phrases or verbal mirroring, not Name & Reframe.' },
+        { t: 'Repeating key phrases back to gain thinking time when under pressure', fb: 'Repeating phrases describes anchor phrases or verbal mirroring, not Name & Reframe.' },
         { t: 'Naming their feelings, then redefining the meaning of the moment', correct: true, fb: 'Correct. "I\'m feeling defensive" (name), then "This is a high-pressure moment, but not a personal threat" (reframe).' },
         { t: 'Deflecting emotional responsibility', fb: 'Name & Reframe means taking ownership of your feeling, not deflecting it.' },
       ],
@@ -110,14 +110,14 @@ export const quiz = {
         { t: '"That\'s not true."', fb: 'Contradicting a defensive person usually makes them dig in.' },
         { t: '"That\'s not how I saw it, but I\'d like to understand your view."', correct: true, fb: 'Correct. You keep your own view and open the door to theirs, without attacking.' },
         { t: '"You\'re overreacting."', fb: 'Judging their reaction dismisses the feeling and escalates.' },
-        { t: '"You\'re being uncooperative."', fb: 'A label about their character turns the issue into a personal attack.' },
+        { t: '"You\'re being uncooperative, and honestly, it\'s slowing all of us down."', fb: 'A label about their character turns the issue into a personal attack.' },
       ],
     },
     {
       id: 'q12',
       q: 'Overall, the goal of emotional intelligence in negotiation is to:',
       options: [
-        { t: 'Avoid emotions entirely to stay logical', fb: 'Emotions cannot be removed from decisions. Ignoring them is why many negotiations fail.' },
+        { t: 'Avoid emotions entirely, so every decision stays logical and objective', fb: 'Emotions cannot be removed from decisions. Ignoring them is why many negotiations fail.' },
         { t: 'Focus on efficiency and decision speed', fb: 'EI often speeds things up, but that is a side effect, not the goal.' },
         { t: 'Leverage emotional awareness to foster trust and influence outcomes', correct: true, fb: 'Correct. EI is not about "feeling your way" through conflict, but about influencing it powerfully and constructively.' },
         { t: 'Control the other party\'s reactions', fb: 'You can only manage yourself and influence others. Trying to control people is closer to manipulation.' },
@@ -138,9 +138,9 @@ export const quiz = {
       q: 'You are about to propose a budget cut to a team that has already had two cuts this year. Which opening is an Allegation Assessment?',
       options: [
         { t: '"You probably think we\'re targeting your team again, and that this feels unfair after this year."', correct: true, fb: 'Correct. You name their likely fear and resentment before they do, calmly, which lowers tension and opens dialogue.' },
-        { t: '"Before you react, let me explain why this is necessary."', fb: 'This asks them to hold their feelings, which tends to raise defensiveness.' },
+        { t: '"Before you react, let me explain why this is necessary and why it\'s the fairest option for everyone."', fb: 'This asks them to hold their feelings, which tends to raise defensiveness.' },
         { t: '"Every team is being treated the same way."', fb: 'A fair point, but it argues against their feelings instead of naming them.' },
-        { t: '"I know nobody likes this, so let\'s get it over with quickly."', fb: 'This skips over their concerns and signals you are not interested in hearing them.' },
+        { t: '"I know nobody likes this, so let\'s get it over with as quickly as we can."', fb: 'This skips over their concerns and signals you are not interested in hearing them.' },
       ],
     },
     {
@@ -149,7 +149,7 @@ export const quiz = {
       options: [
         { t: '"This offer is only valid until Friday."', fb: 'Pressure may confirm the hidden worry instead of surfacing it.' },
         { t: '"Of course. What concerns do you think your team might raise that we could address now?"', correct: true, fb: 'Correct. You respect their process and surface hidden objections early, while you can still address them.' },
-        { t: '"What is there to think about? It\'s a great deal."', fb: 'This dismisses their hesitation and sounds like pressure.' },
+        { t: '"What is there to think about? It\'s a great deal, and you won\'t find a better price anywhere else."', fb: 'This dismisses their hesitation and sounds like pressure.' },
         { t: '"No problem. Let me know whenever."', fb: 'Polite, but you lose the chance to learn what is holding them back.' },
       ],
     },
