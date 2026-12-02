@@ -23,8 +23,9 @@ export function joinResults(results) {
   return { final, interim }
 }
 
-// Raw voice: the browser's voice clean-up can flatten pitch.
-export const openMic = () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+// Raw voice: the browser's voice clean-up can flatten pitch. Where the voice isn't measured (phones), clean
+// gives the speech service a clearer recording: background noise and echo from the speaker are removed.
+export const openMic = (clean = false) => navigator.mediaDevices.getUserMedia({ audio: clean ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
 
 const pairOf = ([pitch, g]) => ({ pitch, g })
 

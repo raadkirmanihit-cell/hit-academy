@@ -121,8 +121,13 @@ export function useVoice({ alt = false, natural = null } = {}) {
   const audioEl = useRef(null)
   const stopAudio = useRef(null)
   const [canListen, setCanListen] = useState(() => !!Recognition() && micAllowedByPage())
-  const [listening, setListening] = useState(false)
-  const [transcribing, setTranscribing] = useState(false) // the recorded turn is being written down
+  const [listening, setListeningState] = useState(false)
+  const [transcribing, setTranscribingState] = useState(false) // the recorded turn is being written down
+  // Also kept in refs: listen() can be called from an older render (hands-free opens the microphone when the
+  // reply has been spoken), where the state values are out of date and wrongly said "still busy".
+  const listeningRef = useRef(false), transcribingRef = useRef(false)
+  const setListening = (v) => { listeningRef.current = v; setListeningState(v) }
+  const setTranscribing = (v) => { transcribingRef.current = v; setTranscribingState(v) }
   const accurate = useRef(false)
   const [voiceOn, setVoiceOn] = useState(false)
   const [speaking, setSpeaking] = useState(false)
@@ -298,17 +303,17 @@ export function useVoice({ alt = false, natural = null } = {}) {
   // the browser's own recogniser, which misheard accents and invented words); the browser's words are only
   // a live preview, and the fallback if the service can't be reached. context: the conversation so far,
   // which helps the service get names and numbers right.
-  function listen(onText, onFinal, onNothing, { pauseMs = PAUSE_MS, measure = false, context = '' } = {}) {
-    if (transcribing) return
-    if (listening || rec.current) { rec.current?.stop(); return } // a second tap ends the turn
-    if (accurate.current) return listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context })
+  function listen(onText, onFinal, onNothing, { pauseMs = PAUSE_MS, measure = false, context = '', nothingMs = NOTHING_MS } = {}) {
+    if (transcribingRef.current) return
+    if (listeningRef.current || rec.current) { rec.current?.stop(); return } // a second tap ends the turn
+    if (accurate.current) return listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs })
     const R = Recognition(); if (!R) return
     stopSpeaking()
     const r = new R()
     r.lang = 'en-US'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1
     let finalText = '', first = 0, last = 0, timer = 0, capture = null
     const stopAfter = (ms) => { clearTimeout(timer); timer = setTimeout(() => { try { r.stop() } catch { /* already stopped */ } }, ms) }
-    stopAfter(NOTHING_MS) // give up if nothing is said at all
+    stopAfter(nothingMs) // give up if nothing is said at all
     r.onresult = (e) => {
       if (rec.current !== r) return // the turn was sent or cancelled: late words must not refill the box
       const now = performance.now(); if (!first) first = now; last = now
@@ -346,7 +351,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
 
   // Records the turn, ends it after pauseMs of silence (judged from the microphone level), then has it
   // written down on the server.
-  function listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context }) {
+  function listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs }) {
     stopSpeaking()
     const turn = { stop: () => finish() } // stands in rec.current while this turn runs
     rec.current = turn
@@ -363,14 +368,14 @@ export function useVoice({ alt = false, natural = null } = {}) {
         if (!first && speechMs >= 90) first = now - 90
       }
       if (first && speechMs >= 250 && now - last > pauseMs) finish()
-      else if (speechMs < 250 && now - t0 > NOTHING_MS && (!last || now - last > pauseMs)) finish() // nothing (or only a cough) was said
+      else if (speechMs < 250 && now - t0 > nothingMs && (!last || now - last > pauseMs)) finish() // nothing (or only a cough) was said
       else if (now - t0 > MAX_TURN_MS) finish()
     }
     const preview = (t) => { if (!done && rec.current === turn) onText(t) }
     // The microphone stays open between turns for a short while, so the next turn records from the very
     // first word (opening it takes up to half a second, which used to cut off the start of a sentence).
     clearTimeout(micIdle.current)
-    const streamP = mic.current ||= openMic().catch((e) => { mic.current = null; throw e })
+    const streamP = mic.current ||= openMic(!canMeasureVoice()).catch((e) => { mic.current = null; throw e })
     streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, recognise: !isPhone(), bits: 48000 })).then((x) => {
       if (done || rec.current !== turn) { x.stop().catch(() => {}); return }
       c = x; cap.current = x

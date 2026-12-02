@@ -13,7 +13,7 @@ import { SAFETY_TOKEN } from './safety.js'
 import { useVoice } from './voice.js'
 import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from './plan.jsx'
 import { loadChats, saveChat, deleteChat, loadProfile, saveProfile, newId } from './store.js'
-import { useKb, useSample, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, PlayButton, Unavailable, SUGGESTIONS } from './Coach.jsx'
+import { useKb, useSample, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, ClearButton, PlayButton, Unavailable, SUGGESTIONS } from './Coach.jsx'
 import { PrepSheet } from './PrepSheet.jsx'
 import { Icon } from '../ui/icons.jsx'
 
@@ -572,7 +572,8 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); ask(draft) }}>
               <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : rehearsing ? 'Your reply to the other side…' : 'Ask about a negotiation or a conflict…'}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(draft) } }} aria-label={rehearsing ? 'Your reply' : 'Your question'} />
-              <MicButton voice={voice} disabled={!!busy} onText={setDraft} onFinal={(t) => { voice.setVoiceOn(true); voiceOn.current = true; ask(t) }} />
+              {!busy && (draft || voice.listening || voice.transcribing) && <ClearButton listening={voice.listening || voice.transcribing} onClick={() => { voice.cancelListen(); setDraft('') }} />}
+              <MicButton voice={voice} disabled={!!busy} onText={setDraft} onFinal={(t) => { voice.setVoiceOn(true); voiceOn.current = true; setDraft(t); setTimeout(() => inputRef.current?.focus(), 0) }} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
                 : <button className="btn btn-primary btn-sm" disabled={!draft.trim()}>Send</button>}
             </form>
