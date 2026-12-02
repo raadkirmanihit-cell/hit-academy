@@ -152,13 +152,20 @@ export const liveBackend = {
   },
   async signIn({ email, password }) {
     const { data, error } = await client().auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
-    if (error) throw new Error(friendly(error))
+    if (error) throw Object.assign(new Error(friendly(error)), /email not confirmed/i.test(error.message || '') ? { code: 'email_not_confirmed' } : {})
     api('/api/notify-signup', {}).catch(() => {}) // first sign-in after confirming the email
     return loadUser(data.user)
   },
   async signOut() { await client().auth.signOut() },
   async requestPasswordReset(email) {
     const { error } = await client().auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: window.location.origin })
+    if (error) throw new Error(friendly(error))
+  },
+  // Sends the "confirm your email" link again, for students who cannot find the first one.
+  async resendConfirmation(email) {
+    const { error } = await client().auth.resend({
+      type: 'signup', email: email.trim().toLowerCase(), options: { emailRedirectTo: window.location.origin },
+    })
     if (error) throw new Error(friendly(error))
   },
   async setNewPassword(password) {

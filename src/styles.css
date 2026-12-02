@@ -215,6 +215,9 @@ button { font: inherit; color: inherit; }
 .checkout-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1.5rem; width: 100%; max-width: 900px; }
 .order-line { display: flex; justify-content: space-between; gap: 1rem; padding-block: .6rem; border-bottom: 1px solid var(--line); }
 .notice { background: var(--info-soft); border-radius: var(--r-m); padding: .9rem 1rem; font-size: .9rem; color: var(--ink-2); }
+.spam-note { display: grid; gap: .5rem; }
+.spam-note p { margin: 0; }
+.spam-note .btn { justify-self: start; }
 
 /* dashboard */
 .dash { padding-bottom: 4rem; }

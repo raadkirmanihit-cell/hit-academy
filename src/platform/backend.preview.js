@@ -53,6 +53,7 @@ export const previewBackend = {
     throw new Error(`${provider === 'google' ? 'Google' : 'Facebook'} sign-in works on the live site only. Use your email in this preview.`)
   },
   async requestPasswordReset() { await wait(400) },
+  async resendConfirmation() { await wait(400) },
   async setNewPassword() { await wait(300) },
   async refreshUser() { return current() },
   async updateName(name, callName = '') {
