@@ -45,8 +45,8 @@ export const anchorScenarios = {
       who: 'Selling your services',
       scene: 'A new client asks for your day rate. You know the market well: experienced consultants charge €1,100 to €1,400 a day. Your target is €1,250.',
       options: [
-        { t: '"What budget did you have in mind?"', fb: 'You hand them the anchor. Their number will now shape the whole negotiation.' },
         { t: '"For a project like this, rates in the market run from €1,100 to €1,400 a day. Mine is €1,380, based on the scope you described."', correct: true, fb: 'You set the first number, start high so any reduction feels like a concession, and support it with data.' },
+        { t: '"What budget did you have in mind?"', fb: 'You hand them the anchor. Their number will now shape the whole negotiation.' },
         { t: '"Around a thousand, but I\'m flexible."', fb: 'A low, vague anchor, and "flexible" invites them to push it lower.' },
       ],
     },
@@ -55,16 +55,16 @@ export const anchorScenarios = {
       scene: 'You are buying a used delivery van. Similar vans sell for €18,000 to €21,000. You want to open low but stay credible.',
       options: [
         { t: '"I\'ll give you €10,000."', fb: 'So far below the market that it looks uninformed, and may end the conversation.' },
-        { t: '"Would you take less?"', fb: 'No anchor at all: you let the asking price stay the reference point.' },
         { t: '"Given the mileage and the two new tyres it needs, I can offer €16,350."', correct: true, fb: 'Low but justified, and the precise number suggests careful calculation.' },
+        { t: '"Would you take less?"', fb: 'No anchor at all: you let the asking price stay the reference point.' },
       ],
     },
     {
       who: 'Round or precise?',
       scene: 'You are proposing a fee for a three-month project. You have calculated your costs carefully.',
       options: [
-        { t: '"€47,850, based on 290 hours across the three phases."', correct: true, fb: 'Precise numbers create a sense of careful analysis, so they are harder to dismiss.' },
         { t: '"About €50,000."', fb: 'A round number sounds like an estimate, and invites a round counteroffer.' },
+        { t: '"€47,850, based on 290 hours across the three phases."', correct: true, fb: 'Precise numbers create a sense of careful analysis, so they are harder to dismiss.' },
         { t: '"Somewhere between €40,000 and €50,000."', fb: 'A wide range with a low end invites them to pick the lowest number.' },
       ],
     },
@@ -117,8 +117,8 @@ export const choiceScenarios = {
       scene: 'A client has agreed that your service fits their needs. You want to move to agreement.',
       options: [
         { t: '"So, do you want to buy?"', fb: 'A yes/no question makes "no" an easy answer.' },
-        { t: '"Would you prefer to pay in instalments or upfront?"', correct: true, fb: 'Both answers move the deal forward, and the client feels in control.' },
         { t: '"Let me know if you\'d like to go ahead at some point."', fb: 'No choice and no next step. The decision drifts.' },
+        { t: '"Would you prefer to pay in instalments or upfront?"', correct: true, fb: 'Both answers move the deal forward, and the client feels in control.' },
       ],
     },
     {
@@ -144,8 +144,8 @@ export const choiceScenarios = {
       scene: 'A client asks which of your three plans you would recommend for a small team of four.',
       options: [
         { t: 'Recommend the most expensive plan, whatever they need.', fb: 'Choices must lead to good outcomes for both sides. Overselling damages trust.' },
-        { t: 'Ask what they need, then recommend the plan that genuinely fits, and explain why.', correct: true, fb: 'The options are still yours to design, but the advice is honest. That is shaping perception with integrity.' },
         { t: 'Hide the cheapest plan so they don\'t see it.', fb: 'Hiding options is manipulation, and it backfires when discovered.' },
+        { t: 'Ask what they need, then recommend the plan that genuinely fits, and explain why.', correct: true, fb: 'The options are still yours to design, but the advice is honest. That is shaping perception with integrity.' },
       ],
     },
   ],
@@ -193,8 +193,8 @@ export const reciprocityScenarios = {
       who: 'Before a first meeting',
       scene: 'You will meet a potential client next week. You know they are struggling to hire for a new team.',
       options: [
-        { t: 'Send a generic company brochure.', fb: 'Not tailored, so it feels like marketing, not a favour.' },
         { t: 'Send them a short list of three hiring channels that worked for similar teams, with no request attached.', correct: true, fb: 'Offer first, ask later: personal, useful and genuine.' },
+        { t: 'Send a generic company brochure.', fb: 'Not tailored, so it feels like marketing, not a favour.' },
         { t: 'Promise them a discount if they sign at the meeting.', fb: 'That is a conditional offer, not a gift. It feels like a transaction.' },
       ],
     },
@@ -202,8 +202,8 @@ export const reciprocityScenarios = {
       who: 'Size of the gesture',
       scene: 'You want to build goodwill with a supplier before asking for faster delivery.',
       options: [
-        { t: 'Introduce them to a colleague in another department who needs their product.', correct: true, fb: 'A small, relevant favour can create a strong sense of mutual obligation.' },
         { t: 'Send an expensive gift before the meeting.', fb: 'Large gifts can feel like a bribe and raise suspicion.' },
+        { t: 'Introduce them to a colleague in another department who needs their product.', correct: true, fb: 'A small, relevant favour can create a strong sense of mutual obligation.' },
         { t: 'Do nothing. Favours have no place in business.', fb: 'Reciprocity is one of the strongest social norms. Ignoring it wastes goodwill.' },
       ],
     },
@@ -211,17 +211,17 @@ export const reciprocityScenarios = {
       who: 'When they thank you',
       scene: 'The supplier thanks you warmly for the introduction.',
       options: [
+        { t: '"I was happy to help. I know you\'d do the same."', correct: true, fb: 'You subtly reinforce the social norm and keep the cycle of reciprocity going.' },
         { t: '"Good. Now you owe me one."', fb: 'Naming the debt bluntly turns goodwill into an obligation they may resent.' },
         { t: '"No problem." Then change the subject.', fb: 'Fine, but you miss the chance to reinforce the norm.' },
-        { t: '"I was happy to help. I know you\'d do the same."', correct: true, fb: 'You subtly reinforce the social norm and keep the cycle of reciprocity going.' },
       ],
     },
     {
       who: 'Making the request',
       scene: 'A week later, you need the supplier to bring your delivery forward by five days.',
       options: [
-        { t: '"After everything I did for you, you need to do this."', fb: 'Turning a favour into pressure feels manipulative and damages the relationship.' },
         { t: '"We\'ve got a tight launch date. How could we bring delivery forward by five days?"', correct: true, fb: 'A clear request with a calibrated question. The goodwill is already there; you don\'t need to mention it.' },
+        { t: '"After everything I did for you, you need to do this."', fb: 'Turning a favour into pressure feels manipulative and damages the relationship.' },
         { t: 'Don\'t ask. It might seem like you expected something in return.', fb: 'Giving first is what makes a request feel natural. Asking honestly is fine.' },
       ],
     },
@@ -243,44 +243,44 @@ export const renewalRoleplay = {
       say: 'Thanks for the usage report, that was really helpful. But I\'ll be direct: budgets have been cut, and we need 20% off this year.',
       choices: [
         { t: '"20% is impossible. Our price is our price."', tag: 'Positional', d: [-5, -15], next: 'defensive', fb: 'A flat refusal. No questions, no fairness, no options.' },
-        { t: '"I\'m glad the report helped. Before we talk numbers: what\'s driving the budget cut, and what does your team most need from the platform this year?"', tag: 'Calibrated question', d: [15, 15], next: 'explore', fb: 'You build on the goodwill from the report (reciprocity) and open with "What" questions that invite problem-solving.' },
         { t: '"Okay, I can do 20% if you sign today."', tag: 'Caves', d: [-20, 5], next: 'endCave', fb: 'You accept her anchor immediately. €38,280 is below your €42,000 floor.' },
+        { t: '"I\'m glad the report helped. Before we talk numbers: what\'s driving the budget cut, and what does your team most need from the platform this year?"', tag: 'Calibrated question', d: [15, 15], next: 'explore', fb: 'You build on the goodwill from the report (reciprocity) and open with "What" questions that invite problem-solving.' },
       ],
     },
     defensive: {
       say: 'Then I\'ll have to take this to procurement and look at other vendors.',
       choices: [
-        { t: '"Go ahead, but you\'ll lose all your course data."', tag: 'Threat', d: [-15, -25], next: 'endBreak', fb: 'Loss framing used as a threat. It destroys trust.' },
         { t: '"I understand. I want this to be fair to both of us. How can we make the renewal work within your new budget?"', tag: 'Recover', d: [10, 15], next: 'explore', fb: 'Fairness plus a calibrated question turns the conversation back to problem-solving.' },
+        { t: '"Go ahead, but you\'ll lose all your course data."', tag: 'Threat', d: [-15, -25], next: 'endBreak', fb: 'Loss framing used as a threat. It destroys trust.' },
       ],
     },
     explore: {
       say: 'Leadership wants every tool to prove its impact. Honestly, the onboarding courses get used the most; the leadership academy, less so.',
       choices: [
-        { t: '"Based on the market and your usage, platforms of this size typically run between €52,000 and €56,000. Your renewal at €47,850 already sits below that, and your completion rates are up 18%."', tag: 'Anchor with data', d: [15, 5], next: 'anchor', fb: 'You re-anchor to the market, with precise, justified numbers, and link the price to the impact she must prove.' },
         { t: '"Shall we just meet in the middle at 10% off?"', tag: 'Splits', d: [0, 0], next: 'endSplit', fb: 'Quick, but it accepts her 20% as a valid reference point.' },
+        { t: '"Based on the market and your usage, platforms of this size typically run between €52,000 and €56,000. Your renewal at €47,850 already sits below that, and your completion rates are up 18%."', tag: 'Anchor with data', d: [15, 5], next: 'anchor', fb: 'You re-anchor to the market, with precise, justified numbers, and link the price to the impact she must prove.' },
       ],
     },
     anchor: {
       say: 'Maybe. But €47,850 is still more than I have. My budget is €40,000.',
       choices: [
         { t: '"Fine, €40,000 for everything."', tag: 'Concedes', d: [-15, 0], next: 'endCave', fb: 'Below your floor, and the full platform for less: nothing traded in return.' },
-        { t: '"That\'s unfair to us. You\'re being unreasonable."', tag: 'Accuses', d: [-10, -15], next: 'defensive', fb: 'Calling her unfair makes her defensive. Point to norms instead.' },
         { t: '"I want to be fair to both of us. If the price comes down, the scope needs to change too. Would you prefer the full platform at €47,850, or the onboarding courses only, at €39,900?"', tag: 'Fairness and choice', d: [20, 10], next: 'options', fb: 'You frame the trade-off as fairness, and offer two options that both work for you.' },
+        { t: '"That\'s unfair to us. You\'re being unreasonable."', tag: 'Accuses', d: [-10, -15], next: 'defensive', fb: 'Calling her unfair makes her defensive. Point to norms instead.' },
       ],
     },
     options: {
       say: 'Onboarding only is tempting, but the leadership academy matters for our new managers this year.',
       choices: [
-        { t: '"Then here\'s an idea: keep the full platform at €47,850, and we\'ll add the manager toolkit at no cost. And so you can plan: today\'s price is locked until 30 June. After that it moves to the new list price of €52,400."', tag: 'Loss frame, honestly', d: [20, 10], next: 'close', fb: 'A small extra (reciprocity), and a real deadline that makes waiting a loss. The urgency is true, so it builds trust.' },
         { t: '"This offer expires in one hour."', tag: 'False urgency', d: [0, -25], next: 'endPressure', fb: 'An invented deadline. Loss aversion used without integrity.' },
+        { t: '"Then here\'s an idea: keep the full platform at €47,850, and we\'ll add the manager toolkit at no cost. And so you can plan: today\'s price is locked until 30 June. After that it moves to the new list price of €52,400."', tag: 'Loss frame, honestly', d: [20, 10], next: 'close', fb: 'A small extra (reciprocity), and a real deadline that makes waiting a loss. The urgency is true, so it builds trust.' },
       ],
     },
     close: {
       say: 'That works for me, if you can confirm the price lock and the toolkit in writing.',
       choices: [
-        { t: '"Great, done!"', tag: 'Loose close', d: [0, 0], next: 'endLoose', fb: 'Agreed, but nothing confirmed in writing.' },
         { t: '"Of course, I\'ll send it today. And I was happy to put the report together. If the results hold, I\'d love to feature your team in a case study."', tag: 'Reinforce reciprocity', d: [15, 15], next: 'endStrong', fb: 'You confirm in writing and gently reinforce the cycle of reciprocity.' },
+        { t: '"Great, done!"', tag: 'Loose close', d: [0, 0], next: 'endLoose', fb: 'Agreed, but nothing confirmed in writing.' },
       ],
     },
     endStrong: { end: true, verdict: 'Perception shaped, with integrity', say: 'Deal. And yes, we\'d be happy to do the case study.', summary: 'You kept the full price, added a low-cost extra, and every principle was honest: a genuine favour, a justified anchor, a fair trade-off, a real choice, open questions and a true deadline.' },

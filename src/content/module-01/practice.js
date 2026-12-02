@@ -16,8 +16,8 @@ export const yourTurnWorkload = {
       options: [
         { t: 'Sure, no problem. I\'ll find the time somehow.', fb: 'Passive. You avoid an awkward moment, but you take on work you can\'t deliver well, and Jordan never learns about the clash.' },
         { t: 'Seriously? I\'m already drowning. You can\'t keep dumping things on me.', fb: 'Aggressive. Your point is valid, but the tone makes the conversation about your attitude, not the workload.' },
-        { t: 'I\'d be glad to own it. To do it well by Friday, we need to talk about the Henley launch, which is due the same day. Can we look at priorities together?', best: true, fb: 'Assertive. You show willingness, state the real constraint as a fact, and invite Jordan to solve it with you.' },
         { t: 'Of course. I\'ll just work the weekend again, like last time. It\'s fine.', fb: 'Manipulative (passive-aggressive). You say yes but use guilt to make the point. Jordan feels blamed and still doesn\'t know what you need.' },
+        { t: 'I\'d be glad to own it. To do it well by Friday, we need to talk about the Henley launch, which is due the same day. Can we look at priorities together?', best: true, fb: 'Assertive. You show willingness, state the real constraint as a fact, and invite Jordan to solve it with you.' },
       ],
       expert: 'I\'d be glad to own it. To do it well by Friday, we need to talk about the Henley launch, which is due the same day. Can we look at priorities together?',
       why: 'It opens positively, states the clash as a fact, and turns it into a shared problem. Your needs and Jordan\'s needs both count: that is assertive behaviour.',
@@ -49,9 +49,9 @@ export const yourTurnSupplier = {
     { pause: {
       prompt: 'Both the outcome (your production plan) and the relationship matter here. What do you say?',
       options: [
+        { t: 'Thanks for telling me early. Three weeks would stop our production line, so we need to solve this together. Which parts of the order could you ship sooner?', best: true, fb: 'Assertive and collaborating: you value the early warning, state the impact clearly, and open a joint search for options.' },
         { t: 'That\'s unacceptable. Deliver on time or we cancel the contract.', fb: 'Competing, delivered aggressively. It may force a short-term fix, but it puts a long partnership at risk and gives Mia no reason to go the extra mile.' },
         { t: 'Oh dear. Well, these things happen. Just send it when you can.', fb: 'Accommodating, delivered passively. The relationship is safe for now, but your production plan pays the price.' },
-        { t: 'Thanks for telling me early. Three weeks would stop our production line, so we need to solve this together. Which parts of the order could you ship sooner?', best: true, fb: 'Assertive and collaborating: you value the early warning, state the impact clearly, and open a joint search for options.' },
         { t: 'Let\'s talk about it next month, when things are clearer.', fb: 'Avoiding. The delay is happening now; postponing the conversation only shrinks your options.' },
       ],
       expert: 'Thanks for telling me early. Three weeks would stop our production line, so we need to solve this together. Which parts of the order could you ship sooner?',
@@ -78,8 +78,8 @@ const qc = (id, q, options) => ({ t: 'quickCheck', id, q, options })
 export const checks = {
   define: qc('qc-define', 'Which statement matches the module\'s definition of negotiation?', [
     { t: 'Getting as much as you can from the other side.', fb: 'The definition says nothing about "getting the most". It is about reaching a mutually acceptable agreement.' },
-    { t: 'A process of communication where parties with different interests work towards a mutually acceptable agreement.', correct: true, fb: 'Right: communication, different interests, and an agreement both sides can accept.' },
     { t: 'Persuading the other side to accept your position.', fb: 'Persuasion can be part of it, but negotiation is a two-way process towards an agreement that works for both sides.' },
+    { t: 'A process of communication where parties with different interests work towards a mutually acceptable agreement.', correct: true, fb: 'Right: communication, different interests, and an agreement both sides can accept.' },
   ]),
   overview: qc('qc-behaviours', 'In a meeting, a colleague smiles and says "Sure, great idea", then quietly misses every deadline linked to it. Which behaviour is this?', [
     { t: 'Assertive', fb: 'Assertive behaviour states needs openly. Here the real message is hidden.' },
@@ -88,8 +88,8 @@ export const checks = {
     { t: 'Aggressive', fb: 'Aggressive behaviour is openly hostile. This is indirect.' },
   ]),
   aggressive: qc('qc-aggressive', 'Even when aggressive behaviour wins a point, what does it usually cost you?', [
-    { t: 'Nothing, if you win.', fb: 'The cost often shows up later: less trust, less information, and a counterpart looking for payback.' },
     { t: 'Goodwill and future cooperation, and the risk that the talks break down.', correct: true, fb: 'Right. Aggression trades the relationship for the short-term result.' },
+    { t: 'Nothing, if you win.', fb: 'The cost often shows up later: less trust, less information, and a counterpart looking for payback.' },
     { t: 'Only a bit of extra time.', fb: 'Time is the smallest cost. The relationship is the bigger one.' },
   ]),
   passive: qc('qc-passive', 'Which reply in a planning meeting is passive?', [
@@ -103,14 +103,14 @@ export const checks = {
     { t: 'It ends negotiations too quickly.', fb: 'It usually prolongs them, by disrupting communication.' },
   ]),
   assertive: qc('qc-assertive', 'When might assertiveness be mistaken for weakness?', [
-    { t: 'When the other party is highly aggressive or non-cooperative.', correct: true, fb: 'Right. That is why Lesson 3 shows how to adjust the tone of your assertiveness to the counterpart.' },
     { t: 'When the other side is also assertive.', fb: 'Two assertive negotiators usually understand each other well.' },
+    { t: 'When the other party is highly aggressive or non-cooperative.', correct: true, fb: 'Right. That is why Lesson 3 shows how to adjust the tone of your assertiveness to the counterpart.' },
     { t: 'When you give reasons for your request.', fb: 'Reasons make an assertive request stronger, not weaker.' },
   ]),
   situation: qc('qc-situation', 'You will work with a peer for years. You need clear expectations about who owns which tasks, without a fight. Which behaviour fits best?', [
     { t: 'Passive', fb: 'You would keep the peace now, but the unclear ownership will cause friction later.' },
-    { t: 'Assertive', correct: true, fb: 'Right: assertive behaviour sets clear expectations without causing conflict, and builds long-term trust.' },
     { t: 'Aggressive', fb: 'You might win this round, but it damages a relationship you depend on.' },
+    { t: 'Assertive', correct: true, fb: 'Right: assertive behaviour sets clear expectations without causing conflict, and builds long-term trust.' },
   ]),
   anchor: qc('qc-anchor', 'When you adapt to a difficult counterpart, what should change?', [
     { t: 'Your values and your position.', fb: 'Those stay. Adapting is not giving in.' },
@@ -124,12 +124,12 @@ export const checks = {
   ]),
   competing: qc('qc-competing', 'You decide a competing strategy fits. How should you deliver it?', [
     { t: 'Aggressively, to show you mean it.', fb: 'Aggression adds damage without adding results.' },
-    { t: 'Assertively: firm and clear on what you need, respectful to the person.', correct: true, fb: 'Right. The strategy is competing; the behaviour stays assertive.' },
     { t: 'Passively, so they don\'t notice.', fb: 'A competing strategy delivered passively usually just fails.' },
+    { t: 'Assertively: firm and clear on what you need, respectful to the person.', correct: true, fb: 'Right. The strategy is competing; the behaviour stays assertive.' },
   ]),
   collaborating: qc('qc-collaborating', 'What does collaborating need in order to work?', [
-    { t: 'One side with much more power than the other.', fb: 'Collaboration works best when both sides have important stakes and engage.' },
     { t: 'Time, trust and both parties engaged in solving the problem.', correct: true, fb: 'Right. If one side isn\'t fully engaged, it may not work as intended.' },
+    { t: 'One side with much more power than the other.', fb: 'Collaboration works best when both sides have important stakes and engage.' },
     { t: 'A very tight deadline.', fb: 'Collaborating takes time. Under tight deadlines, compromising is often the better fit.' },
   ]),
   compromising: qc('qc-compromising', 'What is the main risk of compromising too often?', [
@@ -139,13 +139,13 @@ export const checks = {
   ]),
   avoiding: qc('qc-avoiding', 'When is avoiding a sensible choice?', [
     { t: 'When a key client is about to leave.', fb: 'High stakes and an important relationship: avoiding would let the problem grow.' },
-    { t: 'When emotions are running high and a cooling-off period is needed.', correct: true, fb: 'Right. Avoid on purpose, and set a time to come back to it.' },
     { t: 'When the issue is critical and urgent.', fb: 'Avoiding critical issues lets them fester into bigger problems.' },
+    { t: 'When emotions are running high and a cooling-off period is needed.', correct: true, fb: 'Right. Avoid on purpose, and set a time to come back to it.' },
   ]),
   accommodating: qc('qc-accommodating', 'You decide to accommodate a stakeholder on a small point. How do you make it count?', [
     { t: 'Say nothing, so it doesn\'t look like a favour.', fb: 'An unnoticed concession builds little goodwill.' },
-    { t: 'Yield on purpose and name it lightly: "Happy to help on this one."', correct: true, fb: 'Right. Deliberate accommodation builds goodwill you can draw on later.' },
     { t: 'Ask for something in return straight away, firmly.', fb: 'That turns accommodating into a trade, and the goodwill disappears.' },
+    { t: 'Yield on purpose and name it lightly: "Happy to help on this one."', correct: true, fb: 'Right. Deliberate accommodation builds goodwill you can draw on later.' },
   ]),
   factors: qc('qc-factors', 'Which three factors does the module use to choose a strategy?', [
     { t: 'Price, deadline and how you feel that day.', fb: 'Time is part of context, but the module names three broader factors.' },
@@ -153,13 +153,13 @@ export const checks = {
     { t: 'Your personality, their personality and the venue.', fb: 'Personality shapes behaviour, but strategy follows outcome, counterpart and context.' },
   ]),
   bridge: qc('qc-bridge', 'You choose a collaborating strategy. Which behaviour gives it the best chance of working?', [
-    { t: 'Passive: let them lead so they feel comfortable.', fb: 'Collaborating needs both sides to state their interests. Passive behaviour hides yours.' },
     { t: 'Assertive: open about your interests, respectful of theirs.', correct: true, fb: 'Right: firm on interests, warm on people.' },
+    { t: 'Passive: let them lead so they feel comfortable.', fb: 'Collaborating needs both sides to state their interests. Passive behaviour hides yours.' },
     { t: 'Manipulative: guide them to your preferred answer.', fb: 'Collaboration depends on trust. Manipulation destroys it.' },
   ]),
   pareto: qc('qc-pareto', 'How should you treat your Could and Won\'t items when you prepare?', [
-    { t: 'Prepare them in as much detail as your Musts.', fb: 'That spends most of your effort on issues that add little value.' },
     { t: 'Give them light effort, and keep them ready as things you can trade.', correct: true, fb: 'Right. They are rarely worth deep preparation, but they are useful currency.' },
+    { t: 'Prepare them in as much detail as your Musts.', fb: 'That spends most of your effort on issues that add little value.' },
     { t: 'Drop them from your plan entirely.', fb: 'They still matter as trades, so keep them on the list.' },
   ]),
 }

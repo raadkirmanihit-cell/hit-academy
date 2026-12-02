@@ -7,8 +7,8 @@ export const quiz = {
       id: 'q1',
       q: 'Which of the following best explains why assertiveness is considered the most adaptable negotiation behaviour?',
       options: [
-        { t: 'It eliminates the need for compromise', fb: 'Assertive negotiators still compromise when it makes sense. Assertiveness is about how you communicate, not about refusing concessions.' },
         { t: 'It allows for respect, boundary-setting, and collaboration across contexts', correct: true, fb: 'Correct. Assertiveness sets clear boundaries, communicates with respect and confidence, and enables both collaboration and control. That is why it works as a default anchor.' },
+        { t: 'It eliminates the need for compromise', fb: 'Assertive negotiators still compromise when it makes sense. Assertiveness is about how you communicate, not about refusing concessions.' },
         { t: 'It prioritises speed over long-term outcomes', fb: 'Speed at the expense of the relationship is closer to aggressive behaviour. Assertiveness protects long-term outcomes.' },
         { t: 'It guarantees a win-win solution', fb: 'No behaviour guarantees a result. Assertiveness makes balanced agreements more likely, but the other side and the context still matter.' },
       ],
@@ -17,9 +17,9 @@ export const quiz = {
       id: 'q2',
       q: 'A negotiator who says, "I\'ll take the offer for now, but I did receive another higher offer recently" is most likely using:',
       options: [
+        { t: 'Manipulative (Passive-Aggressive) behaviour', correct: true, fb: 'Correct. It looks cooperative on the surface while quietly applying pressure, just like Riley mentioning the outside offer in the manipulative salary example.' },
         { t: 'Passive behaviour', fb: 'A passive negotiator would accept without signalling leverage. This statement is applying pressure, just indirectly.' },
         { t: 'Aggressive behaviour', fb: 'Aggressive behaviour is open and forceful ("15% or I leave"). This statement hides the pressure behind apparent acceptance.' },
-        { t: 'Manipulative (Passive-Aggressive) behaviour', correct: true, fb: 'Correct. It looks cooperative on the surface while quietly applying pressure, just like Riley mentioning the outside offer in the manipulative salary example.' },
         { t: 'Assertive behaviour', fb: 'An assertive negotiator would state the outside offer and the request directly, with reasons, instead of hinting.' },
       ],
     },
@@ -28,8 +28,8 @@ export const quiz = {
       q: 'In which situation would aggressive negotiation behaviour potentially be more effective than assertive negotiation behaviour?',
       options: [
         { t: 'When the relationship is critical for future deals', fb: 'Aggression harms relationships and fosters resentment, so it is a poor fit when future deals depend on goodwill.' },
-        { t: 'When the outcome matters more than long-term goodwill', correct: true, fb: 'Correct. The module lists high-stakes, one-time negotiations with significant leverage as the situations where aggressive behaviour can produce quick results.' },
         { t: 'When trust-building is the top priority', fb: 'Trust-building calls for assertive behaviour. Aggression sacrifices long-term goodwill.' },
+        { t: 'When the outcome matters more than long-term goodwill', correct: true, fb: 'Correct. The module lists high-stakes, one-time negotiations with significant leverage as the situations where aggressive behaviour can produce quick results.' },
         { t: 'When both parties have equal stakes and need cooperation', fb: 'Equal stakes and a need to cooperate point to assertive behaviour and a collaborative or compromise strategy.' },
       ],
     },
@@ -38,9 +38,9 @@ export const quiz = {
       q: 'Which risk is shared by both passive negotiating behaviour and the accommodating negotiation strategy?',
       options: [
         { t: 'Damaging long-term trust', fb: 'Both passive behaviour and accommodating usually protect the relationship in the short term. Damaged trust is the typical risk of manipulative behaviour.' },
-        { t: 'Being exploited or overlooked by the other party', correct: true, fb: 'Correct. Both put the other side first, so your own needs can be ignored, and repeated use invites the other party to take advantage.' },
         { t: 'Escalating conflicts unnecessarily', fb: 'Escalation is a risk of aggressive behaviour and competing, not of yielding.' },
         { t: 'Forcing premature agreements', fb: 'Forcing agreement is a competitive move. Passive and accommodating negotiators tend to give way rather than force.' },
+        { t: 'Being exploited or overlooked by the other party', correct: true, fb: 'Correct. Both put the other side first, so your own needs can be ignored, and repeated use invites the other party to take advantage.' },
       ],
     },
     {
@@ -48,8 +48,8 @@ export const quiz = {
       q: 'If a negotiator avoids conflict due to time pressure and emotional intensity, which strategy are they most likely using?',
       options: [
         { t: 'Compromising', fb: 'Compromising still settles the issue by meeting in the middle. Here the negotiator is postponing it.' },
-        { t: 'Avoiding', correct: true, fb: 'Correct. Avoiding fits when emotions are running high and a cooling-off period is needed, or when timing is poor.' },
         { t: 'Accommodating', fb: 'Accommodating means giving the other side what they want. Here nobody gets anything yet; the issue is deferred.' },
+        { t: 'Avoiding', correct: true, fb: 'Correct. Avoiding fits when emotions are running high and a cooling-off period is needed, or when timing is poor.' },
         { t: 'Competing', fb: 'Competing pushes for your outcome now. Stepping back from the conflict is the opposite.' },
       ],
     },
@@ -58,19 +58,19 @@ export const quiz = {
       q: 'Which combination of behaviour and strategy is most likely to create distrust in negotiations?',
       options: [
         { t: 'Assertive + Collaborative', fb: 'This is the combination most likely to build trust and lead to win-win outcomes.' },
+        { t: 'Manipulative + Accommodating', correct: true, fb: 'Correct. The module notes that an accommodating strategy used with manipulative behaviour may seem helpful but can create distrust, because the help comes with hidden strings.' },
         { t: 'Aggressive + Competing', fb: 'This might win a deal but harm the relationship. It is open about its intent, so it creates resentment more than distrust.' },
         { t: 'Passive + Compromising', fb: 'This risks a weak deal for you, but it does not usually create distrust.' },
-        { t: 'Manipulative + Accommodating', correct: true, fb: 'Correct. The module notes that an accommodating strategy used with manipulative behaviour may seem helpful but can create distrust, because the help comes with hidden strings.' },
       ],
     },
     {
       id: 'q7',
       q: 'What is the main difference between competing and collaborating strategies?',
       options: [
-        { t: 'Competing focuses on quick fixes, collaborating on long-term trust', correct: true, fb: 'Correct. Competing is used when quick decisions are needed and the outcome outweighs the relationship. Collaborating takes time and builds trust for the long term.' },
         { t: 'Competing seeks win-win, collaborating is winner-take-all', fb: 'This is reversed. Competing is the winner-take-all mindset; collaborating is win-win.' },
         { t: 'Competing is time-consuming, collaborating is always efficient', fb: 'Also reversed. Collaborating is the time-consuming one, because it needs in-depth discussion and trust.' },
         { t: 'Competing balances concessions, collaborating avoids concessions', fb: 'Balancing concessions describes compromising. Neither competing nor collaborating is defined by that.' },
+        { t: 'Competing focuses on quick fixes, collaborating on long-term trust', correct: true, fb: 'Correct. Competing is used when quick decisions are needed and the outcome outweighs the relationship. Collaborating takes time and builds trust for the long term.' },
       ],
     },
     {
@@ -78,17 +78,17 @@ export const quiz = {
       q: 'Which scenario best demonstrates the compromise approach?',
       options: [
         { t: "A consultant demanding their full rate despite the client's budget", fb: 'That is the competing example from the module: firm, outcome-first, relationship secondary.' },
-        { t: 'Two team members co-hosting a client meeting after disagreeing on ownership', correct: true, fb: 'Correct. Both give a little ("co-host this one, you take full lead next time") to reach a quick, balanced solution.' },
         { t: 'A negotiator walking away from a low-priority issue', fb: 'Walking away from a low-value issue is avoiding.' },
         { t: 'A manager offering full concessions to preserve goodwill', fb: 'Giving everything to protect goodwill is accommodating.' },
+        { t: 'Two team members co-hosting a client meeting after disagreeing on ownership', correct: true, fb: 'Correct. Both give a little ("co-host this one, you take full lead next time") to reach a quick, balanced solution.' },
       ],
     },
     {
       id: 'q9',
       q: 'A negotiator prioritises the relationship over the outcome in a minor issue. Which style are they applying?',
       options: [
-        { t: 'Accommodating', correct: true, fb: 'Correct. Accommodating is low assertiveness and high cooperativeness: you yield on a minor issue because the relationship matters more.' },
         { t: 'Avoiding', fb: 'Avoiding is low on both concerns. Here the negotiator clearly cares about the relationship.' },
+        { t: 'Accommodating', correct: true, fb: 'Correct. Accommodating is low assertiveness and high cooperativeness: you yield on a minor issue because the relationship matters more.' },
         { t: 'Compromising', fb: 'Compromising means both sides concede part of their demands. Here one side simply yields.' },
         { t: 'Competing', fb: 'Competing puts the outcome first, which is the opposite of this situation.' },
       ],
@@ -97,9 +97,9 @@ export const quiz = {
       id: 'q10', added: true,
       q: 'Your counterpart says: "I thought you cared about this team. I can\'t believe you\'d say no to this." Which response best fits the recommended adaptation?',
       options: [
+        { t: '"I do care about the team. That\'s why I want our decision to rest on facts and fairness, not pressure."', correct: true, fb: 'Correct. This is transparent assertiveness: it names your commitment, refuses the guilt frame, and moves the conversation back to facts.' },
         { t: '"You\'re right, I\'m sorry. I\'ll do it."', fb: 'This rewards the guilt tactic. You give up your position because of pressure, not because of the merits.' },
         { t: '"Don\'t lecture me about caring. I\'ve done more for this team than you."', fb: 'This matches manipulation with aggression and escalates the conflict.' },
-        { t: '"I do care about the team. That\'s why I want our decision to rest on facts and fairness, not pressure."', correct: true, fb: 'Correct. This is transparent assertiveness: it names your commitment, refuses the guilt frame, and moves the conversation back to facts.' },
         { t: '"Let\'s just talk about it some other time."', fb: 'Postponing can be useful when emotions run high, but here it leaves the manipulative tactic unaddressed and likely to return.' },
       ],
     },
@@ -108,8 +108,8 @@ export const quiz = {
       q: 'According to Fisher, Ury & Patton, a negotiation method should be judged on which three criteria?',
       options: [
         { t: 'Speed, leverage and final price', fb: 'Price and leverage matter in practice, but they are not the three criteria quoted in the module.' },
-        { t: 'A wise agreement (if one is possible), efficiency, and improving or at least preserving the relationship', correct: true, fb: 'Correct. These are the three tests from Getting to Yes, quoted at the start of the module.' },
         { t: 'Winning, saving face and avoiding conflict', fb: 'These describe common instincts in a negotiation, not the evaluation criteria.' },
+        { t: 'A wise agreement (if one is possible), efficiency, and improving or at least preserving the relationship', correct: true, fb: 'Correct. These are the three tests from Getting to Yes, quoted at the start of the module.' },
         { t: 'Assertiveness, cooperativeness and timing', fb: 'Assertiveness and cooperativeness are the two axes for choosing a strategy, not criteria for judging a method.' },
       ],
     },
@@ -137,9 +137,9 @@ export const quiz = {
       id: 'q14', added: true,
       q: 'On the assertiveness and cooperativeness grid, where does compromising sit?',
       options: [
+        { t: 'Moderate assertiveness, moderate cooperativeness', correct: true, fb: 'Correct. Neither side fully pursues its interests, and both are willing to make concessions.' },
         { t: 'High assertiveness, low cooperativeness', fb: 'That is competing.' },
         { t: 'Low assertiveness, high cooperativeness', fb: 'That is accommodating.' },
-        { t: 'Moderate assertiveness, moderate cooperativeness', correct: true, fb: 'Correct. Neither side fully pursues its interests, and both are willing to make concessions.' },
         { t: 'High assertiveness, high cooperativeness', fb: 'That is collaborating.' },
       ],
     },

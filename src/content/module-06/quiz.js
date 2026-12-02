@@ -19,8 +19,8 @@ export const quiz = {
       options: [
         { t: 'Reciprocity Bias', fb: 'Reciprocity is the urge to return favours.' },
         { t: 'Strategic Anchoring', fb: 'Anchoring is about the first reference point.' },
-        { t: 'Loss Aversion', correct: true, fb: 'Correct. People feel about twice as much pain from a loss as pleasure from an equal gain.' },
         { t: 'Fairness Play', fb: 'Fairness Play taps the desire for equitable outcomes.' },
+        { t: 'Loss Aversion', correct: true, fb: 'Correct. People feel about twice as much pain from a loss as pleasure from an equal gain.' },
       ],
     },
     {
@@ -47,9 +47,9 @@ export const quiz = {
       id: 'q5',
       q: 'Why are precise numbers effective when setting an anchor?',
       options: [
-        { t: 'They create an impression of accuracy and credibility.', correct: true, fb: 'Correct. A number like €47,850 suggests careful calculation, so it is harder to dismiss.' },
         { t: 'They make negotiations less flexible.', fb: 'Precision signals research, not rigidity.' },
         { t: 'They signal emotional commitment.', fb: 'They signal careful analysis, not emotion.' },
+        { t: 'They create an impression of accuracy and credibility.', correct: true, fb: 'Correct. A number like €47,850 suggests careful calculation, so it is harder to dismiss.' },
         { t: 'They distract the counterpart from main points.', fb: 'The aim is credibility, not distraction.' },
       ],
     },
@@ -58,8 +58,8 @@ export const quiz = {
       q: 'What does the Fairness Play principle leverage?',
       options: [
         { t: 'The tendency to conform to authority', fb: 'Authority is a different influence principle.' },
-        { t: 'The innate human desire for equitable outcomes', correct: true, fb: 'Correct. People reject deals they see as unfair, even when the deal would benefit them.' },
         { t: 'The fear of losing control', fb: 'That relates more to the Illusion of Choice.' },
+        { t: 'The innate human desire for equitable outcomes', correct: true, fb: 'Correct. People reject deals they see as unfair, even when the deal would benefit them.' },
         { t: 'The drive for personal gain over shared value', fb: 'Fairness is about what is equitable for both sides.' },
       ],
     },
@@ -78,9 +78,9 @@ export const quiz = {
       q: 'The goal of Calibrated Questions is to:',
       options: [
         { t: 'Pressure the other party into agreement', fb: 'Calibrated questions guide without direct confrontation.' },
-        { t: 'Shift the other party from defensiveness to problem-solving', correct: true, fb: 'Correct. "What" and "How" questions invite them to help solve the problem.' },
         { t: 'Test how much the other party knows', fb: 'The aim is collaboration, not a test.' },
         { t: 'Confuse the counterpart with open-ended language', fb: 'They are open-ended to invite information, not to confuse.' },
+        { t: 'Shift the other party from defensiveness to problem-solving', correct: true, fb: 'Correct. "What" and "How" questions invite them to help solve the problem.' },
       ],
     },
     {
@@ -97,8 +97,8 @@ export const quiz = {
       id: 'q10',
       q: 'The Reciprocity Bias relies on which psychological principle?',
       options: [
-        { t: 'People tend to mirror emotions unconsciously.', fb: 'That is emotional contagion, not reciprocity.' },
         { t: 'People feel obligated to return favours or kindnesses.', correct: true, fb: 'Correct. Even a small, unrequested favour creates a sense of obligation.' },
+        { t: 'People tend to mirror emotions unconsciously.', fb: 'That is emotional contagion, not reciprocity.' },
         { t: 'People respond best to firm authority.', fb: 'Authority is a different principle.' },
         { t: 'People ignore small gestures in negotiations.', fb: 'The opposite: small gestures can trigger large concessions.' },
       ],
@@ -108,8 +108,8 @@ export const quiz = {
       q: 'What is a key guideline for using Reciprocity Bias ethically?',
       options: [
         { t: 'Make gestures manipulative to gain quick results.', fb: 'Obvious manipulation backfires and damages trust.' },
-        { t: 'Offer genuine, personalised value before making a request.', correct: true, fb: 'Correct. Tailor the gesture to their needs. Authenticity amplifies the effect.' },
         { t: 'Only give when you expect something immediately in return.', fb: 'Give first and ask later. An instant demand feels like a transaction.' },
+        { t: 'Offer genuine, personalised value before making a request.', correct: true, fb: 'Correct. Tailor the gesture to their needs. Authenticity amplifies the effect.' },
         { t: 'Focus on large gestures for maximum impact.', fb: 'Small courtesies are often enough.' },
       ],
     },
@@ -118,18 +118,18 @@ export const quiz = {
       q: 'What is the overall objective of mastering these six psychological principles (loss aversion, anchoring, fairness, choice illusion, calibrated questions, and reciprocity)?',
       options: [
         { t: 'To manipulate outcomes regardless of ethics', fb: 'The module is clear: shape perceptions with integrity.' },
-        { t: 'To shape perceptions ethically and guide decisions with clarity and trust', correct: true, fb: 'Correct. Used with integrity, the six principles help your message land with clarity, credibility and impact.' },
         { t: 'To dominate conversations through persuasive tactics', fb: 'Domination damages trust and relationships.' },
         { t: 'To replace logic entirely with emotion', fb: 'Perception works alongside logic; it does not replace it.' },
+        { t: 'To shape perceptions ethically and guide decisions with clarity and trust', correct: true, fb: 'Correct. Used with integrity, the six principles help your message land with clarity, credibility and impact.' },
       ],
     },
     {
       id: 'q13', added: true,
       q: '"Switching to this bulb saves you €60 a year" and "Every year you stay with the old bulbs costs you €60" describe the same fact. What is changing?',
       options: [
+        { t: 'The frame, and with it the perception', correct: true, fb: 'Correct. Reframing value presents the same fact as a loss to avoid, which weighs more than an equal gain.' },
         { t: 'The facts', fb: 'The facts are identical. Only the frame changes.' },
         { t: 'The anchor', fb: 'No first number is being set here; the same fact is being framed two ways.' },
-        { t: 'The frame, and with it the perception', correct: true, fb: 'Correct. Reframing value presents the same fact as a loss to avoid, which weighs more than an equal gain.' },
         { t: 'The reciprocity', fb: 'Nothing is being given or returned.' },
       ],
     },
@@ -137,9 +137,9 @@ export const quiz = {
       id: 'q14', added: true,
       q: 'The other side opens with a number far below the market rate. What does the module recommend?',
       options: [
-        { t: 'Counter-anchor quickly, with data on market value', correct: true, fb: 'Correct. Re-anchor immediately and support your number with market rates or standards.' },
         { t: 'Split the difference straight away', fb: 'Splitting the difference accepts their anchor as a valid starting point.' },
         { t: 'Stay silent until they raise it', fb: 'Silence can be powerful, but here the anchor keeps working on both of you.' },
+        { t: 'Counter-anchor quickly, with data on market value', correct: true, fb: 'Correct. Re-anchor immediately and support your number with market rates or standards.' },
         { t: 'Make a slightly higher offer to show goodwill', fb: 'A small move from their number confirms their anchor.' },
       ],
     },

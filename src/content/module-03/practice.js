@@ -28,8 +28,8 @@ const yourTurnYes = {
       prompt: 'Hesitation has appeared. What do you do next?',
       options: [
         { t: 'Of course. Let me know when you\'re ready.', fb: 'You let the hesitation go unexplored. The proposal will most likely sit in his inbox.' },
-        { t: 'It sounds like there may be a concern you\'d need to answer for finance. Would it be unreasonable to ask what they\'ll push back on?', best: true, fb: 'You label the hesitation and use a no-oriented question. It is safe for him to tell you the real objection.' },
         { t: 'Finance always says that. Don\'t worry about it.', fb: 'Dismissing his concern does not make it disappear. It just stops him telling you about it.' },
+        { t: 'It sounds like there may be a concern you\'d need to answer for finance. Would it be unreasonable to ask what they\'ll push back on?', best: true, fb: 'You label the hesitation and use a no-oriented question. It is safe for him to tell you the real objection.' },
       ],
       expert: 'It sounds like there may be a concern you\'d need to answer for finance. Would it be unreasonable to ask what they\'ll push back on?',
       why: 'Probe for hesitation: a label plus a question that invites "no" makes it easy for him to surface the hidden objection.',
@@ -62,8 +62,8 @@ const yourTurnNo = {
     { pause: {
       prompt: 'A firm no. What is your first move?',
       options: [
-        { t: 'But this project is a company priority. The leadership team signed it off.', fb: 'You defend and escalate. She hears pressure, not interest, and digs in.' },
         { t: 'Okay. What would be the main problem for your team if they were away for six weeks?', best: true, fb: 'An open question that treats the no as information. You find out what is behind it.' },
+        { t: 'But this project is a company priority. The leadership team signed it off.', fb: 'You defend and escalate. She hears pressure, not interest, and digs in.' },
         { t: 'What if it\'s just one person?', fb: 'You sweeten the offer before you know what the problem is. You may be giving away something that wasn\'t the issue.' },
       ],
       expert: 'Okay. What would be the main problem for your team if they were away for six weeks?',
@@ -73,9 +73,9 @@ const yourTurnNo = {
     { pause: {
       prompt: 'Now you know the concern. What do you say?',
       options: [
-        { t: 'That makes sense. It sounds like you\'re worried about being exposed at quarter-end if your team is stretched.', best: true, fb: 'Validation followed by a label. She feels understood, which lowers her guard.' },
         { t: 'I\'m sure your team can cope for a few weeks.', fb: 'You dismiss the concern she has just shared. She will stop sharing.' },
         { t: 'Quarter-end isn\'t my problem, though.', fb: 'True, but it tells her you don\'t care about her problem, so why should she care about yours?' },
+        { t: 'That makes sense. It sounds like you\'re worried about being exposed at quarter-end if your team is stretched.', best: true, fb: 'Validation followed by a label. She feels understood, which lowers her guard.' },
       ],
       expert: 'That makes sense. It sounds like you\'re worried about being exposed at quarter-end if your team is stretched.',
       why: 'Validation and strategic empathy (Module 2) come before any solution. People move when they feel understood.',
@@ -149,8 +149,8 @@ export const inserts = {
     { t: 'Because asking questions makes you look more confident.', fb: 'It may, but the main reason is reliability: specifics expose an empty yes.' },
   ])],
   'l1-confirmation': [qc('qc3-confirmation', 'Your manager says, "Yes, I\'ve read your proposal." What has she committed to?', [
-    { t: 'Approving the proposal.', fb: 'Reading is not approving. Treating it as approval could embarrass you later.' },
     { t: 'Nothing yet: she has confirmed a fact, which is a good bridge to ask what she thinks of it.', correct: true, fb: 'Right. A confirmation yes acknowledges, it doesn\'t decide. Use it to open the next question.' },
+    { t: 'Approving the proposal.', fb: 'Reading is not approving. Treating it as approval could embarrass you later.' },
     { t: 'Funding it this quarter.', fb: 'Nothing in her words points to a decision or a budget.' },
   ])],
   'l1-commitment': [qc('qc3-commitment', 'A client says, "Absolutely. Send the contract." What is your job now?', [
@@ -168,8 +168,8 @@ export const inserts = {
   'l3-handling': [
     qc('qc3-handling', 'You hear "no" to your proposal. What should you do first?', [
       { t: 'Explain your proposal again, more clearly.', fb: 'That is defending. You still don\'t know why they said no.' },
-      { t: 'Ask an open-ended question to understand the concern behind it.', correct: true, fb: 'Right. "What are your main concerns?" turns the no into information.' },
       { t: 'Offer a discount straight away.', fb: 'Sweetening the deal before you understand the no gives away value.' },
+      { t: 'Ask an open-ended question to understand the concern behind it.', correct: true, fb: 'Right. "What are your main concerns?" turns the no into information.' },
     ]),
     yourTurnNo,
   ],
@@ -179,8 +179,8 @@ export const inserts = {
     { t: 'They are offended: apologise.', fb: 'Silence after a question usually means thought, not offence.' },
   ])],
   'l4-pauses': [qc('qc3-pauses', 'A colleague says, "The deadline is just… unrealistic." Which pause helps most here?', [
-    { t: 'Pause to encourage elaboration, with a mirror: "Unrealistic?" and then silence.', correct: true, fb: 'Right. The mirror plus silence invites them to explain what is behind "unrealistic".' },
     { t: 'Pause after you speak, to let your point land.', fb: 'Useful when you\'ve said something important, but here they have the information you need.' },
+    { t: 'Pause to encourage elaboration, with a mirror: "Unrealistic?" and then silence.', correct: true, fb: 'Right. The mirror plus silence invites them to explain what is behind "unrealistic".' },
     { t: 'No pause: reply with the reasons the deadline is fine.', fb: 'Arguing first means you never find out what makes it unrealistic for them.' },
   ])],
 }

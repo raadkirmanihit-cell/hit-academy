@@ -8,8 +8,8 @@ export const quiz = {
       q: 'During a meeting, a colleague enthusiastically agrees with every idea but rarely follows through. Which type of "Yes" does this behaviour most likely represent?',
       options: [
         { t: 'Confirmation Yes', fb: 'A confirmation yes acknowledges a fact. Here the colleague appears to agree to act, and then does not.' },
-        { t: 'Counterfeit Yes', correct: true, fb: 'Correct. Enthusiasm that does not match past behaviour, and a history of agreeing without delivering, are classic signs of a counterfeit yes.' },
         { t: 'Commitment Yes', fb: 'A commitment yes is tied to action, ownership and follow-through, which is exactly what is missing here.' },
+        { t: 'Counterfeit Yes', correct: true, fb: 'Correct. Enthusiasm that does not match past behaviour, and a history of agreeing without delivering, are classic signs of a counterfeit yes.' },
         { t: 'Conditional Yes', fb: 'This is not one of the three types in the module. Nothing in the behaviour attaches a condition; the agreement is simply never acted on.' },
       ],
     },
@@ -38,9 +38,9 @@ export const quiz = {
       q: 'To verify whether a "Yes" is genuine, a skilled negotiator should:',
       options: [
         { t: 'Mirror the answer to build rapport', fb: 'Mirroring can draw out more detail, but it does not test whether the yes will turn into action.' },
-        { t: 'Ask for immediate, specific next steps', correct: true, fb: 'Correct. "What\'s the first step you\'ll take?" or "By when can we expect a draft agreement?" A counterfeit yes stumbles on specifics.' },
         { t: 'Offer a summary of key points instead of asking questions', fb: 'A summary is useful, but on its own it invites another easy yes. You need a question that asks for action.' },
         { t: 'Wait silently to test the other party\'s patience', fb: 'Silence is powerful, but it is not a test of patience, and it does not confirm commitment.' },
+        { t: 'Ask for immediate, specific next steps', correct: true, fb: 'Correct. "What\'s the first step you\'ll take?" or "By when can we expect a draft agreement?" A counterfeit yes stumbles on specifics.' },
       ],
     },
     {
@@ -48,9 +48,9 @@ export const quiz = {
       q: 'Why is encouraging a "No" response often more productive than chasing a "Yes"?',
       options: [
         { t: 'It makes the other person feel pressured to explain their objections', fb: 'The aim is the opposite: inviting a no lowers pressure, so people share objections freely.' },
-        { t: 'It creates psychological safety and fosters honest communication', correct: true, fb: 'Correct. Saying no restores a sense of control. People who feel safe tell you what they really think.' },
         { t: 'It speeds up the decision-making process', fb: 'It can, but that is a side effect. The main benefit is honesty and safety.' },
         { t: 'It eliminates all forms of disagreement early', fb: 'It does not eliminate disagreement. It surfaces it early, so you can work with it.' },
+        { t: 'It creates psychological safety and fosters honest communication', correct: true, fb: 'Correct. Saying no restores a sense of control. People who feel safe tell you what they really think.' },
       ],
     },
     {
@@ -58,8 +58,8 @@ export const quiz = {
       q: 'Which reframed question most effectively reduces pressure while inviting authenticity?',
       options: [
         { t: '"Can we finalise this today?"', fb: 'A direct request for a yes. It raises pressure and invites a counterfeit yes.' },
-        { t: '"Would it be a bad idea to wrap this up today?"', correct: true, fb: 'Correct. "No" is the safe, comfortable answer, and it still moves the conversation towards closing.' },
         { t: '"Do you want to move forward right now?"', fb: 'Another yes-question, with "right now" adding pressure.' },
+        { t: '"Would it be a bad idea to wrap this up today?"', correct: true, fb: 'Correct. "No" is the safe, comfortable answer, and it still moves the conversation towards closing.' },
         { t: '"Is this something you\'d be interested in?"', fb: 'This invites an automatic, non-committal yes. The module reframes it as "Would it be ridiculous to explore this a bit further?"' },
       ],
     },
@@ -67,9 +67,9 @@ export const quiz = {
       id: 'q7',
       q: 'When someone says "No," a strong negotiator\'s first move should be to:',
       options: [
+        { t: 'Ask open-ended questions to uncover the reason', correct: true, fb: 'Correct. "What are your main concerns?" or "Is there a specific part that doesn\'t work for you?" Find the reason first.' },
         { t: 'Withdraw to avoid confrontation', fb: 'A no is the start of the real conversation, not the end of it.' },
         { t: 'Rephrase the offer to make it more attractive', fb: 'Improving the offer before you know the reason means negotiating against yourself.' },
-        { t: 'Ask open-ended questions to uncover the reason', correct: true, fb: 'Correct. "What are your main concerns?" or "Is there a specific part that doesn\'t work for you?" Find the reason first.' },
         { t: 'Repeat the proposal to reinforce confidence', fb: 'Repeating it louder does not address why they said no.' },
       ],
     },
@@ -78,9 +78,9 @@ export const quiz = {
       q: 'A negotiator says, "Would it be ridiculous to consider a short pilot instead of a full rollout?" This question is effective because it:',
       options: [
         { t: 'Uses humour to minimise disagreement', fb: 'The phrasing is light, but its job is to make "no" a safe answer, not to be funny.' },
-        { t: 'Invites a safe "No" while keeping the discussion open', correct: true, fb: 'Correct. "No, it\'s not ridiculous" feels comfortable to say, and it moves you towards the pilot.' },
         { t: 'Pushes for an immediate decision', fb: 'It does the opposite: it lowers pressure and invites them to think.' },
         { t: 'Deflects responsibility to the other person', fb: 'It gives them a sense of control, but you remain responsible for the proposal.' },
+        { t: 'Invites a safe "No" while keeping the discussion open', correct: true, fb: 'Correct. "No, it\'s not ridiculous" feels comfortable to say, and it moves you towards the pilot.' },
       ],
     },
     {
@@ -88,8 +88,8 @@ export const quiz = {
       q: 'The deliberate use of silence after making a key point serves primarily to:',
       options: [
         { t: 'Signal disapproval', fb: 'A pause after your own point is about emphasis, not judgement.' },
-        { t: 'Reinforce the importance of what was just said', correct: true, fb: 'Correct. The pause lets your message land and stops it being buried under more words.' },
         { t: 'Encourage the other person to interrupt', fb: 'The aim is to give them space to absorb what you said, not to invite an interruption.' },
+        { t: 'Reinforce the importance of what was just said', correct: true, fb: 'Correct. The pause lets your message land and stops it being buried under more words.' },
         { t: 'Show uncertainty or hesitation', fb: 'A deliberate pause signals conviction. Rushing to add words is what looks uncertain.' },
       ],
     },
@@ -108,8 +108,8 @@ export const quiz = {
       q: 'In emotionally charged moments, a well-timed pause can:',
       options: [
         { t: 'Escalate tension by creating awkward silence', fb: 'Used with a calm tone ("Let\'s slow down for a second"), a pause disrupts the reactive momentum instead.' },
-        { t: 'Reset the emotional rhythm and reestablish calm', correct: true, fb: 'Correct. A pause breaks the emotional loop and signals that you are grounded and willing to steer things constructively.' },
         { t: 'Convey indecision or weakness', fb: 'In a heated moment, the person who can pause looks like the one in control.' },
+        { t: 'Reset the emotional rhythm and reestablish calm', correct: true, fb: 'Correct. A pause breaks the emotional loop and signals that you are grounded and willing to steer things constructively.' },
         { t: 'Make the speaker appear dismissive', fb: 'Only if it is cold. A pause with steady eye contact and a calm tone shows you are taking things seriously.' },
       ],
     },
@@ -117,8 +117,8 @@ export const quiz = {
       id: 'q12',
       q: 'After asking a thoughtful question, remaining silent often leads the other person to:',
       options: [
-        { t: 'Change the subject quickly', fb: 'Silence after a question usually keeps them on the topic, because the question is still open.' },
         { t: 'Elaborate further and share more detail', correct: true, fb: 'Correct. Silence creates a gentle pressure to fill the gap, and shows you really want their answer.' },
+        { t: 'Change the subject quickly', fb: 'Silence after a question usually keeps them on the topic, because the question is still open.' },
         { t: 'Feel uncomfortable and shut down', fb: 'A warm, attentive silence invites reflection. Shutting down is more likely if you rush them.' },
         { t: 'Lose interest in the discussion', fb: 'Being given time to think tends to increase engagement, not reduce it.' },
       ],
@@ -138,9 +138,9 @@ export const quiz = {
       q: 'Why does "Have I caught you at a bad time?" usually work better than "Is this a good time?"',
       options: [
         { t: 'It makes the other person feel guilty for being busy.', fb: 'Guilt is not the aim. The question is designed to feel easy and respectful.' },
-        { t: 'It invites an easy "No, now\'s fine," which gives them control and opens the door.', correct: true, fb: 'Correct. Saying no feels safe and in control, and in this case the no is an invitation to continue.' },
         { t: 'It forces them to commit to a longer conversation.', fb: 'It forces nothing. It simply makes the comfortable answer one that lets you continue.' },
         { t: 'It sounds more formal and professional.', fb: 'It is actually more casual. Its power comes from inviting a no, not from formality.' },
+        { t: 'It invites an easy "No, now\'s fine," which gives them control and opens the door.', correct: true, fb: 'Correct. Saying no feels safe and in control, and in this case the no is an invitation to continue.' },
       ],
     },
     {
@@ -148,9 +148,9 @@ export const quiz = {
       q: 'Inviting a "No" leads to one of three outcomes. Which of these is NOT one of them?',
       options: [
         { t: 'Clarification: you uncover a hidden objection or concern', fb: 'This is one of the three. "No, the plan\'s fine. It\'s just the timeline that worries me."' },
+        { t: 'Capitulation: they give in to avoid further discussion', correct: true, fb: 'Correct. Giving in to escape the conversation is what produces a counterfeit yes. Inviting a no is designed to prevent it.' },
         { t: 'Correction: they shift your thinking', fb: 'This is one of the three. "No, I wouldn\'t call it unreasonable, but we\'d need to change a few things."' },
         { t: 'Commitment: they move towards yes on their own', fb: 'This is one of the three. "No, it\'s not a bad idea at all. Let\'s do it."' },
-        { t: 'Capitulation: they give in to avoid further discussion', correct: true, fb: 'Correct. Giving in to escape the conversation is what produces a counterfeit yes. Inviting a no is designed to prevent it.' },
       ],
     },
   ],

@@ -27,8 +27,8 @@ const yourTurnAnchor = {
     { pause: {
       prompt: 'She has a real constraint. What do you do next?',
       options: [
-        { t: 'How would you like us to approach this, given the budget you have this year?', best: true, fb: 'A calibrated "how" question. She now helps solve the problem instead of defending her number.' },
         { t: 'Why did you set such a low budget?', fb: '"Why" sounds accusing and makes her defend herself.' },
+        { t: 'How would you like us to approach this, given the budget you have this year?', best: true, fb: 'A calibrated "how" question. She now helps solve the problem instead of defending her number.' },
         { t: 'Then we can do it for €25,000.', fb: 'A big, unearned concession. It also tells her your first price wasn\'t real.' },
       ],
       expert: 'How would you like us to approach this, given the budget you have this year?',
@@ -38,9 +38,9 @@ const yourTurnAnchor = {
     { pause: {
       prompt: 'Now design the choice. What do you offer?',
       options: [
-        { t: 'Two options, both priced fairly. Option A: strategy, logo and core identity now for €22,400, with the full roll-out next year. Option B: the complete rebrand now at €41,500 if you confirm this month. Which works better for you?', best: true, fb: 'Two genuine options, both good for you and for her, with a real reason to decide. That is the illusion of choice used honestly.' },
         { t: 'Sure, whatever you think is best.', fb: 'You hand over control of the structure, and probably of the price.' },
         { t: 'Take it or leave it: €43,750.', fb: 'A yes-or-no ultimatum invites a no. Options give her a sense of control.' },
+        { t: 'Two options, both priced fairly. Option A: strategy, logo and core identity now for €22,400, with the full roll-out next year. Option B: the complete rebrand now at €41,500 if you confirm this month. Which works better for you?', best: true, fb: 'Two genuine options, both good for you and for her, with a real reason to decide. That is the illusion of choice used honestly.' },
       ],
       expert: 'Two options, both priced fairly. Option A: strategy, logo and core identity now for €22,400, with the full roll-out next year. Option B: the complete rebrand now at €41,500 if you confirm this month. Which works better for you?',
       why: 'Choices make people feel empowered. Design each option so it works for both sides, and only use a deadline that is real.',
@@ -98,8 +98,8 @@ const writeFairness = {
 
 export const inserts = {
   'l1-six': [qc('qc6-integrity', 'What makes the principles in this module ethical to use?', [
-    { t: 'They are legal, so anything goes.', fb: 'Legal is not the same as honest. A fake deadline can be legal and still destroy trust.' },
     { t: 'Using them with real facts: real losses, justified anchors, genuine fairness and options that work for both sides.', correct: true, fb: 'Right. The same principle can be honest or manipulative; the difference is whether it is true.' },
+    { t: 'They are legal, so anything goes.', fb: 'Legal is not the same as honest. A fake deadline can be legal and still destroy trust.' },
     { t: 'Only using them on people you don\'t know.', fb: 'Integrity doesn\'t depend on the relationship.' },
   ])],
   'l2-apply': [qc('qc6-loss', 'Why does the module insist that you only use real losses, deadlines and scarcity?', [
@@ -114,15 +114,15 @@ export const inserts = {
   ])],
   'l4-how': [sayFairness, writeFairness],
   'l5-how': [qc('qc6-choice', 'How many options should you usually put in front of the other side?', [
-    { t: 'One: a clear proposal is best.', fb: 'A single proposal becomes a yes-or-no decision.' },
     { t: 'Two or three well-designed options.', correct: true, fb: 'Right. Enough to give a sense of control, few enough to make choosing easy.' },
+    { t: 'One: a clear proposal is best.', fb: 'A single proposal becomes a yes-or-no decision.' },
     { t: 'As many as possible, to show flexibility.', fb: 'Too many options overwhelm people and stall decisions.' },
   ])],
   'l6-how': [yourTurnAnchor],
   'l7-how': [qc('qc6-reciprocity', 'You introduced a client to a useful contact last month. They thank you. Which reply reinforces reciprocity without sounding transactional?', [
     { t: '"Great. So now you owe me one."', fb: 'It turns a gift into a debt, and the goodwill disappears.' },
-    { t: '"I was happy to help. I know you\'d do the same."', correct: true, fb: 'Right. It gently names the norm of mutual help while keeping it warm.' },
     { t: '"Remember this when we discuss the renewal."', fb: 'Linking it openly to a future ask makes the gesture look manipulative.' },
+    { t: '"I was happy to help. I know you\'d do the same."', correct: true, fb: 'Right. It gently names the norm of mutual help while keeping it warm.' },
   ])],
 }
 

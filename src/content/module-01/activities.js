@@ -70,15 +70,15 @@ export const adaptationDrill = {
       who: 'Lee, Sales', type: 'Manipulative', scene: '"I thought we were a team. I guess I\'ll just tell my clients that Product doesn\'t care about them."',
       options: [
         { t: '"Of course we care! Okay, we\'ll add your feature."', fb: 'Guilt worked, so expect it again next time.' },
-        { t: '"We do care about your clients. That\'s why I want to decide this on the data, not on pressure. Can you share the client numbers?"', correct: true, fb: 'Transparent assertiveness: name your commitment, decline the guilt frame, return to facts.' },
         { t: '"Tell them whatever you want."', fb: 'Dismissive. It ends the tactic but damages the relationship.' },
+        { t: '"We do care about your clients. That\'s why I want to decide this on the data, not on pressure. Can you share the client numbers?"', correct: true, fb: 'Transparent assertiveness: name your commitment, decline the guilt frame, return to facts.' },
       ],
     },
     {
       who: 'Priya, Customer Success', type: 'Highly emotional', scene: '"This is ridiculous! Nobody ever listens to my team!"',
       options: [
-        { t: '"Let\'s keep emotions out of this, please."', fb: 'Telling someone to calm down usually has the opposite effect.' },
         { t: '"It sounds like your team feels ignored, and that\'s frustrating. Let\'s take a minute, then go through what needs to change."', correct: true, fb: 'Grounded, empathetic assertiveness: label the emotion, then steer back to the issue.' },
+        { t: '"Let\'s keep emotions out of this, please."', fb: 'Telling someone to calm down usually has the opposite effect.' },
         { t: '"Okay, okay, we\'ll do whatever your team needs."', fb: 'Calms the moment but trades away the decision to emotion.' },
       ],
     },
@@ -86,16 +86,16 @@ export const adaptationDrill = {
       who: 'Chris, Design', type: 'Passive-aggressive', scene: '"Oh sure, I\'ll just redo the whole thing again, since nothing I do is ever good enough."',
       options: [
         { t: 'Ignore the sarcasm and move to the next agenda item.', fb: 'The resentment stays under the surface and shows up later.' },
-        { t: '"It sounds like you\'re frustrated with the feedback. Let\'s talk directly about what isn\'t working so we can fix it together."', correct: true, fb: 'Clear, firm assertiveness: bring the indirect message into the open.' },
         { t: '"Well, if it were done right the first time…"', fb: 'Answers sarcasm with sarcasm and escalates.' },
+        { t: '"It sounds like you\'re frustrated with the feedback. Let\'s talk directly about what isn\'t working so we can fix it together."', correct: true, fb: 'Clear, firm assertiveness: bring the indirect message into the open.' },
       ],
     },
     {
       who: 'Jordan, Partner company', type: 'Assertive', scene: '"We should move the launch up a week to stay competitive."',
       options: [
-        { t: '"That\'s a fair point. On our side we\'d need to shift resources. Let\'s look at what\'s realistic together."', correct: true, fb: 'Match assertiveness with assertiveness: respectful, clear and collaborative.' },
         { t: '"No. We agreed on a date and we\'re sticking to it."', fb: 'Overly rigid. Jordan raised a reasonable point respectfully.' },
         { t: '"Sure, whatever you think."', fb: 'Too passive. You agree to a change without checking whether you can deliver it.' },
+        { t: '"That\'s a fair point. On our side we\'d need to shift resources. Let\'s look at what\'s realistic together."', correct: true, fb: 'Match assertiveness with assertiveness: respectful, clear and collaborative.' },
       ],
     },
   ],
@@ -146,8 +146,8 @@ export const pickTheStrategy = {
     {
       who: 'Supplier contract', scene: 'Your company\'s only certified supplier wants to renegotiate a 3-year contract. Both sides depend on each other, and there is a month before renewal.',
       options: [
-        { t: 'Competing', fb: 'Hard bargaining risks the relationship with a partner you depend on for years.' },
         { t: 'Collaborating', correct: true, fb: 'High stakes on both sides, a long relationship and time to talk: the classic case for collaborating.' },
+        { t: 'Competing', fb: 'Hard bargaining risks the relationship with a partner you depend on for years.' },
         { t: 'Avoiding', fb: 'Postponing a renewal you depend on creates a bigger problem later.' },
       ],
     },
@@ -170,17 +170,17 @@ export const pickTheStrategy = {
     {
       who: 'Heated meeting', scene: 'Ten minutes into a budget meeting, two managers are shouting. Nobody has the latest figures yet.',
       options: [
-        { t: 'Avoiding', correct: true, fb: 'Emotions are high and data is missing. A deliberate pause ("let\'s regroup tomorrow with the numbers") is the wise move.' },
         { t: 'Competing', fb: 'Pushing for a decision now adds fuel to the fire.' },
+        { t: 'Avoiding', correct: true, fb: 'Emotions are high and data is missing. A deliberate pause ("let\'s regroup tomorrow with the numbers") is the wise move.' },
         { t: 'Compromising', fb: 'Splitting the difference without data may lock in a bad decision.' },
       ],
     },
     {
       who: 'Shared budget', scene: 'Two team leads must split a training budget by end of day. Both needs are reasonable, and they have equal say.',
       options: [
-        { t: 'Compromising', correct: true, fb: 'Limited time, equal power, moderate stakes: meeting in the middle is quick and fair.' },
         { t: 'Avoiding', fb: 'The deadline is today, so postponing just moves the problem.' },
         { t: 'Accommodating', fb: 'Giving it all away ignores a reasonable need of your own team.' },
+        { t: 'Compromising', correct: true, fb: 'Limited time, equal power, moderate stakes: meeting in the middle is quick and fair.' },
       ],
     },
   ],
@@ -199,25 +199,25 @@ export const salaryRolePlay = {
       say: '(Glancing at the clock) Riley, I\'ve only got about ten minutes, so let\'s keep this quick. You\'ve had a good year. Everyone\'s getting the standard 3% this cycle. Budgets are tight and, honestly, I had to fight to keep that. So, 3%. All good?',
       choices: [
         { t: '"3%? After the year I\'ve had? That\'s frankly insulting."', tag: 'Aggressive', d: [0, -20], next: 'bristle', fb: 'Your frustration is understandable, but Alex now has to defend themselves instead of considering your case.' },
-        { t: '"Thank you for pushing for it. I know this cycle is tight. I see my contribution a bit differently, though, and I\'d like proper time on it. Can we look at it now, or book thirty minutes this week?"', tag: 'Assertive', d: [10, 10], next: 'wall', fb: 'You acknowledged Alex\'s effort, signalled a different view without attacking, and refused to be rushed.' },
         { t: '"Oh. Yes, of course. I understand. Thanks for fighting for it."', tag: 'Passive', d: [-15, 5], next: 'endPassive', fb: 'The rush and the "everyone gets 3%" framing closed the conversation before you opened it.' },
         { t: '"Sure… although a recruiter called me last week with a very different number. Just saying."', tag: 'Manipulative', d: [5, -15], next: 'suspicious', fb: 'A veiled threat. Alex now wonders whether you are bluffing, and whether they can trust you.' },
+        { t: '"Thank you for pushing for it. I know this cycle is tight. I see my contribution a bit differently, though, and I\'d like proper time on it. Can we look at it now, or book thirty minutes this week?"', tag: 'Assertive', d: [10, 10], next: 'wall', fb: 'You acknowledged Alex\'s effort, signalled a different view without attacking, and refused to be rushed.' },
       ],
     },
     wall: {
       say: '(Sighs and sits back) Fine, let\'s do it now. But I\'ll be straight with you: there\'s no extra money. HR sets the bands. My hands are tied.',
       choices: [
         { t: '"Okay. If your hands are tied, I\'ll leave it."', tag: 'Passive', d: [-15, 0], next: 'endPassive', fb: '"My hands are tied" is often a first position, not a final answer. You accepted it without testing it.' },
-        { t: '"It sounds like you\'re getting pressure from above too, and I don\'t want to put you in a bad spot. Help me understand: is the limit the band for my role, or this year\'s pool? My case is about what my role has become, not just this year."', tag: 'Assertive', d: [10, 10], next: 'probe', fb: 'You named Alex\'s pressure, then asked a question that separates a real limit from a habit. That moves the talk from "no" to "what exactly".' },
         { t: '"I get it. I suppose I\'ll have to think about whether this is the right place for me long term."', tag: 'Manipulative', d: [0, -15], next: 'suspicious', fb: 'Guilt plus a hidden threat. It puts Alex on guard instead of on your side.' },
+        { t: '"It sounds like you\'re getting pressure from above too, and I don\'t want to put you in a bad spot. Help me understand: is the limit the band for my role, or this year\'s pool? My case is about what my role has become, not just this year."', tag: 'Assertive', d: [10, 10], next: 'probe', fb: 'You named Alex\'s pressure, then asked a question that separates a real limit from a habit. That moves the talk from "no" to "what exactly".' },
         { t: '"Then untie them. That\'s literally your job as my manager."', tag: 'Aggressive', d: [0, -20], next: 'bristle', fb: 'Blaming Alex turns a possible ally into a defender of the system.' },
       ],
     },
     bristle: {
       say: '(Arms crossed) Insulting? Riley, I went to bat for you. Plenty of people got less. I don\'t appreciate that tone.',
       choices: [
-        { t: '"Plenty got less because plenty did less."', tag: 'Aggressive', d: [-5, -25], next: 'endBreakdown', fb: 'Escalation. This is now about pride and power, not pay.' },
         { t: '"You\'re right, that came out wrong, and I do appreciate you backing me. Let me reset. I\'m not questioning your effort. I\'m asking us to look at my role against the market. Can I show you what I mean?"', tag: 'Assertive', d: [5, 20], next: 'probe', fb: 'Owning the tone without dropping the request repairs the relationship and brings the talk back to substance.' },
+        { t: '"Plenty got less because plenty did less."', tag: 'Aggressive', d: [-5, -25], next: 'endBreakdown', fb: 'Escalation. This is now about pride and power, not pay.' },
         { t: '"Sorry. Forget I said anything."', tag: 'Passive', d: [-15, 5], next: 'endPassive', fb: 'You apologised for the tone and abandoned the request with it. Adjust the tone, keep the goal.' },
       ],
     },
@@ -225,8 +225,8 @@ export const salaryRolePlay = {
       say: '(Face tightens) If you\'ve got another offer, Riley, just say so. I don\'t like being played. Are you leaving or not?',
       choices: [
         { t: '"Maybe. It depends on what you do in the next week."', tag: 'Aggressive', d: [0, -25], next: 'endBreakdown', fb: 'An ultimatum on top of a hint. Alex now feels cornered.' },
-        { t: '"I\'m just saying I have options. You decide what I\'m worth."', tag: 'Manipulative', d: [0, -15], next: 'endManipulative', fb: 'Staying vague keeps Alex guessing, and guessing erodes trust.' },
         { t: '"No, I\'m not trying to play you, and that hint wasn\'t fair. I want to stay. I\'d like my pay to reflect what I now do. Can I walk you through it?"', tag: 'Assertive', d: [5, 15], next: 'probe', fb: 'Switching to transparency rebuilds trust. Clear intent beats hidden leverage.' },
+        { t: '"I\'m just saying I have options. You decide what I\'m worth."', tag: 'Manipulative', d: [0, -15], next: 'endManipulative', fb: 'Staying vague keeps Alex guessing, and guessing erodes trust.' },
       ],
     },
     probe: {
@@ -256,16 +256,16 @@ export const salaryRolePlay = {
     cold: {
       say: '(Closing the laptop) Look, I\'m not here to argue. Let\'s leave it at 3% and revisit it next year.',
       choices: [
-        { t: '"Next year? No. I want an answer today."', tag: 'Aggressive', d: [-5, -15], next: 'endHard', fb: 'Demanding an answer from someone who has just shut down rarely gets a yes.' },
         { t: '"I don\'t want to argue either, and I\'m sorry I got defensive. Next year is a long time for me, though. Could we agree what it would take, and look at it again properly in three months?"', tag: 'Assertive', d: [10, 15], next: 'options', fb: 'You de-escalated, owned your part and still asked for a concrete step.' },
+        { t: '"Next year? No. I want an answer today."', tag: 'Aggressive', d: [-5, -15], next: 'endHard', fb: 'Demanding an answer from someone who has just shut down rarely gets a yes.' },
         { t: '"Okay, next year then."', tag: 'Passive', d: [-10, 0], next: 'endPassive', fb: 'You let the frustration end the conversation.' },
       ],
     },
     options: {
       say: '(Leans back, quieter) Okay. You\'ve made a better case than most. I can\'t promise 10%. What I could do is look at it again next year, informally, and we\'ll see. Is that alright?',
       choices: [
-        { t: '"Sure, next year sounds fine."', tag: 'Passive', d: [-15, 5], next: 'endSoft', fb: '"Informally, we\'ll see" is a vague promise with no date and no amount. You built the case, then let it dissolve.' },
         { t: '"I appreciate that, and I\'d like to make it concrete. Could you take my case to HR this cycle for 8–10%? If the full amount isn\'t possible now, I\'d consider part now and the rest at a formal review in six months, agreed in writing and linked to clear goals."', tag: 'Assertive', d: [20, 10], next: 'endAssertive', fb: 'You turned a vague promise into options, a range, a date and a written agreement, without pushing Alex into a corner.' },
+        { t: '"Sure, next year sounds fine."', tag: 'Passive', d: [-15, 5], next: 'endSoft', fb: '"Informally, we\'ll see" is a vague promise with no date and no amount. You built the case, then let it dissolve.' },
         { t: '"Informally? That\'s a brush-off. 10% or I start looking."', tag: 'Aggressive', d: [-5, -20], next: 'endHard', fb: 'An ultimatum at the finish line turns your advocate back into an opponent.' },
         { t: '"I\'ll take your word for it. I\'m sure you\'ll remember who stayed late all year."', tag: 'Manipulative', d: [0, -15], next: 'endManipulative', fb: 'Guilt as a closing move. It might work once, at the cost of trust.' },
       ],

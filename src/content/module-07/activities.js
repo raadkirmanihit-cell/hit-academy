@@ -49,9 +49,9 @@ export const counterPressure = {
       who: 'A deadline',
       scene: 'A vendor says: "If we don\'t sign by 5 p.m., the offer expires." They said the same thing last week.',
       options: [
-        { t: '"What happens if we take another day to decide? You mentioned needing to close last week too."', correct: true, fb: 'A calm question tests the deadline, and the comparison with past behaviour exposes it.' },
         { t: 'Sign before 5 p.m., just in case.', fb: 'That rewards a deadline that may not be real.' },
         { t: '"You\'re lying about the deadline."', fb: 'An accusation. Test it with a question instead.' },
+        { t: '"What happens if we take another day to decide? You mentioned needing to close last week too."', correct: true, fb: 'A calm question tests the deadline, and the comparison with past behaviour exposes it.' },
       ],
     },
     {
@@ -59,8 +59,8 @@ export const counterPressure = {
       scene: 'A long-term client: "If you can\'t meet this rate, we\'ll cancel the contract and move on."',
       options: [
         { t: '"Go ahead. We don\'t need you."', fb: 'A counter-threat escalates, and is probably not true.' },
-        { t: 'Immediately cut the rate.', fb: 'Panic. The threat worked exactly as intended.' },
         { t: '"Is ending the relationship the outcome you\'re hoping for? Let\'s focus on a solution that works for both of us."', correct: true, fb: 'You calmly question the threat and reframe towards mutual solutions.' },
+        { t: 'Immediately cut the rate.', fb: 'Panic. The threat worked exactly as intended.' },
       ],
     },
     {
@@ -77,8 +77,8 @@ export const counterPressure = {
       scene: 'You quote $5,000 a month. The client recoils: "That feels really expensive."',
       options: [
         { t: '"Okay, how about $4,000?"', fb: 'An instant concession: exactly what the flinch is designed to produce.' },
-        { t: 'Pause. Then: "Let\'s walk through how we arrived at that number." And if budget is the issue, adjust scope, not rate.', correct: true, fb: 'Composed, no rush to defend, and structure instead of concession.' },
         { t: 'Explain at length why it\'s worth it, without stopping.', fb: 'Defending too quickly signals doubt.' },
+        { t: 'Pause. Then: "Let\'s walk through how we arrived at that number." And if budget is the issue, adjust scope, not rate.', correct: true, fb: 'Composed, no rush to defend, and structure instead of concession.' },
       ],
     },
   ],
@@ -131,8 +131,8 @@ export const counterNumbers = {
       who: 'Midpoint pressure',
       scene: 'They suggested $90,000 to $100,000. You said $98,000. They reply: "The midpoint would be $95,000."',
       options: [
-        { t: '"Let\'s not average numbers for convenience. The right number reflects delivery risk, resources and market benchmarks."', correct: true, fb: 'Defend your bracket with rationale, not maths.' },
         { t: '"Okay, $95,000."', fb: 'You let midpoint logic decide instead of value.' },
+        { t: '"Let\'s not average numbers for convenience. The right number reflects delivery risk, resources and market benchmarks."', correct: true, fb: 'Defend your bracket with rationale, not maths.' },
         { t: '"Then $100,000."', fb: 'Escalating without a reason undermines your credibility.' },
       ],
     },
@@ -141,8 +141,8 @@ export const counterNumbers = {
       scene: 'You agreed $48,000 for the year. The vendor adds: "Could you also include free onboarding for the whole team?"',
       options: [
         { t: '"Sure, happy to."', fb: 'Deal fatigue at work: value given away for nothing.' },
-        { t: '"If onboarding is added, what can you offer on your side to balance that? Then let\'s freeze the scope in writing."', correct: true, fb: 'Tie the concession to reciprocation, then use closure language.' },
         { t: '"No. Absolutely not."', fb: 'A flat no can sour a good deal. Trade instead.' },
+        { t: '"If onboarding is added, what can you offer on your side to balance that? Then let\'s freeze the scope in writing."', correct: true, fb: 'Tie the concession to reciprocation, then use closure language.' },
       ],
     },
     {
@@ -204,9 +204,9 @@ export const counterDistraction = {
       who: 'A distortion',
       scene: 'You propose a phased start. They say: "So you\'re saying you can\'t deliver at all?"',
       options: [
+        { t: '"That\'s not what I said. Let me explain it again more precisely. Can you repeat my point in your own words?"', correct: true, fb: 'Clarify immediately, then ask them to restate your position.' },
         { t: '"Fine, we\'ll deliver everything at once."', fb: 'You concede to escape the distortion.' },
         { t: 'Defend your company\'s track record at length.', fb: 'You are now arguing against a position you never took.' },
-        { t: '"That\'s not what I said. Let me explain it again more precisely. Can you repeat my point in your own words?"', correct: true, fb: 'Clarify immediately, then ask them to restate your position.' },
       ],
     },
     {
@@ -214,16 +214,16 @@ export const counterDistraction = {
       scene: 'They begin flipping through 48 slides instead of answering your question on price.',
       options: [
         { t: 'Ask them to email the deck, and agree to their price in the meantime.', fb: 'Overload is designed to make you do exactly that.' },
-        { t: '"What decision is this analysis meant to help us make? What are the top three conclusions?"', correct: true, fb: 'Ask for a summary and prioritise: take back control of the agenda.' },
         { t: 'Go through all 48 slides carefully.', fb: 'You lose the meeting in the details.' },
+        { t: '"What decision is this analysis meant to help us make? What are the top three conclusions?"', correct: true, fb: 'Ask for a summary and prioritise: take back control of the agenda.' },
       ],
     },
     {
       who: 'Endless delay',
       scene: 'For the third week, the answer is: "We\'re still waiting on sign-off."',
       options: [
-        { t: '"We\'ll need confirmation by Friday to stay on track. Is there someone who can help us move this forward?"', correct: true, fb: 'An explicit timeline, and a diplomatic escalation.' },
         { t: 'Offer a discount to speed things up.', fb: 'That rewards the delay.' },
+        { t: '"We\'ll need confirmation by Friday to stay on track. Is there someone who can help us move this forward?"', correct: true, fb: 'An explicit timeline, and a diplomatic escalation.' },
         { t: 'Wait patiently. They\'ll come back eventually.', fb: 'Waiting is exactly what the tactic wants.' },
       ],
     },
@@ -268,8 +268,8 @@ export const counterAuthority = {
       who: 'Two voices',
       scene: 'The HR manager is tough; the hiring manager is warm and promises to "explore options with HR".',
       options: [
-        { t: 'Thank the warm one and lower your ask, so they can help you.', fb: 'The relief of the "good cop" is exactly what the tactic relies on.' },
         { t: '"I appreciate both viewpoints. Could we review the approved compensation band, and get everyone needed for this decision in the room?"', correct: true, fb: 'Stay neutral, focus on the facts, and ask for joint decision-making.' },
+        { t: 'Thank the warm one and lower your ask, so they can help you.', fb: 'The relief of the "good cop" is exactly what the tactic relies on.' },
         { t: 'Argue with the tough one until they back down.', fb: 'You are drawn into the emotional game.' },
       ],
     },
@@ -277,17 +277,17 @@ export const counterAuthority = {
       who: 'No authority',
       scene: 'After agreeing all terms: "I need to run this by my VP. I don\'t have final authority."',
       options: [
-        { t: '"We negotiated assuming the decision-makers were represented. Let\'s have your VP join the next call. If we don\'t have approval within 24 hours, the terms will need to be reopened."', correct: true, fb: 'Direct and calm, with a clear boundary and timeline.' },
         { t: '"No problem, take your time."', fb: 'An open-ended delay, and the terms may be "renegotiated" by the VP.' },
         { t: 'Offer an extra discount to help them get approval.', fb: 'You concede in the hope of approval: what the tactic counts on.' },
+        { t: '"We negotiated assuming the decision-makers were represented. Let\'s have your VP join the next call. If we don\'t have approval within 24 hours, the terms will need to be reopened."', correct: true, fb: 'Direct and calm, with a clear boundary and timeline.' },
       ],
     },
     {
       who: 'Divide and conquer',
       scene: 'The vendor says to you: "You seem more flexible than your colleague. Maybe we can work this out directly."',
       options: [
-        { t: '"Sure, let\'s talk later, just us."', fb: 'You break your team\'s unity.' },
         { t: '"We\'re aligned as a team. Let\'s take a few minutes to regroup and come back with a clear response."', correct: true, fb: 'A unified front, and a time-out to regroup.' },
+        { t: '"Sure, let\'s talk later, just us."', fb: 'You break your team\'s unity.' },
         { t: 'Agree with the vendor that your colleague is being difficult.', fb: 'Exactly the misalignment they wanted.' },
       ],
     },
@@ -318,8 +318,8 @@ export const vendorRoleplay = {
       say: 'Great to see you. For the full package, the annual fee is €148,000.',
       choices: [
         { t: '"That\'s ridiculous. We\'ll never pay that."', tag: 'Emotional', d: [-5, -10], next: 'anchor', fb: 'You react emotionally to a highball. Stay calm and use data.' },
-        { t: '"I appreciate the offer. Comparable systems run from €90,000 to €105,000. Can you walk me through how you arrived at €148,000?"', tag: 'Re-anchor', d: [15, 15], next: 'anchor', fb: 'You re-anchor with market data and ask how they built their number.' },
         { t: '"Could you do €140,000?"', tag: 'Accepts anchor', d: [-15, -10], next: 'endAnchored', fb: 'A small step down from their extreme number: their anchor now frames the deal.' },
+        { t: '"I appreciate the offer. Comparable systems run from €90,000 to €105,000. Can you walk me through how you arrived at €148,000?"', tag: 'Re-anchor', d: [15, 15], next: 'anchor', fb: 'You re-anchor with market data and ask how they built their number.' },
       ],
     },
     anchor: {
@@ -332,8 +332,8 @@ export const vendorRoleplay = {
     deadline: {
       say: 'Well… I could probably hold it until tomorrow. But I\'ll need to run any further discount past my VP. I don\'t have authority to go lower.',
       choices: [
-        { t: '"No problem, take as long as you need."', tag: 'Open-ended', d: [-5, -15], next: 'endDrift', fb: 'An open-ended wait hands control to an unseen authority.' },
         { t: '"Then let\'s involve your VP now. Before we go further: who has final approval, and can they join a call tomorrow?"', tag: 'Confirm authority', d: [15, 15], next: 'vp', fb: 'Confirm the decision-maker and ask for access.' },
+        { t: '"No problem, take as long as you need."', tag: 'Open-ended', d: [-5, -15], next: 'endDrift', fb: 'An open-ended wait hands control to an unseen authority.' },
         { t: '"If you can\'t decide, what\'s the point of this meeting?"', tag: 'Accusing', d: [-5, -5], next: 'vp', fb: 'Right instinct, wrong tone. Ask calmly for the decision-maker.' },
       ],
     },
