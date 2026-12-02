@@ -209,14 +209,14 @@ export const stalledRenewal = {
       ],
     },
     people: {
-      say: 'Fuel and driver wages are up. And frankly, your volumes dropped 20% last year, so our lorries run half-empty on your routes. We\'re losing money on them.',
+      say: 'Fuel and driver wages are up. And frankly, your volumes dropped 20% last year, so our trucks run half-empty on your routes. We\'re losing money on them.',
       choices: [
-        { t: '"So it\'s not only rising costs. The half-empty lorries on our routes are what really hurts."', tag: 'Principled', d: [15, 10], next: 'interests', fb: 'Stage 2: you isolate his interests (economic well-being, predictability) from his position (12%).' },
+        { t: '"So it\'s not only rising costs. The half-empty trucks on our routes are what really hurts."', tag: 'Principled', d: [15, 10], next: 'interests', fb: 'Stage 2: you isolate his interests (economic well-being, predictability) from his position (12%).' },
         { t: '"Our volumes are our business. That\'s not a reason to charge us more."', tag: 'Hard', d: [-10, -15], next: 'deadlock', fb: 'You dismiss his interest as illegitimate, so he will defend the position harder.' },
       ],
     },
     interests: {
-      say: 'Exactly. If I could fill those lorries, I wouldn\'t need anything like 12%. What\'s your side of it?',
+      say: 'Exactly. If I could fill those trucks, I wouldn\'t need anything like 12%. What\'s your side of it?',
       choices: [
         { t: '"My boss needs to show cost control this year, and we need reliability during our peak season. A big increase is very hard for me to take back to him."', tag: 'Principled', d: [15, 10], next: 'options', fb: 'You bring your own interests to life and present the problem before any proposal.' },
         { t: '"My side is that we\'re not paying more. Full stop."', tag: 'Positional', d: [-10, -10], next: 'deadlock', fb: 'You repeated a position just as he asked for your interests.' },
@@ -226,7 +226,7 @@ export const stalledRenewal = {
       say: 'Okay. So what do we do?',
       choices: [
         { t: '"Let\'s brainstorm for ten minutes, no judging yet: longer contract, guaranteed minimum volumes, consolidated deliveries, shared fuel index…"', tag: 'Principled', d: [20, 10], next: 'criteria', fb: 'Stage 3: you separate inventing from judging and broaden the options on the table.' },
-        { t: '"Let\'s split the difference: 6%."', tag: 'Positional', d: [5, 0], next: 'endSplit', fb: 'A quick compromise. It ends the deadlock but ignores the half-empty lorries, the real problem.' },
+        { t: '"Let\'s split the difference: 6%."', tag: 'Positional', d: [5, 0], next: 'endSplit', fb: 'A quick compromise. It ends the deadlock but ignores the half-empty trucks, the real problem.' },
       ],
     },
     criteria: {
@@ -243,8 +243,8 @@ export const stalledRenewal = {
         { t: '"Fine, I\'ll sign whatever you need today."', tag: 'Soft', d: [-10, 0], next: 'endSoft', fb: 'Yielding to pressure at the last step undoes careful work.' },
       ],
     },
-    endStrong: { end: true, verdict: 'Stalemate broken', say: 'That I can sell to my CEO. Send it over and we\'ll formalise it this week.', summary: 'You used all four stages: you separated the people from the problem, uncovered his real interest (half-empty lorries) and yours (cost control and reliability), generated several options before judging them, and replaced guesswork with an objective fuel index. The result is better for both sides than 0% or 12%.' },
-    endSplit: { end: true, verdict: 'A compromise, not a solution', say: 'Fine. Six per cent. Let\'s just get it done.', summary: 'Splitting the difference ended the deadlock, but neither side\'s real problem was solved. The lorries are still half-empty, and next year\'s renewal will be just as hard. Explore interests and options before you compromise.' },
+    endStrong: { end: true, verdict: 'Stalemate broken', say: 'That I can sell to my CEO. Send it over and we\'ll formalise it this week.', summary: 'You used all four stages: you separated the people from the problem, uncovered his real interest (half-empty trucks) and yours (cost control and reliability), generated several options before judging them, and replaced guesswork with an objective fuel index. The result is better for both sides than 0% or 12%.' },
+    endSplit: { end: true, verdict: 'A compromise, not a solution', say: 'Fine. Six per cent. Let\'s just get it done.', summary: 'Splitting the difference ended the deadlock, but neither side\'s real problem was solved. The trucks are still half-empty, and next year\'s renewal will be just as hard. Explore interests and options before you compromise.' },
     endSoft: { end: true, verdict: 'You yielded to pressure', say: 'Great, thanks. I\'ll send the paperwork.', summary: 'Marco got his number, but you gave it away without understanding why he needed it, or exploring what else could have worked. Yield to principle, not pressure.' },
     endBreak: { end: true, verdict: 'Relationship broken', say: 'Then go to tender. We\'re done here.', summary: 'Threats turned a negotiation into a contest of will. Positional bargaining, repeated, damaged a ten-year relationship. Separating the people from the problem would have kept the door open.' },
   },
