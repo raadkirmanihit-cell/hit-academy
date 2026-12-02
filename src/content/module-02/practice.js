@@ -17,8 +17,8 @@ const yourTurnStakeholder = {
       prompt: 'Priya is angry and feels exposed in front of the board. What do you say first?',
       options: [
         { t: 'To be fair, the delay isn\'t our fault. The vendor changed the specification.', fb: 'You defend the logic before meeting the emotion. Even if it is true, Priya hears an excuse and feels more exposed.' },
-        { t: 'Please calm down. Two weeks isn\'t the end of the world.', fb: '"Calm down" dismisses the feeling and usually raises the temperature. It also plays down what matters to her: her credibility with the board.' },
         { t: 'It sounds like this puts you in a really difficult position with the board. That matters, and I want to help you handle it.', best: true, fb: 'You label the emotion and the real concern (her standing with the board) before any explanation. That lowers the heat and opens the conversation.' },
+        { t: 'Please calm down. Two weeks isn\'t the end of the world.', fb: '"Calm down" dismisses the feeling and usually raises the temperature. It also plays down what matters to her: her credibility with the board.' },
       ],
       expert: 'It sounds like this puts you in a really difficult position with the board. That matters, and I want to help you handle it.',
       why: 'Decode, don\'t dismiss: the rational issue is two weeks, the emotional issue is status and trust. Naming the emotion first makes the rational conversation possible.',
@@ -38,8 +38,8 @@ const yourTurnStakeholder = {
     { pause: {
       prompt: 'Her real need is now clear: a credible plan for the board. How do you move the conversation forward?',
       options: [
-        { t: 'Let\'s build that plan together. I can give you a one-page recovery timeline and the two options we have to win back a week. Would Thursday morning work to go through it before your board meeting?', best: true, fb: 'You turn the emotion into a shared next step that meets her real need, and you give her a choice. That restores her sense of control.' },
         { t: 'I\'ll send you an email with the details.', fb: 'Polite, but it leaves her alone with the problem. The emotional conversation is not finished yet.' },
+        { t: 'Let\'s build that plan together. I can give you a one-page recovery timeline and the two options we have to win back a week. Would Thursday morning work to go through it before your board meeting?', best: true, fb: 'You turn the emotion into a shared next step that meets her real need, and you give her a choice. That restores her sense of control.' },
         { t: 'Honestly, there\'s not much we can do now.', fb: 'Passive and hopeless. It confirms her worst fear instead of giving her something to take to the board.' },
       ],
       expert: 'Let\'s build that plan together. I can give you a one-page recovery timeline and the two options we have to win back a week. Would Thursday morning work to go through it before your board meeting?',
@@ -63,8 +63,8 @@ const yourTurnInterrupt = {
       prompt: 'How do you open, knowing Lukas may feel criticised?',
       options: [
         { t: 'Yes. You keep interrupting Anna in meetings and it has to stop.', fb: 'Direct, but it starts with an accusation. Lukas will defend himself instead of listening.' },
-        { t: 'I\'m sorry to grab you between things, I know your week is packed. You might think I\'m about to criticise your work. I\'m not: your input in meetings is some of the most valuable we get.', best: true, fb: '"I\'m sorry" plus acknowledgement, then a short Allegation Assessment. You lower his guard before you raise the issue.' },
         { t: 'It\'s nothing really, forget it. It can wait.', fb: 'Avoiding. The behaviour continues and Anna keeps paying the price.' },
+        { t: 'I\'m sorry to grab you between things, I know your week is packed. You might think I\'m about to criticise your work. I\'m not: your input in meetings is some of the most valuable we get.', best: true, fb: '"I\'m sorry" plus acknowledgement, then a short Allegation Assessment. You lower his guard before you raise the issue.' },
       ],
       expert: 'I\'m sorry to grab you between things, I know your week is packed. You might think I\'m about to criticise your work. I\'m not: your input in meetings is some of the most valuable we get.',
       why: 'Steps 1 and 2 of the flow: calm tone, apology and acknowledgement. Naming his likely fear first takes the sting out of what comes next.',
@@ -84,8 +84,8 @@ const yourTurnInterrupt = {
     { pause: {
       prompt: 'He has confirmed the label. What now?',
       options: [
-        { t: 'Going round in circles?', best: true, fb: 'Step 4, verbal mirror. It draws out the detail of his frustration, which you can then solve together.' },
         { t: 'That\'s no excuse to interrupt people.', fb: 'True, but it shuts the conversation down just as he started to open up.' },
+        { t: 'Going round in circles?', best: true, fb: 'Step 4, verbal mirror. It draws out the detail of his frustration, which you can then solve together.' },
         { t: 'I agree, meetings are too long. Let\'s drop the topic.', fb: 'You trade the real issue for agreement. Anna\'s problem is left unsolved.' },
       ],
       expert: 'Going round in circles?',
@@ -115,12 +115,12 @@ const sayDeescalate = {
 export const inserts = {
   'l1-layer': [qc('qc2-layers', 'A client says, "Your price is too high." Which conversation is most likely running underneath?', [
     { t: 'Only the rational one: they want a lower number.', fb: 'Price is the rational layer. The module says there is almost always an emotional layer too.' },
-    { t: 'An emotional one about trust, fairness or fear, as well as the rational one about price.', correct: true, fb: 'Right. "Too high" may mean "I don\'t trust the value" or "I\'m afraid of looking bad to my boss".' },
     { t: 'Neither: it is just an opening tactic.', fb: 'It can be a tactic, but treating it only as one means missing the emotion behind it.' },
+    { t: 'An emotional one about trust, fairness or fear, as well as the rational one about price.', correct: true, fb: 'Right. "Too high" may mean "I don\'t trust the value" or "I\'m afraid of looking bad to my boss".' },
   ])],
   'l2-self-awareness': [qc('qc2-aware', 'What does self-awareness give you at the negotiation table?', [
-    { t: 'The ability to hide every emotion.', fb: 'The goal is not to hide emotions but to notice them.' },
     { t: 'The ability to notice your own reactions, so you can choose your response instead of reacting.', correct: true, fb: 'Right: you can\'t regulate what you haven\'t noticed.' },
+    { t: 'The ability to hide every emotion.', fb: 'The goal is not to hide emotions but to notice them.' },
     { t: 'The ability to read the other person\'s emotions.', fb: 'That is social awareness, the third skill.' },
   ])],
   'l2-self-regulation': [qc('qc2-reframe', 'You feel defensive when a client attacks your proposal. Which line is a good reframe?', [
@@ -129,8 +129,8 @@ export const inserts = {
     { t: '"I\'m totally fine."', fb: 'Hard to believe in the moment, so it rarely works. Name the feeling first, then reframe.' },
   ])],
   'l2-social': [qc('qc2-social', 'The client\'s finance lead goes quiet and starts checking their phone after you mention payment terms. What does social awareness suggest?', [
-    { t: 'Ignore it and keep going with your agenda.', fb: 'You may be pushing past an emotional hot spot.' },
     { t: 'You may have hit a hot spot: pause and explore what payment terms mean to them.', correct: true, fb: 'Right. A sudden change in energy often signals an emotional nerve, not a rational barrier.' },
+    { t: 'Ignore it and keep going with your agenda.', fb: 'You may be pushing past an emotional hot spot.' },
     { t: 'Speed up so you finish before they lose interest.', fb: 'Rushing increases resistance. Slow down and explore.' },
   ])],
   'l2-empathy': [qc('qc2-empathy', 'Which statement best describes empathy in negotiation?', [
@@ -140,14 +140,14 @@ export const inserts = {
   ])],
   'l3-decode': [qc('qc2-pattern', 'An emotionally intelligent response to "This just doesn\'t feel right" does three things. Which?', [
     { t: 'Explains, persuades and closes.', fb: 'Explaining harder is debating the words. Decode the emotion instead.' },
-    { t: 'Accepts the statement, invites them to say more, and gives them a sense of control.', correct: true, fb: 'Right: accept, invite, give control.' },
     { t: 'Agrees, apologises and offers a discount.', fb: 'That gives away value before you know what the feeling is about.' },
+    { t: 'Accepts the statement, invites them to say more, and gives them a sense of control.', correct: true, fb: 'Right: accept, invite, give control.' },
   ])],
   'l3-reactions': [yourTurnStakeholder],
   'l4-voices': [qc('qc2-voice', 'When does the playful (positive) voice help most?', [
     { t: 'When you set a firm boundary on price.', fb: 'That moment calls for the assertive voice.' },
-    { t: 'When you build rapport at the start, or open up a brainstorm.', correct: true, fb: 'Right. It relaxes people and makes them more open and creative.' },
     { t: 'When you deliver serious bad news.', fb: 'Playfulness here can feel dismissive. The midnight voice fits better.' },
+    { t: 'When you build rapport at the start, or open up a brainstorm.', correct: true, fb: 'Right. It relaxes people and makes them more open and creative.' },
   ])],
   'l4-practice': [sayDeescalate],
   'l5-allegation': [qc('qc2-allegation', 'When does an Allegation Assessment work best?', [
@@ -157,8 +157,8 @@ export const inserts = {
   ])],
   'l5-empathy': [qc('qc2-label', 'You say, "It sounds like the timeline worries you." What should you do next?', [
     { t: 'Explain straight away why the timeline is fine.', fb: 'You jump back to logic before they have had a chance to respond to the label.' },
-    { t: 'Pause, and let them confirm, correct or expand on it.', correct: true, fb: 'Right. The silence after a label is where they tell you what is really going on.' },
     { t: 'Add two or three more labels to show you understand.', fb: 'Stacking labels feels like a technique. One label, then listen.' },
+    { t: 'Pause, and let them confirm, correct or expand on it.', correct: true, fb: 'Right. The silence after a label is where they tell you what is really going on.' },
   ])],
   'l6-flow': [yourTurnInterrupt],
 }

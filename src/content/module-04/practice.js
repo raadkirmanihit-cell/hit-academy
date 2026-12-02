@@ -16,8 +16,8 @@ const yourTurnInterests = {
     { pause: {
       prompt: 'A hard position. What is your first move?',
       options: [
-        { t: 'We can do 5%, but that\'s really our limit.', fb: 'Positional bargaining. You start haggling over his number before you know why he needs it.' },
         { t: 'Twenty per cent is a big number. Help me understand: what is behind it for you this year?', best: true, fb: 'A "what" question that moves the conversation from the position to the interest behind it.' },
+        { t: 'We can do 5%, but that\'s really our limit.', fb: 'Positional bargaining. You start haggling over his number before you know why he needs it.' },
         { t: 'Our prices are fair. Everyone else pays the same.', fb: 'You defend your position against his. That is the start of a stalemate.' },
       ],
       expert: 'Twenty per cent is a big number. Help me understand: what is behind it for you this year?',
@@ -38,9 +38,9 @@ const yourTurnInterests = {
     { pause: {
       prompt: 'Two interests now: budget savings and reliability. How do you respond?',
       options: [
-        { t: 'Let\'s put a few options on the table before we judge any of them: a lower annual fee with fewer scheduled visits, a guaranteed four-hour response time with a penalty if we miss it, or a two-year term at a reduced rate. Which of those would work best for your review?', best: true, fb: 'You invent several options that meet both of his interests, and invite him to shape them. That is Stage 3 in action.' },
         { t: 'The breakdowns weren\'t our fault. Your staff reported them late.', fb: 'Even if it is true, you are now arguing about the past instead of solving the problem.' },
         { t: 'Okay, 10% and we\'ll call it even.', fb: 'You split the difference on price and ignore the reliability interest he just told you about.' },
+        { t: 'Let\'s put a few options on the table before we judge any of them: a lower annual fee with fewer scheduled visits, a guaranteed four-hour response time with a penalty if we miss it, or a two-year term at a reduced rate. Which of those would work best for your review?', best: true, fb: 'You invent several options that meet both of his interests, and invite him to shape them. That is Stage 3 in action.' },
       ],
       expert: 'Let\'s put a few options on the table before we judge any of them: a lower annual fee with fewer scheduled visits, a guaranteed four-hour response time with a penalty if we miss it, or a two-year term at a reduced rate. Which of those would work best for your review?',
       why: 'Once you know the interests, generate options that meet them. Price is only one lever.',
@@ -62,8 +62,8 @@ const yourTurnPressure = {
     { pause: {
       prompt: 'Pressure and a deadline. What do you say?',
       options: [
-        { t: 'Fine, €750. I don\'t want to lose the contract.', fb: 'You yield to pressure, not to principle. You also teach her that pressure works with you.' },
         { t: 'I understand you need to close this today. Let\'s stick to the standard we agreed: the published market rate. Can you show me how €750 fits it?', best: true, fb: 'You acknowledge the time pressure and bring the conversation back to the agreed criteria. Open to reasons, closed to pressure.' },
+        { t: 'Fine, €750. I don\'t want to lose the contract.', fb: 'You yield to pressure, not to principle. You also teach her that pressure works with you.' },
         { t: 'Then go with someone else.', fb: 'Matching pressure with pressure turns a negotiation into a contest of wills.' },
       ],
       expert: 'I understand you need to close this today. Let\'s stick to the standard we agreed: the published market rate. Can you show me how €750 fits it?',
@@ -73,8 +73,8 @@ const yourTurnPressure = {
     { pause: {
       prompt: 'This time she gives a reason. How do you respond?',
       options: [
-        { t: 'That\'s a fair point. Let\'s look at the survey\'s figures for firms of our size and use that range instead.', best: true, fb: 'She gave a reason, not pressure. Reasoning openly means you accept a better standard when you see one.' },
         { t: 'No. We agreed the survey and that\'s that.', fb: 'Being closed to pressure does not mean being closed to reasons. Refusing a fair point makes you the rigid one.' },
+        { t: 'That\'s a fair point. Let\'s look at the survey\'s figures for firms of our size and use that range instead.', best: true, fb: 'She gave a reason, not pressure. Reasoning openly means you accept a better standard when you see one.' },
         { t: 'Our overheads are none of your business.', fb: 'Defensive and personal. Stay soft on the person and focus on the standard.' },
       ],
       expert: 'That\'s a fair point. Let\'s look at the survey\'s figures for firms of our size and use that range instead.',
@@ -114,13 +114,13 @@ export const inserts = {
   ])],
   'l2-how': [qc('qc4-people', 'Which line separates the person from the problem?', [
     { t: '"You never send the data on time."', fb: '"You never" attacks the person and invites a defence.' },
-    { t: '"When the data arrives after Monday, I can\'t finish the forecast. How can we fix that?"', correct: true, fb: 'Right. You describe the impact on you and invite joint problem-solving.' },
     { t: '"Everyone says you\'re hard to work with."', fb: 'Personal and second-hand. It turns the problem into a judgement of character.' },
+    { t: '"When the data arrives after Monday, I can\'t finish the forecast. How can we fix that?"', correct: true, fb: 'Right. You describe the impact on you and invite joint problem-solving.' },
   ])],
   'l2-practice': [sayAboutMe],
   'l3-needs': [qc('qc4-needs', 'A team leader insists on approving every expense personally, even small ones. Which basic need is most likely behind it?', [
-    { t: 'Belonging', fb: 'Possible, but approving everything is more about influence over outcomes.' },
     { t: 'Control / autonomy', correct: true, fb: 'Right. The need to influence choices and outcomes. An option that gives them oversight without the workload may satisfy it.' },
+    { t: 'Belonging', fb: 'Possible, but approving everything is more about influence over outcomes.' },
     { t: 'Economic well-being', fb: 'Small expenses barely affect financial stability. Look for the need behind the behaviour.' },
   ])],
   'l3-how': [yourTurnInterests],
@@ -131,8 +131,8 @@ export const inserts = {
   ])],
   'l5-standards': [qc('qc4-procedure', 'You are agreeing a daily rate with a new consulting client. Which is a fair standard?', [
     { t: 'What your biggest client pays you.', fb: 'That is your own reference point, not an independent standard.' },
-    { t: 'A published rate survey for consultants with similar experience.', correct: true, fb: 'Right. An external, objective standard that both sides can check.' },
     { t: 'The rate you need to hit your annual revenue target.', fb: 'That is your need, not a fair standard for them.' },
+    { t: 'A published rate survey for consultants with similar experience.', correct: true, fb: 'Right. An external, objective standard that both sides can check.' },
   ])],
   'l5-firm': [yourTurnPressure],
 }

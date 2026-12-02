@@ -73,8 +73,8 @@ export const inserts = {
   ])],
   'l2-ultimatum-scripts': [sayUltimatum],
   'l2-deadline': [qc('qc7-deadline', 'A supplier says the discount "expires at 5 pm today". What is the best first response?', [
-    { t: 'Sign before 5 pm to be safe.', fb: 'If the deadline is false, you have decided under pressure for nothing.' },
     { t: 'Ask what happens after 5 pm and why the deadline exists.', correct: true, fb: 'Right. Test the deadline with questions. Real deadlines have reasons; false ones often soften.' },
+    { t: 'Sign before 5 pm to be safe.', fb: 'If the deadline is false, you have decided under pressure for nothing.' },
     { t: 'Tell them you know it\'s fake.', fb: 'Accusing them makes them defend the deadline instead of explaining it.' },
   ])],
   'l3-nibbling': [qc('qc7-nibble', 'How can you prevent nibbles before you agree the price?', [
@@ -83,8 +83,8 @@ export const inserts = {
     { t: 'Refuse to discuss anything after the meeting.', fb: 'Too rigid. The aim is to close all the items, not to stop talking.' },
   ])],
   'l4-overwhelm': [qc('qc7-overwhelm', 'Why does overwhelming someone with information work as a tactic?', [
-    { t: 'Because more information always makes a stronger case.', fb: 'The aim of the tactic is not clarity: it is to tire and confuse.' },
     { t: 'Because it tires people out and hides the important points, so they agree to what they haven\'t fully understood.', correct: true, fb: 'Right. Recognising that is the first step to asking for a summary and taking time.' },
+    { t: 'Because more information always makes a stronger case.', fb: 'The aim of the tactic is not clarity: it is to tire and confuse.' },
     { t: 'Because it shows the other side is well prepared.', fb: 'It may look like preparation, but the effect is confusion.' },
   ])],
   'l5-goodcop': [qc('qc7-goodcop', 'One buyer is aggressive; the other is friendly and says, "Help me help you: give me something to calm my boss." What is going on?', [

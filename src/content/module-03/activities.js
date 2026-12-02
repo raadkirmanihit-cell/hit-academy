@@ -42,31 +42,31 @@ export const testTheYes = {
       who: 'Mixed signals', scene: 'Your counterpart says "Yes, that works," but leans back, folds their arms and looks at the table.',
       options: [
         { t: 'Note the yes and move to the next agenda item.', fb: 'Words and body language disagree. Moving on leaves a possible objection buried.' },
-        { t: '"You seem a little unsure. Is there anything we should address first?"', fb: 'Probe for hesitations. You name what you see, calmly, and give them room to raise it.', correct: true },
         { t: 'Ask them to put their agreement in writing right now.', fb: 'Testing agreement is right, but jumping straight to a demand ignores the hesitation you just saw.' },
+        { t: '"You seem a little unsure. Is there anything we should address first?"', fb: 'Probe for hesitations. You name what you see, calmly, and give them room to raise it.', correct: true },
       ],
     },
     {
       who: 'The vague owner', scene: 'An executive asks your manager whether the team can deliver the updated proposal today. Your manager says: "Yes, we\'ll take care of it."',
       options: [
-        { t: '"Just to be sure we\'re aligned, what\'s the first step, and who will own it?"', fb: 'Asks for specifics and ownership. It turns an easy yes into a plan, or reveals that there isn\'t one yet.', correct: true },
         { t: 'Say nothing. The manager said yes.', fb: 'If the team does not have the data, the "yes" will become a missed deadline and a trust problem.' },
         { t: '"That\'s impossible, we don\'t have the data yet."', fb: 'Contradicting your manager in front of the executive creates conflict instead of clarity.' },
+        { t: '"Just to be sure we\'re aligned, what\'s the first step, and who will own it?"', fb: 'Asks for specifics and ownership. It turns an easy yes into a plan, or reveals that there isn\'t one yet.', correct: true },
       ],
     },
     {
       who: 'Closing the deal', scene: 'After a long negotiation the buyer says: "Yes, we\'re happy with these terms."',
       options: [
-        { t: '"Excellent. Could you send a purchase order or letter of intent by the end of the week to confirm?"', fb: 'Test agreement with a small, immediate action. If they hesitate, it was not a full commitment yet.', correct: true },
         { t: '"Fantastic, thank you!" and end the meeting.', fb: 'Warm, but a yes without a next step is easy to walk back.' },
+        { t: '"Excellent. Could you send a purchase order or letter of intent by the end of the week to confirm?"', fb: 'Test agreement with a small, immediate action. If they hesitate, it was not a full commitment yet.', correct: true },
         { t: '"Are there any other terms you would like to change?"', fb: 'This reopens the negotiation just as it was closing.' },
       ],
     },
     {
       who: 'The confirmation', scene: 'You check a fact: "So your team doubled in size this year?" The client says: "That\'s right."',
       options: [
-        { t: '"Then you\'ll definitely need our premium package."', fb: 'You treat a confirmation yes as a buying signal. They agreed to a fact, not to a purchase.' },
         { t: '"Thanks for confirming. How has that changed your priorities?"', fb: 'Uses the confirmation as a bridge to a deeper question: from data to what matters to them.', correct: true },
+        { t: '"Then you\'ll definitely need our premium package."', fb: 'You treat a confirmation yes as a buying signal. They agreed to a fact, not to a purchase.' },
         { t: '"Great." Then move to your next question on the list.', fb: 'Not wrong, but you waste a natural opening to learn more.' },
       ],
     },
@@ -95,8 +95,8 @@ export const askForNo = {
       who: 'A first call', scene: 'You are calling a busy procurement manager you have never spoken to before.',
       options: [
         { t: '"Is this a good time to talk?"', fb: 'Invites an automatic yes, or an easy "no, it isn\'t", which ends the call.' },
-        { t: '"Have I caught you at a bad time?"', fb: 'The safe answer, "No, now\'s fine", opens the door and gives them control.', correct: true },
         { t: '"This will only take two minutes, okay?"', fb: 'Pressure dressed as politeness. People hear the push.' },
+        { t: '"Have I caught you at a bad time?"', fb: 'The safe answer, "No, now\'s fine", opens the door and gives them control.', correct: true },
       ],
     },
     {
@@ -118,16 +118,16 @@ export const askForNo = {
     {
       who: 'Asking for a meeting', scene: 'You need a decision-maker to meet you tomorrow to finalise the details.',
       options: [
-        { t: '"Can we meet tomorrow?"', fb: 'A direct yes-request. It is easy to deflect with "let me check my calendar."' },
         { t: '"Would it be a bad idea to meet tomorrow?"', fb: 'A safe "no" moves you towards the meeting and lowers pressure.', correct: true },
+        { t: '"Can we meet tomorrow?"', fb: 'A direct yes-request. It is easy to deflect with "let me check my calendar."' },
         { t: '"I\'ve booked us for 10 a.m. tomorrow."', fb: 'Assertive, but it takes away their control and may trigger resistance.' },
       ],
     },
     {
       who: 'The renewal', scene: 'A long-standing client\'s contract ends next month. You want to find out where they stand.',
       options: [
-        { t: '"Is renewing your contract a bad idea at this point?"', fb: 'Either a comfortable "no, it isn\'t" or an honest concern you can now address.', correct: true },
         { t: '"You\'ll be renewing, won\'t you?"', fb: 'Presumes the answer and invites a counterfeit yes.' },
+        { t: '"Is renewing your contract a bad idea at this point?"', fb: 'Either a comfortable "no, it isn\'t" or an honest concern you can now address.', correct: true },
         { t: '"Do you want to renew your contract?"', fb: 'A plain yes-question. You may get a polite yes that hides a competitor\'s offer.' },
       ],
     },
@@ -149,15 +149,15 @@ export const handleNo = {
       choices: [
         { t: '"That\'s a shame. Can I offer you a 15% discount to stay?"', tag: 'Risky', d: [-5, -5], next: 'discount', fb: 'You improved the offer before knowing the reason. You may be solving the wrong problem, and paying for it.' },
         { t: '"Really? You\'ve been with us four years. I think that would be a mistake."', tag: 'Defensive', d: [-5, -20], next: 'defended', fb: 'Arguing with a no makes people defend it. Now she has to justify her decision instead of explaining it.' },
-        { t: '"I appreciate you telling me directly. What are your main concerns?" (Then stay silent.)', tag: 'Strategic', d: [20, 15], next: 'concern', fb: 'An open-ended question followed by silence. You treat the no as information, not as rejection.' },
         { t: '"Okay, understood. Thanks for letting me know."', tag: 'Avoidant', d: [-10, 0], next: 'endWithdraw', fb: 'Withdrawing avoids discomfort, but a no is often the start of the real conversation.' },
+        { t: '"I appreciate you telling me directly. What are your main concerns?" (Then stay silent.)', tag: 'Strategic', d: [20, 15], next: 'concern', fb: 'An open-ended question followed by silence. You treat the no as information, not as rejection.' },
       ],
     },
     discount: {
       say: 'It\'s not really about price.',
       choices: [
-        { t: '(Pause.) "It\'s not about price… What is it about?"', tag: 'Strategic', d: [15, 10], next: 'concern', fb: 'You recovered: a mirror, a pause and an open question.' },
         { t: '"20%, then? That\'s the best I can do."', tag: 'Risky', d: [-10, -10], next: 'endDiscount', fb: 'You are now negotiating against yourself on something she just told you does not matter.' },
+        { t: '(Pause.) "It\'s not about price… What is it about?"', tag: 'Strategic', d: [15, 10], next: 'concern', fb: 'You recovered: a mirror, a pause and an open question.' },
       ],
     },
     defended: {
@@ -178,15 +178,15 @@ export const handleNo = {
     deeper: {
       say: 'Exactly. And when I raised it, it took nine days to get a real answer from support.',
       choices: [
-        { t: '"Nine days?" (Soft eye contact. Pause.)', tag: 'Strategic', d: [15, 10], next: 'reveal', fb: 'A mirror plus a pause. You invite her to go deeper without pushing.' },
         { t: '"That shouldn\'t have happened. I\'ll raise it with the support manager."', tag: 'Assertive', d: [5, 5], next: 'reveal', fb: 'Taking ownership is good, but you closed the topic before she had finished.' },
+        { t: '"Nine days?" (Soft eye contact. Pause.)', tag: 'Strategic', d: [15, 10], next: 'reveal', fb: 'A mirror plus a pause. You invite her to go deeper without pushing.' },
       ],
     },
     reveal: {
       say: 'Nine days. And the vendor we\'re looking at has promised a dedicated contact. That\'s really what my CEO wants: someone who picks up the phone.',
       choices: [
-        { t: '"It sounds like we\'re getting closer to what\'s really important to you: reliable updates and a person who responds fast. What other concerns do you have that we can work through?"', tag: 'Strategic', d: [20, 15], next: 'proposal', fb: 'You reframe the no positively, summarise her real needs, and keep the door open for any remaining concerns.' },
         { t: '"We can give you a dedicated contact too. So you\'ll renew?"', tag: 'Risky', d: [5, -10], next: 'endPushed', fb: 'Matching the offer and pushing for yes in one breath invites a counterfeit yes.' },
+        { t: '"It sounds like we\'re getting closer to what\'s really important to you: reliable updates and a person who responds fast. What other concerns do you have that we can work through?"', tag: 'Strategic', d: [20, 15], next: 'proposal', fb: 'You reframe the no positively, summarise her real needs, and keep the door open for any remaining concerns.' },
       ],
     },
     proposal: {
@@ -220,8 +220,8 @@ export const choosePause = {
     {
       who: 'Price pressure', scene: 'A procurement director leans in: "Your competitor quoted 20% less. Can you match it?" You feel the urge to answer straight away.',
       options: [
-        { t: '"Yes, I think we can get close to that."', fb: 'A reflex answer under pressure. You have conceded before you have even thought about it.' },
         { t: 'Take a slow breath: "That\'s a fair question. Give me a moment to think about what it would really mean."', fb: 'Pause before you speak: you show emotional control and buy time to answer with clarity.', correct: true },
+        { t: '"Yes, I think we can get close to that."', fb: 'A reflex answer under pressure. You have conceded before you have even thought about it.' },
         { t: '"Why are you comparing us with them?"', fb: 'A defensive reaction. The pressure is now running the conversation, not you.' },
       ],
     },
@@ -229,23 +229,23 @@ export const choosePause = {
       who: 'Your final position', scene: 'You have just said: "This is the lowest price we can offer while keeping the quality your team needs."',
       options: [
         { t: 'Walk them through every cost line to justify the number.', fb: 'Extra explanation sounds like doubt and buries your point.' },
-        { t: '"…but we might be a little flexible if needed."', fb: 'You undo your own statement before they have even responded.' },
         { t: 'Stop talking. Hold steady eye contact and let the statement land.', fb: 'Pause after you speak: the silence tells them you mean it.', correct: true },
+        { t: '"…but we might be a little flexible if needed."', fb: 'You undo your own statement before they have even responded.' },
       ],
     },
     {
       who: 'A question that needs thought', scene: 'You ask a new team member: "What would make this project feel like a success for you?" They say "Hmm…" and look away, thinking.',
       options: [
-        { t: 'Wait quietly and keep your attention on them.', fb: 'Pause after asking: they are thinking, and the answer that follows will be their own.', correct: true },
         { t: 'Help them out: "For example, hitting the deadline?"', fb: 'You hand them an answer, and you will probably hear your own idea back.' },
         { t: 'Say "No worries, think about it" and move to the next topic.', fb: 'You close the question just as a real answer was forming.' },
+        { t: 'Wait quietly and keep your attention on them.', fb: 'Pause after asking: they are thinking, and the answer that follows will be their own.', correct: true },
       ],
     },
     {
       who: 'A passing remark', scene: 'Early in a sales meeting, a client says in passing: "Our last supplier was… complicated."',
       options: [
-        { t: '"Well, you\'ll find we\'re very different."', fb: 'You jump to selling and miss what the remark could tell you.' },
         { t: '"Complicated?" Then pause, with an interested look.', fb: 'Pause to encourage elaboration, paired with a verbal mirror. The story behind "complicated" is likely to be their real buying criteria.', correct: true },
+        { t: '"Well, you\'ll find we\'re very different."', fb: 'You jump to selling and miss what the remark could tell you.' },
         { t: '"Sorry to hear that. Anyway, let me show you our features."', fb: 'Polite, but you steer away from the most useful thing they have said so far.' },
       ],
     },
@@ -253,8 +253,8 @@ export const choosePause = {
       who: 'A difficult explanation', scene: 'A team member explains, at length and more and more quietly, why they missed an important deadline. They finish and look at you.',
       options: [
         { t: 'Go straight to the recovery plan: "Okay, so here\'s what we\'ll do."', fb: 'Practical, but moving on instantly tells them their explanation did not really land.' },
-        { t: 'Nod. "I appreciate you walking me through that." Then let a moment pass before you continue.', fb: 'Pause while listening: they feel heard, not hurried, and often add the part they were hesitant to say.', correct: true },
         { t: 'Reassure them with a story about a deadline you once missed.', fb: 'Kind, but it shifts the focus to you just as they finished opening up.' },
+        { t: 'Nod. "I appreciate you walking me through that." Then let a moment pass before you continue.', fb: 'Pause while listening: they feel heard, not hurried, and often add the part they were hesitant to say.', correct: true },
       ],
     },
     {
