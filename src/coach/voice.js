@@ -76,8 +76,27 @@ async function transcribe(blob, context) {
   if (!token) return ''
   const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob) })
   const r = await fetch('/api/practice?stt=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: blob.type, context: String(context || '').slice(-700) }) })
-  if (!r.ok) return ''
+  if (!r.ok) {
+    // No voice access, or today's voice limit reached: the device's own recognition takes over.
+    const code = r.status === 403 || r.status === 429 ? (await r.json().catch(() => ({}))).code : ''
+    if (code === 'voice_access' || code === 'voice_limit') sttOff = code
+    return ''
+  }
   return String((await r.json()).text || '').trim()
+}
+let sttOff = '' // set when the speech service said no for this page visit
+
+// Natural-voice audio already made on this visit, so "Listen" and replays don't pay for the same line
+// again. Keyed by the line and how it is spoken; the oldest are dropped past MAX_CLIPS.
+const clips = new Map()
+const MAX_CLIPS = 80
+const streamedLines = new Set() // lines already streamed once (a replay fetches them whole and keeps them)
+const clipKey = (o) => [o.voice, o.style, o.tone, o.text].join('|')
+function keepClip(key, blob) {
+  if (!blob) return
+  clips.delete(key); clips.set(key, blob)
+  while (clips.size > MAX_CLIPS) clips.delete(clips.keys().next().value)
+  if (streamedLines.size > 500) streamedLines.clear()
 }
 
 // A short-lived voice pass from the server, so the first sentence of a reply can stream straight into the
@@ -204,16 +223,23 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const tokenP = backend.getToken().catch(() => null)
     const ticketP = voiceTicket()
     const voiceName = () => nat.voices?.[genderRef.current] || nat.voice || ''
-    const get = (t) => tokenP.then((token) => (token ? fetch('/api/practice?tts=1', {
-      method: 'POST', signal: ac.signal,
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ text: t, voice: voiceName(), style: nat.style, tone }),
-    }).then((r) => (r.ok ? r.blob() : null)) : null)).catch(() => null)
+    const keyOf = (t) => clipKey({ voice: voiceName(), style: nat.style || '', tone, text: t })
+    const get = (t) => {
+      const key = keyOf(t)
+      if (clips.has(key)) return Promise.resolve(clips.get(key)) // made before on this visit: no new cost
+      return tokenP.then((token) => (token ? fetch('/api/practice?tts=1', {
+        method: 'POST', signal: ac.signal,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ text: t, voice: voiceName(), style: nat.style, tone }),
+      }).then((r) => (r.ok ? r.blob() : null)) : null)).then((b) => { keepClip(key, b); return b }).catch(() => null)
+    }
     // The first part streams straight into the player (sound starts with the first audio the service makes);
     // later parts are fetched whole in the background while the earlier ones play, so there are no gaps.
-    const streamUrl = (t) => ticketP.then((k) => (k ? '/api/practice?' + new URLSearchParams({
-      tts: '1', k, text: t, v: voiceName(), s: nat.style || '', tone,
-    }) : get(t)))
+    // A streamed part can't be kept, so on a replay it is fetched whole once and kept from then on.
+    const streamUrl = (t) => (streamedLines.has(keyOf(t)) ? get(t)
+      : ticketP.then((k) => (k ? (streamedLines.add(keyOf(t)), '/api/practice?' + new URLSearchParams({
+        tts: '1', k, text: t, v: voiceName(), s: nat.style || '', tone,
+      })) : get(t))))
     const add = (t) => { t = t.trim(); if (!t) return; const p = { text: t, src: parts.length ? get(t) : streamUrl(t) }; parts.push(p); wake?.() }
     // Takes the newly finished sentences (never half a sentence, never inside an open *stage direction*).
     function take(final) {
@@ -306,7 +332,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
   function listen(onText, onFinal, onNothing, { pauseMs = PAUSE_MS, measure = false, context = '', nothingMs = NOTHING_MS } = {}) {
     if (transcribingRef.current) return
     if (listeningRef.current || rec.current) { rec.current?.stop(); return } // a second tap ends the turn
-    if (accurate.current) return listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs })
+    if (accurate.current && !sttOff) return listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs })
     const R = Recognition(); if (!R) return
     stopSpeaking()
     const r = new R()
@@ -404,6 +430,14 @@ export function useVoice({ alt = false, natural = null } = {}) {
       } catch { text = '' }
       finally { setTranscribing(false) }
       if (turn.cancelled) return
+      if (sttOff && accurate.current) {
+        // From now on the device's own recognition writes the turns down (this visit).
+        accurate.current = false
+        setCanListen(!!Recognition() && micAllowedByPage())
+        setMicNote(sttOff === 'voice_limit'
+          ? 'You have reached today\'s limit for the accurate speech service, so your device\'s own speech recognition is used until midnight. If a turn didn\'t come through, tap the microphone and say it again.'
+          : 'The accurate speech service comes with the Arena or HIT Mentor, so your device\'s own speech recognition is used. If a turn didn\'t come through, tap the microphone and say it again.')
+      }
       if (!text) text = (r?.transcript || '').trim() // service unreachable: the browser's own words
       if (!text) return onNothing?.()
       const secs = Math.max(0.5, (last - first) / 1000)

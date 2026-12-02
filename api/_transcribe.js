@@ -6,10 +6,10 @@
 // Natural voices for the role-play characters are served here too, at /api/practice?tts=1 (see speechHandler).
 //   POST { audio: base64, type: 'audio/webm', context?: string } -> { text }
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
-import { requireUser, readJson, fail, env } from './_lib.js'
+import { requireUser, readJson, fail, env, db, isAdmin, coachAccess } from './_lib.js'
 
 const MODEL = () => process.env.OPENAI_STT_MODEL || 'gpt-4o-transcribe'
-const MAX_BYTES = 3 * 1024 * 1024 // about 3 minutes of speech; Vercel accepts request bodies up to 4.5 MB
+const MAX_BYTES = 3 * 1024 * 1024 // a turn is at most 2.5 minutes; some phones record at a higher quality than asked
 
 // A simple brake against misuse, per server instance: 120 turns an hour per learner.
 const recent = new Map()
@@ -19,6 +19,51 @@ function tooMany(userId, max = 120) {
   list.push(now); recent.set(userId, list)
   return list.length > max
 }
+
+// ---- Who may use the voice services, and how much --------------------------------------------
+// The voices and the speech-to-text are paid per minute, so they are only for students who use the
+// AI features (Raad, 2026-12-02): Arena access, a HIT Mentor subscription, HIT Mentor messages left,
+// or a counted AI message today (so the reply to someone's last message is still spoken).
+// The answer is kept for a few minutes per server, so a reply read in several parts checks only once.
+const ACCESS_MS = 3 * 60 * 1000
+const allowed = new Map() // userId -> { ok, until }
+async function usedToday(userId) {
+  const day = new Date().toISOString().slice(0, 10)
+  for (const table of ['coach_usage', 'practice_usage']) {
+    const { data } = await db().from(table).select('count').eq('user_id', userId).eq('day', day).maybeSingle()
+    if (data?.count > 0) return true
+  }
+  return false
+}
+export async function voiceAllowed(user) {
+  if (isAdmin(user)) return true
+  const hit = allowed.get(user.id)
+  if (hit && hit.until > Date.now()) return hit.ok
+  const a = await coachAccess(user)
+  const ok = a.arenaAccess || a.subscribed || a.left > 0 || await usedToday(user.id)
+  allowed.set(user.id, { ok, until: Date.now() + (ok ? ACCESS_MS : 30_000) }) // a 'no' is rechecked soon (they may have just bought)
+  if (allowed.size > 5000) allowed.clear()
+  return ok
+}
+const NO_ACCESS = { error: 'Natural voices come with the Arena or HIT Mentor.', code: 'voice_access' }
+
+// Daily voice limit per account, in minutes of speech (both directions together), counted in the
+// database (update 14). 120 minutes is far more than a long day of practice, and costs under $2.
+// (Some phones record at a higher quality than asked, so their minutes are counted on the generous side.)
+// Past the limit the app quietly switches to the device's own voice and speech recognition.
+export const VOICE_DAILY_MINUTES = Number(process.env.VOICE_DAILY_MINUTES || 120)
+const LIMIT = { error: 'You have reached today\'s limit for natural voices. Your device\'s own voice is used until midnight.', code: 'voice_limit' }
+// Adds secs to today's count; true while the account is within its daily limit.
+// Before update 14 is run the table is missing: the per-server brake (tooMany) is then the only limit.
+async function withinDailyVoice(userId, secs) {
+  const { data, error } = await db().rpc('bump_voice_usage', { p_user: userId, p_secs: Math.ceil(secs) })
+  if (error) { console.warn('voice usage not counted (run supabase/update-14-voice-usage.sql)', error.message); return true }
+  return data <= VOICE_DAILY_MINUTES * 60
+}
+// Seconds of speech: recordings are made at 48 kbit/s (6,000 bytes a second); a line of text is
+// read at about 15 characters a second.
+const recordedSecs = (bytes) => bytes / 6000
+const spokenSecs = (text) => text.length / 15
 
 const EXT = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'mp4', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-m4a': 'm4a', 'audio/aac': 'm4a' }
 
@@ -37,11 +82,13 @@ export async function transcribeHandler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
     const user = await requireUser(req)
     if (tooMany(user.id)) return res.status(429).json({ error: 'Too many voice turns in a short time. Please wait a little, or type.' })
+    if (!await voiceAllowed(user)) return res.status(403).json(NO_ACCESS)
     const key = env('OPENAI_API_KEY')
     const { audio, type, context } = await readJson(req)
     const buf = Buffer.from(String(audio || ''), 'base64')
     if (buf.length > MAX_BYTES) return res.status(413).json({ error: 'That recording is too long. Please speak in shorter turns.' })
     if (buf.length < 800) return res.status(200).json({ text: '' })
+    if (!await withinDailyVoice(user.id, recordedSecs(buf.length))) return res.status(429).json(LIMIT)
     const mime = String(type || 'audio/webm').split(';')[0].trim().toLowerCase()
     const form = new FormData()
     form.append('file', new Blob([buf], { type: mime }), `turn.${EXT[mime] || 'webm'}`)
@@ -107,6 +154,8 @@ export async function speechHandler(req, res) {
       opts = { text: q.get('text'), voice: q.get('v'), style: q.get('s'), tone: q.get('tone') }
     } else if (req.method === 'POST') {
       const user = await requireUser(req)
+      // Checked here, and when a voice pass is given out (the pass then lasts 10 minutes).
+      if (!await voiceAllowed(user)) return res.status(403).json(NO_ACCESS)
       const body = await readJson(req)
       if (body.ticket) return res.status(200).json({ ticket: makeTicket(user.id), ttl: TICKET_MS })
       userId = user.id; opts = body
@@ -115,6 +164,7 @@ export async function speechHandler(req, res) {
     const key = env('OPENAI_API_KEY')
     const text = clean(opts.text, 2000)
     if (!text) return res.status(400).json({ error: 'Nothing to say.' })
+    if (!await withinDailyVoice(userId, spokenSecs(text))) return res.status(429).json(LIMIT)
     const voice = VOICES.includes(opts.voice) ? opts.voice : 'cedar'
     const r = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
