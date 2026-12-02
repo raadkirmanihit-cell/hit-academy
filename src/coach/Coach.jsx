@@ -7,6 +7,7 @@ import { flatSteps } from '../platform/progress.js'
 import { Md } from '../ui/md.jsx'
 import { buildChunks, retrieve, formatExcerpts, library } from './knowledge.js'
 import { COACH_RULES, SPAR_RULES, FEEDBACK_PROMPT } from './prompts.js'
+import { numberLedger } from './ledger.js'
 import { lessonOf } from './lessons.js'
 import { moveOf } from './moves.js'
 import { CoachPanel } from './CoachPanel.jsx'
@@ -441,7 +442,8 @@ export function Spar({ scenarioId, compact }) {
       } else {
         // claude.ai preview: the conversation is built in the browser.
         const transcript = history.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
-        const input = SPAR_RULES(sc) + `\n\nCONVERSATION SO FAR\n${transcript}\n\nWrite ${sc.counterpart.name}'s next reply only.`
+        const ledger = numberLedger(history.filter(inPlay), sc.counterpart.name)
+        const input = SPAR_RULES(sc) + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
         text = (await sample(input, { cache: false, modelTier: 'quick', purpose: 'practice', signal: ctl.current.signal, onText: ({ text }) => onLive(text) })).text
       }
       if (text.trimStart().startsWith(SAFETY_TOKEN)) {

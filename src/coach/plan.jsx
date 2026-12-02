@@ -6,10 +6,10 @@ import { useEffect, useState } from 'react'
 import { backend, isLive } from '../platform/backend.js'
 import { TermsLink } from '../ui/Terms.jsx'
 import { LEGAL } from '../content/terms.js'
-import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, hasArena, offers } from '../content/pricing.js'
+import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, COACH_MONTHLY_PRICE, hasArena, offers } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 
-export const COACH_PRICE = '21' // € per month, shown on the page (Stripe holds the real price)
+export const COACH_PRICE = String(COACH_MONTHLY_PRICE) // € per month, shown on the page (Stripe holds the real price)
 export const COACH_MONTHLY = 300 // messages a month (fair use), must match COACH_MONTHLY_LIMIT on the server
 
 let state = { loading: true, plan: null }

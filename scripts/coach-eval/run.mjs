@@ -44,7 +44,7 @@ async function askOnce(prompt) {
     return r.content.map((b) => b.text || '').join('')
   }
   return new Promise((ok, bad) => {
-    const p = spawn('claude', ['-p', '--tools', ''], { stdio: ['pipe', 'pipe', 'inherit'] })
+    const p = spawn('claude', ['-p', '--tools', '', '--model', MODEL, '--system-prompt', 'You are Claude.'], { stdio: ['pipe', 'pipe', 'inherit'] })
     let out = ''
     p.stdout.on('data', (d) => { out += d })
     p.on('close', (code) => (code === 0 ? ok(out) : bad(new Error('claude exited ' + code))))

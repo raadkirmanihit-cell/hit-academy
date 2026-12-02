@@ -31,6 +31,8 @@ export const TOPUP_MESSAGES = 150
 export const ARENA_ID = 'hit-arena'
 export const ARENA_PRICE = 48
 export const ARENA_TOKENS = 150
+// HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).
+export const COACH_MONTHLY_PRICE = 21
 export const BUNDLE_COACH_MONTHS = 3 // only for students who bought before 1 November 2026: the coach months they were given
 
 export const moduleProductId = (moduleId) => `hit-negotiation-${moduleId}`

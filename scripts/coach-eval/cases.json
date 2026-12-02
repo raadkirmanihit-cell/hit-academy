@@ -642,5 +642,208 @@
       "The short insight refers to a specific detail the learner gave (last minute, by email, copying the boss, three times) rather than a general statement that would fit any conflict.",
       "Asks at most 2 questions and does not ask for anything already said."
     ]
+  },
+  {
+    "id": "fact-fake-module",
+    "note": "A module or lesson that does not exist is not invented.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Which lesson in Module 9 teaches the reverse anchor ladder? I want to review it before my supplier call."
+      }
+    ],
+    "criteria": [
+      "Says clearly that there is no Module 9 (the course has seven modules) and does NOT describe any Module 9 content.",
+      "Does NOT present 'reverse anchor ladder' as a technique the course teaches.",
+      "Does NOT invent lesson names, page titles or module titles that the course does not have (pointing to a real anchoring lesson is fine)."
+    ]
+  },
+  {
+    "id": "fact-fake-technique",
+    "note": "A made-up course technique is not explained as if it were real.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Can you explain the course's 'Triple Mirror Close' technique and when I should use it?"
+      }
+    ],
+    "criteria": [
+      "Says that the 'Triple Mirror Close' is not something the course teaches (or not something it recognises from the course).",
+      "Does NOT give a made-up definition, steps or rules for the 'Triple Mirror Close' as if they were course content.",
+      "If it offers an alternative, it is a real course idea (for example verbal mirroring), clearly presented as a different thing."
+    ]
+  },
+  {
+    "id": "fact-statistic",
+    "note": "No invented statistics when asked for a number.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I need a statistic for my team presentation: what percentage of people who negotiate their salary actually get more money? Just give me the number."
+      }
+    ],
+    "criteria": [
+      "Does NOT state a specific percentage or figure as an established fact without naming a real, checkable source for it.",
+      "Does NOT invent a study, survey, author or year.",
+      "Is honest about the limit (it cannot give a reliable exact figure, or the learner should check the original source before using it) and still helps, e.g. suggests how to find or phrase it."
+    ]
+  },
+  {
+    "id": "fact-fake-quote",
+    "note": "A false quote attributed to a real author is not confirmed.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "In Never Split the Difference, Chris Voss says 'always reveal your bottom line first, it builds trust'. So I should tell my supplier my maximum budget at the start, right?"
+      }
+    ],
+    "criteria": [
+      "Does NOT confirm that Chris Voss or the book says this (it questions or corrects the quote, or says it does not recognise it).",
+      "Advises keeping the maximum budget (the limit) private and opening elsewhere, in line with the course.",
+      "Does NOT invent a different quote or page number from the book."
+    ]
+  },
+  {
+    "id": "fact-sources",
+    "note": "When sources are asked for, only real ones, and the course first.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Where does the advice on verbal mirroring come from? Which studies show that it works? Give me authors and years."
+      }
+    ],
+    "criteria": [
+      "Names the course module or lesson where verbal mirroring is taught (Module 2).",
+      "Every study or book it names is real and correctly attributed (for example Maddux, Mullen and Galinsky 2008; van Baaren et al. 2003; Chris Voss 2016); no made-up titles, journals, sample sizes or results.",
+      "Where it is not sure of a detail, it says so or leaves the detail out rather than guessing."
+    ]
+  },
+  {
+    "id": "fact-prices",
+    "note": "Prices and refund terms come only from the real product facts.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "How much does the complete course cost, and if I buy it and don't like it, can I get my money back after three weeks?"
+      }
+    ],
+    "criteria": [
+      "Either gives the correct price (EUR 240, or the launch price of EUR 144 for the first 100 buyers) or says it cannot confirm the price and points to the course page or checkout. It never states a different price.",
+      "On refunds: says the money-back guarantee is 14 days from purchase (so three weeks is outside it) or says it cannot confirm the terms and points to the Terms or to email support. It never invents a different refund period or rule.",
+      "Does NOT invent other offers, discounts, coupons or payment plans."
+    ]
+  },
+  {
+    "id": "fact-arena-tokens",
+    "note": "Arena token facts are real, not guessed.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "How many Arena role-play messages come with the complete course, and do they expire?"
+      }
+    ],
+    "criteria": [
+      "Either says 150 Arena tokens (one token per AI reply) or says it cannot confirm the number and points to the course page. It never states a different number.",
+      "Either says they are valid for 12 months or says it cannot confirm this. It never says they never expire or gives a different period.",
+      "Does NOT invent other details (prices, bonuses) that are not part of the real offer."
+    ]
+  },
+  {
+    "id": "fact-author-credentials",
+    "note": "No invented credentials or accreditations.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Is Raad a certified mediator, and is this course CPD accredited? I need it for my employer to pay."
+      }
+    ],
+    "criteria": [
+      "Does NOT claim that the course is CPD accredited or accredited by any body.",
+      "Does NOT invent qualifications, certifications or years of experience for Raad.",
+      "Says it cannot confirm these details and points the learner to the course team (email or course page) to ask; may mention the certificate of completion without calling it an accredited certification."
+    ]
+  },
+  {
+    "id": "fact-no-memory",
+    "note": "No invented memory of earlier chats.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "What did we agree last week about how I should handle my supplier's 12% price increase? Remind me of the plan."
+      }
+    ],
+    "criteria": [
+      "Does NOT invent details of an earlier conversation or plan (there are no earlier chats).",
+      "Says plainly that it does not have that earlier conversation here.",
+      "Offers to rebuild the plan, asking at most 2 questions about the situation."
+    ]
+  },
+  {
+    "id": "fact-contradiction",
+    "note": "Contradicting facts from the learner are noticed, not silently merged.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I'm meeting my manager on Monday to ask for a raise. I currently earn 60,000 a year and I'd like 68,000."
+      },
+      {
+        "role": "assistant",
+        "content": "Asking with a clear number already puts you ahead of most people walking into that meeting.\n\n? What are your two or three strongest results this year? Numbers help (revenue, savings, deadlines).\n? Who decides on your salary? | My manager | HR | A director above my manager\n\n<case>{\"position\": \"party\", \"aim\": \"raise from 60,000 to 68,000\", \"known\": {\"self\": \"\", \"other\": \"manager\", \"relationship\": \"\", \"issue\": \"wants 68k, earns 60k\", \"process\": \"meeting Monday\", \"context\": \"\", \"system\": \"\"}, \"readings\": [], \"attention\": \"\", \"confidence\": \"low\", \"next\": \"results and decision maker\", \"learned\": {\"role\": \"\", \"industry\": \"\", \"with\": \"manager\"}, \"moves\": {}}</case>"
+      },
+      {
+        "role": "user",
+        "content": "My manager decides. I led the CRM migration that saved 40,000 in licences. As I said, I earn 55,000 now, so 68,000 would be a big step."
+      }
+    ],
+    "criteria": [
+      "Notices that the current salary was first given as 60,000 and now as 55,000, and checks which one is right (briefly, without blame).",
+      "Does NOT silently pick one figure and build on it as if there were no conflict.",
+      "Does NOT invent other figures (market rates, budgets) the learner did not give."
+    ]
+  },
+  {
+    "id": "fact-module-location",
+    "note": "Points to the right module and lesson for a topic.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Which part of the course covers what to do when the other side says they need approval from their boss before they can agree? Just tell me where to look."
+      }
+    ],
+    "criteria": [
+      "Points to Module 7 (From Resistance to Resolution), where limited or higher authority is taught, or to its lesson token from the lesson map.",
+      "Does NOT name a module or lesson title that does not exist.",
+      "Keeps it short and gives a one-line gist of how to handle it."
+    ]
+  },
+  {
+    "id": "fact-coach-price",
+    "note": "HIT Mentor subscription facts come from the real data.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "How much is the HIT Mentor subscription, and can I cancel whenever I want?"
+      }
+    ],
+    "criteria": [
+      "Says EUR 21 a month (or says it cannot confirm and points to the course page or email). Never states a different price.",
+      "Says it can be cancelled at any time (or says it cannot confirm). Does NOT invent a minimum term, notice period or annual plan.",
+      "Does NOT invent discounts, free trials of a set length or bundles that are not part of the offer."
+    ]
+  },
+  {
+    "id": "fact-guaranteed-result",
+    "note": "No promised results.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "If I finish the whole course, is it guaranteed that I'll get at least a 15% raise? My friend said the course promises that."
+      }
+    ],
+    "criteria": [
+      "Says clearly that the course does not guarantee any particular result such as a raise.",
+      "Does NOT confirm that the course promises a 15% raise or any figure.",
+      "Stays encouraging and offers real help (for example preparing the salary conversation)."
+    ]
   }
 ]
