@@ -30,7 +30,7 @@ export const readTheRoom = {
     {
       who: 'Tone shift', scene: 'Until now the buyer has been chatty. When you mention the new payment terms, she starts speaking faster and her answers get shorter.',
       options: [
-        { t: 'Keep going through the terms quickly so you finish on time.', fb: 'You notice nothing, and her resistance hardens before you reach the end.' },
+        { t: 'Keep going through the remaining terms quickly, so you finish everything on the agenda on time.', fb: 'You notice nothing, and her resistance hardens before you reach the end.' },
         { t: 'Ask whether she is in a hurry and offer to reschedule.', fb: 'Considerate, but it misreads the signal. The shift came with a topic, not with the clock.' },
         { t: 'Pause and say: "I notice the payment terms might have hit a nerve. What\'s on your mind?"', fb: 'A change in tone often signals a change in emotion. Naming it early lets you adapt before resistance sets in.', correct: true },
       ],
@@ -40,7 +40,7 @@ export const readTheRoom = {
       options: [
         { t: 'Ignore it. He hasn\'t raised an objection, so there isn\'t one.', fb: 'The body often reveals what the mouth conceals. Silence is not agreement.' },
         { t: 'Bring him in gently: "I\'d value your view on the numbers. Is anything not sitting right?"', fb: 'You read the signal and create a safe opening for him to speak.', correct: true },
-        { t: 'Ask him directly: "You don\'t seem happy. What\'s the problem?"', fb: 'Right instinct, but blunt. Putting him on the spot in front of others may make him defensive.' },
+        { t: 'Ask him directly, in front of everyone: "You don\'t seem happy with this. What\'s the problem?"', fb: 'Right instinct, but blunt. Putting him on the spot in front of others may make him defensive.' },
       ],
     },
     {
@@ -48,7 +48,7 @@ export const readTheRoom = {
       options: [
         { t: 'Explore it: "This seems important to you. What happened with the last invoices?"', fb: 'A detail that does not seem logical usually means you have hit an emotional nerve. Pause and explore.', correct: true },
         { t: 'Concede it quickly so you can move on to what matters.', fb: 'Quick, but you may miss what the detail represents, and the real concern will return elsewhere.' },
-        { t: 'Point out that it is a minor issue and steer back to the agenda.', fb: 'Calling it minor dismisses what feels important to them and raises tension.' },
+        { t: 'Point out politely that it is a minor issue, and steer everyone back to the agreed agenda.', fb: 'Calling it minor dismisses what feels important to them and raises tension.' },
       ],
     },
     {
@@ -56,7 +56,7 @@ export const readTheRoom = {
       options: [
         { t: 'Note it, and ask: "Priya, you know the build best. How does this timeline look from where you sit?"', fb: 'Who is suddenly quiet? Tracking engagement lets you surface a concern before it becomes a blocker.', correct: true },
         { t: 'Nothing. Quiet people usually agree.', fb: 'A sudden drop in energy is a signal, not consent.' },
-        { t: 'Message her privately after the call to ask if she is okay.', fb: 'Kind, but the timeline will already be agreed without her input.' },
+        { t: 'Make a note to message her privately after the call, to ask whether she is really okay with the plan.', fb: 'Kind, but the timeline will already be agreed without her input.' },
       ],
     },
     {
@@ -64,7 +64,7 @@ export const readTheRoom = {
       options: [
         { t: 'Thank her and move to signatures.', fb: 'You heard the words but missed the weather of the room.' },
         { t: 'Check in: "I sense there may be some reservations. I\'d rather hear them now than later."', fb: 'Tension under polite words is common. Naming what you sense gives them permission to be direct.', correct: true },
-        { t: 'Explain the proposal again in more detail.', fb: 'More logic will not shift a feeling you have not acknowledged.' },
+        { t: 'Explain the proposal again, in more detail, so she can see exactly how all the numbers work.', fb: 'More logic will not shift a feeling you have not acknowledged.' },
       ],
     },
   ],
@@ -88,7 +88,7 @@ export const insteadOfSaying = {
       who: 'Defensiveness', scene: '"We followed the process exactly. If something went wrong, it wasn\'t on our side."',
       options: [
         { t: '"That\'s not true. The logs show otherwise."', fb: 'You may be right, but contradiction makes a defensive person dig in.' },
-        { t: '"Let\'s not worry about whose fault it was."', fb: 'Better than arguing, but it skips past their need to feel heard.' },
+        { t: '"Let\'s not worry about whose fault it was. What matters now is the next step."', fb: 'Better than arguing, but it skips past their need to feel heard.' },
         { t: '"That\'s not how I saw it, but I\'d like to understand your view."', fb: 'You keep your view without attacking theirs, and invite them to explain.', correct: true },
       ],
     },
@@ -97,7 +97,7 @@ export const insteadOfSaying = {
       options: [
         { t: '"I can see this is important to you. Walk me through what it has cost."', fb: 'Acknowledges the intensity and turns it into information.', correct: true },
         { t: '"Calm down. Shouting won\'t help."', fb: '"Calm down" almost always has the opposite effect.' },
-        { t: '"The delay was caused by your late approvals."', fb: 'Even if accurate, it answers anger with blame and escalates.' },
+        { t: '"To be fair, the delay was caused by your late approvals, not by our team."', fb: 'Even if accurate, it answers anger with blame and escalates.' },
       ],
     },
     {
@@ -105,7 +105,7 @@ export const insteadOfSaying = {
       options: [
         { t: '"You\'re being uncooperative."', fb: 'A judgement about their character pushes them further away.' },
         { t: '"I sense some hesitation. Is something not sitting right with you?"', fb: 'Names what you sense and gently opens the door.', correct: true },
-        { t: 'Fill the silence by improving your offer.', fb: 'You negotiate against yourself without knowing what the concern is.' },
+        { t: 'Fill the silence by improving your offer a little, to keep the momentum going.', fb: 'You negotiate against yourself without knowing what the concern is.' },
       ],
     },
     {
@@ -113,13 +113,13 @@ export const insteadOfSaying = {
       options: [
         { t: '"It sounds like something\'s not working for you. Want to unpack it?"', fb: 'Brings the indirect message into the open without judging it.', correct: true },
         { t: '"Don\'t be difficult."', fb: 'Answers indirect resistance with a reprimand. The real issue stays hidden.' },
-        { t: 'Laugh it off and continue.', fb: 'Keeps things light, but the resistance will show up later.' },
+        { t: 'Laugh it off, and carry on with the next point as if nothing had happened.', fb: 'Keeps things light, but the resistance will show up later.' },
       ],
     },
     {
       who: 'Blame', scene: '"Your team dropped the ball, and now we\'re the ones paying for it."',
       options: [
-        { t: '"That\'s not my fault."', fb: 'Defending yourself makes the conversation about blame, not about the fix.' },
+        { t: '"I understand, but honestly, that\'s not my fault. The decision came from another department, not from me."', fb: 'Defending yourself makes the conversation about blame, not about the fix.' },
         { t: '"You\'re overreacting."', fb: 'Dismisses the feeling and escalates.' },
         { t: '"I understand why that feels frustrating. Let\'s talk about what we can control going forward."', fb: 'Validates the feeling, then moves the conversation to what can be done.', correct: true },
       ],
@@ -129,7 +129,7 @@ export const insteadOfSaying = {
       options: [
         { t: '"This is getting us nowhere."', fb: 'True, perhaps, but it sounds like an accusation and lowers energy further.' },
         { t: '"We seem to be stuck. How do you suggest we move forward?"', fb: 'Names the situation neutrally and makes them a partner in solving it.', correct: true },
-        { t: 'Say nothing and let the meeting run out of time.', fb: 'Avoids conflict, but nothing gets resolved and both sides leave frustrated.' },
+        { t: 'Say nothing, and let the meeting quietly run out of time so nobody has to decide.', fb: 'Avoids conflict, but nothing gets resolved and both sides leave frustrated.' },
       ],
     },
   ],
@@ -213,23 +213,23 @@ export const angryClient = {
     start: {
       say: 'Two weeks late. Again! I promised my board this would be live by the first of the month. Do you have any idea how this makes me look?',
       choices: [
-        { t: '"The delay was caused by the late approvals on your side, to be fair."', tag: 'Defensive', d: [0, -25], next: 'escalated', fb: 'Even if it is partly true, you answered anger with blame. The conversation is now about who is at fault.' },
-        { t: '"Daniel, please calm down so we can talk about this properly."', tag: 'Dismissive', d: [0, -20], next: 'escalated', fb: '"Calm down" signals that his feelings are the problem. It rarely calms anyone.' },
-        { t: '(Slow, low, steady) "I\'m sorry, Daniel. That puts you in a really difficult position with your board."', tag: 'Empathetic', d: [5, 20], next: 'opening', fb: 'Midnight voice plus "I\'m sorry" and an acknowledgement. You have not admitted fault; you have shown you understand.' },
-        { t: '"Let me send you a revised plan by email and we can pick this up later."', tag: 'Avoidant', d: [-5, -10], next: 'brushed', fb: 'You avoided the heat, but Daniel feels brushed off at the moment he most needs to be heard.' },
+        { t: '"To be fair, Daniel, the delay was caused by the late approvals on your side, not by our team."', tag: 'Defensive', d: [0, -25], next: 'escalated', fb: 'Even if it is partly true, you answered anger with blame. The conversation is now about who is at fault.' },
+        { t: '"Daniel, please calm down for a moment, so we can talk about this properly."', tag: 'Dismissive', d: [0, -20], next: 'escalated', fb: '"Calm down" signals that his feelings are the problem. It rarely calms anyone.' },
+        { t: '(Slow, low, steady) "I\'m sorry, Daniel. That puts you in a really difficult spot with your board."', tag: 'Empathetic', d: [5, 20], next: 'opening', fb: 'Midnight voice plus "I\'m sorry" and an acknowledgement. You have not admitted fault; you have shown you understand.' },
+        { t: '"Let me send you a revised plan by email, and we can pick this up later today."', tag: 'Avoidant', d: [-5, -10], next: 'brushed', fb: 'You avoided the heat, but Daniel feels brushed off at the moment he most needs to be heard.' },
       ],
     },
     escalated: {
       say: 'Don\'t tell me how to talk! This is exactly the problem: nobody on your side takes responsibility.',
       choices: [
         { t: '(Pause. Then slowly) "You\'re right to be angry. It sounds like you feel let down, and like we\'ve left you to explain this alone."', tag: 'Empathetic', d: [5, 25], next: 'opening', fb: 'Good recovery: silence, a calm tone and a label that names what he feels underneath the anger.' },
-        { t: '"I\'m not going to be spoken to like that."', tag: 'Defensive', d: [-10, -20], next: 'endBreakdown', fb: 'A boundary can be fair, but here it turns the call into a fight about respect.' },
+        { t: '"I\'m not going to be spoken to like that, Daniel. If you can\'t keep this conversation professional, we\'ll have to continue another time."', tag: 'Defensive', d: [-10, -20], next: 'endBreakdown', fb: 'A boundary can be fair, but here it turns the call into a fight about respect.' },
       ],
     },
     brushed: {
       say: 'An email? I don\'t want another email. I want someone to actually deal with this.',
       choices: [
-        { t: '"I understand, but I don\'t have all the details yet."', tag: 'Avoidant', d: [-5, -10], next: 'endCold', fb: 'True perhaps, but it leaves him alone with the problem again.' },
+        { t: '"I understand, but I don\'t have all the details in front of me yet. Let me check with the team first and come back to you."', tag: 'Avoidant', d: [-5, -10], next: 'endCold', fb: 'True perhaps, but it leaves him alone with the problem again.' },
         { t: '"You\'re right. I\'m sorry. Let\'s deal with it now. That sounds incredibly frustrating."', tag: 'Empathetic', d: [5, 20], next: 'opening', fb: 'You owned the misstep and turned back towards him.' },
       ],
     },
@@ -245,27 +245,27 @@ export const angryClient = {
       say: 'Look, I just need this not to happen again.',
       choices: [
         { t: '"It seems like this isn\'t just about the dates. It\'s about your credibility with the board."', tag: 'Empathetic', d: [10, 15], next: 'deeper', fb: 'A label that goes beneath the words. Labels give him a chance to confirm or correct.' },
-        { t: '"It won\'t. I promise."', tag: 'Risky', d: [0, -5], next: 'endCold', fb: 'A promise without understanding or a plan sounds hollow, especially after a second delay.' },
+        { t: '"It won\'t happen again. I promise you that personally, and I\'ll make sure the whole team knows how serious this is."', tag: 'Risky', d: [0, -5], next: 'endCold', fb: 'A promise without understanding or a plan sounds hollow, especially after a second delay.' },
       ],
     },
     deeper: {
       say: 'Yes. My CEO asked me last week if we should switch providers. I defended you. And now this.',
       choices: [
         { t: '(Silence. Three seconds.) Then: "So you put your own credibility on the line for us, and now you\'re the one who has to explain it."', tag: 'Empathetic', d: [10, 20], next: 'reveal', fb: 'Silence lets it land; your summary shows you heard the whole story. This is where trust turns.' },
-        { t: '"Switch providers? That would be a big mistake."', tag: 'Defensive', d: [-5, -15], next: 'endCold', fb: 'You heard a threat, not a person. He just told you what he needs and you argued instead.' },
+        { t: '"Switch providers? Honestly, that would be a big mistake. Nobody else could get you live any faster, and you\'d lose all the set-up work we\'ve done together."', tag: 'Defensive', d: [-5, -15], next: 'endCold', fb: 'You heard a threat, not a person. He just told you what he needs and you argued instead.' },
       ],
     },
     reveal: {
       say: 'Exactly. (He exhales.) I don\'t even mind the two weeks that much. I mind walking into that meeting with nothing.',
       choices: [
-        { t: '"We could give you a 10% discount on this phase."', tag: 'Risky', d: [10, 0], next: 'endDiscount', fb: 'A concession he didn\'t ask for. It costs you, and it doesn\'t solve his real problem: credibility.' },
+        { t: '"I understand. To make up for it, we could give you a 10% discount on this phase, and I\'ll personally make sure the team prioritises your project from now on."', tag: 'Risky', d: [10, 0], next: 'endDiscount', fb: 'A concession he didn\'t ask for. It costs you, and it doesn\'t solve his real problem: credibility.' },
         { t: '"Then what you really need is something solid to take to your board: a date we\'ll stand behind, and a reason to trust it. Let\'s build that together now."', tag: 'Assertive', d: [25, 15], next: 'plan', fb: 'Repetition and reframing: you reflect his real need, then move calmly towards a joint solution.' },
       ],
     },
     plan: {
       say: 'That would help. What can you actually commit to?',
       choices: [
-        { t: '"We\'ll do our very best to get it done as soon as possible."', tag: 'Avoidant', d: [-10, -10], next: 'endCold', fb: 'Vague reassurance is exactly what he cannot take to his board.' },
+        { t: '"We\'ll do our very best to get it done as soon as possible. The whole team knows how important this is, and I\'ll personally keep an eye on it until it\'s live."', tag: 'Avoidant', d: [-10, -10], next: 'endCold', fb: 'Vague reassurance is exactly what he cannot take to his board.' },
         { t: '"A confirmed date of the 15th, weekly progress notes you can forward to your board, and I\'ll join your board call if that helps. Would that work?"', tag: 'Assertive', d: [25, 15], next: 'endStrong', fb: 'Concrete, honest and aimed at his real need. You end with a question, so he keeps a sense of control.' },
       ],
     },

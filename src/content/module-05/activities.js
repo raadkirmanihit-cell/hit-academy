@@ -58,7 +58,7 @@ export const useYourBatna = {
       who: 'Opening the meeting',
       scene: 'You have a solid quote from a second supplier. The meeting with your preferred supplier has just started, and you haven\'t yet discussed their needs.',
       options: [
-        { t: '"Before we start, you should know we have a cheaper quote."', fb: 'Too early. Before rapport and understanding, it sounds like a threat and puts them on the defensive.' },
+        { t: '"Before we start, you should know that we already have a cheaper quote from another supplier."', fb: 'Too early. Before rapport and understanding, it sounds like a threat and puts them on the defensive.' },
         { t: 'Keep it in your pocket. Build rapport and explore their needs first.', correct: true, fb: 'Control your timing: reference your BATNA after you\'ve built rapport and understood their needs.' },
         { t: '"Let\'s be clear: we don\'t need you."', fb: 'A threat that damages the relationship, and probably isn\'t true.' },
       ],
@@ -67,7 +67,7 @@ export const useYourBatna = {
       who: 'Mentioning alternatives',
       scene: 'You have built rapport and understand their priorities. Now you want them to know you have options.',
       options: [
-        { t: '"If you don\'t agree, I\'ll go elsewhere."', fb: 'This is exactly the phrasing the module tells you to avoid.' },
+        { t: '"If you can\'t agree to these terms, I\'ll take our business elsewhere. We have other partners interested."', fb: 'This is exactly the phrasing the module tells you to avoid.' },
         { t: '"We\'re also exploring other partnerships, but I\'d like to see how we can make this work with you."', correct: true, fb: 'Signal confidence, not threats. You show you have options and keep the door open.' },
         { t: 'Say nothing about alternatives at all.', fb: 'You may leave value on the table. A calm signal is appropriate now.' },
       ],
@@ -77,16 +77,16 @@ export const useYourBatna = {
       scene: 'They say your price expectation is unrealistic.',
       options: [
         { t: '"Three comparable providers quoted between $14 and $16 per unit this month. Here\'s the summary."', correct: true, fb: 'Negotiate from information, not emotion: use facts from your research.' },
-        { t: '"That\'s just what we expect."', fb: 'An assertion without evidence invites a contest of will.' },
-        { t: '"Fine, what number would work for you?"', fb: 'You abandon your preparation at the first push.' },
+        { t: '"That\'s just what we expect to pay for this volume, and frankly I think it\'s more than fair to you."', fb: 'An assertion without evidence invites a contest of will.' },
+        { t: '"Fine, let\'s not get stuck on the price. What number would work for you?"', fb: 'You abandon your preparation at the first push.' },
       ],
     },
     {
       who: 'An offer below your walk-away point',
       scene: 'After real effort on both sides, their final offer is below the walk-away point you wrote down. Your BATNA is tested and ready.',
       options: [
-        { t: 'Accept it anyway. You\'ve invested so much time.', fb: 'Sunk time is not a reason to take a deal worse than your BATNA.' },
-        { t: '"This is insulting. We\'re done."', fb: 'Walking away is right; burning the bridge is not.' },
+        { t: 'Accept it anyway. You\'ve invested months of time in this deal, and starting again elsewhere would cost even more.', fb: 'Sunk time is not a reason to take a deal worse than your BATNA.' },
+        { t: '"Honestly, this offer is insulting after everything we\'ve put into it together. We\'re done here, and we won\'t ever be coming back to you."', fb: 'Walking away is right; burning the bridge is not.' },
         { t: '"Thank you for working on this. It doesn\'t meet what we need, so we\'ll go another way for now, and I hope we can work together in future."', correct: true, fb: 'Keep your fallback ready and walk away gracefully: firm on the limit, warm on the relationship.' },
       ],
     },
@@ -95,7 +95,7 @@ export const useYourBatna = {
       scene: 'Your research shows they urgently need a supplier who can deliver within a month, and few can.',
       options: [
         { t: 'Emphasise the unique value you provide: guaranteed delivery within the month.', correct: true, fb: 'Use insight strategically: if their BATNA is weak, emphasise the unique value you provide.' },
-        { t: 'Raise your price sharply. They have no choice.', fb: 'Exploiting a weak BATNA wins once and loses the relationship.' },
+        { t: 'Raise your price sharply. They have no other choice, so this is the moment to use it.', fb: 'Exploiting a weak BATNA wins once and loses the relationship.' },
         { t: 'Tell them you know they\'re desperate.', fb: 'Revealing what you know this way creates resentment and defensiveness.' },
       ],
     },
@@ -164,52 +164,52 @@ export const salaryRoleplay = {
     start: {
       say: 'Thanks for coming in. We\'re really excited about you. So, what did you think of the offer?',
       choices: [
-        { t: '"Honestly, €64,000 is too low. I have other offers."', tag: 'Bluff', d: [-5, -15], next: 'bluff', fb: 'You have no written offer, so this is a bluff, and you lead with it before any rapport.' },
+        { t: '"Thank you. Honestly, though, €64,000 is too low for this role. I have other offers on the table, so I\'d need you to do quite a bit better than that."', tag: 'Bluff', d: [-5, -15], next: 'bluff', fb: 'You have no written offer, so this is a bluff, and you lead with it before any rapport.' },
         { t: '"Thank you, I\'m excited too. Could we agree how to use the time? I\'d like to understand the role\'s priorities first, then talk about the package."', tag: 'Set the stage', d: [15, 15], next: 'explore', fb: 'Step 2: you open with a clear agenda and a cooperative tone.' },
-        { t: '"It\'s great, I accept!"', tag: 'Unprepared', d: [-15, 5], next: 'endAccept', fb: 'You abandon your preparation: the offer is below your walk-away point.' },
+        { t: '"It\'s great, thank you. Honestly, I\'m just happy to have an offer from a company like this. I accept, and I\'m ready to start whenever suits you!"', tag: 'Unprepared', d: [-15, 5], next: 'endAccept', fb: 'You abandon your preparation: the offer is below your walk-away point.' },
       ],
     },
     bluff: {
       say: 'Other offers? Which companies? We\'d need to see them to consider matching.',
       choices: [
         { t: '"To be accurate, I\'m in final rounds elsewhere, no written offer yet. I\'d rather understand what matters to you, and find a package that works."', tag: 'Recover', d: [10, 10], next: 'explore', fb: 'Honesty restores credibility. Signal market interest without bluffing, as the module advises for a moderate BATNA.' },
-        { t: '"I can\'t share that. Match it or I walk."', tag: 'Ultimatum', d: [-15, -20], next: 'endBreak', fb: 'An ultimatum built on a bluff. If she calls it, you have nothing.' },
+        { t: '"I\'m afraid I can\'t share that, it\'s confidential. But I can tell you it\'s a better offer. Match it, or I\'ll have to walk away."', tag: 'Ultimatum', d: [-15, -20], next: 'endBreak', fb: 'An ultimatum built on a bluff. If she calls it, you have nothing.' },
       ],
     },
     explore: {
       say: 'Of course. The team is growing fast, and we need someone who can lead the new client projects within six months. Budget is tight this year, though: salaries are set by band.',
       choices: [
         { t: '"That helps. What does the band look like for this level, and how is someone moved up within it?"', tag: 'Explore interests', d: [15, 10], next: 'band', fb: 'Step 3: open questions uncover priorities, pressures and timing.' },
-        { t: '"Every company says budget is tight."', tag: 'Dismissive', d: [-10, -15], next: 'cold', fb: 'You dismiss her constraint instead of exploring it.' },
+        { t: '"With respect, every company says budget is tight. I\'m sure there\'s more flexibility than that if you really want the right person."', tag: 'Dismissive', d: [-10, -15], next: 'cold', fb: 'You dismiss her constraint instead of exploring it.' },
       ],
     },
     cold: {
       say: 'Well, in our case it\'s true.',
       choices: [
-        { t: '"Then I\'ll need €75,000, or this won\'t work."', tag: 'Ultimatum', d: [-10, -15], next: 'endBreak', fb: 'An ultimatum with a moderate BATNA is a gamble you are likely to lose.' },
-        { t: '"I\'m sorry, that came out wrong. Help me understand how the bands work."', tag: 'Recover', d: [10, 10], next: 'band', fb: 'You repair the relationship and return to exploring.' },
+        { t: '"Then I\'ll need €75,000, or I\'m afraid this won\'t work for me."', tag: 'Ultimatum', d: [-10, -15], next: 'endBreak', fb: 'An ultimatum with a moderate BATNA is a gamble you are likely to lose.' },
+        { t: '"Sorry, that came out wrong. Help me understand how the bands work."', tag: 'Recover', d: [10, 10], next: 'band', fb: 'You repair the relationship and return to exploring.' },
       ],
     },
     band: {
       say: 'The band for this level is €62,000 to €72,000. Moving up depends on taking on leadership responsibilities.',
       choices: [
-        { t: '"So it sounds like the priority is someone who can lead client projects quickly, within a fixed band. I\'ve led three similar projects. Given that, I\'d propose €71,000, with two home-working days a week."', tag: 'Shape and trade', d: [20, 5], next: 'counter', fb: 'Step 4: you summarise her interests, then present an offer linked to them, inside her own standard (the band).' },
-        { t: '"Then I want the top of the band, €72,000. Final answer."', tag: 'Positional', d: [0, -10], next: 'counter', fb: 'Within the band, but stated as a demand, not linked to her interests.' },
+        { t: '"So the priority is someone who can lead client projects quickly, within a fixed band. I\'ve led three similar projects. Given that, I\'d propose €71,000, with two home-working days a week."', tag: 'Shape and trade', d: [20, 5], next: 'counter', fb: 'Step 4: you summarise her interests, then present an offer linked to them, inside her own standard (the band).' },
+        { t: '"Then I want the top of the band, €72,000. I\'ve led three similar projects, so I\'m sure I\'ll reach that level quickly. That\'s my final answer, and I\'d like it confirmed in writing today."', tag: 'Positional', d: [0, -10], next: 'counter', fb: 'Within the band, but stated as a demand, not linked to her interests.' },
       ],
     },
     counter: {
       say: 'Two home days is fine. €71,000 is above what I can approve today. I could do €68,000.',
       choices: [
-        { t: '"Let\'s split the difference at €69,500."', tag: 'Compromise', d: [5, 0], next: 'endSplit', fb: 'Quick, but it ignores the trade that would have served you both better.' },
-        { t: '"€68,000 is my walk-away point, so fine."', tag: 'Reveals limit', d: [0, 0], next: 'endSplit', fb: 'Never reveal your walk-away point as if it were your goal.' },
+        { t: '"We\'re close now. Let\'s just split the difference at €69,500 and shake on it, so we can both move on."', tag: 'Compromise', d: [5, 0], next: 'endSplit', fb: 'Quick, but it ignores the trade that would have served you both better.' },
+        { t: '"Okay. To be honest, €68,000 is my walk-away point, so that works. Fine, let\'s agree €68,000 and move on."', tag: 'Reveals limit', d: [0, 0], next: 'endSplit', fb: 'Never reveal your walk-away point as if it were your goal.' },
         { t: '"I appreciate that. If I take on the client-lead role from month three, could we agree a review to €72,000 at six months, in writing?"', tag: 'Shape and trade', d: [20, 10], next: 'review', fb: '"If we do X, could you do Y?" You trade something she values (early leadership) for something you value.' },
       ],
     },
     review: {
       say: 'I like that: it\'s tied to exactly what we need. I can get a six-month review approved. Shall we leave it there?',
       choices: [
-        { t: '"Great, see you soon!"', tag: 'Loose close', d: [0, 5], next: 'endLoose', fb: 'Without a summary and written confirmation, details can get lost.' },
-        { t: '"Let me summarise: €68,000 now, two home days a week, client-lead role from month three, and a written review to €72,000 at six months. Could you send that in writing by Thursday? I\'m really looking forward to this."', tag: 'Close and confirm', d: [20, 15], next: 'endStrong', fb: 'Step 5: summarise, confirm next steps and timing, and end on respect.' },
+        { t: '"Great, that all sounds perfect to me. Thank you so much for your time today, and for being so open about the bands. I\'m really looking forward to starting with the team. See you soon!"', tag: 'Loose close', d: [0, 5], next: 'endLoose', fb: 'Without a summary and written confirmation, details can get lost.' },
+        { t: '"Let me summarise: €68,000 now, two home days a week, client-lead role from month three, and a written review to €72,000 at six months. Could you send that in writing by Thursday?"', tag: 'Close and confirm', d: [20, 15], next: 'endStrong', fb: 'Step 5: summarise, confirm next steps and timing, and end on respect.' },
       ],
     },
     endStrong: { end: true, verdict: 'Prepared, and it paid off', say: 'Absolutely. You\'ll have it on Thursday. Welcome aboard.', summary: 'You never went below your walk-away point, protected your must-have, used her own standard (the salary band) and traded early leadership for a written review. That is the five-step framework at work: plan the path, set the stage, explore interests, shape and trade, close and confirm.' },

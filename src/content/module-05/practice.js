@@ -16,8 +16,8 @@ const yourTurnTrade = {
     { pause: {
       prompt: 'He opens by lowering your expectations. How do you respond?',
       options: [
-        { t: 'If we can\'t get at least 3% off, we\'re moving to another supplier.', fb: 'You reveal your walk-away point in the first minute and turn your BATNA into a threat.' },
-        { t: 'Okay, holding the price is fine then.', fb: 'You abandon your goal before exploring anything. Aim at your ideal, not at your minimum.' },
+        { t: 'If we can\'t get at least 3% off this year, I\'m afraid we\'re moving to another supplier. We\'ve already had other quotes, and some are much lower.', fb: 'You reveal your walk-away point in the first minute and turn your BATNA into a threat.' },
+        { t: 'Okay, I understand. Costs are going up everywhere, so holding the price is fine then. Let\'s just keep things as they are this year.', fb: 'You abandon your goal before exploring anything. Aim at your ideal, not at your minimum.' },
         { t: 'I hear you on costs. Before we talk numbers, can we agree the agenda? I\'d like to cover volumes for next year, delivery terms and then price.', best: true, fb: 'You set the stage: a clear agenda, a cooperative tone, and the easier issues first to build momentum.' },
       ],
       expert: 'I hear you on costs. Before we talk numbers, can we agree the agenda? I\'d like to cover volumes for next year, delivery terms and then price.',
@@ -27,9 +27,9 @@ const yourTurnTrade = {
     { pause: {
       prompt: 'He has revealed an interest: planning certainty. What do you do with it?',
       options: [
-        { t: 'That\'s your problem, our ordering won\'t change.', fb: 'You throw away the most valuable thing you could trade.' },
+        { t: 'Planning is your problem, not ours. Our ordering won\'t change, and we need the price to come down regardless.', fb: 'You throw away the most valuable thing you could trade.' },
         { t: 'If we commit to a twelve-month volume forecast with quarterly call-offs, could you do 6% off the unit price?', best: true, fb: 'A structured trade linked to his interest: "If we do X, could you do Y?" You give him what he values and ask for what you value.' },
-        { t: 'We\'ll commit to a forecast, no problem.', fb: 'You give a concession for free. Every concession should be traded, not given.' },
+        { t: 'That makes sense. We\'ll commit to a twelve-month forecast, no problem, if it helps your planning.', fb: 'You give a concession for free. Every concession should be traded, not given.' },
       ],
       expert: 'If we commit to a twelve-month volume forecast with quarterly call-offs, could you do 6% off the unit price?',
       why: 'Shape and trade: present offers linked to their interests, and always tie what you give to what you get.',
@@ -38,9 +38,9 @@ const yourTurnTrade = {
     { pause: {
       prompt: 'Four per cent: above your walk-away, below your goal, and equal to your BATNA without the six-week switch. What now?',
       options: [
-        { t: 'Done. Four per cent.', fb: 'Acceptable, but you stop trading while you still have something he values (a longer term).' },
-        { t: 'We\'re also talking to another supplier, but I\'d genuinely rather make this work with you. If we add a two-year term on top of the forecast, could you meet us at 5%?', best: true, fb: 'You signal your BATNA as confidence, not a threat, and you add another trade to move closer to your goal.' },
-        { t: 'Four? Then we\'re leaving.', fb: 'Four per cent beats your walk-away point. Walking away now would leave you worse off than this deal.' },
+        { t: 'Done. Four per cent works for us. Thanks for meeting us part of the way, and let\'s get the paperwork moving so we can start next month.', fb: 'Acceptable, but you stop trading while you still have something he values (a longer term).' },
+        { t: 'We\'re also talking to another supplier, but I\'d rather make this work with you. If we add a two-year term on top of the forecast, could you meet us at 5%?', best: true, fb: 'You signal your BATNA as confidence, not a threat, and you add another trade to move closer to your goal.' },
+        { t: 'Four per cent? That\'s nowhere near enough for us. Then we\'re leaving, and we\'ll take the six-week switch to the other supplier instead.', fb: 'Four per cent beats your walk-away point. Walking away now would leave you worse off than this deal.' },
       ],
       expert: 'We\'re also talking to another supplier, but I\'d genuinely rather make this work with you. If we add a two-year term on top of the forecast, could you meet us at 5%?',
       why: 'Use your BATNA subtly, after rapport and understanding, and keep trading towards your ideal.',
@@ -49,9 +49,9 @@ const yourTurnTrade = {
     { pause: {
       prompt: 'You have a deal. How do you close?',
       options: [
-        { t: 'Great, thanks. Talk soon!', fb: 'Relief, not a close. Without a summary and next steps, details will drift.' },
-        { t: 'So, could you maybe do 6% after all?', fb: 'Re-opening a closed point damages trust. It is the nibble you will learn about in Module 7.' },
-        { t: 'Let me summarise: 5% off unit prices, a two-year term, a twelve-month forecast with quarterly call-offs. I\'ll send the written summary today; could you have the revised contract to us by Friday? Thanks for working this through with us.', best: true, fb: 'Close and confirm: summarise, agree next steps and owners, and end on respect.' },
+        { t: 'Great, thanks so much for your time today. I\'m really pleased we got there in the end, it\'s been a good discussion. Talk soon, and say hello to the team for me!', fb: 'Relief, not a close. Without a summary and next steps, details will drift.' },
+        { t: 'Great. Before we wrap up, since we\'re committing to two years and a forecast, could you maybe do 6% after all? It would make it much easier for me to sell internally.', fb: 'Re-opening a closed point damages trust. It is the nibble you will learn about in Module 7.' },
+        { t: 'Let me summarise: 5% off unit prices, a two-year term, a twelve-month forecast with quarterly call-offs. I\'ll send the written summary today. Could you have the revised contract to us by Friday?', best: true, fb: 'Close and confirm: summarise, agree next steps and owners, and end on respect.' },
       ],
       expert: 'Let me summarise: 5% off unit prices, a two-year term, a twelve-month forecast with quarterly call-offs. I\'ll send the written summary today; could you have the revised contract to us by Friday? Thanks for working this through with us.',
       why: 'Summarise agreements clearly, confirm next steps and timing, and reinforce the relationship.',
@@ -78,24 +78,24 @@ const saySignalBatna = {
 
 export const inserts = {
   'l2-goals': [qc('qc5-goals', 'What is your walk-away point?', [
-    { t: 'The outcome you hope for.', fb: 'That is your ideal outcome. Aim for it, but it is not your limit.' },
-    { t: 'The first offer you make.', fb: 'Your first offer should be near your ideal, not your limit.' },
+    { t: 'The outcome you hope for and aim at.', fb: 'That is your ideal outcome. Aim for it, but it is not your limit.' },
+    { t: 'The first offer you make, to get the talks started on a strong footing.', fb: 'Your first offer should be near your ideal, not your limit.' },
     { t: 'The least you will accept before you would rather take your alternative.', correct: true, fb: 'Right. Write it down before the negotiation so pressure doesn\'t move it.' },
   ])],
   'l3-what': [qc('qc5-batna', 'What is the difference between your BATNA and your walk-away point?', [
-    { t: 'Your BATNA is the alternative itself; your walk-away point is the worst deal you would accept before you prefer that alternative.', correct: true, fb: 'Right. Your BATNA sets your walk-away point, and a stronger BATNA raises it.' },
-    { t: 'There is none: they are two names for the same thing.', fb: 'They are connected, but not the same.' },
+    { t: 'Your BATNA is the alternative itself; your walk-away point is the worst deal you\'d accept before choosing it.', correct: true, fb: 'Right. Your BATNA sets your walk-away point, and a stronger BATNA raises it.' },
+    { t: 'There is none: they are simply two names for exactly the same thing, used in different books and courses on negotiation.', fb: 'They are connected, but not the same.' },
     { t: 'Your walk-away point is the other side\'s limit.', fb: 'Their limit is their walk-away point. Yours is about you.' },
   ])],
   'l3-strengthen': [qc('qc5-strengthen', 'Your only alternative supplier says they "might" have capacity, but hasn\'t confirmed. What is the best move before the negotiation?', [
     { t: 'Test it: ask the alternative supplier for written confirmation and a quote.', correct: true, fb: 'Right. Testing your fallback makes sure it isn\'t just theoretical.' },
-    { t: 'Treat it as a strong BATNA and mention it confidently.', fb: 'An untested alternative may collapse if they call your bluff.' },
-    { t: 'Forget about alternatives and focus on the current supplier.', fb: 'Without an alternative, you have much less room to say no.' },
+    { t: 'Treat it as a strong BATNA, and mention it confidently in the meeting.', fb: 'An untested alternative may collapse if they call your bluff.' },
+    { t: 'Forget about alternatives, and focus fully on the current supplier instead of them.', fb: 'Without an alternative, you have much less room to say no.' },
   ])],
   'l3-leverage': [saySignalBatna],
   'l3-zopa': [qc('qc5-zopa', 'Your walk-away is €55,000. You estimate their maximum is €52,000. What should you do?', [
     { t: 'Split the difference at €53,500.', fb: 'That is below your walk-away point. You would be better off with your BATNA.' },
-    { t: 'Accept €52,000 to avoid losing the offer.', fb: 'Accepting below your walk-away point means taking a deal worse than your alternative.' },
+    { t: 'Accept €52,000, to make sure you don\'t lose the offer and have to start the whole job search again from scratch.', fb: 'Accepting below your walk-away point means taking a deal worse than your alternative.' },
     { t: 'There may be no ZOPA: check your estimate, look for value beyond salary, or be ready to walk away.', correct: true, fb: 'Right. When the limits don\'t overlap, change the deal or take your alternative.' },
   ])],
   'l4-examples': [qc('qc5-normative', 'A client says they "always reward long-term partners". You remind them of this when they push to cut your fees. Which leverage is that?', [

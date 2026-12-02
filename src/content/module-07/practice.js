@@ -16,9 +16,9 @@ const yourTurnClosing = {
     { pause: {
       prompt: 'A last-minute change, plus an appeal to higher authority. What do you say?',
       options: [
-        { t: 'Fine, we\'ll include the training. Let\'s just get it signed.', fb: 'Relief makes you concede. Training days are worth real money, and you have taught them that last-minute asks work.' },
-        { t: 'I want to get this signed today too. Training wasn\'t part of what we agreed, so let\'s look at it properly. Could your director join us for ten minutes so we can hear her concern directly?', best: true, fb: 'You stay calm, name the change without accusing anyone, and ask to involve the real decision-maker.' },
-        { t: 'That\'s a classic negotiation trick and I\'m not falling for it.', fb: 'You recognise the tactic, but attacking it puts Henrik on the defensive and risks the whole deal.' },
+        { t: 'Fine, we\'ll include the training days. I don\'t want this to fall apart now, after everything. Let\'s just get it signed today.', fb: 'Relief makes you concede. Training days are worth real money, and you have taught them that last-minute asks work.' },
+        { t: 'I want to get this signed today too. Training wasn\'t part of what we agreed, so let\'s look at it properly. Could your director join us for ten minutes?', best: true, fb: 'You stay calm, name the change without accusing anyone, and ask to involve the real decision-maker.' },
+        { t: 'That\'s a classic negotiation trick, Henrik, and I\'m not falling for it. We agreed the scope last week, and I\'m not reopening it now.', fb: 'You recognise the tactic, but attacking it puts Henrik on the defensive and risks the whole deal.' },
       ],
       expert: 'I want to get this signed today too. Training wasn\'t part of what we agreed, so let\'s look at it properly. Could your director join us for ten minutes so we can hear her concern directly?',
       why: 'Counter higher authority by asking to involve the decision-maker, and counter last-minute changes by treating them as a new item, not a formality.',
@@ -27,9 +27,9 @@ const yourTurnClosing = {
     { pause: {
       prompt: 'The decision-maker is out of reach. How do you handle the new request?',
       options: [
-        { t: 'I understand. If training is now part of the scope, then something else needs to move too. We could include two training days if we move the go-live from March to April, or keep March and price the training at our standard day rate. Which would she prefer?', best: true, fb: 'Any new request reopens the trade. You give two genuine options, and nothing is free.' },
-        { t: 'Then we\'ll wait until she\'s back.', fb: 'Delaying may be fine, but you leave the request unanswered and lose momentum.' },
-        { t: 'Okay, one free day, but that\'s it.', fb: 'Still a free concession at the last minute. A nibble that works once will come back.' },
+        { t: 'I understand. If training is now part of the scope, something else needs to move too. We could include two training days if go-live moves to April, or keep March and charge our standard day rate. Which would she prefer?', best: true, fb: 'Any new request reopens the trade. You give two genuine options, and nothing is free.' },
+        { t: 'Then we\'ll wait until she\'s back from leave. There\'s no point agreeing anything without her, so let\'s pause it here and pick it up again when she can join us properly.', fb: 'Delaying may be fine, but you leave the request unanswered and lose momentum.' },
+        { t: 'Okay, one free training day, but that\'s it. I\'m doing this to get the deal over the line before the end of the month, so please don\'t ask for anything else after this.', fb: 'Still a free concession at the last minute. A nibble that works once will come back.' },
       ],
       expert: 'I understand. If training is now part of the scope, then something else needs to move too. We could include two training days if we move the go-live from March to April, or keep March and price the training at our standard day rate. Which would she prefer?',
       why: 'Never give a last-minute concession for free: link it to a trade, and offer a choice.',
@@ -38,9 +38,9 @@ const yourTurnClosing = {
     { pause: {
       prompt: 'Close it so it doesn\'t move again.',
       options: [
-        { t: 'Great, talk soon.', fb: 'Without a written summary, the next last-minute change is only an email away.' },
-        { t: 'Perfect. I\'ll send a written summary now: €180,000, two training days included, go-live in April. Once she confirms, could we sign on Thursday? And is there anything else that might come up before then, so we can deal with it now?', best: true, fb: 'You summarise in writing, set a date, and invite any other surprises before signing, not after.' },
-        { t: 'And nothing else changes, okay? Or we walk.', fb: 'A threat at the close damages the relationship you just protected.' },
+        { t: 'Great, that\'s settled then. Thanks for your patience, Henrik. Please pass on my thanks to your director too, and talk soon. I\'m looking forward to the go-live in April!', fb: 'Without a written summary, the next last-minute change is only an email away.' },
+        { t: 'Perfect. I\'ll send a written summary now: €180,000, two training days included, go-live in April. Once she confirms, could we sign on Thursday? Is there anything else we should settle now?', best: true, fb: 'You summarise in writing, set a date, and invite any other surprises before signing, not after.' },
+        { t: 'Good. But I want to be clear: nothing else changes after this, okay? If anything else comes up before Thursday, we walk away from the deal, whatever stage we\'re at.', fb: 'A threat at the close damages the relationship you just protected.' },
       ],
       expert: 'Perfect. I\'ll send a written summary now: €180,000, two training days included, go-live in April. Once she confirms, could we sign on Thursday? And is there anything else that might come up before then, so we can deal with it now?',
       why: 'Confirm everything in writing and ask for any remaining issues before the close, so the deal stops moving.',
@@ -67,30 +67,30 @@ const sayUltimatum = {
 
 export const inserts = {
   'l1-decode': [qc('qc7-recognise', 'You realise the other side is using a tactic. What should usually come first?', [
-    { t: 'Use the same tactic back on them.', fb: 'Matching tactics escalates the game and damages trust.' },
+    { t: 'Use the same tactic back on them, so they know you\'ve seen it and won\'t be pushed around.', fb: 'Matching tactics escalates the game and damages trust.' },
     { t: 'Recognise it, stay calm, and respond to the substance rather than the pressure.', correct: true, fb: 'Right. A tactic loses most of its power the moment you recognise it.' },
-    { t: 'End the negotiation immediately.', fb: 'Walking away is sometimes right, but most tactics can be countered calmly.' },
+    { t: 'End the negotiation immediately, before the tactic does any more damage to your position.', fb: 'Walking away is sometimes right, but most tactics can be countered calmly.' },
   ])],
   'l2-ultimatum-scripts': [sayUltimatum],
   'l2-deadline': [qc('qc7-deadline', 'A supplier says the discount "expires at 5 pm today". What is the best first response?', [
     { t: 'Ask what happens after 5 pm and why the deadline exists.', correct: true, fb: 'Right. Test the deadline with questions. Real deadlines have reasons; false ones often soften.' },
-    { t: 'Sign before 5 pm to be safe.', fb: 'If the deadline is false, you have decided under pressure for nothing.' },
-    { t: 'Tell them you know it\'s fake.', fb: 'Accusing them makes them defend the deadline instead of explaining it.' },
+    { t: 'Sign before 5 pm to be safe, in case the discount really does expire.', fb: 'If the deadline is false, you have decided under pressure for nothing.' },
+    { t: 'Tell them you know it\'s fake, and that it won\'t work on you.', fb: 'Accusing them makes them defend the deadline instead of explaining it.' },
   ])],
   'l3-nibbling': [qc('qc7-nibble', 'How can you prevent nibbles before you agree the price?', [
-    { t: 'Agree the price quickly, then sort out the details.', fb: 'Leaving details open is exactly where nibbles live.' },
+    { t: 'Agree the price quickly, then sort out the smaller details afterwards, once everyone is happy.', fb: 'Leaving details open is exactly where nibbles live.' },
     { t: 'Put every term on the table and ask, "Is there anything else we need to cover?" before agreeing the price.', correct: true, fb: 'Right. Surfacing everything first leaves nothing to add at the end.' },
-    { t: 'Refuse to discuss anything after the meeting.', fb: 'Too rigid. The aim is to close all the items, not to stop talking.' },
+    { t: 'Refuse to discuss anything else after the meeting, whatever they bring up.', fb: 'Too rigid. The aim is to close all the items, not to stop talking.' },
   ])],
   'l4-overwhelm': [qc('qc7-overwhelm', 'Why does overwhelming someone with information work as a tactic?', [
-    { t: 'Because it tires people out and hides the important points, so they agree to what they haven\'t fully understood.', correct: true, fb: 'Right. Recognising that is the first step to asking for a summary and taking time.' },
-    { t: 'Because more information always makes a stronger case.', fb: 'The aim of the tactic is not clarity: it is to tire and confuse.' },
+    { t: 'Because it tires people out and hides the key points, so they agree to things they haven\'t fully understood.', correct: true, fb: 'Right. Recognising that is the first step to asking for a summary and taking time.' },
+    { t: 'Because more information always makes a stronger case, and the other side looks more credible.', fb: 'The aim of the tactic is not clarity: it is to tire and confuse.' },
     { t: 'Because it shows the other side is well prepared.', fb: 'It may look like preparation, but the effect is confusion.' },
   ])],
   'l5-goodcop': [qc('qc7-goodcop', 'One buyer is aggressive; the other is friendly and says, "Help me help you: give me something to calm my boss." What is going on?', [
-    { t: 'The friendly one is on your side.', fb: 'Both are on the same side. The contrast is designed to make you concede to the "nice" one.' },
+    { t: 'The friendly one is on your side, and is trying to help you get a better deal.', fb: 'Both are on the same side. The contrast is designed to make you concede to the "nice" one.' },
     { t: 'Good cop / bad cop: treat them as one team and keep to your criteria.', correct: true, fb: 'Right. Respond to both in the same way, and keep the focus on the substance.' },
-    { t: 'You should concede to calm the bad cop.', fb: 'That is the outcome the tactic is designed to produce.' },
+    { t: 'You should concede a little to calm the bad cop down before things escalate.', fb: 'That is the outcome the tactic is designed to produce.' },
   ])],
   'l5-lastminute': [yourTurnClosing],
 }
