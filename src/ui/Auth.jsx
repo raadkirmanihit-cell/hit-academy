@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { TermsCheckbox } from './Terms.jsx'
 
+// Who our emails come from, so students know what to look for in spam or junk.
+const SENDER_NAME = 'Human Interactions Translated Academy'
+const SENDER_EMAIL = 'info@humaninteractionstranslated.com'
+const RESEND_WAIT = 60 // seconds before the link can be sent again
+
 const COPY = {
   signup: { eyebrow: 'Free account · no card needed', title: 'Create your free account', sub: 'Start Module 1 for free right away. Your progress and certificate are tied to this account.', button: 'Create account and start' },
   signin: { eyebrow: 'Welcome back', title: 'Sign in', sub: 'Pick up exactly where you left off.', button: 'Sign in' },
@@ -10,12 +15,13 @@ const COPY = {
 }
 
 export default function AuthScreen({ mode }) {
-  const { signUp, signIn, requestPasswordReset, setNewPassword, socialProviders, signInWithProvider, go } = useApp()
+  const { signUp, signIn, requestPasswordReset, resendConfirmation, setNewPassword, socialProviders, signInWithProvider, go } = useApp()
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [terms, setTerms] = useState(false)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(null) // 'confirm' | 'reset'
+  const [unconfirmed, setUnconfirmed] = useState(false) // signed in before opening the confirmation link
   const c = COPY[mode] || COPY.signin
   const [showPass, setShowPass] = useState(false)
   const isUp = mode === 'signup'
@@ -41,6 +47,7 @@ export default function AuthScreen({ mode }) {
   async function submit(e) {
     e.preventDefault()
     setErr('')
+    setUnconfirmed(false)
     if (isUp && form.name.trim().length < 2) return setErr('Enter your full name. It appears on your certificate.')
     if (needsEmail && !/^\S+@\S+\.\S+$/.test(form.email)) return setErr('Enter a valid email address.')
     if (needsPassword && form.password.length < 8) return setErr('Use at least 8 characters for your password.')
@@ -53,12 +60,20 @@ export default function AuthScreen({ mode }) {
       else if (mode === 'newpass') await setNewPassword(form.password)
     } catch (x) {
       if (x.code === 'confirm_email') setSent('confirm')
-      else setErr(x.message)
+      else { setErr(x.message); setUnconfirmed(x.code === 'email_not_confirmed') }
       setBusy(false)
     }
   }
 
+  async function sendAgainFromSignIn() {
+    setErr('')
+    setBusy(true)
+    try { await resendConfirmation(form.email); setUnconfirmed(false); setSent('confirm') } catch (x) { setErr(x.message) }
+    setBusy(false)
+  }
+
   if (sent) {
+    const resend = sent === 'confirm' ? () => resendConfirmation(form.email) : () => requestPasswordReset(form.email)
     return (
       <div className="wrap auth-shell">
         <div className="card auth-card fade-in stack" role="status">
@@ -69,7 +84,11 @@ export default function AuthScreen({ mode }) {
               ? <>We've sent a confirmation link to <strong>{form.email}</strong>. Open it to activate your account, and you'll come straight back here.</>
               : <>If an account exists for <strong>{form.email}</strong>, you'll receive a link to choose a new password in the next few minutes.</>}
           </p>
-          <p className="small muted">Nothing arrived? Check your spam folder, or wait a minute and try again.</p>
+          <div className="notice spam-note">
+            <p><strong>Can't see it? Please check your spam or junk folder</strong>, and the Promotions or Updates tab if you use Gmail. It can take a few minutes to arrive.</p>
+            <p>Look for an email from <strong>{SENDER_NAME}</strong> ({SENDER_EMAIL}). If it landed in spam, mark it as "Not spam" so our next emails reach your inbox.</p>
+          </div>
+          <ResendButton onResend={resend} />
           <button type="button" className="btn btn-ghost" onClick={() => { setSent(null); go('signin') }}>Back to sign in</button>
         </div>
       </div>
@@ -120,6 +139,12 @@ export default function AuthScreen({ mode }) {
         {isUp && <TermsCheckbox checked={terms} onChange={setTerms} />}
         {isUp && providers.length > 0 && <p className="small muted" style={{ marginTop: '-.6rem' }}>Using {providers.map((p) => p === 'google' ? 'Google' : 'Facebook').join(' or ')}? Tick the box first, or we'll ask you right after.</p>}
         {err && <p className="error" role="alert">{err}</p>}
+        {unconfirmed && (
+          <div className="notice spam-note">
+            <p>Can't find the confirmation email? Check your spam or junk folder for an email from <strong>{SENDER_NAME}</strong> ({SENDER_EMAIL}).</p>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={!!busy} onClick={sendAgainFromSignIn}>Send the link again</button>
+          </div>
+        )}
         <button className="btn btn-primary" disabled={!!busy}>{busy === true ? 'One moment…' : c.button}</button>
         {mode !== 'newpass' && (
           <p className="small muted" style={{ textAlign: 'center' }}>
@@ -128,6 +153,31 @@ export default function AuthScreen({ mode }) {
           </p>
         )}
       </form>
+    </div>
+  )
+}
+
+// "Send it again", with a short wait between sends so the email service does not block us.
+function ResendButton({ onResend }) {
+  const [wait, setWait] = useState(RESEND_WAIT)
+  const [state, setState] = useState('idle') // 'idle' | 'busy' | 'done' | error message
+  useEffect(() => {
+    if (wait <= 0) return
+    const t = setTimeout(() => setWait((w) => w - 1), 1000)
+    return () => clearTimeout(t)
+  }, [wait])
+  async function send() {
+    setState('busy')
+    try { await onResend(); setState('done'); setWait(RESEND_WAIT) } catch (x) { setState(x.message || 'Something went wrong. Please try again.') }
+  }
+  const failed = !['idle', 'busy', 'done'].includes(state)
+  return (
+    <div className="stack" style={{ gap: '.4rem' }}>
+      <button type="button" className="btn" disabled={wait > 0 || state === 'busy'} onClick={send}>
+        {state === 'busy' ? 'Sending…' : wait > 0 ? `Send the email again (${wait}s)` : 'Send the email again'}
+      </button>
+      {state === 'done' && <p className="small muted" role="status">Sent again. Please check your inbox and spam folder.</p>}
+      {failed && <p className="error" role="alert">{state}</p>}
     </div>
   )
 }

@@ -205,6 +205,7 @@ export default function App() {
     },
     async signOut() { await backend.signOut(); setAdmin(false); await enter(null); go('landing') },
     requestPasswordReset: (email) => backend.requestPasswordReset(email),
+    resendConfirmation: (email) => backend.resendConfirmation(email),
     async setNewPassword(pw) {
       await backend.setNewPassword(pw)
       notify('Your new password is saved.')
