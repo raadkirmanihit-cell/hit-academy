@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
 
-// One question straight after a concept. Instant feedback; it does not count toward the graded quiz.
+// One question straight after a concept. Instant feedback; it does not count towards the graded quiz.
 export default function QuickCheck({ b, module }) {
   const { progress, saveActivity } = useApp()
   const saved = moduleState(progress, module.id).activities[b.id]

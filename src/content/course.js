@@ -20,7 +20,7 @@ export const course = {
     signatoryRole: 'Founder, Human Interactions Translated',
   },
   modules: [
-    { id: 'm1', number: 1, title: "The Negotiator's Blueprint", subtitle: 'Behavior, Style vs Strategies & Adaptability' },
+    { id: 'm1', number: 1, title: "The Negotiator's Blueprint", subtitle: 'Behaviour, Style vs Strategies & Adaptability' },
     { id: 'm2', number: 2, title: 'The Voice of Influence', subtitle: 'Mastering Strategic Empathy Through Emotional Intelligence' },
     { id: 'm3', number: 3, title: 'The Silent Advantage', subtitle: 'Reading the Unspoken Yes, No and Pause' },
     { id: 'm4', number: 4, title: 'Break the Stalemate', subtitle: 'From Positional Power to Principled Progress' },

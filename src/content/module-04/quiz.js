@@ -28,7 +28,7 @@ export const quiz = {
       q: 'Why can positional bargaining damage relationships over time?',
       options: [
         { t: 'It avoids discussing personal needs', fb: 'It does tend to ignore needs, but the damage comes from turning every negotiation into a contest.' },
-        { t: 'It prioritizes winning over understanding', correct: true, fb: 'Correct. When each negotiation feels like a win-lose battle, trust erodes and the next negotiation starts from suspicion.' },
+        { t: 'It prioritises winning over understanding', correct: true, fb: 'Correct. When each negotiation feels like a win-lose battle, trust erodes and the next negotiation starts from suspicion.' },
         { t: 'It limits communication between parties', fb: 'There can be a lot of communication, mostly in the form of demands and counter-demands. The issue is the goal: winning.' },
         { t: 'It eliminates competitive incentives', fb: 'Positional bargaining is driven by competition, not short of it.' },
       ],
@@ -107,7 +107,7 @@ export const quiz = {
       id: 'q11',
       q: 'Objective criteria in negotiation are used to:',
       options: [
-        { t: 'Emphasize personal values and emotions', fb: 'Objective criteria do the opposite: they move the decision away from subjective or emotional influences.' },
+        { t: 'Emphasise personal values and emotions', fb: 'Objective criteria do the opposite: they move the decision away from subjective or emotional influences.' },
         { t: 'Establish fair, external standards for decisions', correct: true, fb: 'Correct. Market rates, industry standards, legal precedents, expert opinions and historical data.' },
         { t: 'Strengthen one party\'s dominance', fb: 'Neutral standards reduce the risk of dominance or coercion.' },
         { t: 'Avoid discussing evidence or data', fb: 'Evidence and data are at the heart of objective criteria.' },

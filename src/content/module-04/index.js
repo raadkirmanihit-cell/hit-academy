@@ -20,7 +20,7 @@ const m4 = {
   tags: ['Positions', 'Interests', 'Options'],
   duration: '80–95 min',
   author: 'Raad Kirmani',
-  summary: `Move beyond rigid demands and positional bargaining by embracing collaborative dialogue. In this module you learn a four-stage framework that helps you avoid deadlocks, break through stalemates and guide conversations toward mutual solutions. By focusing on shared interests rather than fixed positions, you unlock opportunities for creative problem-solving and reach outcomes that are not only effective in the moment but sustainable over time.`,
+  summary: `Move beyond rigid demands and positional bargaining by embracing collaborative dialogue. In this module you learn a four-stage framework that helps you avoid deadlocks, break through stalemates and guide conversations towards mutual solutions. By focusing on shared interests rather than fixed positions, you unlock opportunities for creative problem-solving and reach outcomes that are not only effective in the moment but sustainable over time.`,
   objectives: [
     'Explain the difference between positional and principled bargaining, and the outcomes each one tends to produce.',
     'Compare the soft, hard and principled approaches, and recognise each one at the table.',
@@ -59,7 +59,7 @@ const m4 = {
             ] },
             { t: 'p', text: `**What a position sounds like.** A position is a specific demand, stated as if there were only one acceptable answer:` },
             { t: 'cards', items: [
-              { eyebrow: 'Example 1', title: '"I want a 15% raise."', color: 'var(--orange)', text: 'A position statement reflecting a specific demand.' },
+              { eyebrow: 'Example 1', title: '"I want a 15% pay rise."', color: 'var(--orange)', text: 'A position statement reflecting a specific demand.' },
               { eyebrow: 'Example 2', title: '"I refuse to sell for less than $1,000."', color: 'var(--orange)', text: 'A firm stance on pricing during negotiations.' },
               { eyebrow: 'Example 3', title: '"I need this delivered by the end of the week."', color: 'var(--orange)', text: 'A clear deadline request indicating urgency.' },
             ] },

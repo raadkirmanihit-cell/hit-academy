@@ -169,7 +169,7 @@ export const confidence = {
     { id: 'c1', text: 'Noticing and managing my own emotions under pressure' },
     { id: 'c2', text: 'Reading the emotional conversation behind the words' },
     { id: 'c3', text: 'Using my voice deliberately (assertive, midnight, playful)' },
-    { id: 'c4', text: 'Labeling and mirroring to calm a tense conversation' },
+    { id: 'c4', text: 'Labelling and mirroring to calm a tense conversation' },
     { id: 'c5', text: 'Raising a difficult issue without creating conflict' },
   ],
 }
@@ -193,7 +193,7 @@ export const planner = {
     { id: 'p2', title: 'Triggers and anchor phrases', hint: 'Plan how you will regulate yourself in the moment.', fields: [
       ta('name', 'Name: the feeling I expect ("I\'m feeling…")', '', 2),
       ta('reframe', 'Reframe: the calmer meaning I\'ll use', 'e.g. "This is pressure, not danger."', 2),
-      sel('anchor', 'My physical anchor', ['4–7–8 breathing', 'Grounding', 'Calm – Curious – Clear', 'Another technique']),
+      sel('anchor', 'My physical anchor', ['4–7–8 breathing', 'Grounding', 'Calm, Curious, Clear', 'Another technique']),
       ta('phrases', 'My anchor phrases (one per line)', '"Let me think about that for a second."'),
     ] },
     { id: 'p3', title: 'Allegation Assessment builder', hint: 'What might they fear, assume or resent about you or your position? Name it before they do.', fields: [

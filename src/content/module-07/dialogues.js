@@ -228,7 +228,7 @@ export const threatBusinessScene = {
     ['You', 'I hear what you\'re saying.', 'Don\'t panic; stay steady.'],
     ['You', 'Is ending the relationship the outcome you\'re hoping for here?', 'Calmly question the threat.'],
     ['Client', 'We need an answer now or this is over.'],
-    ['You', 'Let\'s focus on finding a solution that works for both of us rather than forcing a rushed decision.', 'Reframe toward solutions.'],
+    ['You', 'Let\'s focus on finding a solution that works for both of us rather than forcing a rushed decision.', 'Reframe towards solutions.'],
     ['Client', 'We don\'t have time to keep going back and forth.'],
     ['You', 'We do have other options, but our preference is to continue working with you if there\'s still a fit.', 'Reassert your BATNA.'],
     ['You', 'If we can\'t agree by Friday, the delivery schedule will shift and availability may change.', 'State natural consequences.'],
@@ -288,7 +288,7 @@ export const bracketingScene = {
     ['Them', 'Realistically, we\'re looking at something between $90,000 and $100,000.'],
     ['You', 'Given the scope and the accelerated timeline, we\'d be comfortable at $98,000.', 'You don\'t pick the midpoint: you place your number near the top of their range.'],
     ['Them', 'The midpoint would be $95,000.', 'Classic midpoint logic.'],
-    ['You', 'Let\'s not average numbers for convenience. The right number reflects delivery risk, resource allocation and market benchmarks.', 'Defend the bracket with rationale, not math.'],
+    ['You', 'Let\'s not average numbers for convenience. The right number reflects delivery risk, resource allocation and market benchmarks.', 'Defend the bracket with rationale, not maths.'],
   ],
 }
 

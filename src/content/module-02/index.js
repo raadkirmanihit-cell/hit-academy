@@ -25,10 +25,10 @@ const m2 = {
   objectives: [
     `Explain why emotions drive decisions, and separate the rational and the emotional conversation in any negotiation.`,
     `Apply the four emotional intelligence skills (self-awareness, self-regulation, social awareness and empathy) in a negotiation.`,
-    `Stay composed under pressure with Name & Reframe, 4-7-8 breathing, grounding, "Calm – Curious – Clear" and anchor phrases.`,
+    `Stay composed under pressure with Name & Reframe, 4-7-8 breathing, grounding, "Calm, Curious, Clear" and anchor phrases.`,
     `Decode the emotion behind common statements and replace dismissive replies with emotionally intelligent ones.`,
     `Choose the right voice for the moment: assertive, midnight (FM RJ) or playful.`,
-    `Recognise when de-escalation is needed, and use an Allegation Assessment, active listening, labeling and mirroring.`,
+    `Recognise when de-escalation is needed, and use an Allegation Assessment, active listening, labelling and mirroring.`,
     `Combine these techniques into a six-step flow to confront an issue without confrontation.`,
   ],
   references,
@@ -47,7 +47,7 @@ const m2 = {
             { t: 'lead', text: `"It's not just about what's said, it's about what's felt." That stands true for **both sides** in a negotiation.` },
             { t: 'person', img: img('damasio'), alt: 'Portrait of neuroscientist Antonio Damasio', name: 'Dr. Antonio Damasio', eyebrow: `Neuroscientist · Descartes' Error (1994)`,
               text: `Damasio studied patients with brain injuries that impaired their ability to feel emotion. Despite having normal IQs, they struggled to make even simple decisions. His conclusion:`,
-              quote: 'People make decisions based on emotion, then use logic to justify them afterward.' },
+              quote: 'People make decisions based on emotion, then use logic to justify them afterwards.' },
             { t: 'p', text: `For negotiators, this changes everything. Your counterpart will not say yes because your spreadsheet is right. They will say yes when the deal *feels* right, and then use your spreadsheet to explain the decision.` },
             { t: 'research', added: true, title: 'Emotions shape decisions powerfully and predictably', text: `A major review of 35 years of research concluded that emotions are not a side effect of decision making but one of its main drivers. Fear tends to make people see more risk; anger makes them more confident and more willing to take risks; and **"incidental" emotions**, such as frustration from an earlier meeting, carry over into unrelated decisions. For negotiators this means two things: manage your own emotional state before you walk in, and remember that your counterpart\'s mood may have nothing to do with you.`, cite: ['lerner2015'] },
           ],
@@ -95,7 +95,7 @@ const m2 = {
         {
           id: 'l2-self-awareness', title: '1 · Self-awareness',
           blocks: [
-            { t: 'quote', text: `You can't manage what you don't recognize.`, by: 'Skill 1 · Self-awareness' },
+            { t: 'quote', text: `You can't manage what you don't recognise.`, by: 'Skill 1 · Self-awareness' },
             { t: 'img', src: img('self-awareness'), alt: 'A man in a suit pausing to think, hand on his chin', ratio: '16/9' },
             { t: 'cols2', items: [
               { title: 'What it means', list: [
@@ -142,7 +142,7 @@ const m2 = {
             { t: 'p', text: `**Why it works:** this pattern activates the parasympathetic nervous system, slowing your heart rate and signalling to your body that it's safe. It reduces stress hormones and helps centre your attention in the present moment. The counted rhythm also gives your mind something steady to focus on instead of spiralling thoughts.` },
             { t: 'cards', cols: 2, items: [
               { eyebrow: 'Anchor 2', title: 'Grounding', color: 'var(--b-assertive)', text: `Sit or stand with both feet flat on the ground. Take a slow, deep breath in through your nose and out through your mouth. Direct your eyes to something neutral (a nearby object, the floor, your hands). As you breathe, silently note the sensations: the floor's firmness, your breath, what you see.`, list: [`**Why it works:** grounding uses touch, sight and breath to remind your body and brain that you are here, now, and safe. It interrupts anxiety or reactivity and re-centres your awareness.`] },
-              { eyebrow: 'Anchor 3', title: 'Write 3 words: Calm – Curious – Clear', color: 'var(--orange)', text: `Write the three words on a card, in a notebook or in your phone. When you feel tense or distracted, look at them or rewrite them slowly, reflecting on each:`, list: ['**Calm:** relax your breath and shoulders.', '**Curious:** open your mind without judgment.', '**Clear:** focus on simplicity and understanding.', `**Why it works:** writing engages your body and slows your mind. Over time the words become cues that quickly return you to a balanced mindset.`] },
+              { eyebrow: 'Anchor 3', title: 'Write 3 words: Calm, Curious, Clear', color: 'var(--orange)', text: `Write the three words on a card, in a notebook or in your phone. When you feel tense or distracted, look at them or rewrite them slowly, reflecting on each:`, list: ['**Calm:** relax your breath and shoulders.', '**Curious:** open your mind without judgement.', '**Clear:** focus on simplicity and understanding.', `**Why it works:** writing engages your body and slows your mind. Over time the words become cues that quickly return you to a balanced mindset.`] },
             ] },
             { t: 'callout', tone: 'tip', title: 'Practice tip: develop anchor phrases', text: `Prepare a few phrases you can use under stress. They buy you a few seconds to breathe and choose your response:`, list: [`"Let me think about that for a second."`, `"That's an important point, I want to make sure I respond well."`] },
             { t: 'research', added: true, title: 'What the evidence says about slow breathing', text: `A systematic review of slow-breathing studies found that breathing at under ten breaths per minute is linked with higher heart-rate variability, more parasympathetic ("rest and digest") activity, and lower anxiety and arousal. The 4–7–8 cycle takes 19 seconds, about three breaths a minute, so it sits well inside that range. Most studies looked at slow breathing in general rather than this exact count, so treat 4–7–8 as one practical way to slow down, not the only one.`, cite: ['zaccaro2018'] },
@@ -176,7 +176,7 @@ const m2 = {
           id: 'l2-empathy', title: '4 · Empathy',
           blocks: [
             { t: 'quote', text: `Empathy is not agreement, it's emotional connection in action.`, by: 'Skill 4 · Empathy' },
-            { t: 'p', text: `Social awareness helps you **spot** emotions; empathy helps you **meet** them. It's the bridge from recognition to response: tuning into what someone feels and showing you understand, without judgment or agenda.` },
+            { t: 'p', text: `Social awareness helps you **spot** emotions; empathy helps you **meet** them. It's the bridge from recognition to response: tuning into what someone feels and showing you understand, without judgement or agenda.` },
             { t: 'person', img: img('empathy-work'), alt: 'Two colleagues in a meeting, one listening closely, chin resting on her hand', eyebrow: 'Empathy at work', name: 'Meet the feeling before you try to change it', text: 'A client or colleague who feels understood stops defending and starts engaging. Empathy comes first; the arguments come after.' },
             { t: 'cols2', items: [
               { title: 'What it means', list: [
@@ -310,10 +310,10 @@ const m2 = {
             { t: 'p', text: `Strategic empathy builds trust and psychological safety by valuing the other side's concerns and perspectives, which leads to better collaboration and better outcomes. It has three practical moves.` },
             { t: 'cards', items: [
               { eyebrow: 'Move 1', title: 'Active listening with acknowledgement', img: img('listening'), color: 'var(--b-assertive)', text: 'Understand emotions without agreeing.', list: [`Focus on what they're saying: their words, tone and non-verbal cues.`, 'Avoid interrupting or rushing to provide solutions.', 'Acknowledge their emotions without agreeing.'], example: `"That must be hard." · "That does seem challenging."` },
-              { eyebrow: 'Move 2', title: 'Labeling emotions', img: img('labeling'), color: 'var(--orange)', text: `Name the other party's emotions to reduce defensiveness.`, list: ['Pay close attention to emotional cues.', `Name the emotion you sense: "It sounds like…", "It seems like…", "You look…", "It feels like…"`, 'Give them space to confirm or elaborate.'], example: `A partner seems unhappy with progress: "It sounds like you're frustrated with how things are moving." This opens dialogue and surfaces the specific concerns faster.` },
-              { eyebrow: 'Move 3', title: 'Verbal mirroring to encourage dialogue', img: img('mirroring'), color: '#6b5bd2', text: 'Repeat key phrases to prompt elaboration.', list: ['Listen for key phrases or emotionally charged statements.', 'Repeat back the last few words, or the most important part.', 'Let the other party elaborate.'], example: `A colleague says, "I'm not sure this contract is in our favor." You reply: "Not in your favor?" They explain which parts concern them, so you can address them.` },
+              { eyebrow: 'Move 2', title: 'Labelling emotions', img: img('labeling'), color: 'var(--orange)', text: `Name the other party's emotions to reduce defensiveness.`, list: ['Pay close attention to emotional cues.', `Name the emotion you sense: "It sounds like…", "It seems like…", "You look…", "It feels like…"`, 'Give them space to confirm or elaborate.'], example: `A partner seems unhappy with progress: "It sounds like you're frustrated with how things are moving." This opens dialogue and surfaces the specific concerns faster.` },
+              { eyebrow: 'Move 3', title: 'Verbal mirroring to encourage dialogue', img: img('mirroring'), color: '#6b5bd2', text: 'Repeat key phrases to prompt elaboration.', list: ['Listen for key phrases or emotionally charged statements.', 'Repeat back the last few words, or the most important part.', 'Let the other party elaborate.'], example: `A colleague says, "I'm not sure this contract is in our favour." You reply: "Not in your favour?" They explain which parts concern them, so you can address them.` },
             ] },
-            { t: 'research', added: true, title: 'Evidence for labeling and mirroring', text: `**Labeling:** the affect-labeling study you met in Module 1 showed that putting a feeling into words calms the brain's threat response. When *you* name *their* feeling, you help them do the same. **Mirroring:** in negotiation experiments, people who subtly mirrored their counterpart's mannerisms reached agreement far more often and created more value for both sides than people who did not. That research looked at mirroring behaviour; Voss applies the same principle to words, by repeating the last one to three key words.`, cite: ['lieberman2007', 'maddux2008', 'voss2016'] },
+            { t: 'research', added: true, title: 'Evidence for labelling and mirroring', text: `**Labelling:** the affect-labelling study you met in Module 1 showed that putting a feeling into words calms the brain's threat response. When *you* name *their* feeling, you help them do the same. **Mirroring:** in negotiation experiments, people who subtly mirrored their counterpart's mannerisms reached agreement far more often and created more value for both sides than people who did not. That research looked at mirroring behaviour; Voss applies the same principle to words, by repeating the last one to three key words.`, cite: ['lieberman2007', 'maddux2008', 'voss2016'] },
           ],
         },
         {
@@ -366,7 +366,7 @@ const m2 = {
     'Every negotiation runs two conversations: the rational one (price, deadlines, roles) and the emotional one (trust, respect, status, fairness, control, fear).',
     'Most negotiations fail not because of bad logic, but because the emotional conversation is ignored.',
     'Emotional intelligence is a skillset, not a trait: self-awareness, self-regulation, social awareness and empathy.',
-    'Stay composed with Name & Reframe, 4-7-8 breathing, grounding, "Calm – Curious – Clear" and anchor phrases.',
+    'Stay composed with Name & Reframe, 4-7-8 breathing, grounding, "Calm, Curious, Clear" and anchor phrases.',
     'Read the weather of the room: tone shifts, non-verbal signals and emotional hot spots tell you more than the words.',
     `Empathy is not agreement. Validate the feeling before addressing the logic. Decode, don't dismiss.`,
     'Use your voice deliberately: assertive to lead, midnight to calm and build trust, playful to energise.',

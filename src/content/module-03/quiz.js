@@ -5,7 +5,7 @@ export const quiz = {
   questions: [
     {
       id: 'q1',
-      q: 'During a meeting, a colleague enthusiastically agrees with every idea but rarely follows through. Which type of "Yes" does this behavior most likely represent?',
+      q: 'During a meeting, a colleague enthusiastically agrees with every idea but rarely follows through. Which type of "Yes" does this behaviour most likely represent?',
       options: [
         { t: 'Confirmation Yes', fb: 'A confirmation yes acknowledges a fact. Here the colleague appears to agree to act, and then does not.' },
         { t: 'Counterfeit Yes', correct: true, fb: 'Correct. Enthusiasm that does not match past behaviour, and a history of agreeing without delivering, are classic signs of a counterfeit yes.' },
@@ -57,8 +57,8 @@ export const quiz = {
       id: 'q6',
       q: 'Which reframed question most effectively reduces pressure while inviting authenticity?',
       options: [
-        { t: '"Can we finalize this today?"', fb: 'A direct request for a yes. It raises pressure and invites a counterfeit yes.' },
-        { t: '"Would it be a bad idea to wrap this up today?"', correct: true, fb: 'Correct. "No" is the safe, comfortable answer, and it still moves the conversation toward closing.' },
+        { t: '"Can we finalise this today?"', fb: 'A direct request for a yes. It raises pressure and invites a counterfeit yes.' },
+        { t: '"Would it be a bad idea to wrap this up today?"', correct: true, fb: 'Correct. "No" is the safe, comfortable answer, and it still moves the conversation towards closing.' },
         { t: '"Do you want to move forward right now?"', fb: 'Another yes-question, with "right now" adding pressure.' },
         { t: '"Is this something you\'d be interested in?"', fb: 'This invites an automatic, non-committal yes. The module reframes it as "Would it be ridiculous to explore this a bit further?"' },
       ],
@@ -77,8 +77,8 @@ export const quiz = {
       id: 'q8',
       q: 'A negotiator says, "Would it be ridiculous to consider a short pilot instead of a full rollout?" This question is effective because it:',
       options: [
-        { t: 'Uses humor to minimize disagreement', fb: 'The phrasing is light, but its job is to make "no" a safe answer, not to be funny.' },
-        { t: 'Invites a safe "No" while keeping the discussion open', correct: true, fb: 'Correct. "No, it\'s not ridiculous" feels comfortable to say, and it moves you toward the pilot.' },
+        { t: 'Uses humour to minimise disagreement', fb: 'The phrasing is light, but its job is to make "no" a safe answer, not to be funny.' },
+        { t: 'Invites a safe "No" while keeping the discussion open', correct: true, fb: 'Correct. "No, it\'s not ridiculous" feels comfortable to say, and it moves you towards the pilot.' },
         { t: 'Pushes for an immediate decision', fb: 'It does the opposite: it lowers pressure and invites them to think.' },
         { t: 'Deflects responsibility to the other person', fb: 'It gives them a sense of control, but you remain responsible for the proposal.' },
       ],
@@ -149,7 +149,7 @@ export const quiz = {
       options: [
         { t: 'Clarification: you uncover a hidden objection or concern', fb: 'This is one of the three. "No, the plan\'s fine. It\'s just the timeline that worries me."' },
         { t: 'Correction: they shift your thinking', fb: 'This is one of the three. "No, I wouldn\'t call it unreasonable, but we\'d need to change a few things."' },
-        { t: 'Commitment: they move toward yes on their own', fb: 'This is one of the three. "No, it\'s not a bad idea at all. Let\'s do it."' },
+        { t: 'Commitment: they move towards yes on their own', fb: 'This is one of the three. "No, it\'s not a bad idea at all. Let\'s do it."' },
         { t: 'Capitulation: they give in to avoid further discussion', correct: true, fb: 'Correct. Giving in to escape the conversation is what produces a counterfeit yes. Inviting a no is designed to prevent it.' },
       ],
     },

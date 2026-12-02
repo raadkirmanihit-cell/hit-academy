@@ -158,7 +158,7 @@ export const salaryRoleplay = {
   intro: 'You have been offered a role at a growing tech company. The offer is €64,000. You prepared: your ideal is €75,000, your walk-away point is €68,000, and working from home two days a week is a must-have. Your BATNA is moderate: promising interviews elsewhere, but no written offer yet. Today you meet Lena, the hiring manager. Watch the two meters.',
   img: 'img/m5/batna.webp',
   counterpart: { name: 'Lena', initials: 'LE', role: 'Hiring manager' },
-  meterLabels: ['Progress toward a good deal', 'Relationship'],
+  meterLabels: ['Progress towards a good deal', 'Relationship'],
   start: { outcome: 20, relationship: 40 },
   nodes: {
     start: {

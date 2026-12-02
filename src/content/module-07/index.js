@@ -104,7 +104,7 @@ const m7 = {
           counter: [
             { title: 'Don\'t panic. De-escalate, then test it', list: ['Use strategic empathy, followed by an assertive tone.', '**"Is that truly your final position, or is there flexibility?"**'] },
             { title: 'Use calibrated questions', list: ['**"What happens if I can\'t meet that term?"**', '**"Is that the outcome you\'re hoping for?"**'] },
-            { title: 'Reframe toward solutions', list: ['**"Let\'s focus on mutual solutions, not threats."**'] },
+            { title: 'Reframe towards solutions', list: ['**"Let\'s focus on mutual solutions, not threats."**'] },
             { title: 'Reinforce your BATNA', list: ['**"We\'re prepared to explore other options if needed."**', '**"We have options, but we want to make this work with you."**'] },
           ],
           ethics: ['Use an ultimatum only when walking away is a true option and you\'ve already made fair offers.', 'Pair it with an explanation: **"This is our best and final offer based on current constraints."**', 'State natural consequences rather than threats: **"If we don\'t sign by Friday, the schedule will shift."**', '**Important:** only state a consequence when you\'re prepared to follow through.'],
@@ -119,7 +119,7 @@ const m7 = {
         {
           id: 'l2-ultimatum-scripts', title: 'Ultimatums and threats: example scripts',
           blocks: [
-            { t: 'person', img: img('threats'), alt: 'A man pointing aggressively at another man in a dim corridor, an exit sign behind them', ratio: '518/1024', tall: true, small: true, eyebrow: 'Three scripts', name: 'Ultimatums and threats in action', text: 'An ultimatum in a salary negotiation, a threat from a long-term client, and a resignation threat from a team member. In each one, notice the same moves: stay calm, question the pressure, reframe toward solutions, and rely on a real alternative.' },
+            { t: 'person', img: img('threats'), alt: 'A man pointing aggressively at another man in a dim corridor, an exit sign behind them', ratio: '518/1024', tall: true, small: true, eyebrow: 'Three scripts', name: 'Ultimatums and threats in action', text: 'An ultimatum in a salary negotiation, a threat from a long-term client, and a resignation threat from a team member. In each one, notice the same moves: stay calm, question the pressure, reframe towards solutions, and rely on a real alternative.' },
             { t: 'scene', ...sc.ultimatumScene },
             { t: 'scene', ...sc.threatBusinessScene },
             { t: 'scene', ...sc.threatResignationScene },
@@ -195,7 +195,7 @@ const m7 = {
           id: 'l3-highball', title: 'Highball / lowball', image: 'highball', ratio: '1024/980',
           alt: 'Two brass candlesticks on a desk, with a price chart rising and falling between them',
           def: 'An extreme initial offer, designed to skew the negotiation range.',
-          why: 'It sets an **anchor**. The final agreement often gravitates toward the initial position.',
+          why: 'It sets an **anchor**. The final agreement often gravitates towards the initial position.',
           signs: ['Their offer is wildly unrealistic or outside the norms.'],
           counter: [
             { title: 'Don\'t respond emotionally', list: ['Re-anchor with market data.'] },
@@ -210,7 +210,7 @@ const m7 = {
           id: 'l3-bracketing', title: 'Bracketing', image: 'bracketing', ratio: '644/1024',
           alt: 'A pair of brass brackets on a dark, reflective surface',
           def: 'Placing your offer at the high or low end of the other party\'s stated range, to shift the midpoint.',
-          why: 'The brain tends to gravitate toward the **midpoint** of a range, so a calculated placement influences the final agreement.',
+          why: 'The brain tends to gravitate towards the **midpoint** of a range, so a calculated placement influences the final agreement.',
           signs: ['Counter-offers that deliberately frame new ranges.', 'Over-emphasis on midpoint logic.'],
           counter: [
             { title: 'Anchor first when possible', list: ['If your number is the first on the table, there is less room to bracket you.'] },

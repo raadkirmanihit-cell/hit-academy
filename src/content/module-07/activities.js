@@ -60,7 +60,7 @@ export const counterPressure = {
       options: [
         { t: '"Go ahead. We don\'t need you."', fb: 'A counter-threat escalates, and is probably not true.' },
         { t: 'Immediately cut the rate.', fb: 'Panic. The threat worked exactly as intended.' },
-        { t: '"Is ending the relationship the outcome you\'re hoping for? Let\'s focus on a solution that works for both of us."', correct: true, fb: 'You calmly question the threat and reframe toward mutual solutions.' },
+        { t: '"Is ending the relationship the outcome you\'re hoping for? Let\'s focus on a solution that works for both of us."', correct: true, fb: 'You calmly question the threat and reframe towards mutual solutions.' },
       ],
     },
     {
@@ -131,7 +131,7 @@ export const counterNumbers = {
       who: 'Midpoint pressure',
       scene: 'They suggested $90,000 to $100,000. You said $98,000. They reply: "The midpoint would be $95,000."',
       options: [
-        { t: '"Let\'s not average numbers for convenience. The right number reflects delivery risk, resources and market benchmarks."', correct: true, fb: 'Defend your bracket with rationale, not math.' },
+        { t: '"Let\'s not average numbers for convenience. The right number reflects delivery risk, resources and market benchmarks."', correct: true, fb: 'Defend your bracket with rationale, not maths.' },
         { t: '"Okay, $95,000."', fb: 'You let midpoint logic decide instead of value.' },
         { t: '"Then $100,000."', fb: 'Escalating without a reason undermines your credibility.' },
       ],
@@ -311,7 +311,7 @@ export const vendorRoleplay = {
   intro: 'You are buying a fleet-management system for your company. You have researched the market: comparable systems cost €90,000 to €105,000 a year, and you have a solid quote from a second vendor at €98,000. Today you meet Jordan, the vendor\'s sales director. Expect tactics. Watch the two meters.',
   img: 'img/m7/goodcop.webp',
   counterpart: { name: 'Jordan', initials: 'JO', role: 'Sales director' },
-  meterLabels: ['Progress toward a good deal', 'Your control of the process'],
+  meterLabels: ['Progress towards a good deal', 'Your control of the process'],
   start: { outcome: 25, relationship: 40 },
   nodes: {
     start: {

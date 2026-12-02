@@ -36,11 +36,11 @@ const yourTurnTrade = {
     } },
     ['Tomasz', 'Six is impossible. I could do four, with the forecast.'],
     { pause: {
-      prompt: 'Four percent: above your walk-away, below your goal, and equal to your BATNA without the six-week switch. What now?',
+      prompt: 'Four per cent: above your walk-away, below your goal, and equal to your BATNA without the six-week switch. What now?',
       options: [
         { t: 'We\'re also talking to another supplier, but I\'d genuinely rather make this work with you. If we add a two-year term on top of the forecast, could you meet us at 5%?', best: true, fb: 'You signal your BATNA as confidence, not a threat, and you add another trade to move closer to your goal.' },
-        { t: 'Done. Four percent.', fb: 'Acceptable, but you stop trading while you still have something he values (a longer term).' },
-        { t: 'Four? Then we\'re leaving.', fb: 'Four percent beats your walk-away point. Walking away now would leave you worse off than this deal.' },
+        { t: 'Done. Four per cent.', fb: 'Acceptable, but you stop trading while you still have something he values (a longer term).' },
+        { t: 'Four? Then we\'re leaving.', fb: 'Four per cent beats your walk-away point. Walking away now would leave you worse off than this deal.' },
       ],
       expert: 'We\'re also talking to another supplier, but I\'d genuinely rather make this work with you. If we add a two-year term on top of the forecast, could you meet us at 5%?',
       why: 'Use your BATNA subtly, after rapport and understanding, and keep trading towards your ideal.',

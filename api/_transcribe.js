@@ -26,7 +26,7 @@ const EXT = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'mp4', 'aud
 function promptFor(context) {
   const c = String(context || '').replace(/\s+/g, ' ').slice(0, 700)
   return 'A learner on a negotiation course is speaking English, possibly with a non-native accent: a turn in a role-play, or a question to their mentor. ' +
-    'Write down exactly what they say, with normal punctuation. Money is in euros, written like €1,100 or €950. ' +
+    'Write down exactly what they say, with normal punctuation and British English spelling. Money is in euros, written like €1,100 or €950. ' +
     (c ? `The conversation so far ends with: ${c}` : '')
 }
 

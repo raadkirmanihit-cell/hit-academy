@@ -75,14 +75,14 @@ export const testTheYes = {
 
 export const reframeCards = [
   { front: '"Is this something you\'d be interested in?"', say: '"Would it be ridiculous to explore this a bit further?"', why: 'Removes the pressure to commit. "No, not ridiculous" keeps the door open.' },
-  { front: '"Can you approve this today?"', say: '"Is it out of the question to wrap this up today?"', why: 'They can say no and still feel in control, while moving toward closing.' },
+  { front: '"Can you approve this today?"', say: '"Is it out of the question to wrap this up today?"', why: 'They can say no and still feel in control, while moving towards closing.' },
   { front: '"Do you like this idea?"', say: '"Is there something here that doesn\'t sit right with you?"', why: 'Invites real feedback instead of a polite yes.' },
   { front: '"Are you available for a call this afternoon?"', say: '"Would it be a bad idea to hop on a quick call this afternoon?"', why: 'A safe "no, not a bad idea" is easier to give than a yes to a request.' },
   { front: '"Can I show you how this works?"', say: '"Would it be a mistake to walk you through how this works?"', why: 'Lowers resistance to a demo by letting them decline easily.' },
   { front: '"Will you move forward with the project?"', say: '"Is there something stopping you from moving forward with the project?"', why: 'Surfaces the hidden objection, so you are not fooled by a counterfeit yes.' },
   { front: '"Is this a good time?"', say: '"Have I caught you at a bad time?"', why: 'Famously effective: it often gets a quick, relaxed "No, now\'s fine," and opens the door.' },
   { front: '"Are we on the same page?"', say: '"Is there anything here that concerns you or doesn\'t make sense?"', why: 'Asks for disagreement directly, which makes it safe to share.' },
-  { front: '"Do you want to renew your contract?"', say: '"Is renewing your contract a bad idea at this point?"', why: 'A comfortable "no" here is a step toward renewal, and any real concern comes out early.' },
+  { front: '"Do you want to renew your contract?"', say: '"Is renewing your contract a bad idea at this point?"', why: 'A comfortable "no" here is a step towards renewal, and any real concern comes out early.' },
 ]
 
 export const askForNo = {
@@ -102,7 +102,7 @@ export const askForNo = {
     {
       who: 'Proposing a pilot', scene: 'The client is hesitant about a full rollout. You want to suggest a smaller first step.',
       options: [
-        { t: '"Would it be ridiculous to consider a short pilot instead of a full rollout?"', fb: '"No, not ridiculous" is easy to say, and it moves you toward the pilot.', correct: true },
+        { t: '"Would it be ridiculous to consider a short pilot instead of a full rollout?"', fb: '"No, not ridiculous" is easy to say, and it moves you towards the pilot.', correct: true },
         { t: '"You\'d agree that a pilot makes sense, right?"', fb: 'A leading question pushes for yes. People notice, and resist.' },
         { t: '"Don\'t you want to reduce your risk?"', fb: 'Technically a "no" question, but it is manipulative: nobody can say no without looking foolish.' },
       ],
@@ -119,7 +119,7 @@ export const askForNo = {
       who: 'Asking for a meeting', scene: 'You need a decision-maker to meet you tomorrow to finalise the details.',
       options: [
         { t: '"Can we meet tomorrow?"', fb: 'A direct yes-request. It is easy to deflect with "let me check my calendar."' },
-        { t: '"Would it be a bad idea to meet tomorrow?"', fb: 'A safe "no" moves you toward the meeting and lowers pressure.', correct: true },
+        { t: '"Would it be a bad idea to meet tomorrow?"', fb: 'A safe "no" moves you towards the meeting and lowers pressure.', correct: true },
         { t: '"I\'ve booked us for 10 a.m. tomorrow."', fb: 'Assertive, but it takes away their control and may trigger resistance.' },
       ],
     },
