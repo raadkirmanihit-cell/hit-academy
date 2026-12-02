@@ -1909,3 +1909,28 @@ li.done > .prog-dot, .prog-mod.done .prog-dot { background: var(--good); color: 
   .prog-mod-head .prog-dot.lg { width: 36px; height: 36px; }
   .prog-mod-head > .pill { grid-column: 2; justify-self: start; }
 }
+
+/* HIT Mentor user guide (src/coach/Guide.jsx) */
+.coach-guide { display: grid; gap: 1rem; font-size: .9rem; }
+.coach-guide header { display: grid; gap: .35rem; }
+.coach-guide h4, .coach-guide h5, .coach-guide p { margin: 0; }
+.coach-guide h5 { font: 650 .95rem/1.3 var(--f-body); margin-bottom: .45rem; }
+.coach-guide section { display: grid; gap: .4rem; }
+.coach-guide-steps { margin: 0; padding: 0; list-style: none; counter-reset: gs; display: grid; gap: .5rem; }
+.coach-guide-steps li { counter-increment: gs; display: grid; grid-template-columns: 1.7rem 1fr; column-gap: .55rem; line-height: 1.4; }
+.coach-guide-steps li::before { content: counter(gs); grid-row: span 2; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; background: var(--navy, #14284b); color: #fff; font-weight: 650; font-size: .8rem; }
+.coach-guide-steps span { color: var(--muted); }
+.coach-guide-ex { display: grid; gap: .3rem; padding: .6rem .7rem; border-radius: 12px; background: var(--surface-2); }
+.coach-guide-ex p { line-height: 1.4; }
+.coach-guide-tag { display: inline-block; margin-right: .45rem; padding: .05rem .45rem; border-radius: 999px; font-size: .72rem; font-weight: 650; vertical-align: 1px; }
+.coach-guide-tag.weak { border: 1px solid var(--line); color: var(--muted); }
+.coach-guide-tag.strong { background: var(--orange); color: #fff; }
+.coach-guide-list { margin: 0; padding-left: 1.1rem; display: grid; gap: .4rem; line-height: 1.45; }
+.coach-guide details { border-top: 1px solid var(--line); padding-top: .6rem; }
+.coach-guide details > *:not(summary) { margin-top: .55rem; }
+.coach-guide summary { cursor: pointer; font-weight: 650; }
+.coach-guide-dl { margin: 0; display: grid; gap: .4rem; }
+.coach-guide-dl dt { font-weight: 650; }
+.coach-guide-dl dd { margin: 0; color: var(--muted); }
+.coach-guide-chip { display: inline-block; padding: 0 .45rem; border-radius: 999px; border: 1px solid var(--orange); color: var(--orange-ink); font-weight: 600; }
+.coach-guide-start { justify-self: start; }

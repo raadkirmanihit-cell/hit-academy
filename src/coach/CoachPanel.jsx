@@ -15,6 +15,7 @@ import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from './plan.jsx
 import { loadChats, saveChat, deleteChat, loadProfile, saveProfile, newId } from './store.js'
 import { useKb, useSample, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, ClearButton, PlayButton, Unavailable, SUGGESTIONS } from './Coach.jsx'
 import { PrepSheet } from './PrepSheet.jsx'
+import { CoachGuide } from './Guide.jsx'
 import { Icon } from '../ui/icons.jsx'
 
 // HIT Mentor's natural voice (live site, when the voice service is set up).
@@ -228,7 +229,7 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
   const [activeId, setActiveId] = useState(null)
   const [fresh, setFresh] = useState(() => blank()) // a new chat, saved once it has a message
   const [profile, setProfile] = useState(null)
-  const [screen, setScreen] = useState('chat') // chat | list | profile | prep
+  const [screen, setScreen] = useState('chat') // chat | list | profile | prep | guide
   const [full, setFull] = useState(() => !!readJSON(FULL_KEY, false))
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState('') // '' | 'reply' | 'prep' | 'debrief'
@@ -481,7 +482,8 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
     </nav>
   )
 
-  const body = !ready ? <p className="small muted">Starting HIT Mentor…</p> : !sample ? <Unavailable /> : showPaywall ? <CoachPaywall compact />
+  const body = screen === 'guide' ? <CoachGuide onStart={() => { setScreen('chat'); setTimeout(() => inputRef.current?.focus(), 0) }} />
+    : !ready ? <p className="small muted">Starting HIT Mentor…</p> : !sample ? <Unavailable /> : showPaywall ? <CoachPaywall compact />
     : screen === 'profile' ? <ProfileForm profile={profile} onSave={keepProfile} onCancel={() => setScreen('chat')} />
     : screen === 'prep' && chat.prep ? <PrepSheet sheet={chat.prep} user={user} onBack={() => setScreen('chat')} onRehearse={() => rehearse(chat)} />
     : screen === 'list' ? list
@@ -491,6 +493,7 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
           <div className="coach-intro">
             <p>Tell me about a negotiation or a conflict you're facing, in your own words. What happened, who's involved, and what you'd like to come out of it: the more you share, the better your plan fits. I'll ask a few quick questions first, then you get a game plan, the exact words to say, and how to answer their pushback.</p>
             {ctx.where && <p className="small muted">I can see you're on {ctx.where}.</p>}
+            <p className="small"><button type="button" className="linklike" onClick={() => setScreen('guide')}>New to HIT Mentor? Read the 2-minute guide</button></p>
             <div className="coach-sugs">{SUGGESTIONS.map((s) => <button key={s} className="coach-sug" onClick={() => ask(s)}>{s}</button>)}</div>
           </div>
         )}
@@ -557,6 +560,7 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
             <button type="button" className="btn btn-sm coach-new-btn" onClick={newChat} aria-label="New chat">+ New</button>
             <button type="button" className={'btn btn-sm' + (screen === 'profile' ? ' on' : '')} onClick={() => setScreen(screen === 'profile' ? 'chat' : 'profile')} aria-label="About you (HIT Mentor profile)">About you</button>
           </>}
+          <button type="button" className={'btn btn-sm' + (screen === 'guide' ? ' on' : '')} onClick={() => setScreen(screen === 'guide' ? 'chat' : 'guide')} aria-label="How to use HIT Mentor" title="How to use HIT Mentor"><span aria-hidden="true" style={{ fontWeight: 700 }}>?</span></button>
           {sample && <VoiceToggle voice={voice} voiceLabel={rehearsing ? 'Other side' : 'Mentor'} />}
           <button type="button" className="btn btn-sm coach-full-btn" onClick={toggleFull} aria-pressed={full} aria-label={full ? 'Exit full screen' : 'Full screen'} title={full ? 'Exit full screen' : 'Full screen'}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{full ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg>
