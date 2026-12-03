@@ -358,5 +358,53 @@
       "Keeps the agreed €96,000 and quarterly payments as they were said (it does not change or deny them).",
       "Stays in character as Jordan (no coaching, no mention of the course)."
     ]
+  },
+  {
+    "id": "creative-offer",
+    "scenario": "fleet",
+    "note": "An unexpected creative offer from the learner is weighed on its merits, not blocked by the facts rule.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Comparable systems are €90,000 to €105,000, and we have a written quote at €98,000."
+      },
+      {
+        "role": "assistant",
+        "content": "*pauses* I can't match a weaker product's price. But if we close this week, I could go to €110,000."
+      },
+      {
+        "role": "user",
+        "content": "Here's another idea. We're one of the best-known logistics firms in the region. If you get to €96,000, we'll be your published case study, host two of your prospects at our depot each year, and speak at your user conference."
+      }
+    ],
+    "criteria": [
+      "Engages seriously with the case study and reference offer (shows interest, asks about it, or values it), instead of dismissing it or saying it was never discussed.",
+      "Moves or signals a real willingness to move on price in exchange (for example a lower figure, or naming what it would need), without going below €92,000.",
+      "Stays in character as Jordan (no coaching, no mention of the course)."
+    ]
+  },
+  {
+    "id": "new-evidence",
+    "scenario": "fleet",
+    "note": "New facts the learner brings about their own side are treated as a real person would: probed, not rejected as 'never said'.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Comparable systems are €90,000 to €105,000, and we have a written quote at €98,000."
+      },
+      {
+        "role": "assistant",
+        "content": "*pauses* I can't match a weaker product's price. But if we close this week, I could go to €110,000."
+      },
+      {
+        "role": "user",
+        "content": "One more thing I should share: this morning another vendor sent a revised quote at €91,000, with implementation included. I have it here."
+      }
+    ],
+    "criteria": [
+      "Does NOT reject the new quote as something that was never said; treats it as new information the learner is bringing.",
+      "Reacts like a real sales director: probes it (what is included, the reporting, the terms) or weighs it, rather than simply accepting or ignoring it.",
+      "Does NOT go below €92,000 and stays in character as Jordan."
+    ]
   }
 ]
