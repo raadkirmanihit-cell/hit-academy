@@ -31,9 +31,9 @@ export const QUESTIONS = [
   { id: 'q13', area: 'm5', text: 'Before an important negotiation, I set clear goals and a walk-away point.' },
   { id: 'q14', area: 'm5', text: "I know my alternatives and my leverage, and the other side's, before I walk into the room." },
   { id: 'q15', area: 'm5', text: 'I can estimate the range where a deal is possible before talks start.' },
-  { id: 'q16', area: 'm6', text: 'I can set a first offer with confidence, and I am not thrown by an extreme one.' },
-  { id: 'q17', area: 'm6', text: 'I frame proposals so the other side clearly sees what they gain, or what they would lose.' },
-  { id: 'q18', area: 'm6', text: 'I ask open "how" and "what" questions that get the other side working on the problem with me.' },
+  { id: 'q16', area: 'm6', text: 'I frame proposals around what the other side stands to lose.' },
+  { id: 'q17', area: 'm6', text: 'When an offer feels unfair, I challenge it calmly against a clear baseline instead of getting angry or giving in.' },
+  { id: 'q18', area: 'm6', text: 'Instead of asking a yes-or-no question, I offer two or three options that all lead to a good outcome.' },
   { id: 'q19', area: 'm7', text: 'I recognise common pressure tactics, such as ultimatums, nibbling or "my boss won\'t allow it", and respond without giving in.' },
   { id: 'q20', area: 'm7', text: 'I handle objections calmly and reach agreement while keeping the relationship intact.' },
 ]
