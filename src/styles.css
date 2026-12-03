@@ -2026,7 +2026,6 @@ li.done > .prog-dot, .prog-mod.done .prog-dot { background: var(--good); color: 
 .hit-mods-row.lead-I .hit-mods-n { background: color-mix(in srgb, var(--hit-i) 14%, var(--surface)); color: var(--hit-i); }
 .hit-mods-row.lead-T .hit-mods-n { background: color-mix(in srgb, var(--hit-t) 16%, var(--surface)); color: var(--hit-t); }
 .hit-mods-row.lead-HIT .hit-mods-n { background: var(--hit-h); color: var(--hit-on); }
-.hit-mods-row.lead-HIT { background: color-mix(in srgb, var(--hit-t) 5%, var(--surface)); }
 .hit-mods-leads { display: flex; flex-wrap: wrap; gap: .35rem; }
 .hit-pill { display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .65rem .22rem .25rem; border-radius: 999px; font-weight: 700; white-space: nowrap; }
 .hit-pill-H { color: var(--hit-h); background: color-mix(in srgb, var(--hit-h) 10%, var(--surface)); }
