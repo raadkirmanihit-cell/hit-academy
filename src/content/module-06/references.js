@@ -17,4 +17,6 @@ export const references = {
   rackham1980: { added: true, short: 'Rackham (1980)', text: 'Rackham, N. (1980). The behaviour of successful negotiators. Huthwaite Research Group. Reprinted in R. J. Lewicki, D. M. Saunders & B. Barry (Eds.), Negotiation: Readings, exercises, and cases.' },
   regan1971: { added: true, short: 'Regan (1971)', text: 'Regan, D. T. (1971). Effects of a favor and liking on compliance. Journal of Experimental Social Psychology, 7(6), 627–639.', url: 'https://doi.org/10.1016/0022-1031(71)90025-4' },
   cialdini2021: { added: true, short: 'Cialdini (2021)', text: 'Cialdini, R. B. (2021). Influence, new and expanded: The psychology of persuasion. Harper Business.' },
+  kahneman1990: { added: true, short: 'Kahneman, Knetsch & Thaler (1990)', text: 'Kahneman, D., Knetsch, J. L., & Thaler, R. H. (1990). Experimental tests of the endowment effect and the Coase theorem. Journal of Political Economy, 98(6), 1325–1348.', url: 'https://doi.org/10.1086/261737' },
+  cialdini1975: { added: true, short: 'Cialdini et al. (1975)', text: 'Cialdini, R. B., Vincent, J. E., Lewis, S. K., Catalan, J., Wheeler, D., & Darby, B. L. (1975). Reciprocal concessions procedure for inducing compliance: The door-in-the-face technique. Journal of Personality and Social Psychology, 31(2), 206–215.', url: 'https://doi.org/10.1037/h0076284' },
 }

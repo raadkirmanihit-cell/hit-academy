@@ -146,6 +146,8 @@ const m4 = {
               ['"Calm down, you\'re overreacting."', '"I can see this has been really frustrating. Tell me what happened."'],
             ] },
             { t: 'callout', tone: 'tip', title: 'Connect it to Module 2', text: `Acknowledging emotion is where the de-escalation and strategic empathy you learned in Module 2 do their work. Label the emotion ("It sounds like this has been frustrating"), then bring the conversation back to the problem.` },
+            { t: 'research', added: true, title: 'One trait colours the whole picture', text: `In a classic experiment, students watched one of two videos of the same lecturer, who acted either warm and friendly or cold and distant. Students who saw the warm version rated his appearance, mannerisms and accent as appealing; those who saw the cold version rated the very same features as irritating. Most denied that their liking for him had affected those ratings. This is the **halo effect**: one strong trait colours how we judge everything else. Separating the people from the problem works both ways: judge a proposal on its terms, not on how much you like or dislike the person making it.`, cite: ['nisbett1977'] },
+            { t: 'callout', tone: 'tip', title: 'Experience tip: sit on the same side', text: `Where people sit sends a message before anyone speaks. Facing each other across a table sets up two opposing camps. Sitting side by side, or at the corner of a table, with the problem in front of you both (a document, a screen, a whiteboard), sends the signal that you are working on this together. Your words can do the same: talk about "the problem we need to solve", not "your demand" and "my position". On a video call, share one screen and work on the same document.` },
           ],
         },
         {
@@ -280,6 +282,7 @@ const m4 = {
               { eyebrow: 'Why 3', title: 'Justifies outcomes', color: 'var(--b-assertive)', text: 'Decisions based on agreed standards feel more legitimate and defensible to everyone involved.' },
               { eyebrow: 'Why 4', title: 'Facilitates agreement', color: 'var(--b-assertive)', text: 'When both parties accept fair criteria, it becomes easier to evaluate options and reach a mutually acceptable solution.' },
             ] },
+            { t: 'research', added: true, title: 'Vivid stories feel more likely than they are', text: `People judge how likely or common something is by **how easily examples come to mind**. Researchers showed this with simple questions about letters and words, and the same effect explains why one dramatic incident can outweigh years of good results. In a negotiation, a vivid story ("Last time a supplier let us down, we lost a client") can sink a sound proposal. Acknowledge the story, then bring in the real frequency: "That was painful. How often has it happened in the last 50 orders?" Objective criteria turn a vivid fear into a fair assessment.`, cite: ['tversky1973'] },
           ],
         },
         {
@@ -291,6 +294,7 @@ const m4 = {
             ] },
             { t: 'quote', text: 'Two partners closing a joint venture must split its assets fairly. Solution: one side divides them into two packages, the other picks first.', by: 'Example of a fair procedure' },
             { t: 'callout', tone: 'key', title: 'Why "one divides, the other chooses" works', text: `Nobody has to trust anybody. The side that divides has every reason to make both packages equal in value, because the other side chooses first. The procedure is **clear, impartial and transparent**, so both accept the result. The same logic works in many business settings: one side drafts the package, the other chooses which half to take; or both agree on an independent valuer before either knows the number.` },
+            { t: 'research', added: true, title: 'What most people do is a powerful standard', text: `In a study of nearly 300 households, families were told how their energy use compared with the average in their neighbourhood. Heavy users **cut their consumption** towards the average. Light users, however, used more, until a small smiley face was added to signal approval of their low use, which stopped the increase. People take their cue from what others like them do. In a negotiation, real examples of what comparable people or companies did ("Two teams our size moved to this last year") are a strong fair standard. Use only real and relevant examples, and remember the warning in the light users: pointing to an average can pull people the wrong way.`, cite: ['schultz2007'] },
           ],
         },
         {

@@ -13,4 +13,8 @@ export const references = {
   raiffa1982: { added: true, short: 'Raiffa (1982)', text: 'Raiffa, H. (1982). The art and science of negotiation. Harvard University Press.' },
   galinsky2001: { added: true, short: 'Galinsky & Mussweiler (2001)', text: 'Galinsky, A. D., & Mussweiler, T. (2001). First offers as anchors: The role of perspective-taking and negotiator focus. Journal of Personality and Social Psychology, 81(4), 657–669.', url: 'https://doi.org/10.1037/0022-3514.81.4.657' },
   cialdini2021: { added: true, short: 'Cialdini (2021)', text: 'Cialdini, R. B. (2021). Influence, new and expanded: The psychology of persuasion. Harper Business.' },
+  buehler1994: { added: true, short: 'Buehler, Griffin & Ross (1994)', text: 'Buehler, R., Griffin, D., & Ross, M. (1994). Exploring the "planning fallacy": Why people underestimate their task completion times. Journal of Personality and Social Psychology, 67(3), 366–381.', url: 'https://doi.org/10.1037/0022-3514.67.3.366' },
+  arkes1985: { added: true, short: 'Arkes & Blumer (1985)', text: 'Arkes, H. R., & Blumer, C. (1985). The psychology of sunk cost. Organizational Behavior and Human Decision Processes, 35(1), 124–140.', url: 'https://doi.org/10.1016/0749-5978(85)90049-4' },
+  mitchell1989: { added: true, short: 'Mitchell, Russo & Pennington (1989)', text: 'Mitchell, D. J., Russo, J. E., & Pennington, N. (1989). Back to the future: Temporal perspective in the explanation of events. Journal of Behavioral Decision Making, 2(1), 25–38.', url: 'https://doi.org/10.1002/bdm.3960020103' },
+  klein2007: { added: true, short: 'Klein (2007)', text: 'Klein, G. (2007). Performing a project premortem. Harvard Business Review, 85(9), 18–19.' },
 }

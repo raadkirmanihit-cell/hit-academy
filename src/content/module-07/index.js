@@ -135,6 +135,7 @@ const m7 = {
             { title: 'Ask questions', list: ['**"What happens if we take another day to decide?"**'] },
             { title: 'Push back respectfully', list: ['**"We want to make the right decision. Can we get 24 more hours?"**'] },
             { title: 'Compare with previous behaviour', list: ['**"You mentioned needing to close this last week too."**'] },
+            { t: 'research', added: true, title: 'Scarcity makes things look more valuable', text: `In one experiment, people rated cookies from a jar that held only **two** as more desirable than identical cookies from a jar that held **ten**. They rated them highest of all when the jar had just gone from ten to two. Things seem more valuable when they are scarce, and even more when they are suddenly running out. That is why "only until Friday" and "last one in stock" work so well. When a limit appears, slow down and test it: "What happens if we decide on Monday instead?"`, cite: ['worchel1975'] },
           ],
           ethics: ['Use real deadlines to move stagnant negotiations.', 'Always offer a justification: **"Our budget window closes Friday, so we\'d need an answer by then."**'],
           scenes: [sc.deadlineScene],

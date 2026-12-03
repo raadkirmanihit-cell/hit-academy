@@ -19,6 +19,7 @@ const root = join(here, '..', '..')
 const { modules } = await import(join(root, 'src/content/index.js'))
 const { buildChunks, retrieve, formatExcerpts, library } = await import(join(root, 'src/coach/knowledge.js'))
 const { COACH_RULES } = await import(join(root, 'src/coach/prompts.js'))
+const { insightLibrary } = await import(join(root, 'src/coach/insights.js'))
 const { lessonList } = await import(join(root, 'src/coach/lessons.js'))
 const { COACH_VERSION } = await import(join(root, 'src/coach/feedback.js'))
 
@@ -54,7 +55,7 @@ async function askOnce(prompt) {
 
 function coachPrompt(turns) {
   const q = turns.filter((t) => t.role === 'user').map((t) => t.content).join(' ')
-  const rules = COACH_RULES({ where: '', library: library(modules), lessons: lessonList(modules, owned), profile: '', history: '', excerpts: formatExcerpts(retrieve(kb, q)) })
+  const rules = COACH_RULES({ where: '', library: library(modules), lessons: lessonList(modules, owned), profile: '', history: '', excerpts: formatExcerpts(retrieve(kb, q)), insights: process.env.NO_INSIGHTS ? '' : insightLibrary() })
   return `${rules}\n\n=== CONVERSATION SO FAR (reply as the coach to the last learner message; output only the reply) ===\n` +
     turns.map((t) => `${t.role === 'user' ? 'LEARNER' : 'COACH'}: ${t.content}`).join('\n\n')
 }

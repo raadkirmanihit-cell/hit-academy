@@ -6,6 +6,7 @@ import { isLive, backend } from '../platform/backend.js'
 import { COACH_VERSION, DOWN_REASONS } from './feedback.js'
 import { readJSON, writeJSON } from '../platform/storage.js'
 import { retrieve, formatExcerpts } from './knowledge.js'
+import { insightLibrary } from './insights.js'
 import { COACH_RULES, REHEARSE_RULES, REHEARSE_FEEDBACK, PREP_PROMPT } from './prompts.js'
 import { lessonList, lessonsAsText } from './lessons.js'
 import { movesAsText } from './moves.js'
@@ -358,7 +359,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
       // Search with the learner's recent messages together, so follow-ups keep their topic.
       const prevQ = base.messages.filter((t) => t.role === 'user').slice(-3).map((t) => t.content).join(' ')
       const found = retrieve(kb, q + ' ' + q + ' ' + prevQ, ctx)
-      const rules = COACH_RULES({ where: ctx.where, library: kb.library, lessons: lessonList(modules, owned), excerpts: formatExcerpts(found), profile: profileText(profile), history: historyText(chatsRef.current, cur.id) })
+      const rules = COACH_RULES({ where: ctx.where, library: kb.library, lessons: lessonList(modules, owned), excerpts: formatExcerpts(found), insights: insightLibrary(), profile: profileText(profile), history: historyText(chatsRef.current, cur.id) })
       input = [{ role: 'user', content: rules }, ...forModel(cur.messages).slice(-16)]
     }
     let text = await call(input, { onText: ({ text }) => setLive(text.replace('[END]', '')) })

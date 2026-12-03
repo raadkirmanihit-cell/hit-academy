@@ -96,6 +96,7 @@ const m5 = {
             { t: 'diagram', name: 'GoalRange', caption: 'Example: a job offer. You negotiate inside your range, aim towards your ideal, and never go below your walk-away point. Below it, your BATNA is the better choice.' },
             { t: 'callout', tone: 'key', title: 'Important', text: `By establishing a clear hierarchy of goals, from defining outcomes to setting limits and prioritising key elements, you create a strong foundation for successful negotiations.` },
             { t: 'research', added: true, title: 'Aim at your ideal, not at your minimum', text: `Where you put your attention during a negotiation changes the result. In three experiments, negotiators who kept their **ideal target** in mind reached **objectively better deals** than those who focused on their minimum. There was a twist: they felt *less* satisfied, because they compared the result with their ambitious target. Reminding them afterwards of their minimum restored their satisfaction. The lesson for preparation: write down both numbers, negotiate towards the ideal, and judge the outcome against your walk-away point.`, cite: ['galinsky2002'] },
+            { t: 'research', added: true, title: 'Plans run late, even when we know they will', text: `When researchers asked students to predict when they would finish their final-year thesis, the average estimate was about **34 days**. The average actual time was about **56 days**, and only around a third finished by the date they had predicted. People who knew their past projects had overrun still expected this one to go to plan. This is the **planning fallacy**. When a negotiation involves a deadline, a budget or a workload, base your figures on what similar past projects actually took, not on how this one feels.`, cite: ['buehler1994'] },
           ],
         },
         {
@@ -131,6 +132,7 @@ const m5 = {
               { title: 'Summarise it concisely', list: ['Example: **"If I can\'t secure a supplier under $15/unit by next week, I\'ll use Supplier B\'s $16/unit offer instead."**'] },
             ] },
             { t: 'diagram', name: 'FallbackLadder', caption: 'Rank your alternatives. The best one is your BATNA, and it sets your walk-away point.' },
+            { t: 'research', added: true, title: 'Money already spent should not decide your walk-away', text: `In one study, theatre-goers who had paid full price for a season ticket attended **more plays** in the first half of the season than those who had, at random, received a discount. What they had already paid kept them going, even though the money was gone either way. This is the **sunk-cost effect**, and it is why people stay too long in failing deals ("We have invested so much already"). Your walk-away point should depend only on what happens from here: if you were starting fresh today, would you choose this?`, cite: ['arkes1985'] },
           ],
         },
         {
@@ -343,6 +345,7 @@ const m5 = {
               { title: 'Logistics and notes', list: ['Anticipate how logistics (venue, medium and timing) affect outcomes.', 'Keep detailed records for accuracy and efficient follow-up.'] },
             ] },
             { t: 'reflect', id: 'r-l6', prompt: `Which item on the checklist do you usually skip? Write one thing you will do differently in your next preparation.` },
+            { t: 'research', added: true, title: 'Imagine it has already failed', text: `Researchers found that when people imagine an event **has already happened** and explain why, they come up with more reasons than when they ask whether it might happen. The psychologist Gary Klein turned this into the **pre-mortem**: before a decision is final, imagine it is a year later and the plan has clearly failed, then list what went wrong. As a last preparation step, try it on your agreement. Each reason you find (no penalty for late delivery, a key contact who might leave) is something you can settle now, before you sign.`, cite: ['mitchell1989', 'klein2007'] },
           ],
         },
       ],

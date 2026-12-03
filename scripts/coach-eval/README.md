@@ -36,3 +36,15 @@ The cases whose id starts with `fact-` test that HIT Mentor never makes things u
 that don't exist, statistics, studies and quotes, prices and terms (only from `PRODUCT_FACTS` in
 `src/coach/prompts.js`, built from `src/content/pricing.js`), credentials, earlier chats, and learner facts
 that contradict each other. The Arena has its own set in `scripts/arena-eval`.
+
+## Side by side (for bigger changes)
+```
+node scripts/coach-eval/compare.mjs --rounds 3          # 10 real-life situations, old vs new, judged blind
+node scripts/coach-eval/compare.mjs --noise --rounds 2  # the same Mentor against itself: how often a judge picks a winner by chance
+```
+A change only counts as better if it beats the old Mentor clearly more often than the `--noise` run does.
+Every pair is written to a Markdown file so Raad can read them himself.
+
+## Insight library
+`src/coach/insights.js` holds the book insight cards (switch `INSIGHTS_ON`). Before any card change run
+`node scripts/check-insights.mjs` (copyright and style rules), then the test set and the side by side.
