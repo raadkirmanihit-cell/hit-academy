@@ -1,5 +1,5 @@
 // Extra practice for Module 3: quick checks, "your turn" scripts, say-it-out-loud and write-it practice,
-// the interactive planner and the confidence check. Illustrative scenarios written for the course.
+// the interactive planner. Illustrative scenarios written for the course.
 import { qc, scale, ta, tx, sel } from '../withPractice.js'
 
 const Y = 'You'
@@ -183,17 +183,6 @@ export const inserts = {
     { t: 'Pause to encourage elaboration, with a mirror: "Unrealistic?" and then silence.', correct: true, fb: 'Right. The mirror plus silence invites them to explain what is behind "unrealistic".' },
     { t: 'No pause: reply straight away with all the reasons why the deadline is actually fine.', fb: 'Arguing first means you never find out what makes it unrealistic for them.' },
   ])],
-}
-
-export const confidence = {
-  id: 'conf-m3',
-  items: [
-    { id: 'c1', text: 'Telling a counterfeit yes from a real commitment' },
-    { id: 'c2', text: 'Turning agreement into a specific next step' },
-    { id: 'c3', text: 'Asking no-oriented questions that make honesty safe' },
-    { id: 'c4', text: 'Responding to a "no" without defending or giving in' },
-    { id: 'c5', text: 'Holding a silence or pause on purpose' },
-  ],
 }
 
 export const planner = {

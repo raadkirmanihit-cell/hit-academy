@@ -246,6 +246,10 @@ export default function App() {
     saveSelfEval(phase, answers) {
       setProgress((p) => ({ ...p, selfEval: { ...(p.selfEval || {}), [phase]: { answers, at: new Date().toISOString() } } }))
     },
+    // End-of-module skill check (activities/Confidence.jsx): that module's self-evaluation statements.
+    saveSelfEvalCheck(moduleId, answers) {
+      setProgress((p) => { const se = p.selfEval || {}; return { ...p, selfEval: { ...se, check: { ...(se.check || {}), [moduleId]: { answers, at: new Date().toISOString() } } } } })
+    },
     skipSelfEval() {
       setProgress((p) => ({ ...p, selfEval: { ...(p.selfEval || {}), skippedAt: new Date().toISOString() } }))
     },

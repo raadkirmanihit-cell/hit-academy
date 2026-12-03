@@ -5,7 +5,8 @@ import { AREAS, QUESTIONS, SCALE, summarise } from '../content/self-eval.js'
 import { Icon } from './icons.jsx'
 
 // The course self-evaluation: 20 statements rated 1 to 5, once before Module 1 and again after all 7 modules.
-// Saved in progress.selfEval = { before: { answers, at }, after: { answers, at }, skippedAt }.
+// Saved in progress.selfEval = { before: { answers, at }, after: { answers, at }, check: { m1: { answers, at } }, skippedAt }.
+// `check` holds the end-of-module skill checks (activities/Confidence.jsx); they pre-fill the final survey.
 
 export const selfEvalOf = (progress) => progress.selfEval || {}
 
@@ -71,7 +72,9 @@ function Locked({ stats }) {
 function Survey({ phase, gate }) {
   const { progress, go, notify, saveSelfEval, skipSelfEval } = useApp()
   const se = selfEvalOf(progress)
-  const [vals, setVals] = useState(se[phase]?.answers || {})
+  const fromModules = Object.assign({}, ...Object.values(se.check || {}).map((c) => c.answers || {}))
+  const prefilled = phase === 'after' && !se.after ? Object.keys(fromModules).length : 0
+  const [vals, setVals] = useState(se[phase]?.answers || (prefilled ? fromModules : {}))
   const answered = QUESTIONS.filter((q) => vals[q.id]).length
   const complete = answered === QUESTIONS.length
   const after = phase === 'after'
@@ -91,7 +94,9 @@ function Survey({ phase, gate }) {
         <span className="eyebrow">Self-evaluation · {after ? 'after the course' : 'before you start'}</span>
         <h1>{after ? 'Rate your skills again' : 'Where do you stand today?'}</h1>
         <p>{after
-          ? 'Same 20 statements as at the start. Answer for how you work now, not how you remember your first answers. Then you\'ll see your before and after side by side.'
+          ? (prefilled
+            ? `Same 20 statements as at the start. We've filled in the ${prefilled === QUESTIONS.length ? '' : prefilled + ' '}ratings you gave at the end of each module. Check them, change any that have moved, ${prefilled === QUESTIONS.length ? 'and' : 'rate the rest, and'} you'll see your before and after side by side.`
+            : 'Same 20 statements as at the start. Answer for how you work now, not how you remember your first answers. Then you\'ll see your before and after side by side.')
           : 'Be honest. There are no right answers. This is a snapshot of how you see your skills today, so you can see how far you have come at the end of the course.'}</p>
         <p className="small muted">Rate each statement from 1 to 5. It takes about 5 minutes. Only you can see your answers, and they don't affect your certificate.</p>
         <ol className="se-scale" aria-label="Rating scale">{[1, 2, 3, 4, 5].map((v) => <li key={v}><b>{v}</b> {SCALE[v]}</li>)}</ol>

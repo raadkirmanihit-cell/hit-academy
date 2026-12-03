@@ -1,5 +1,5 @@
 // Extra practice for Module 2: quick checks, "your turn" scripts, say-it-out-loud practice,
-// the interactive planner and the confidence check. Illustrative scenarios written for the course.
+// the interactive planner. Illustrative scenarios written for the course.
 import { qc, scale, ta, tx, sel } from '../withPractice.js'
 
 const Y = 'You'
@@ -161,17 +161,6 @@ export const inserts = {
     { t: 'Pause, and let them confirm, correct or expand on it.', correct: true, fb: 'Right. The silence after a label is where they tell you what is really going on.' },
   ])],
   'l6-flow': [yourTurnInterrupt],
-}
-
-export const confidence = {
-  id: 'conf-m2',
-  items: [
-    { id: 'c1', text: 'Noticing and managing my own emotions under pressure' },
-    { id: 'c2', text: 'Reading the emotional conversation behind the words' },
-    { id: 'c3', text: 'Using my voice deliberately (assertive, midnight, playful)' },
-    { id: 'c4', text: 'Labelling and mirroring to calm a tense conversation' },
-    { id: 'c5', text: 'Raising a difficult issue without creating conflict' },
-  ],
 }
 
 export const planner = {

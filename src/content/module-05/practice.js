@@ -1,5 +1,5 @@
 // Extra practice for Module 5: quick checks, "your turn" scripts, say-it-out-loud practice,
-// the interactive planner and the confidence check. Illustrative scenarios written for the course.
+// the interactive planner. Illustrative scenarios written for the course.
 import { qc, scale, ta, tx, sel } from '../withPractice.js'
 
 const Y = 'You'
@@ -104,17 +104,6 @@ export const inserts = {
     { t: 'Negative', fb: 'Negative leverage is a cost or loss they want to avoid.' },
   ])],
   'l5-framework': [yourTurnTrade],
-}
-
-export const confidence = {
-  id: 'conf-m5',
-  items: [
-    { id: 'c1', text: 'Setting my ideal outcome, walk-away point and priorities' },
-    { id: 'c2', text: 'Knowing and strengthening my BATNA' },
-    { id: 'c3', text: 'Estimating the other side\'s BATNA and the ZOPA' },
-    { id: 'c4', text: 'Using positive, negative and normative leverage' },
-    { id: 'c5', text: 'Planning the path from opening to close' },
-  ],
 }
 
 export const planner = {

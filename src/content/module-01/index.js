@@ -92,12 +92,11 @@ const m1 = {
   references,
   quiz,
   planner: P.planner,
-  confidence: P.confidence,
   sections: [
     {
       id: 'intro', kind: 'overview', title: 'Start here',
       steps: [
-        { id: 'overview', title: 'Module overview', kind: 'overview', blocks: [{ t: 'overview' }, { t: 'confidence', phase: 'before' }] },
+        { id: 'overview', title: 'Module overview', kind: 'overview', blocks: [{ t: 'overview' }] },
         hitMethod,
       ],
     },
@@ -417,7 +416,7 @@ const m1 = {
     {
       id: 'wrap', kind: 'takeaways', title: 'Wrap-up',
       steps: [
-        { id: 'takeaways', title: 'Key takeaways', kind: 'takeaways', blocks: [{ t: 'takeaways' }, { t: 'confidence', phase: 'after' }] },
+        { id: 'takeaways', title: 'Key takeaways', kind: 'takeaways', blocks: [{ t: 'takeaways' }, { t: 'confidence' }] },
         { id: 'planner', title: 'Your negotiation planner', blocks: [{ t: 'planner' }] },
         { id: 'worksheet', title: 'Worksheet & sources', kind: 'resources', blocks: [{ t: 'worksheet' }, { t: 'references' }] },
       ],

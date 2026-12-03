@@ -1,5 +1,5 @@
 // Extra practice for Module 1: "your turn" scripts, quick checks, say-it-out-loud practice,
-// the interactive planner and the confidence check. Illustrative scenarios written for the course.
+// the interactive planner. Illustrative scenarios written for the course.
 
 const J = 'Jordan', M = 'Mia', Y = 'You'
 
@@ -178,17 +178,6 @@ export const sayAnchor = {
   ],
   modelLine: 'I\'m glad the dashboard would help your team. It\'s about four days of extra work, so it would be an additional €2,400. If the budget is tight this quarter, we could schedule it for phase two. Which would work better for you?',
   modelAudio: 'audio/m1/model-anchor.mp4',
-}
-
-export const confidence = {
-  id: 'conf-m1',
-  items: [
-    { id: 'c1', text: 'Telling negotiation behaviour and strategy apart' },
-    { id: 'c2', text: 'Recognising aggressive, passive, manipulative and assertive behaviour' },
-    { id: 'c3', text: 'Staying assertive with a difficult counterpart' },
-    { id: 'c4', text: 'Choosing the right strategy for a negotiation' },
-    { id: 'c5', text: 'Prioritising the issues that matter most' },
-  ],
 }
 
 const scale = (id, label, tag) => ({ id, type: 'scale', label, tag })
