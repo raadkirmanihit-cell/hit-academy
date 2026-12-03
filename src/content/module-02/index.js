@@ -170,6 +170,7 @@ const m2 = {
             ] },
             { t: 'callout', tone: 'tip', title: 'Practice tip: scan the room, not your notes', text: `Before reacting, ask yourself: Who's suddenly quiet? Who's mirroring or distancing? What just changed in the emotional temperature? **The best negotiators don't just listen to words, they listen to the weather of the room.**` },
             { t: 'activity', ...act.readTheRoom },
+            { t: 'research', added: true, title: 'Shared ground opens doors', text: `In one experiment, people were asked a favour (to read and comment on an eight-page essay) by someone who, they had just learnt, **shared their birthday**. **62%** agreed, compared with **34%** when there was no shared detail. Even a small, incidental similarity made people more willing to help. Real common ground (a shared background, profession or challenge) is worth noticing and mentioning early. It only works when it is true: a similarity invented to win someone over destroys trust the moment it is discovered.`, cite: ['burger2004'] },
           ],
         },
         {
@@ -302,6 +303,7 @@ const m2 = {
             { t: 'quote', text: `If they say it, it's a problem. If you say it first, it's connection.`, by: 'The principle behind the Allegation Assessment' },
             { t: 'callout', tone: 'tip', title: 'Pro tips', list: ['Stack multiple concerns to clear the air quickly.', 'Use a calm, non-defensive tone.', 'Follow with a question or proposal once tension lowers.'] },
             { t: 'reflect', id: 'r-l5-allegation', prompt: `Build your own Allegation Assessment. Think of a difficult conversation coming up. List three things the other person might fear, assume or resent about you or your position. Then write your opening, starting with "You might be thinking…", stacking all three, and ending with a question.` },
+            { t: 'research', added: true, title: 'Name the objection, then answer it', text: `A review that combined many studies compared three kinds of persuasive message: those that ignore the other side, those that **mention the main objection and answer it**, and those that mention the objection but leave it hanging. Messages that raised the objection and answered it were the most persuasive. Messages that raised it without an answer were the least persuasive of all. That is the logic of an Allegation Assessment: say the hard thing before they do, and always follow it with your answer.`, cite: ['allen1991'] },
           ],
         },
         {
