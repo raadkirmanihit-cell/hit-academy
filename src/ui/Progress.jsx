@@ -28,6 +28,15 @@ function moduleLine(it, owned) {
   return `${done} of ${total} sections · ${quiz}`
 }
 
+function selfEvalLine(it, n) {
+  if (it.complete) return 'Starting ratings and all module checks done'
+  const parts = []
+  if (!it.beforeOk) parts.push('starting ratings')
+  if (it.missing.length) parts.push(`${it.missing.length} of ${n} module checks`)
+  return parts.join(' and ') + ' still to do'
+}
+const selfEvalStatus = (it) => ({ tone: it.complete ? 'good' : '', text: it.complete ? 'Complete' : 'Not finished' })
+
 function arenaLine(it) {
   const n = it.levels.filter((l) => l.passed).length
   return `${n} of ${it.levels.length} levels passed`
@@ -45,19 +54,19 @@ export function ProgressSummaryCard() {
         <div>
           <span className="eyebrow">Progress summary</span>
           <h3>Your path to the certificate</h3>
-          <p className="small muted">{stats.eligible ? 'Everything is done. Your certificate of completion is ready.' : `${left} of ${items.length} parts still to finish: all ${course.modules.length} modules with their quizzes, and the Arena.`}</p>
+          <p className="small muted">{stats.eligible ? 'Everything is done. Your certificate of completion is ready.' : `${left} of ${items.length} parts still to finish: all ${course.modules.length} modules with their quizzes, the Arena and your self-evaluation.`}</p>
         </div>
         <div className="prog-card-pct"><strong className="tnum">{pctLabel(stats.pctCert)}</strong><span className="small muted">towards your certificate</span></div>
       </div>
       <div className="bar prog-card-bar"><span style={{ width: stats.pctCert + '%' }} /></div>
       <ul className="prog-mini">
         {items.map((it) => {
-          const st = it.kind === 'arena' ? { tone: it.complete ? 'good' : it.levels.some((l) => l.passed) ? 'orange' : '', text: it.complete ? 'Complete' : it.levels.some((l) => l.passed) ? 'In progress' : 'Not started' } : moduleStatus(it, owned)
+          const st = it.kind === 'selfeval' ? selfEvalStatus(it) : it.kind === 'arena' ? { tone: it.complete ? 'good' : it.levels.some((l) => l.passed) ? 'orange' : '', text: it.complete ? 'Complete' : it.levels.some((l) => l.passed) ? 'In progress' : 'Not started' } : moduleStatus(it, owned)
           return (
             <li key={it.id} className={it.complete ? 'done' : ''}>
-              <span className="prog-dot" aria-hidden="true">{it.complete ? <Icon.check width="14" height="14" /> : it.kind === 'arena' ? 'A' : it.number}</span>
-              <span className="prog-mini-name"><strong>{it.kind === 'arena' ? 'The Arena' : `Module ${it.number}`}</strong> <span className="muted">{it.kind === 'arena' ? 'live AI role-play practice' : it.title}</span></span>
-              <span className="small muted tnum prog-mini-line">{it.kind === 'arena' ? arenaLine(it) : moduleLine(it, owned)}</span>
+              <span className="prog-dot" aria-hidden="true">{it.complete ? <Icon.check width="14" height="14" /> : it.kind === 'selfeval' ? 'S' : it.kind === 'arena' ? 'A' : it.number}</span>
+              <span className="prog-mini-name"><strong>{it.kind === 'selfeval' ? 'Self-evaluation' : it.kind === 'arena' ? 'The Arena' : `Module ${it.number}`}</strong> <span className="muted">{it.kind === 'selfeval' ? 'your before and after ratings' : it.kind === 'arena' ? 'live AI role-play practice' : it.title}</span></span>
+              <span className="small muted tnum prog-mini-line">{it.kind === 'selfeval' ? selfEvalLine(it, course.modules.length) : it.kind === 'arena' ? arenaLine(it) : moduleLine(it, owned)}</span>
               <span className={'pill ' + st.tone}>{st.text}</span>
             </li>
           )
@@ -89,7 +98,7 @@ export default function ProgressPage() {
           <h1>Your path to the certificate</h1>
           <p className="muted">
             To earn your certificate of completion, finish every section of all {course.modules.length} modules, pass each module's quiz
-            {levels.length ? <>, and pass one role-play at each level ({levels.join(', ')}) in the Arena, our live AI role-play practice</> : null}.
+            {levels.length ? <>, pass one role-play at each level ({levels.join(', ')}) in the Arena, our live AI role-play practice</> : null}, and complete your self-evaluation: your starting ratings and the skill check at the end of each module.
           </p>
         </div>
         <div className="ring" style={{ '--p': stats.pctCert }} aria-label={`${stats.pctCert}% towards your certificate`}>
@@ -106,7 +115,36 @@ export default function ProgressPage() {
       )}
 
       <div className="stack dash-stack">
-        {items.map((it) => it.kind === 'arena' ? (
+        {items.map((it) => it.kind === 'selfeval' ? (
+          <section key={it.id} className={'card prog-mod' + (it.complete ? ' done' : '')}>
+            <div className="prog-mod-head">
+              <span className="prog-dot lg" aria-hidden="true">{it.complete ? <Icon.check /> : <Icon.target width="18" height="18" />}</span>
+              <div>
+                <span className="eyebrow">Self-evaluation</span>
+                <h3>Your before and after</h3>
+                <p className="small muted">Rate 20 statements at the start of the course, then each module's statements again on its "Key takeaways" page.</p>
+              </div>
+              <span className={'pill ' + selfEvalStatus(it).tone}>{selfEvalStatus(it).text}</span>
+            </div>
+            <ul className="prog-steps">
+              <li className={it.beforeOk ? 'done' : ''}>
+                <span className="prog-tick" aria-hidden="true">{it.beforeOk ? <Icon.check width="14" height="14" /> : null}</span>
+                <span>Starting ratings</span>
+                <button className="btn btn-ghost btn-sm" onClick={() => go('selfeval', { phase: it.beforeOk ? 'results' : 'before' })}>{it.beforeOk ? 'View' : 'Open'}</button>
+              </li>
+              {course.modules.map((m) => {
+                const ok = !it.missing.includes(m.id)
+                return (
+                  <li key={m.id} className={ok ? 'done' : ''}>
+                    <span className="prog-tick" aria-hidden="true">{ok ? <Icon.check width="14" height="14" /> : null}</span>
+                    <span>Module {m.number} skill check</span>
+                    {owned.has(m.id) && modules[m.id] ? <button className="btn btn-ghost btn-sm" onClick={() => openModule(m.id, 'takeaways')}>{ok ? 'Review' : 'Open'}</button> : <span />}
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ) : it.kind === 'arena' ? (
           <section key={it.id} className={'card prog-mod' + (it.complete ? ' done' : '')}>
             <div className="prog-mod-head">
               <span className="prog-dot lg" aria-hidden="true">{it.complete ? <Icon.check /> : <Icon.chat width="18" height="18" />}</span>

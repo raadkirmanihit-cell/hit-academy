@@ -4,7 +4,7 @@ import { useApp } from '../App.jsx'
 import { courseStats } from '../platform/progress.js'
 import { Icon } from './icons.jsx'
 import { saveFile } from '../platform/files.js'
-import { EvalChart, afterAnswers, selfEvalOf } from './SelfEval.jsx'
+import { EvalChart, SelfEvalPending, afterAnswers, selfEvalOf } from './SelfEval.jsx'
 
 const W = 1600, H = 1131 // A4 landscape ratio
 
@@ -117,7 +117,7 @@ export default function CertificatePage() {
         <div className="stack" style={{ gap: '.4rem' }}>
           <span className="eyebrow">Certificate</span>
           <h1 style={{ fontSize: 'clamp(1.8rem,4vw,2.4rem)' }}>{stats.eligible ? 'Congratulations, ' + firstName(user) : 'Your certificate'}</h1>
-          <p className="muted">{stats.eligible ? `Verified completion · ID ${id}` : `To unlock it: complete ${course.certificate.requires === 'all' ? `all ${course.modules.length} modules` : 'every released module'} and pass each quiz (${stats.completeCount} of ${stats.required} done)${stats.practiceLevels.length ? `, and pass one role-play at each level in the Arena, our live AI role-play practice (${stats.practicePassed.length} of ${stats.practiceLevels.length} done)` : ''}.`}</p>
+          <p className="muted">{stats.eligible ? `Verified completion · ID ${id}` : `To unlock it: complete ${course.certificate.requires === 'all' ? `all ${course.modules.length} modules` : 'every released module'} and pass each quiz (${stats.completeCount} of ${stats.required} done)${stats.practiceLevels.length ? `, and pass one role-play at each level in the Arena, our live AI role-play practice (${stats.practicePassed.length} of ${stats.practiceLevels.length} done)` : ''}, and complete your self-evaluation.`}</p>
         </div>
         <div className="row">
           <button className="btn" onClick={() => go('dashboard')}><Icon.arrowL /> Dashboard</button>
@@ -134,6 +134,7 @@ export default function CertificatePage() {
           <button className="btn btn-primary btn-sm" onClick={() => go('reviews')}>Write a review</button>
         </div>
       )}
+      {!stats.eligible && <div style={{ marginBottom: '1.25rem' }}><SelfEvalPending stats={stats} /></div>}
       <CertName />
       <div className="cert-frame"><canvas ref={ref} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 8 }} aria-label={`Certificate of completion for ${user.name}`} /></div>
       {stats.modulesOk && (() => {

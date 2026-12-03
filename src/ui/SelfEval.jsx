@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../App.jsx'
-import { courseStats } from '../platform/progress.js'
+import { courseStats, selfEvalAfter } from '../platform/progress.js'
 import { AREAS, QUESTIONS, SCALE, summarise } from '../content/self-eval.js'
 import { Icon } from './icons.jsx'
 
@@ -14,9 +14,33 @@ export const selfEvalOf = (progress) => progress.selfEval || {}
 
 // The end-of-course ratings: the module skill checks (plus any older end-of-course answers). null if none.
 export function afterAnswers(progress) {
-  const se = selfEvalOf(progress)
-  const out = { ...(se.after?.answers || {}), ...Object.assign({}, ...Object.values(se.check || {}).map((c) => c.answers || {})) }
+  const out = selfEvalAfter(progress)
   return Object.keys(out).length ? out : null
+}
+
+// What is still missing from the self-evaluation, with a button for each part. Used wherever the
+// certificate is waiting on it. stats: courseStats(...). Renders nothing when it's complete.
+export function SelfEvalPending({ stats, title = 'Finish your self-evaluation to unlock your certificate' }) {
+  const { go, course } = useApp()
+  const st = stats.selfEval
+  if (!st || st.ok || !stats.modulesOk) return null
+  const others = stats.modulesOk && stats.practiceOk
+  return (
+    <div className="card cert-teaser se-pending" style={{ gridTemplateColumns: 'auto 1fr' }}>
+      <span style={{ color: 'var(--orange)' }}><Icon.target width="36" height="36" /></span>
+      <div className="stack" style={{ gap: '.5rem' }}>
+        <h4>{others ? 'One last step: ' + title.charAt(0).toLowerCase() + title.slice(1) : title}</h4>
+        <p className="small muted">{others ? 'Everything else is done. ' : ''}The certificate needs {!st.beforeOk ? 'your starting ratings' : ''}{!st.beforeOk && st.missing.length ? ' and ' : ''}{st.missing.length === 1 ? `the skill check at the end of Module ${course.modules.findIndex((m) => m.id === st.missing[0]) + 1} (on its "Key takeaways" page)` : st.missing.length ? `the skill check at the end of ${st.missing.length} modules (on each module's "Key takeaways" page)` : ''}. It takes a few minutes.</p>
+        <div className="row">
+          {!st.beforeOk && <button className="btn btn-primary btn-sm" onClick={() => go('selfeval', { phase: 'before' })}>Rate your starting point</button>}
+          {st.missing.map((id) => {
+            const n = course.modules.findIndex((m) => m.id === id) + 1
+            return <button key={id} className={'btn btn-sm' + (st.beforeOk ? ' btn-primary' : '')} onClick={() => go('module', { moduleId: id, stepId: 'takeaways' })}>Rate Module {n}</button>
+          })}
+        </div>
+      </div>
+    </div>
+  )
 }
 
 // Should opening a module first show the "before" survey? Only for students who haven't started yet.
@@ -38,7 +62,6 @@ export default function SelfEvalPage({ phase = 'results', gate = null }) {
   // The report shows the end ratings once every module is complete.
   const after = stats.modulesOk ? afterAnswers(progress) : null
   if (!se.before && !after) return <Survey />
-  const missing = stats.modulesOk ? AREAS.filter((a) => QUESTIONS.some((q) => q.area === a.id && !after?.[q.id])) : []
   return (
     <div className="wrap se-wrap">
       <div className="se-head">
@@ -53,15 +76,7 @@ export default function SelfEvalPage({ phase = 'results', gate = null }) {
           <button className="btn" onClick={() => go('dashboard')}><Icon.arrowL /> Dashboard</button>
         </div>
       </div>
-      {missing.length > 0 && (
-        <div className="card stack" style={{ gap: '.6rem', padding: '1rem 1.25rem' }}>
-          <p className="small"><b>Some end-of-module ratings are missing.</b> Rate them on the module's "Key takeaways" page to complete your report.</p>
-          <div className="row">{missing.map((a) => {
-            const n = course.modules.findIndex((m) => m.id === a.id) + 1
-            return <button key={a.id} className="btn btn-sm" onClick={() => go('module', { moduleId: a.id, stepId: 'takeaways' })}>Rate Module {n}</button>
-          })}</div>
-        </div>
-      )}
+      <SelfEvalPending stats={stats} />
       <EvalChart before={se.before?.answers} after={after} />
       <AnswerList before={se.before?.answers} after={after} />
       {se.before && !after && <div className="row"><button className="btn btn-sm" onClick={() => go('selfeval', { phase: 'before' })}>Change my starting answers</button></div>}
@@ -74,6 +89,8 @@ function Survey({ gate }) {
   const { progress, go, notify, saveSelfEval, skipSelfEval } = useApp()
   const se = selfEvalOf(progress)
   const [vals, setVals] = useState(se.before?.answers || {})
+  // Skipped at first and taken later: ask about how they worked before the course.
+  const late = !se.before && Object.values(progress.modules || {}).some((m) => Object.keys(m.done || {}).length > 0)
   const answered = QUESTIONS.filter((q) => vals[q.id]).length
   const complete = answered === QUESTIONS.length
 
@@ -91,7 +108,7 @@ function Survey({ gate }) {
       <div className="se-intro card">
         <span className="eyebrow">Self-evaluation · before you start</span>
         <h1>Where do you stand today?</h1>
-        <p>Be honest. There are no right answers. This is a snapshot of how you see your skills today. At the end of each module you rate that module's statements again, and at the end of the course you get a before and after report.</p>
+        <p>{late ? 'Think back to how you negotiated before you started this course, and rate each statement for that time. ' : ''}Be honest. There are no right answers. {late ? '' : 'This is a snapshot of how you see your skills today. '}At the end of each module you rate that module's statements again, and at the end of the course you get a before and after report.</p>
         <p className="small muted">Rate each statement from 1 to 5. It takes about 5 minutes. Only you can see your answers, and they don't affect your certificate.</p>
         <ol className="se-scale" aria-label="Rating scale">{[1, 2, 3, 4, 5].map((v) => <li key={v}><b>{v}</b> {SCALE[v]}</li>)}</ol>
       </div>
