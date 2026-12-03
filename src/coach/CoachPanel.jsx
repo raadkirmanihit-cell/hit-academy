@@ -218,7 +218,7 @@ const FULL_KEY = 'hit.coach.full'
 
 // ---- The panel -----------------------------------------------------------------
 
-export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
+export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) {
   const kb = useKb()
   const { user, modules, owned } = useApp()
   const { ready, sample } = useSample()
@@ -238,6 +238,8 @@ export function CoachPanel({ ctx, subscribe, hidden, onClose, onLesson }) {
   const [confirmDel, setConfirmDel] = useState(null)
   const ctl = useRef(null)
   const bodyRef = useRef(null)
+  // A draft handed over from a page (e.g. the H.I.T. plan): shown in the input box, sent only when the learner presses Send.
+  useEffect(() => { if (seed?.text && !busy) { setFresh(blank()); setActiveId(null); setScreen('chat'); setErr(''); setDraft(seed.text) } }, [seed]) // eslint-disable-line react-hooks/exhaustive-deps
   const inputRef = useRef(null)
   const lastUser = useRef(null)
   const scrollMode = useRef('end') // after a send: bring the learner's message to the top; after opening a chat: the end

@@ -24,6 +24,51 @@ const strategyDetail = (key, title, tagline, what, chars, when, risks, examples,
   ],
 })
 
+// The H.I.T. Method: H.I.T.'s signature model over the whole course (see src/content/hit-method.js).
+// It opens the course here and closes it with the capstone at the end of Module 7.
+const hitMethod = {
+  id: 'hit-method', title: 'The H.I.T. Method',
+  blocks: [
+    { t: 'lead', text: 'Every module in this course trains one part of a single route: **the H.I.T. Method. Hold. Inquire. Translate.**' },
+    { t: 'p', text: 'When a negotiation gets tense, most people take a short cut: they say yes to make the pressure stop. A lower number, an extra task, a deadline they know they can\'t meet. The H.I.T. Method is the longer road, and it has three stops.' },
+    { t: 'hitRoute', caption: 'The default route in any negotiation or conflict. The short cut over the top skips all three.' },
+    { t: 'hitLetters' },
+    { t: 'research', title: 'Why Hold comes first', text: 'Pressure changes what you do before your technique has a chance. In four experiments, negotiators who felt anxious expected less, made **lower first offers**, **responded faster** to offers, **left the negotiation earlier** and ended with **worse outcomes** than negotiators who felt neutral. Confidence in their own negotiating skills reduced the damage. That is why the route starts with you.', cite: ['brooks2011'] },
+    { t: 'h', text: 'One conversation, three stops' },
+    { t: 'p', text: 'You will meet Riley and Alex again in Lesson 2. Here is the moment the method is for.' },
+    { t: 'scene', label: 'The H.I.T. Method in action', cast, lines: [
+      ['Alex', 'Riley, thanks for a strong year. We\'re offering a 5% pay rise. That\'s what the budget allows this year.'],
+      ['', 'Riley feels the pull to say "OK, thanks" and end the discomfort. That is the short cut.'],
+      ['Riley', 'Thank you. Let me think about that for a second.', 'Hold: a pause and one slow breath. Riley already knows the market range for the role (8 to 12% above current pay) and the lowest rise they will accept, and keeps that number private.'],
+      ['Riley', 'What does the budget have to cover this year? And how was the 5% worked out?', 'Inquire: two calibrated questions, then silence. Riley asks before proposing anything.'],
+      ['Alex', 'Pay rises are capped at 5% across the team. Promotions come from a separate budget.'],
+      ['Riley', 'That helps. This year I ran the product launch and mentored two new hires. What would it take to move me to the senior role in this review cycle?', 'Translate: a new option built on what Riley just learned, backed by evidence.'],
+      ['Alex', 'I\'d have to make the case to HR.'],
+      ['Riley', 'Would it be unreasonable to agree that you take the senior case to HR by the 15th, and we meet again on the 20th?', 'Translate: a no-oriented question that ends with what, by when and who: a real commitment, not a polite yes.'],
+    ], note: 'The 5% cap was real. The short cut would have ended the conversation there. Holding, inquiring and translating found the separate promotion budget.' },
+    { t: 'callout', tone: 'tip', title: 'Two things the method is not', list: [
+      '**Not a law.** It is the default route. In a live conversation you loop back to Hold whenever pressure returns.',
+      '**Not "let them go first".** Inquiring first means you ask or research before you propose. You can still set the first number yourself (Module 6), once you know enough to make it credible.',
+    ] },
+    { t: 'h', text: 'Where each module fits' },
+    { t: 'p', text: 'Each module trains one letter most of all, so you always know which part of the route you are building. Modules 1 to 4 walk the route once. Modules 5 and 6 go round again, deeper. Module 7 puts all three under pressure and ends with your own H.I.T. plan.' },
+    { t: 'table', head: ['Module', 'Leads with', 'What it trains'], rows: [
+      ['1 · The Negotiator\'s Blueprint', 'Hold', 'How you show up, the strategy you choose on purpose, your priorities'],
+      ['2 · The Voice of Influence', 'Inquire', 'Reading and drawing out the emotional conversation'],
+      ['3 · The Silent Advantage', 'Inquire', 'The real yes, a safe no, silence that draws out more'],
+      ['4 · Break the Stalemate', 'Translate', 'Options and fair criteria that move a stuck conversation'],
+      ['5 · Win Before You Begin', 'Hold', 'Goals, walk-away point and alternatives, set before you start'],
+      ['6 · Shape Their Reality', 'Translate', 'Framing what you propose so its value is seen'],
+      ['7 · From Resistance to Resolution', 'Hold, Inquire, Translate', 'All three under pressure, and your own H.I.T. plan'],
+    ] },
+    { t: 'quickCheck', id: 'qc-hit-method', q: 'Your client says: "That\'s our final offer. Take it or leave it." Following the H.I.T. Method, what comes first?', options: [
+      { t: 'Make a counter-offer straight away, so the final offer does not become the anchor.', fb: 'That is Translate. It comes last: first steady yourself, then find out what "final" really means.' },
+      { t: 'A pause and a steady breath, so you respond instead of reacting to the pressure.', correct: true, fb: 'Right. Hold comes first. Then Inquire ("What would have to change for this not to be final?"), then Translate.' },
+      { t: 'Ask a calibrated question to find out how final the offer really is.', fb: 'That is the right second step (Inquire). Under pressure, steady yourself first so the question sounds calm, not defensive.' },
+    ] },
+  ],
+}
+
 const m1 = {
   id: 'm1',
   number: 1,
@@ -32,7 +77,7 @@ const m1 = {
   cover: img('cover'),
   coverAlt: 'Colleagues smiling during a discussion',
   tags: ['Behaviour', 'Strategy', 'Adaptability'],
-  duration: '75–90 min',
+  duration: '85–100 min',
   author: 'Raad Kirmani',
   summary: 'Negotiation is strategic, not just a set of tactics. In this module you separate two things people often confuse: your behaviour (how you show up) and your strategy (the game plan you choose). You will meet the four negotiation behaviours and the five classic strategies, learn when each one works, and practise adapting to the person across the table, with assertiveness as your anchor.',
   objectives: [
@@ -51,7 +96,10 @@ const m1 = {
   sections: [
     {
       id: 'intro', kind: 'overview', title: 'Start here',
-      steps: [{ id: 'overview', title: 'Module overview', kind: 'overview', blocks: [{ t: 'overview' }, { t: 'confidence', phase: 'before' }] }],
+      steps: [
+        { id: 'overview', title: 'Module overview', kind: 'overview', blocks: [{ t: 'overview' }, { t: 'confidence', phase: 'before' }] },
+        hitMethod,
+      ],
     },
     {
       id: 'l1', kind: 'lesson', title: '1 · What negotiation really is',

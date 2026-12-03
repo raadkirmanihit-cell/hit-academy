@@ -6,6 +6,8 @@ import { Icon } from './icons.jsx'
 import { StudentReviews } from './Reviews.jsx'
 import { ReviewCarousel } from './ReviewCarousel.jsx'
 import { pitch } from '../content/module-pitch.js'
+import { HitRoute, HitLetter } from './HitMethod.jsx'
+import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
 
 const features = [
   { icon: 'layers', title: 'Seven in-depth modules', text: 'From behaviour and strategy to empathy, body language, preparation, perception and objections.' },
@@ -140,11 +142,18 @@ export default function Landing() {
             <span className="eyebrow">Syllabus</span>
             <h2>Seven modules, one complete method</h2>
           </div>
+          <div className="card hit-landing">
+            <div className="stack" style={{ gap: '.4rem' }}>
+              <h3 style={{ margin: 0 }}>{METHOD.name}: Hold. Inquire. Translate.</h3>
+              <p className="muted" style={{ margin: 0, maxWidth: '68ch' }}>Under pressure, most people take the short cut and say yes to make the pressure stop. Every module trains one part of a better route: hold steady and know your limits, inquire until you know what they really mean, then translate it into an agreement both sides can say a real yes to.</p>
+            </div>
+            <HitRoute />
+          </div>
           <ol className="syllabus" style={{ padding: 0, margin: 0 }}>
             {course.modules.map((m) => (
               <li key={m.id}>
                 <span className="num">{String(m.number).padStart(2, '0')}</span>
-                <div><h4>{m.title}</h4><p className="muted small syl-sub">{m.subtitle}</p>{pitch[m.id]?.about && <><p className="syl-hook">{pitch[m.id].about.hook}</p><ul className="syl-points">{pitch[m.id].about.points.map((pt) => <li key={pt}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>{pt}</span></li>)}</ul></>}</div>
+                <div><h4>{m.title}{MODULE_LETTERS[m.id] && <span className="hit-skill-letters">{MODULE_LETTERS[m.id].lead.map((l) => <HitLetter key={l} l={l} size="s" />)}</span>}</h4><p className="muted small syl-sub">{m.subtitle}</p>{pitch[m.id]?.about && <><p className="syl-hook">{pitch[m.id].about.hook}</p><ul className="syl-points">{pitch[m.id].about.points.map((pt) => <li key={pt}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>{pt}</span></li>)}</ul></>}</div>
                 <span className={'pill' + (modules[m.id] ? ' good' : '')}>{!modules[m.id] ? 'Coming soon' : FREE_MODULES.includes(m.id) ? 'Free' : `Included · or ${euro(MODULE_PRICE)} alone`}</span>
               </li>
             ))}
