@@ -1937,3 +1937,73 @@ li.done > .prog-dot, .prog-mod.done .prog-dot { background: var(--good); color: 
 .coach-guide-dl dd { margin: 0; color: var(--muted); }
 .coach-guide-chip { display: inline-block; padding: 0 .45rem; border-radius: 999px; border: 1px solid var(--orange); color: var(--orange-ink); font-weight: 600; }
 .coach-guide-start { justify-self: start; }
+
+/* ---------- The H.I.T. Method (Hold, Inquire, Translate) ---------- */
+:root { --hit-h: #0b1a44; --hit-i: #2f6fd6; --hit-t: #e07410; --hit-on: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hit-h: #9db0f0; --hit-i: #67a6ff; --hit-t: #ff9a3d; --hit-on: #081029; } }
+:root[data-theme="dark"] { --hit-h: #9db0f0; --hit-i: #67a6ff; --hit-t: #ff9a3d; --hit-on: #081029; }
+.hit-letter { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; font: 750 .9rem/1 var(--f-display); color: var(--hit-on); background: var(--hit-h); vertical-align: middle; }
+.hit-letter.hit-I { background: var(--hit-i); }
+.hit-letter.hit-T { background: var(--hit-t); }
+.hit-letter-s { width: 1.25rem; height: 1.25rem; font-size: .68rem; }
+.hit-letter-l { width: 3rem; height: 3rem; font-size: 1.35rem; }
+.hit-route { position: relative; padding: 4.2rem .5rem .5rem; }
+.hit-route-cut { position: absolute; left: 0; right: 0; top: .2rem; height: 5.4rem; pointer-events: none; }
+.hit-route-cut svg { position: absolute; inset: 1.1rem 0 0; width: 100%; height: calc(100% - 1.1rem); overflow: visible; }
+.hit-route-cut path { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 7 7; vector-effect: non-scaling-stroke; }
+.hit-route-cut span { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: .85rem; color: var(--muted); }
+.hit-route-line { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: .7fr 1fr 1fr 1fr .7fr; position: relative; }
+.hit-route-line::before { content: ""; position: absolute; left: 7%; right: 7%; top: 1.3rem; height: 8px; border-radius: 4px; background: var(--hit-h); }
+.hit-route-line > li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2rem; min-width: 0; }
+.hit-route-end .dot { width: 1.6rem; height: 1.6rem; margin-top: .55rem; margin-bottom: .55rem; border-radius: 50%; background: var(--muted); }
+.hit-route-end.goal .dot { background: var(--hit-t); }
+.hit-route-stop .hit-letter { box-shadow: 0 0 0 5px var(--surface); }
+.hit-route-stop strong { margin-top: .35rem; font-size: 1.05rem; }
+.hit-route-mods { font-size: .78rem; color: var(--ink-2); }
+.hit-route-note { text-align: center; margin: .8rem 0 0; }
+@media (max-width: 640px) {
+  .hit-route { padding: .5rem 0 0; }
+  .hit-route-cut { display: none; }
+  .hit-route-line { grid-template-columns: 1fr; gap: .9rem; padding-left: .2rem; }
+  .hit-route-line::before { left: 1.4rem; right: auto; top: .8rem; bottom: .8rem; width: 8px; height: auto; }
+  .hit-route-line > li { flex-direction: row; flex-wrap: wrap; text-align: left; align-items: center; column-gap: .7rem; row-gap: 0; }
+  .hit-route-end .dot { margin: 0 .7rem 0 .7rem; }
+  .hit-route-stop strong { margin: 0; }
+  .hit-route-stop .small, .hit-route-stop .hit-route-mods { flex-basis: 100%; padding-left: 3.7rem; }
+  .hit-route-note::before { content: "The short cut skips all three: give in to make the pressure stop. "; }
+  .hit-route-note { text-align: left; }
+}
+.hit-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.hit-card { background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--hit-h); border-radius: var(--r-m); padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; }
+.hit-card-I { border-top-color: var(--hit-i); }
+.hit-card-T { border-top-color: var(--hit-t); }
+.hit-card h4 { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: 0; }
+.hit-card p { margin: 0; }
+.hit-q { font-weight: 650; color: var(--ink); }
+@media (max-width: 860px) { .hit-cards { grid-template-columns: minmax(0, 1fr); } }
+.hit-module { display: flex; gap: 1rem; align-items: center; background: var(--surface-2); border-radius: var(--r-m); padding: 1rem 1.1rem; }
+.hit-module-badges { display: flex; gap: .3rem; flex: none; }
+@media (max-width: 520px) { .hit-module { flex-direction: column; align-items: flex-start; } }
+.coach-move .hit-letter, .coach-move-name .hit-letter { margin-right: .35rem; }
+.hit-skill-letters { display: inline-flex; gap: .2rem; margin-left: .4rem; vertical-align: middle; }
+.hitplan .planner-sec-head .hit-letter { width: 2rem; height: 2rem; }
+.hitplan-lesson { background: none; border: 0; padding: 0; margin-left: .35rem; font: inherit; font-size: .78rem; font-weight: 500; color: var(--orange-ink); text-decoration: underline; cursor: pointer; }
+.hitplan-repeat { display: flex; gap: .55rem; align-items: flex-start; color: var(--ink-2); }
+.hitplan-repeat input { margin-top: .2rem; }
+.hitplan-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.hitplan-check { border: 1px solid var(--line); border-radius: var(--r-m); padding: .75rem .85rem; display: grid; gap: .5rem; background: var(--surface); }
+.hitplan-q { display: flex; gap: .5rem; align-items: baseline; }
+.hitplan-q .hit-letter { align-self: center; }
+.hitplan-ans { display: flex; gap: .4rem; flex-wrap: wrap; }
+.hitplan-opt { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 999px; padding: .35rem .85rem; font: inherit; font-size: .88rem; cursor: pointer; min-height: 36px; }
+.hitplan-opt.on.yes { background: var(--good-soft); border-color: var(--good); }
+.hitplan-opt.on.no { background: var(--orange-soft); border-color: var(--orange); font-weight: 650; }
+.hitplan-opt.on.unsure { background: var(--surface); border-color: var(--ink-2); }
+.hitplan-ev { width: 100%; }
+.hitplan-result { background: var(--orange-soft); border-radius: var(--r-m); padding: .9rem 1rem; display: grid; gap: .4rem; }
+.hitplan-result p { margin: 0; }
+.hitplan-first { font-weight: 650; font-size: 1.05rem; color: var(--ink); }
+.hitplan-ifthen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .9rem; border-top: 1px solid var(--line); padding-top: .7rem; }
+.hitplan-ifthen label { display: flex; align-items: center; gap: .35rem; }
+@media (max-width: 640px) { .hitplan-ifthen { grid-template-columns: minmax(0, 1fr); } }
+.hit-landing { display: grid; gap: 1rem; padding: 1.3rem 1.4rem; }

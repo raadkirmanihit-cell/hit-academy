@@ -23,6 +23,8 @@ import SayItAloud from '../activities/SayItAloud.jsx'
 import WriteIt from '../activities/WriteIt.jsx'
 import Planner from '../activities/Planner.jsx'
 import Confidence from '../activities/Confidence.jsx'
+import HitPlan from '../activities/HitPlan.jsx'
+import { HitRoute, HitLetterCards, HitModuleCard } from './HitMethod.jsx'
 import { moduleState } from '../platform/progress.js'
 import { saveUrl } from '../platform/files.js'
 
@@ -135,6 +137,9 @@ function Block({ b, module }) {
     case 'sayItAloud': return <SayItAloud b={b} module={module} />
     case 'writeIt': return <WriteIt b={b} module={module} />
     case 'planner': return <Planner module={module} />
+    case 'hitRoute': return <figure className="figure"><HitRoute />{b.caption && <figcaption>{b.caption}</figcaption>}</figure>
+    case 'hitLetters': return <HitLetterCards />
+    case 'hitPlan': return <HitPlan module={module} />
     case 'confidence': return <Confidence phase={b.phase} module={module} />
     case 'voices': return <Voices items={b.items} />
     case 'steps': return <Steps items={b.items} start={b.start} />
@@ -437,6 +442,7 @@ function Overview({ module }) {
         <span className="eyebrow">Summary</span>
         <p style={{ font: '500 1.15rem/1.55 var(--f-body)', maxWidth: '66ch' }}>{module.summary}</p>
       </div>
+      <HitModuleCard module={module} />
       <div className="stack" style={{ gap: '.6rem' }}>
         <span className="eyebrow">Learning objectives · by the end you will be able to</span>
         <ol style={{ margin: 0, paddingLeft: '1.3rem', display: 'grid', gap: '.45rem', color: 'var(--ink-2)' }}>

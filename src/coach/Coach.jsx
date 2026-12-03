@@ -10,6 +10,8 @@ import { COACH_RULES, SPAR_RULES, FEEDBACK_PROMPT } from './prompts.js'
 import { numberLedger } from './ledger.js'
 import { lessonOf } from './lessons.js'
 import { moveOf } from './moves.js'
+import { MOVE_LETTERS, SKILL_LETTERS, letterWord } from '../content/hit-method.js'
+import { HitLetter } from '../ui/HitMethod.jsx'
 import { CoachPanel } from './CoachPanel.jsx'
 import { SAFETY_TOKEN } from './safety.js'
 import { scenarios, scenarioById } from './scenarios.js'
@@ -141,13 +143,25 @@ const HAS_LESSON = /\[\[\s*m\d\//
 // and a way to start practising a move in the chat.
 export const MovesContext = createContext({ lines: null, onTry: null, onExplain: null })
 
+// Under the Arena skill bars: the H.I.T. letter to train next, from the lowest-scored skill.
+// Display only: the scoring rubric is unchanged (src/coach/scoring.js).
+function NextLetter({ skills }) {
+  const scored = SKILLS.map((k) => ({ k, s: skills.get(k.id)?.score })).filter((x) => x.s)
+  if (scored.length < 2) return null
+  const low = scored.reduce((a, b) => (b.s < a.s ? b : a))
+  if (scored.every((x) => x.s === low.s)) return null
+  const l = (SKILL_LETTERS[low.k.id] || [])[0]
+  if (!l) return null
+  return <p className="small" style={{ margin: 0 }}><HitLetter l={l} size="s" /> <b>Your next letter to train: {letterWord(l)}.</b> "{low.k.name}" scored lowest in this role-play.</p>
+}
+
 // A course move named in a reply: a chip that opens a mini lesson. Layer 1 is the plain words in the
 // plan; the card is layer 2 (what, why, your line, try it); the module lesson is layer 3.
 function MoveChip({ id, open, onToggle }) {
   const m = moveOf(id)
   if (!m) return null
   return <button type="button" className={'coach-move' + (open ? ' open' : '')} aria-expanded={open} onClick={onToggle}
-    title={open ? 'Hide the explanation' : `What is ${m.name}?`}>{m.name}</button>
+    title={open ? 'Hide the explanation' : `What is ${m.name}?`}>{MOVE_LETTERS[id] && <HitLetter l={MOVE_LETTERS[id]} size="s" title={`A ${letterWord(MOVE_LETTERS[id])} move`} />}{m.name}</button>
 }
 export function MoveCard({ id, onClose, onLesson }) {
   const { lines, onTry, onExplain } = useContext(MovesContext)
@@ -158,7 +172,7 @@ export function MoveCard({ id, onClose, onLesson }) {
   const spot = m.kind === 'spot'
   return (
     <span className="coach-move-card" role="region" aria-label={m.name}>
-      <span className="coach-move-name">{m.name}</span>
+      <span className="coach-move-name">{MOVE_LETTERS[id] && <HitLetter l={MOVE_LETTERS[id]} size="s" />}{m.name}{MOVE_LETTERS[id] && <span className="small muted"> · a {letterWord(MOVE_LETTERS[id])} move in the H.I.T. Method</span>}</span>
       <span className="coach-move-row"><b>What it is</b> {m.what}</span>
       {spot ? <span className="coach-move-row"><b>How to spot it</b> {m.spot}</span> : <span className="coach-move-row"><b>Why it works</b> {m.why}</span>}
       {mine && <span className="coach-move-row mine"><b>{spot ? 'In your situation' : 'Your line'}</b> {mine}</span>}
@@ -278,8 +292,11 @@ export function CoachLauncher() {
   const [open, setOpen] = useState(false)
   const [mini, setMini] = useState(false) // tucked away while the learner reads a lesson; the chat is kept
   const [subscribe, setSubscribe] = useState(false)
+  const [seed, setSeed] = useState(null)
   useEffect(() => {
-    const h = () => { setSubscribe(false); setMini(false); setOpen(true) }
+    // An "open-coach" event may carry a draft message (e.g. "review my H.I.T. plan"); it waits in the
+    // input box until the learner presses Send.
+    const h = (e) => { setSubscribe(false); setMini(false); setOpen(true); if (e?.detail?.draft) setSeed({ text: e.detail.draft, at: Date.now() }) }
     const s = () => { setSubscribe(true); setMini(false); setOpen(true) }
     window.addEventListener('open-coach', h)
     window.addEventListener('coach-subscribe', s)
@@ -299,7 +316,7 @@ export function CoachLauncher() {
   return (
     <>
       {here && (!open || mini) && <button className="coach-fab" onClick={() => { setMini(false); setOpen(true) }} aria-label={mini ? 'Back to your HIT Mentor chat' : 'Ask HIT Mentor'}><span className="coach-dot" aria-hidden="true">AI</span> {mini ? 'Back to HIT Mentor' : 'Ask HIT Mentor'}</button>}
-      {open && <CoachPanel ctx={ctx} subscribe={subscribe} hidden={!here || mini} onClose={() => { setMini(false); setOpen(false) }}
+      {open && <CoachPanel ctx={ctx} subscribe={subscribe} seed={seed} hidden={!here || mini} onClose={() => { setMini(false); setOpen(false) }}
         onLesson={(full) => { if (full || window.matchMedia?.('(max-width: 640px)').matches) setMini(true) }} />}
     </>
   )
@@ -824,7 +841,7 @@ function Report({ r, sc, score, turns = [] }) {
             return (
               <div key={k.id} className="skill-bar">
                 <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem' }}>
-                  <strong>{k.name}</strong>
+                  <strong>{k.name}<span className="hit-skill-letters">{(SKILL_LETTERS[k.id] || []).map((l) => <HitLetter key={l} l={l} size="s" />)}</span></strong>
                   <span className="tnum small">{s.score ? `${s.score} / 5` : 'Not shown'}</span>
                 </div>
                 <div className="bar" aria-hidden="true"><span style={{ width: `${(s.score || 0) * 20}%` }} className={s.score && s.score < PASS_MIN_SKILL ? 'low' : ''} /></div>
@@ -833,6 +850,7 @@ function Report({ r, sc, score, turns = [] }) {
               </div>
             )
           })}
+          <NextLetter skills={skills} />
         </div>
       )}
       <VoiceReport turns={turns} />

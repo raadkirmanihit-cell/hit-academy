@@ -45,7 +45,7 @@ const m7 = {
   cover: img('cover'),
   coverAlt: 'A negotiator in a suit reading a book titled Mastering Objections',
   tags: ['Objection handling', 'Counter-tactics', 'Integrity'],
-  duration: '130–150 min',
+  duration: '155–175 min',
   author: 'Raad Kirmani',
   summary: `Negotiation is a strategic battle of psychology and emotional intelligence. This module is your guide to 20 common objection tactics: what each one is, why it works, the warning signs, how to counter it, and how to use it ethically. Every tactic comes with real-world scripts from salary talks, vendor deals, client meetings and the workplace, so that you are ready for any negotiation.`,
   objectives: [
@@ -231,7 +231,7 @@ const m7 = {
           why: 'It misleads the other party into making a **bigger concession**.',
           signs: ['Overemphasis on a secondary issue.', 'A sudden willingness to drop that issue later.'],
           counter: [
-            { title: 'Probe deeply', list: ['**"Why is that a priority for you?"**'] },
+            { title: 'Probe deeply', list: ['**"What makes that a priority for you?"**'] },
             { title: 'Ask for trades', list: ['**"If that\'s crucial, what can you offer in return?"**'] },
             { title: 'Observe', list: ['Notice whether they give up the issue too easily. A "critical" point that is dropped in one move was rarely critical.'] },
           ],
@@ -468,6 +468,27 @@ const m7 = {
             { t: 'activity', ...act.vendorRoleplay },
             { t: 'callout', tone: 'tip', title: 'Practise it live with the AI', text: 'Want to face these tactics live? **The Arena** on your dashboard has an AI role-play of this fleet-management deal, with a feedback report at the end.' },
             { t: 'reflect', id: 'r-tactics', prompt: 'Think about your next important negotiation. Which two tactics are you most likely to face? Write the warning sign you will watch for, and the exact sentence you will use to counter each one.' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'l7', kind: 'lesson', title: '7 · Your H.I.T. plan',
+      steps: [
+        {
+          id: 'l7-method', title: 'The whole route, under pressure',
+          blocks: [
+            { t: 'lead', text: 'You started this course with the H.I.T. Method: **Hold, Inquire, Translate.** This module has been using it all along.' },
+            { t: 'p', text: 'Look back at the counters in this module. Faced with an ultimatum, you **don\'t panic and de-escalate** (Hold), **ask calibrated questions** (Inquire), then **reframe towards solutions**, backed by your BATNA (Translate). With an emotional outburst, the flinch or silence, the first counter is the same: stay calm and composed. You feel the pressure before you know which tactic it is, so holding steady always comes first.' },
+            { t: 'hitRoute', caption: 'The same route for every tactic: hold steady, read and test their move, then counter it.' },
+            { t: 'p', text: 'Now you put the whole course to work on one real situation of your own. The next page walks you through it: Hold, Inquire and Translate, then a start check that tells you where to begin, and if-then plans for the pressure you expect. You leave with a one-page plan.' },
+            { t: 'research', title: 'Why if-then plans work under pressure', text: 'A plan that names the situation and your response ("If they say it\'s final, then I…") makes follow-through far more likely than a good intention alone, across 94 studies. In negotiations, if-then plans helped people stick to fair, cooperative goals even when a loss frame pushed them the other way, and they made **more trades on low-priority issues**.', cite: ['gollwitzer2006', 'trotschel2007'] },
+          ],
+        },
+        {
+          id: 'l7-plan', title: 'Your H.I.T. plan',
+          blocks: [
+            { t: 'hitPlan' },
           ],
         },
       ],

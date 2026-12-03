@@ -51,6 +51,8 @@ async function draw(canvas, { name, course, date, id, locked, logo, stamp = 'PRE
   ctx.fillStyle = muted; ctx.font = '400 24px "DM Sans Variable", sans-serif'
   ctx.fillText('Behaviour and strategy · strategic empathy · reading the unspoken · principled progress', x, 630)
   ctx.fillText('preparation · perception · handling objections', x, 664)
+  ctx.fillStyle = '#a94f00'; ctx.font = '600 24px "DM Sans Variable", sans-serif'
+  ctx.fillText('Trained in the H.I.T. Method: Hold · Inquire · Translate', x, 730)
 
   ctx.strokeStyle = '#c9cfdf'; ctx.lineWidth = 2
   ctx.beginPath(); ctx.moveTo(x, 900); ctx.lineTo(x + 420, 900); ctx.stroke()
