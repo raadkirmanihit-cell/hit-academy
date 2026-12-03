@@ -46,7 +46,7 @@ function voiceOf(v) {
 function deliveryOf(turns) {
   const spoken = turns.filter((t) => t.role === 'user' && t.delivery?.secs > 0)
   const rt = responseTime(turns)
-  const timing = rt ? `\nRESPONSE TIME (seconds from the end of the counterpart's line to the learner starting to answer, per reply): ${rt.waits.join(', ')}. Typical: ${rt.median} s. ${rt.deduction ? `This is slow for a live conversation, so the system lowers the empathy score by ${rt.deduction} after your scoring: do not lower it yourself for this, but say in the empathy reason that answers came slowly and how to keep composure while thinking (a short acknowledgement or a calibrated question buys time).` : 'This is a natural pace for a live conversation; do not mention it unless it helps.'}` : ''
+  const timing = rt ? `\nRESPONSE TIME (seconds from the moment the learner could answer to the learner starting to answer, per reply${rt.spoken ? `; spoken answers: ${rt.spoken.waits.join(', ')} (typical ${rt.spoken.median} s, slow over ${LIMITS.voice[0]} s)` : ''}${rt.typed ? `; typed answers, after reading time: ${rt.typed.waits.join(', ')} (typical ${rt.typed.median} s, slow over ${LIMITS.text[0]} s)` : ''}). ${rt.deduction ? `This is slow for a live conversation, so the system lowers the empathy score by ${rt.deduction} after your scoring: do not lower it yourself for this, but say in the empathy reason that answers came slowly and how to keep composure while thinking (a short acknowledgement or a calibrated question buys time).` : 'This is a natural pace for a live conversation; do not mention it unless it helps.'}` : ''
   if (!spoken.length) return timing.trim()
   return spoken.map((t, i) => {
     const words = String(t.content).split(/\s+/).filter(Boolean).length
@@ -58,16 +58,25 @@ function deliveryOf(turns) {
 }
 
 // How quickly the learner answered. A short pause to think is fine; habitually taking long to start costs
-// composure points (Raad's rule, 2026-12-01): typical (median) over 8 s lowers empathy by 1, over 15 s by 2.
-// Needs at least 3 timed replies.
-export const SLOW_SECS = 8, VERY_SLOW_SECS = 15
+// composure points (Raad's rule, 2026-12-01). Spoken answers (clock from the end of the character's voice,
+// or from the microphone opening in hands-free): typical (median) over 8 s lowers empathy by 1, over 15 s
+// by 2. Typed answers (clock to the first key press, less reading time when the line was only shown as
+// text; Raad 2026-12-03): over 16 s lowers by 1, over 30 s by 2. Needs at least 3 timed replies; a mix of
+// both is judged by scaling typed waits to the spoken limits.
+export const LIMITS = { voice: [8, 15], text: [16, 30] }
+export const SLOW_SECS = LIMITS.voice[0], VERY_SLOW_SECS = LIMITS.voice[1]
+const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return Math.round(s[Math.floor((s.length - 1) / 2)] * 10) / 10 }
 export function responseTime(turns) {
-  const waits = turns.filter((t) => t.role === 'user' && t.delivery?.wait >= 0).map((t) => t.delivery.wait)
-  if (waits.length < 3) return null
-  const sorted = [...waits].sort((a, b) => a - b)
-  const median = Math.round(sorted[Math.floor((sorted.length - 1) / 2)] * 10) / 10
-  const deduction = median > VERY_SLOW_SECS ? 2 : median > SLOW_SECS ? 1 : 0
-  return { waits, median, deduction, timed: waits.length }
+  const timed = turns.filter((t) => t.role === 'user' && t.delivery?.wait >= 0)
+    .map((t) => ({ wait: t.delivery.wait, mode: t.delivery.mode === 'text' ? 'text' : 'voice' }))
+  if (timed.length < 3) return null
+  const of = (m) => { const w = timed.filter((t) => t.mode === m).map((t) => t.wait); return w.length ? { median: median(w), timed: w.length, waits: w } : null }
+  const spoken = of('voice'), typed = of('text')
+  // Typed waits in "spoken seconds", so one median can judge a mix.
+  const scaled = median(timed.map((t) => (t.mode === 'text' ? t.wait * LIMITS.voice[0] / LIMITS.text[0] : t.wait)))
+  const deduction = scaled > VERY_SLOW_SECS ? 2 : scaled > SLOW_SECS ? 1 : 0
+  const waits = timed.map((t) => t.wait)
+  return { waits, timed: timed.length, spoken, typed, median: (spoken && !typed ? spoken : typed && !spoken ? typed : null)?.median ?? scaled, deduction }
 }
 
 async function loadSession(id, userId) {
@@ -121,7 +130,7 @@ async function turn(req, res, user, body) {
   const wait = Number(body.delivery?.wait)
   const delivery = {
     ...(secs > 0 && secs < 600 ? { secs, ...(voiceOf(body.delivery.voice) ? { voice: voiceOf(body.delivery.voice) } : {}) } : {}),
-    ...(wait >= 0 && wait < 600 ? { wait: Math.round(wait * 10) / 10 } : {}),
+    ...(wait >= 0 && wait < 600 ? { wait: Math.round(wait * 10) / 10, mode: body.delivery?.mode === 'text' ? 'text' : 'voice' } : {}),
   }
 
   let session, saved = true
@@ -260,7 +269,8 @@ async function score(req, res, user, body) {
   // Slow answers lower the empathy (composure) score; the report shows why.
   const rt = responseTime(turns)
   if (rt) {
-    report.responseTime = { median: rt.median, timed: rt.timed, deduction: 0 }
+    const part = (x) => (x ? { median: x.median, timed: x.timed } : null)
+    report.responseTime = { median: rt.median, timed: rt.timed, spoken: part(rt.spoken), typed: part(rt.typed), deduction: 0 }
     const emp = report.skills.find((x) => x.id === 'empathy')
     if (rt.deduction && emp?.score) {
       const before = emp.score
