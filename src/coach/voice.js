@@ -329,10 +329,10 @@ export function useVoice({ alt = false, natural = null } = {}) {
   // the browser's own recogniser, which misheard accents and invented words); the browser's words are only
   // a live preview, and the fallback if the service can't be reached. context: the conversation so far,
   // which helps the service get names and numbers right.
-  function listen(onText, onFinal, onNothing, { pauseMs = PAUSE_MS, measure = false, context = '', nothingMs = NOTHING_MS } = {}) {
+  function listen(onText, onFinal, onNothing, { pauseMs = PAUSE_MS, measure = false, context = '', nothingMs = NOTHING_MS, onStart } = {}) {
     if (transcribingRef.current) return
     if (listeningRef.current || rec.current) { rec.current?.stop(); return } // a second tap ends the turn
-    if (accurate.current && !sttOff) return listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs })
+    if (accurate.current && !sttOff) return listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart })
     const R = Recognition(); if (!R) return
     stopSpeaking()
     const r = new R()
@@ -371,13 +371,13 @@ export function useVoice({ alt = false, natural = null } = {}) {
       onFinal(text, { secs, startedAt: first ? first - 500 : 0, ...(voice ? { voice } : {}) })
     }
     rec.current = r
-    try { r.start(); setListening(true); setMicNote('') } catch { rec.current = null; setListening(false); return }
+    try { r.start(); setListening(true); setMicNote(''); onStart?.() } catch { rec.current = null; setListening(false); return }
     if (measure && canMeasureVoice()) capture = cap.current = startCapture({ recognise: false }).catch(() => null)
   }
 
   // Records the turn, ends it after pauseMs of silence (judged from the microphone level), then has it
   // written down on the server.
-  function listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs }) {
+  function listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart }) {
     stopSpeaking()
     const turn = { stop: () => finish() } // stands in rec.current while this turn runs
     rec.current = turn
@@ -405,7 +405,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, recognise: !isPhone(), bits: 48000 })).then((x) => {
       if (done || rec.current !== turn) { x.stop().catch(() => {}); return }
       c = x; cap.current = x
-      setListening(true) // shown only once recording really runs: "speak now" is then true
+      setListening(true); onStart?.() // shown only once recording really runs: "speak now" is then true
     }).catch(() => {
       rec.current = null; setListening(false); done = true
       setMicNote('The microphone isn\'t available here. Please type instead, or check your browser\'s microphone permission.')

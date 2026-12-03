@@ -60,6 +60,8 @@ export function VoiceToggle({ voice, voiceLabel }) {
     </>
   )
 }
+// Seconds a learner needs to read a line shown only as text (about 240 words a minute).
+const readingSecs = (line) => (String(line || '').match(/\S+/g) || []).length / 4
 // Hands-free waits this long for the learner to start speaking before it stops listening.
 const HANDS_FREE_WAIT_MS = 60000
 export function MicButton({ voice, onText, onFinal, disabled, measure = false, context }) {
@@ -345,7 +347,7 @@ export function Spar({ scenarioId, compact }) {
   function listenNext() {
     if (!hf.current || endedRef.current || !voice.canListen) return
     setHint('')
-    voice.listen(setDraft, (t, d) => sendRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { measure: true, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS })
+    voice.listen(setDraft, (t, d) => sendRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { measure: true, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
   }
   // A spoken turn goes into the box first, so the learner can fix or delete a slip before sending it
   // (in hands-free mode it is sent straight away, as the learner chose).
@@ -368,22 +370,29 @@ export function Spar({ scenarioId, compact }) {
     const facts = (sc.background || []).flatMap((b) => b.items).join(' ')
     return `${sc.title}. ${sc.brief} ${facts} ${sc.counterpart.name} (${sc.counterpart.role}) just said: ${said}`.slice(-1400)
   }
-  // Response time: from the moment the counterpart has finished (spoken, or written when voice is off)
-  // to the moment the learner starts to answer (first word spoken, or first key typed).
-  const readyAt = useRef(0), typedAt = useRef(0)
-  function yourTurn() { readyAt.current = performance.now(); typedAt.current = 0 }
+  // Response time. The clock starts when the learner can really answer: when the character's voice has
+  // finished (in hands-free, when the microphone has opened), or, for a line that was only shown as text,
+  // when it appeared, less the time it takes to read it. It stops when the learner starts speaking or typing.
+  // Spoken and typed answers are judged against different limits on the server (mode).
+  const readyAt = useRef(0), typedAt = useRef(0), readAllow = useRef(0)
+  function yourTurn(heard = false, line = '') {
+    readyAt.current = performance.now(); typedAt.current = 0
+    readAllow.current = heard ? 0 : readingSecs(line)
+  }
   function waitOf(delivery) {
+    const mode = delivery?.startedAt ? 'voice' : 'text'
     const startAt = delivery?.startedAt || typedAt.current
     if (!readyAt.current || !startAt || startAt < readyAt.current) return null
-    return Math.round((startAt - readyAt.current) / 100) / 10
+    const secs = Math.max(0, (startAt - readyAt.current) / 1000 - readAllow.current)
+    return { wait: Math.round(secs * 10) / 10, mode }
   }
   // Runs when a reply has been spoken. It may come from an older render (the reply started speaking before
   // the screen updated), so it calls the newest listenNext, which sees the current microphone state.
   const latest = useRef({}); latest.current = { yourTurn, listenNext }
-  function afterSpeech() { latest.current.yourTurn(); latest.current.listenNext() }
+  function afterSpeech() { latest.current.yourTurn(true); latest.current.listenNext() }
   function say(text) {
     if (voiceOn.current) voice.speak(text, afterSpeech)
-    else { yourTurn(); listenNext() }
+    else { yourTurn(false, text); listenNext() }
   }
 
   function start() {
@@ -391,7 +400,7 @@ export function Spar({ scenarioId, compact }) {
     session.current = null
     setTurns([{ role: 'assistant', content: sc.opening }]); setEnded(false); setReport(null); setScore(null); setErr(''); setHint('')
     if (voiceOn.current || hf.current) say(sc.opening)
-    else yourTurn()
+    else yourTurn(false, sc.opening)
   }
 
   // Picks up a saved, unfinished role-play where the learner left it.
@@ -400,7 +409,7 @@ export function Spar({ scenarioId, compact }) {
     session.current = saved.id
     setTurns(saved.turns.map((t) => ({ role: t.role, content: t.content, ...(t.delivery ? { delivery: t.delivery } : {}) })))
     setEnded(false); endedRef.current = false; setReport(null); setScore(null); setErr(''); setHint(''); setDraft('')
-    yourTurn()
+    readyAt.current = 0 // coming back after a break: the first answer isn't timed
   }
 
   function toggleHandsFree() {
@@ -417,9 +426,9 @@ export function Spar({ scenarioId, compact }) {
     spoken.current = null
     voice.cancelListen() // sent while the microphone was still open: stop it, so the words don't come back into the box
     setErr(''); setDraft(''); setHint('')
-    const wait = waitOf(delivery)
+    const timed = waitOf(delivery)
     const { startedAt, ...said } = delivery || {}
-    delivery = wait != null || startedAt ? { ...said, ...(wait != null ? { wait } : {}) } : delivery
+    delivery = timed || startedAt ? { ...said, ...(timed || {}) } : delivery
     readyAt.current = 0
     const past = turns.filter(inPlay)
     const history = [...past, { role: 'user', content: msg, ...(delivery ? { delivery } : {}) }]
@@ -461,7 +470,7 @@ export function Spar({ scenarioId, compact }) {
       if (sp) { sp.push(reply); sp.done() }
       else if (done) { if (voiceOn.current) voice.speak(reply) }
       else if (voiceOn.current || hf.current) say(reply)
-      else yourTurn()
+      else yourTurn(false, reply)
     } catch (e) {
       sp?.cancel()
       noteError(e)
@@ -713,18 +722,25 @@ const HANDLED = { well: ['Handled well', 'var(--b-assertive)'], partly: ['Partly
 function ResponseTime({ rt }) {
   if (!rt) return null
   const tone = rt.deduction ? 'warn' : 'good'
+  // Reports from before 2026-12-03 have one median and no split by spoken and typed answers.
+  const rows = rt.spoken || rt.typed
+    ? [rt.spoken && { label: 'Spoken answers: typical time to start, after the voice finished', ...rt.spoken },
+      rt.typed && { label: 'Typed answers: typical time to start typing, after reading time', ...rt.typed }].filter(Boolean)
+    : [{ label: 'Typical time to start answering', median: rt.median }]
   return (
     <div className="stack" style={{ gap: '.5rem' }}>
       <h5>How quickly you answered ({rt.timed} timed {rt.timed === 1 ? 'reply' : 'replies'})</h5>
       <div className="metric-grid">
-        <div className={'metric ' + tone}>
-          <span className="small muted">Typical time to start answering</span>
-          <strong className="tnum">{rt.median} s</strong>
-          <span className="small">{rt.deduction
-            ? `Slow for a live conversation: your composure score was lowered by ${rt.deduction}. Buy time the natural way: acknowledge what they said, or ask a "what" or "how" question while you think.`
-            : 'A natural pace for a live conversation.'}</span>
-        </div>
+        {rows.map((x) => (
+          <div key={x.label} className={'metric ' + tone}>
+            <span className="small muted">{x.label}{x.timed ? ` (${x.timed})` : ''}</span>
+            <strong className="tnum">{x.median} s</strong>
+          </div>
+        ))}
       </div>
+      <p className="small">{rt.deduction
+        ? `Slow for a live conversation: your composure score was lowered by ${rt.deduction}. Buy time the natural way: acknowledge what they said, or ask a "what" or "how" question while you think.`
+        : 'A natural pace for a live conversation.'}</p>
     </div>
   )
 }
@@ -939,7 +955,7 @@ export function PracticeStudio() {
                     <li>Treat it like a real meeting and stay in your role.</li>
                     <li>Ask questions, listen, and use what the course teaches.</li>
                     <li>Say your full point in one message.</li>
-                    <li>Answer at the pace of a real conversation. A short pause to think is fine (hands-free waits for 4 seconds of silence before sending), but if you usually take more than 8 seconds to start answering, your composure score drops.</li>
+                    <li>Answer at the pace of a real conversation. A short pause to think is fine (hands-free waits for 4 seconds of silence before sending), but if you usually take more than 8 seconds to start a spoken answer (counted from when the other side's voice finishes), or more than 16 seconds to start typing (after time to read their line), your composure score drops.</li>
                   </ul>
                 </div>
                 <div className="donts">
