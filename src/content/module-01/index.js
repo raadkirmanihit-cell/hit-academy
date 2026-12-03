@@ -47,7 +47,7 @@ const hitMethod = {
       [4, 'Break the Stalemate', 'Options and fair criteria that move a stuck conversation'],
       [5, 'Win Before You Begin', 'Goals, walk-away point and alternatives, set before you start'],
       [6, 'Shape Their Reality', 'Framing what you propose so its value is seen'],
-      [7, 'From Resistance to Resolution', 'Handle objection tactics and still preserve the relationship, all three under pressure, and your own H.I.T. plan'],
+      [7, 'From Resistance to Resolution', 'Handle objection tactics using all three stages under pressure and your own H.I.T. plan'],
     ] },
   ],
 }
