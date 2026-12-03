@@ -538,6 +538,8 @@ details.reveal[open] > summary::before { content: '−'; }
 details.reveal[open] > summary { border-bottom: 1px solid var(--line); }
 details.reveal .figure { margin: 0; padding: .75rem; }
 details.reveal .tablewrap { border: 0; }
+details.reveal .reveal-body { padding: .9rem 1.1rem 1.1rem; display: grid; gap: .75rem; }
+details.reveal .reveal-body .dialogue { border: 0; padding: 0; box-shadow: none; }
 @media (max-width: 640px) { .diagram { padding: .6rem; } }
 .voice-audio { display: grid; gap: .35rem; padding: .6rem; border-radius: var(--r-m); background: var(--surface-2); }
 .voice-audio audio { width: 100%; height: 40px; }

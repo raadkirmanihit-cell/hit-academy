@@ -109,7 +109,15 @@ function Block({ b, module }) {
         {b.items.map((t) => <p key={t} className="quote-block" style={{ font: '500 1.02rem/1.5 var(--f-body)' }}>"{t}"</p>)}
       </div>
     )
-    case 'scene': return <Scene b={b} />
+    case 'scene': return b.reveal ? (
+      <details className="reveal">
+        <summary>{b.reveal}</summary>
+        <div className="reveal-body">
+          {b.intro && <p className="muted">{b.intro}</p>}
+          <Scene b={b} />
+        </div>
+      </details>
+    ) : <Scene b={b} />
     case 'situationCards': return (
       <div className="cards-4">
         {b.items.map((it) => (
