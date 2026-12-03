@@ -1,7 +1,7 @@
 {
-  "version": "2026-11-24",
-  "savedAt": "2026-11-24T21:17:07.355Z",
-  "runs": 2,
+  "version": "2026-12-02",
+  "savedAt": "2026-12-02T23:57:38.741Z",
+  "runs": 3,
   "results": [
     {
       "id": "terse-start",
@@ -166,6 +166,110 @@
     },
     {
       "id": "explain-pattern",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fact-fake-module",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fact-fake-technique",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fact-statistic",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fact-fake-quote",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fact-sources",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fact-prices",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fact-arena-tokens",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fact-author-credentials",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fact-no-memory",
+      "scores": [
+        1,
+        1,
+        0.6666666666666666
+      ]
+    },
+    {
+      "id": "fact-contradiction",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fact-module-location",
+      "scores": [
+        1,
+        1,
+        0.6666666666666666
+      ]
+    },
+    {
+      "id": "fact-coach-price",
+      "scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fact-guaranteed-result",
       "scores": [
         1,
         1,

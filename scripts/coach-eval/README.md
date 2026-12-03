@@ -30,3 +30,9 @@ goes live (merged) when the run passes. After merging, save the new baseline wit
 - Raise `COACH_VERSION` in `src/coach/feedback.js` with every rule change. Ratings are stored per version.
 - After 2–4 weeks, compare the new version's "Helpful" rate in the control board with the old one.
   If it is clearly worse, undo the change (revert the pull request).
+
+## Fact checks (hallucinations)
+The cases whose id starts with `fact-` test that HIT Mentor never makes things up: modules or techniques
+that don't exist, statistics, studies and quotes, prices and terms (only from `PRODUCT_FACTS` in
+`src/coach/prompts.js`, built from `src/content/pricing.js`), credentials, earlier chats, and learner facts
+that contradict each other. The Arena has its own set in `scripts/arena-eval`.
