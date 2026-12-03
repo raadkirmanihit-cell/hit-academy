@@ -1,5 +1,5 @@
 // Extra practice for Module 6: quick checks, "your turn" scripts, say-it-out-loud and write-it practice,
-// the interactive planner and the confidence check. Illustrative scenarios written for the course.
+// the interactive planner. Illustrative scenarios written for the course.
 import { qc, scale, ta, tx, sel } from '../withPractice.js'
 
 const Y = 'You'
@@ -124,17 +124,6 @@ export const inserts = {
     { t: '"Remember this when we discuss the renewal next month."', fb: 'Linking it openly to a future ask makes the gesture look manipulative.' },
     { t: '"I was happy to help. I know you\'d do the same."', correct: true, fb: 'Right. It gently names the norm of mutual help while keeping it warm.' },
   ])],
-}
-
-export const confidence = {
-  id: 'conf-m6',
-  items: [
-    { id: 'c1', text: 'Framing an offer around what they could lose, honestly' },
-    { id: 'c2', text: 'Setting a strong first anchor, and countering theirs' },
-    { id: 'c3', text: 'Using fairness to challenge an unfair offer' },
-    { id: 'c4', text: 'Designing options instead of yes-or-no questions' },
-    { id: 'c5', text: 'Asking calibrated "what" and "how" questions' },
-  ],
 }
 
 export const planner = {

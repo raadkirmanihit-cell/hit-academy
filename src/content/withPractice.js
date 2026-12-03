@@ -1,7 +1,7 @@
 // Adds a module's extra practice (quick checks, your-turn scripts, say-it-out-loud, planner and
-// confidence check) without editing every page by hand. Each module's practice.js exports:
+// end-of-module skill check) without editing every page by hand. Each module's practice.js exports:
 //   inserts: { stepId: [blocks] }  added to that page, before its reflection prompt if it has one
-//   planner, confidence            the module's planner and before/after confidence items
+//   planner                        the module's interactive planner
 export function withPractice(module, P) {
   const steps = module.sections.flatMap((s) => s.steps)
   for (const [id, blocks] of Object.entries(P.inserts || {})) {
@@ -10,13 +10,9 @@ export function withPractice(module, P) {
     const at = step.blocks.findIndex((b) => b.t === 'reflect')
     step.blocks.splice(at < 0 ? step.blocks.length : at, 0, ...blocks)
   }
-  if (P.confidence) {
-    module.confidence = P.confidence
-    const ov = steps.find((s) => s.kind === 'overview')
-    if (ov && !ov.blocks.some((b) => b.t === 'confidence')) ov.blocks.push({ t: 'confidence', phase: 'before' })
-    const tk = steps.find((s) => s.id === 'takeaways')
-    if (tk && !tk.blocks.some((b) => b.t === 'confidence')) tk.blocks.push({ t: 'confidence', phase: 'after' })
-  }
+  // Skill check on the takeaways page: this module's statements from the course self-evaluation.
+  const tk = steps.find((s) => s.id === 'takeaways')
+  if (tk && !tk.blocks.some((b) => b.t === 'confidence')) tk.blocks.push({ t: 'confidence' })
   if (P.planner) {
     module.planner = P.planner
     const wrap = module.sections.find((s) => s.id === 'wrap')

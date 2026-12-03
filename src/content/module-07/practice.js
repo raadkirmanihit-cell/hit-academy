@@ -1,5 +1,5 @@
 // Extra practice for Module 7: quick checks, "your turn" scripts, say-it-out-loud practice,
-// the interactive planner and the confidence check. Illustrative scenarios written for the course.
+// the interactive planner. Illustrative scenarios written for the course.
 import { qc, scale, ta, tx, sel } from '../withPractice.js'
 
 const Y = 'You'
@@ -93,17 +93,6 @@ export const inserts = {
     { t: 'You should concede a little to calm the bad cop down before things escalate.', fb: 'That is the outcome the tactic is designed to produce.' },
   ])],
   'l5-lastminute': [yourTurnClosing],
-}
-
-export const confidence = {
-  id: 'conf-m7',
-  items: [
-    { id: 'c1', text: 'Recognising a tactic while it is happening' },
-    { id: 'c2', text: 'Staying calm under ultimatums, deadlines and outbursts' },
-    { id: 'c3', text: 'Protecting my numbers against nibbles and bracketing' },
-    { id: 'c4', text: 'Bringing authority games back to the real decision-maker' },
-    { id: 'c5', text: 'Knowing when a tactic is ethical and when it is manipulation' },
-  ],
 }
 
 export const planner = {

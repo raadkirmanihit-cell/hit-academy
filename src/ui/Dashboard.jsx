@@ -7,7 +7,7 @@ import { offers, MODULE_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, euro } fr
 import { useState } from 'react'
 import { pitch, moduleInside, previewBlock } from '../content/module-pitch.js'
 import { Blocks } from './Blocks.jsx'
-import { SelfEvalCard, selfEvalOf } from './SelfEval.jsx'
+import { SelfEvalCard, SelfEvalPending, selfEvalOf } from './SelfEval.jsx'
 import { ReviewPanel } from './Reviews.jsx'
 import { ProgressSummaryCard } from './Progress.jsx'
 
@@ -55,7 +55,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {!selfEvalOf(progress).before && <SelfEvalCard modulesOk={stats.modulesOk} />}
+        {!selfEvalOf(progress).before && (stats.modulesOk ? <SelfEvalPending stats={stats} /> : <SelfEvalCard modulesOk={stats.modulesOk} />)}
         <div className="premium-tiles">
           <CoachTile />
           <ArenaTile onOpen={() => go('practice')} onBuy={() => setBuying(true)} />
@@ -143,7 +143,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {selfEvalOf(progress).before && <SelfEvalCard modulesOk={stats.modulesOk} />}
+        {selfEvalOf(progress).before && (stats.modulesOk && !stats.selfEvalOk ? <SelfEvalPending stats={stats} /> : <SelfEvalCard modulesOk={stats.modulesOk} />)}
 
         <ProgressSummaryCard />
 

@@ -1,4 +1,22 @@
 // Pure helpers for course progress. A module's steps are flattened from its sections.
+import { QUESTIONS } from '../content/self-eval.js'
+
+// End-of-course self-evaluation ratings: the skill check at the end of each module, plus any answers
+// from the former end-of-course survey (older accounts). Returns {} when there are none.
+export function selfEvalAfter(progress) {
+  const se = progress.selfEval || {}
+  return { ...(se.after?.answers || {}), ...Object.assign({}, ...Object.values(se.check || {}).map((c) => c.answers || {})) }
+}
+
+// The self-evaluation is part of the certificate: all 20 starting ratings, and every module's end-of-module check.
+// missing: module ids whose check still has unrated statements.
+export function selfEvalStatus(progress) {
+  const se = progress.selfEval || {}
+  const before = se.before?.answers || {}, after = selfEvalAfter(progress)
+  const beforeOk = QUESTIONS.every((q) => before[q.id])
+  const missing = [...new Set(QUESTIONS.filter((q) => !after[q.id]).map((q) => q.area))]
+  return { beforeOk, missing, ok: beforeOk && missing.length === 0 }
+}
 
 export function emptyProgress() {
   return { version: 1, modules: {}, last: null, startedAt: new Date().toISOString() }
@@ -38,14 +56,18 @@ export function courseStats(course, modules, progress, practice = []) {
   const passedLevels = new Set((practice || []).filter((a) => a.passed).map((a) => a.level))
   const practiceDone = needLevels.filter((l) => passedLevels.has(l))
   const practiceOk = practiceDone.length === needLevels.length
+  const selfEval = selfEvalStatus(progress)
+  const pct = certificatePct(course, stats, needLevels.length, practiceDone.length)
   return {
     completeCount, required, published: published.length, totalSteps, doneSteps, pctAll,
     practiceLevels: needLevels, practicePassed: practiceDone, practiceOk,
     modulesOk: completeCount >= required && required > 0,
-    eligible: completeCount >= required && required > 0 && practiceOk,
+    selfEval, selfEvalOk: selfEval.ok,
+    eligible: completeCount >= required && required > 0 && practiceOk && selfEval.ok,
     // Progress towards the certificate: each module and the Arena count as one equal part,
     // so finishing the seven modules alone never shows 100%.
-    pctCert: certificatePct(course, stats, needLevels.length, practiceDone.length),
+    // Never 100% while the self-evaluation is unfinished.
+    pctCert: selfEval.ok ? pct : Math.min(pct, 99),
   }
 }
 
@@ -75,6 +97,8 @@ export function certificateChecklist(course, modules, progress, practice = []) {
     const passed = new Set((practice || []).filter((a) => a.passed).map((a) => a.level))
     items.push({ id: 'arena', kind: 'arena', title: 'The Arena', levels: levels.map((l) => ({ level: l, passed: passed.has(l) })), complete: levels.every((l) => passed.has(l)) })
   }
+  const se = selfEvalStatus(progress)
+  items.push({ id: 'selfeval', kind: 'selfeval', title: 'Self-evaluation', beforeOk: se.beforeOk, missing: se.missing, complete: se.ok })
   return items
 }
 

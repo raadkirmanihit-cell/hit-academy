@@ -115,8 +115,9 @@ function Finished({ module }) {
       <p className="muted" style={{ maxWidth: '52ch' }}>Quiz score: <strong className="tnum">{Math.round((ms.quiz?.best || 0) * 100)}%</strong>. Download the worksheet and use it to plan your next real negotiation.</p>
       <div className="row" style={{ justifyContent: 'center' }}>
         {eligible && <button className="btn btn-primary" onClick={() => go('certificate')}>View certificate</button>}
+        {!eligible && !unfinished && cs.modulesOk && cs.practiceOk && !cs.selfEvalOk && <button className="btn btn-primary" onClick={() => go('selfeval', { phase: 'results' })}>Last step: finish your self-evaluation</button>}
         {!eligible && !unfinished && cs.modulesOk && !cs.practiceOk && <button className="btn btn-primary" onClick={() => go('practice')}>Last step: pass the Arena, our live AI role-play practice</button>}
-        {cs.modulesOk && !progress.selfEval?.after && <button className="btn btn-dark" onClick={() => go('selfeval', { phase: 'after' })}>Rate your skills again: see your before and after</button>}
+        {cs.modulesOk && <button className="btn btn-dark" onClick={() => go('selfeval', { phase: 'results' })}>See your before and after report</button>}
         {!eligible && unfinished && <button className="btn btn-primary" onClick={() => go('module', { moduleId: unfinished.id })}>Go to Module {unfinished.number}: {unfinished.title}</button>}
         <button className="btn" onClick={() => go('dashboard')}>Back to dashboard</button>
       </div>

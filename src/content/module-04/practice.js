@@ -1,5 +1,5 @@
 // Extra practice for Module 4: quick checks, "your turn" scripts, say-it-out-loud practice,
-// the interactive planner and the confidence check. Illustrative scenarios written for the course.
+// the interactive planner. Illustrative scenarios written for the course.
 import { qc, scale, ta, tx, sel } from '../withPractice.js'
 
 const Y = 'You'
@@ -135,17 +135,6 @@ export const inserts = {
     { t: 'A published rate survey for consultants with similar experience.', correct: true, fb: 'Right. An external, objective standard that both sides can check.' },
   ])],
   'l5-firm': [yourTurnPressure],
-}
-
-export const confidence = {
-  id: 'conf-m4',
-  items: [
-    { id: 'c1', text: 'Telling positions from the interests behind them' },
-    { id: 'c2', text: 'Separating the people from the problem' },
-    { id: 'c3', text: 'Asking questions that uncover the other side\'s needs' },
-    { id: 'c4', text: 'Generating several options before judging any' },
-    { id: 'c5', text: 'Using objective criteria and resisting pressure' },
-  ],
 }
 
 export const planner = {
