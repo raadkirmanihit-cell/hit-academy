@@ -2012,3 +2012,23 @@ li.done > .prog-dot, .prog-mod.done .prog-dot { background: var(--good); color: 
 .hitplan-ifthen label { display: flex; align-items: center; gap: .35rem; }
 @media (max-width: 640px) { .hitplan-ifthen { grid-template-columns: minmax(0, 1fr); } }
 .hit-landing { display: grid; gap: 1rem; padding: 1.3rem 1.4rem; }
+
+/* Module 1 "Where each module fits": lead letters in their own colours */
+.hit-mods td { vertical-align: middle; }
+.hit-mods-first { position: relative; }
+.hit-mods-first::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--hit-h); }
+.hit-mods-row.lead-I .hit-mods-first::before { background: var(--hit-i); }
+.hit-mods-row.lead-T .hit-mods-first::before { background: var(--hit-t); }
+.hit-mods-row.lead-HIT .hit-mods-first::before { background: linear-gradient(var(--hit-h) 0 33.3%, var(--hit-i) 33.3% 66.6%, var(--hit-t) 66.6%); }
+.hit-mods-mod { display: flex; align-items: center; gap: .7rem; }
+.hit-mods-n { display: inline-grid; place-items: center; flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--surface-2); color: var(--ink); font: 700 .9rem/1 var(--f-display); }
+.hit-mods-row.lead-H .hit-mods-n { background: color-mix(in srgb, var(--hit-h) 12%, var(--surface)); color: var(--hit-h); }
+.hit-mods-row.lead-I .hit-mods-n { background: color-mix(in srgb, var(--hit-i) 14%, var(--surface)); color: var(--hit-i); }
+.hit-mods-row.lead-T .hit-mods-n { background: color-mix(in srgb, var(--hit-t) 16%, var(--surface)); color: var(--hit-t); }
+.hit-mods-row.lead-HIT .hit-mods-n { background: var(--hit-h); color: var(--hit-on); }
+.hit-mods-row.lead-HIT { background: color-mix(in srgb, var(--hit-t) 5%, var(--surface)); }
+.hit-mods-leads { display: flex; flex-wrap: wrap; gap: .35rem; }
+.hit-pill { display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .65rem .22rem .25rem; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+.hit-pill-H { color: var(--hit-h); background: color-mix(in srgb, var(--hit-h) 10%, var(--surface)); }
+.hit-pill-I { color: var(--hit-i); background: color-mix(in srgb, var(--hit-i) 12%, var(--surface)); }
+.hit-pill-T { color: color-mix(in srgb, var(--hit-t) 78%, var(--ink)); background: color-mix(in srgb, var(--hit-t) 14%, var(--surface)); }

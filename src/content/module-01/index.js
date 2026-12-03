@@ -40,14 +40,14 @@ const hitMethod = {
     ] },
     { t: 'h', text: 'Where each module fits' },
     { t: 'p', text: 'Each module trains one letter most of all, so you always know which part of the route you are building. Modules 1 to 4 walk the route once. Modules 5 and 6 go round again, deeper. Module 7 puts all three under pressure and ends with your own H.I.T. plan.' },
-    { t: 'table', head: ['Module', 'Leads with', 'What it trains'], rows: [
-      ['1 · The Negotiator\'s Blueprint', 'Hold', 'How you show up, the strategy you choose on purpose, your priorities'],
-      ['2 · The Voice of Influence', 'Inquire', 'Reading and drawing out the emotional conversation'],
-      ['3 · The Silent Advantage', 'Inquire', 'The real yes, a safe no, silence that draws out more'],
-      ['4 · Break the Stalemate', 'Translate', 'Options and fair criteria that move a stuck conversation'],
-      ['5 · Win Before You Begin', 'Hold', 'Goals, walk-away point and alternatives, set before you start'],
-      ['6 · Shape Their Reality', 'Translate', 'Framing what you propose so its value is seen'],
-      ['7 · From Resistance to Resolution', 'Hold, Inquire, Translate', 'All three under pressure, and your own H.I.T. plan'],
+    { t: 'hitModules', rows: [
+      [1, 'The Negotiator\'s Blueprint', 'How you show up, the strategy you choose on purpose, your priorities'],
+      [2, 'The Voice of Influence', 'Reading and drawing out the emotional conversation'],
+      [3, 'The Silent Advantage', 'The real yes, a safe no, silence that draws out more'],
+      [4, 'Break the Stalemate', 'Options and fair criteria that move a stuck conversation'],
+      [5, 'Win Before You Begin', 'Goals, walk-away point and alternatives, set before you start'],
+      [6, 'Shape Their Reality', 'Framing what you propose so its value is seen'],
+      [7, 'From Resistance to Resolution', 'All three under pressure, and your own H.I.T. plan'],
     ] },
   ],
 }
