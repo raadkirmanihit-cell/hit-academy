@@ -4,11 +4,20 @@ import { courseStats } from '../platform/progress.js'
 import { AREAS, QUESTIONS, SCALE, summarise } from '../content/self-eval.js'
 import { Icon } from './icons.jsx'
 
-// The course self-evaluation: 20 statements rated 1 to 5, once before Module 1 and again after all 7 modules.
-// Saved in progress.selfEval = { before: { answers, at }, after: { answers, at }, check: { m1: { answers, at } }, skippedAt }.
-// `check` holds the end-of-module skill checks (activities/Confidence.jsx); they pre-fill the final survey.
+// The course self-evaluation: 20 statements rated 1 to 5. Students rate all 20 once before Module 1.
+// The "after" ratings come from the skill check at the end of each module (activities/Confidence.jsx),
+// so nobody rates the same statement a third time: the report puts start and end side by side.
+// Saved in progress.selfEval = { before: { answers, at }, check: { m1: { answers, at } }, skippedAt }.
+// Older accounts may also have after: { answers, at } from the former end-of-course survey.
 
 export const selfEvalOf = (progress) => progress.selfEval || {}
+
+// The end-of-course ratings: the module skill checks (plus any older end-of-course answers). null if none.
+export function afterAnswers(progress) {
+  const se = selfEvalOf(progress)
+  const out = { ...(se.after?.answers || {}), ...Object.assign({}, ...Object.values(se.check || {}).map((c) => c.answers || {})) }
+  return Object.keys(out).length ? out : null
+}
 
 // Should opening a module first show the "before" survey? Only for students who haven't started yet.
 export function needsBeforeGate(progress) {
@@ -25,65 +34,54 @@ export default function SelfEvalPage({ phase = 'results', gate = null }) {
   const { progress, go, course, modules, practice } = useApp()
   const se = selfEvalOf(progress)
   const stats = courseStats(course, modules, progress, practice)
-  if (phase === 'before' || phase === 'after') {
-    if (phase === 'after' && !stats.modulesOk) return <Locked stats={stats} />
-    return <Survey phase={phase} gate={gate} key={phase} />
-  }
-  if (!se.before && !se.after) return <Survey phase="before" />
+  if (phase === 'before') return <Survey gate={gate} />
+  // The report shows the end ratings once every module is complete.
+  const after = stats.modulesOk ? afterAnswers(progress) : null
+  if (!se.before && !after) return <Survey />
+  const missing = stats.modulesOk ? AREAS.filter((a) => QUESTIONS.some((q) => q.area === a.id && !after?.[q.id])) : []
   return (
     <div className="wrap se-wrap">
       <div className="se-head">
         <div className="stack" style={{ gap: '.4rem' }}>
           <span className="eyebrow">Self-evaluation</span>
-          <h1>{se.after ? 'How far you have come' : 'Your starting point'}</h1>
-          <p className="muted">{se.after
-            ? `Your own ratings at the start (${dateOf(se.before?.at) || 'not taken'}) and after finishing the course (${dateOf(se.after.at)}).`
-            : `Your ratings from ${dateOf(se.before.at)}. You rate yourself again after finishing all ${course.modules.length} modules, and this chart then shows the change.`}</p>
+          <h1>{after ? 'Your before and after report' : 'Your starting point'}</h1>
+          <p className="muted">{after
+            ? `Your own ratings at the start of the course${se.before ? ` (${dateOf(se.before.at)})` : ''}, next to the ratings you gave at the end of each module.`
+            : `Your ratings from ${dateOf(se.before.at)}. At the end of each module you rate that module's statements again. Once you finish all ${course.modules.length} modules, this page becomes your before and after report.`}</p>
         </div>
         <div className="row">
           <button className="btn" onClick={() => go('dashboard')}><Icon.arrowL /> Dashboard</button>
-          {stats.modulesOk && !se.after && <button className="btn btn-primary" onClick={() => go('selfeval', { phase: 'after' })}>Rate yourself again</button>}
         </div>
       </div>
-      <EvalChart before={se.before?.answers} after={se.after?.answers} />
-      <AnswerList before={se.before?.answers} after={se.after?.answers} />
-      <div className="row">
-        {se.before && !se.after && <button className="btn btn-sm" onClick={() => go('selfeval', { phase: 'before' })}>Change my starting answers</button>}
-        {se.after && <button className="btn btn-sm" onClick={() => go('selfeval', { phase: 'after' })}>Change my final answers</button>}
-      </div>
+      {missing.length > 0 && (
+        <div className="card stack" style={{ gap: '.6rem', padding: '1rem 1.25rem' }}>
+          <p className="small"><b>Some end-of-module ratings are missing.</b> Rate them on the module's "Key takeaways" page to complete your report.</p>
+          <div className="row">{missing.map((a) => {
+            const n = course.modules.findIndex((m) => m.id === a.id) + 1
+            return <button key={a.id} className="btn btn-sm" onClick={() => go('module', { moduleId: a.id, stepId: 'takeaways' })}>Rate Module {n}</button>
+          })}</div>
+        </div>
+      )}
+      <EvalChart before={se.before?.answers} after={after} />
+      <AnswerList before={se.before?.answers} after={after} />
+      {se.before && !after && <div className="row"><button className="btn btn-sm" onClick={() => go('selfeval', { phase: 'before' })}>Change my starting answers</button></div>}
     </div>
   )
 }
 
-function Locked({ stats }) {
-  const { go, course } = useApp()
-  return (
-    <div className="wrap se-wrap">
-      <div className="card se-locked">
-        <Icon.lock width="28" height="28" />
-        <h2>Unlocks when you finish the course</h2>
-        <p className="muted">You rate yourself again once all {course.modules.length} modules are complete ({stats.completeCount} of {stats.required} done). Then you'll see your before and after side by side.</p>
-        <div className="row" style={{ justifyContent: 'center' }}><button className="btn" onClick={() => go('dashboard')}><Icon.arrowL /> Dashboard</button></div>
-      </div>
-    </div>
-  )
-}
-
-function Survey({ phase, gate }) {
+// The starting survey: all 20 statements, once, before Module 1.
+function Survey({ gate }) {
   const { progress, go, notify, saveSelfEval, skipSelfEval } = useApp()
   const se = selfEvalOf(progress)
-  const fromModules = Object.assign({}, ...Object.values(se.check || {}).map((c) => c.answers || {}))
-  const prefilled = phase === 'after' && !se.after ? Object.keys(fromModules).length : 0
-  const [vals, setVals] = useState(se[phase]?.answers || (prefilled ? fromModules : {}))
+  const [vals, setVals] = useState(se.before?.answers || {})
   const answered = QUESTIONS.filter((q) => vals[q.id]).length
   const complete = answered === QUESTIONS.length
-  const after = phase === 'after'
 
   const leave = () => (gate ? go('module', gate, { replace: true }) : go('dashboard'))
   function submit() {
-    saveSelfEval(phase, vals)
-    if (after) go('selfeval', { phase: 'results' }, { replace: true })
-    else { notify('Saved. You\'ll rate yourself again at the end of the course.'); leave() }
+    saveSelfEval('before', vals)
+    notify('Saved. At the end of each module you rate that module\'s statements again.')
+    leave()
   }
   function skip() { skipSelfEval(); leave() }
 
@@ -91,13 +89,9 @@ function Survey({ phase, gate }) {
   return (
     <div className="wrap se-wrap">
       <div className="se-intro card">
-        <span className="eyebrow">Self-evaluation · {after ? 'after the course' : 'before you start'}</span>
-        <h1>{after ? 'Rate your skills again' : 'Where do you stand today?'}</h1>
-        <p>{after
-          ? (prefilled
-            ? `Same 20 statements as at the start. We've filled in the ${prefilled === QUESTIONS.length ? '' : prefilled + ' '}ratings you gave at the end of each module. Check them, change any that have moved, ${prefilled === QUESTIONS.length ? 'and' : 'rate the rest, and'} you'll see your before and after side by side.`
-            : 'Same 20 statements as at the start. Answer for how you work now, not how you remember your first answers. Then you\'ll see your before and after side by side.')
-          : 'Be honest. There are no right answers. This is a snapshot of how you see your skills today, so you can see how far you have come at the end of the course.'}</p>
+        <span className="eyebrow">Self-evaluation · before you start</span>
+        <h1>Where do you stand today?</h1>
+        <p>Be honest. There are no right answers. This is a snapshot of how you see your skills today. At the end of each module you rate that module's statements again, and at the end of the course you get a before and after report.</p>
         <p className="small muted">Rate each statement from 1 to 5. It takes about 5 minutes. Only you can see your answers, and they don't affect your certificate.</p>
         <ol className="se-scale" aria-label="Rating scale">{[1, 2, 3, 4, 5].map((v) => <li key={v}><b>{v}</b> {SCALE[v]}</li>)}</ol>
       </div>
@@ -125,9 +119,9 @@ function Survey({ phase, gate }) {
         <span className="small muted tnum">{answered} of {QUESTIONS.length} answered</span>
         <div className="bar" style={{ flex: 1, minWidth: 120 }}><span style={{ width: (answered / QUESTIONS.length) * 100 + '%' }} /></div>
         <div className="row">
-          {gate && !after && <button className="btn" onClick={skip}>Skip for now</button>}
+          {gate && <button className="btn" onClick={skip}>Skip for now</button>}
           {!gate && <button className="btn" onClick={leave}>Cancel</button>}
-          <button className="btn btn-primary" disabled={!complete} onClick={submit}>{after ? 'See my before and after' : gate ? 'Save and start the module' : 'Save my answers'}</button>
+          <button className="btn btn-primary" disabled={!complete} onClick={submit}>{gate ? 'Save and start the module' : 'Save my answers'}</button>
         </div>
       </div>
     </div>
@@ -204,19 +198,17 @@ function AnswerList({ before = {}, after }) {
 export function SelfEvalCard({ modulesOk }) {
   const { progress, go } = useApp()
   const se = selfEvalOf(progress)
+  const after = modulesOk ? afterAnswers(progress) : null
   let title, text, label, phase, primary = false
   if (!se.before) {
     title = 'Rate your starting point'; phase = 'before'; label = 'Start (5 min)'; primary = true
-    text = '20 quick statements about how you negotiate today. You answer the same ones at the end of the course and see how far you have come.'
-  } else if (modulesOk && !se.after) {
-    title = 'Rate your skills again'; phase = 'after'; label = 'Rate again'; primary = true
-    text = 'You finished all the modules. Answer the same 20 statements and see your before and after side by side.'
-  } else if (se.after) {
-    title = 'Your before and after'; phase = 'results'; label = 'See my chart'
-    text = 'Your own ratings at the start of the course next to your ratings at the end.'
+    text = '20 quick statements about how you negotiate today. At the end of each module you rate that module\'s statements again, and you get a before and after report at the end.'
+  } else if (after) {
+    title = 'Your before and after'; phase = 'results'; label = 'See my report'; primary = true
+    text = 'Your ratings at the start of the course next to the ones you gave at the end of each module.'
   } else {
     title = 'Self-evaluation'; phase = 'results'; label = 'View'
-    text = 'Your starting point is saved. You rate yourself again after finishing all modules.'
+    text = 'Your starting point is saved. You rate each module\'s statements again at the end of that module.'
   }
   return (
     <div className="card cert-teaser">

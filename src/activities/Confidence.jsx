@@ -4,7 +4,7 @@ import { QUESTIONS, SCALE } from '../content/self-eval.js'
 
 // End-of-module skill check on the "Key takeaways" page. It asks this module's statements from the
 // course self-evaluation (content/self-eval.js), so no skill is rated under two different wordings.
-// Answers are saved in progress.selfEval.check[moduleId] and pre-fill the final self-evaluation.
+// Answers are saved in progress.selfEval.check[moduleId] and form the "after" side of the course report.
 export default function Confidence({ module }) {
   const { progress, saveSelfEvalCheck } = useApp()
   const qs = QUESTIONS.filter((q) => q.area === module.id)
@@ -29,8 +29,8 @@ export default function Confidence({ module }) {
         <span className="activity-kind">Skill check · end of the module</span>
         <h3>How would you rate yourself now?</h3>
         <p className="muted">{hasBefore
-          ? 'These are the statements from your starting self-evaluation that this module covers. Rate them again to see the change. Your answers carry over to the final self-evaluation, so you won\'t need to rate them from scratch at the end. Only you can see this.'
-          : 'These are the statements from the course self-evaluation that this module covers. Rate each from 1 to 5. Your answers carry over to the final self-evaluation at the end of the course. Only you can see this.'}</p>
+          ? 'These are the statements from your starting self-evaluation that this module covers. Rate them again to see the change. Your answers go into your before and after report at the end of the course. Only you can see this.'
+          : 'These are the statements from the course self-evaluation that this module covers. Rate each from 1 to 5. Your answers go into your self-evaluation report at the end of the course. Only you can see this.'}</p>
       </div>
       {editing ? (
         <>
@@ -76,7 +76,7 @@ export default function Confidence({ module }) {
         </>
       ) : (
         <>
-          <p className="feedback good"><b>Saved.</b><span>These ratings are filled in for you when you take the final self-evaluation.</span></p>
+          <p className="feedback good"><b>Saved.</b><span>These ratings go into your self-evaluation report at the end of the course.</span></p>
           <button className="btn btn-sm" style={{ justifySelf: 'start' }} onClick={() => setEditing(true)}>Change my ratings</button>
         </>
       )}

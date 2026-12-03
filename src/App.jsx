@@ -242,7 +242,7 @@ export default function App() {
         if (result.passed) ms.done.quiz = true
       }))
     },
-    // Course self-evaluation (ui/SelfEval.jsx). phase: 'before' | 'after'.
+    // Course self-evaluation (ui/SelfEval.jsx). phase: 'before' (older accounts may also hold 'after').
     saveSelfEval(phase, answers) {
       setProgress((p) => ({ ...p, selfEval: { ...(p.selfEval || {}), [phase]: { answers, at: new Date().toISOString() } } }))
     },

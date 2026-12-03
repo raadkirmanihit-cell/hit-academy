@@ -1,4 +1,4 @@
-// Course self-evaluation: the same 20 statements before Module 1 and after all 7 modules.
+// Course self-evaluation: 20 statements rated before Module 1, then each module's statements again at its end.
 // Students rate each from 1 to 5. Answers live in progress.selfEval (see ui/SelfEval.jsx).
 // To change the wording, edit `text`. Keep the ids stable so earlier answers still line up.
 

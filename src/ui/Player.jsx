@@ -116,7 +116,7 @@ function Finished({ module }) {
       <div className="row" style={{ justifyContent: 'center' }}>
         {eligible && <button className="btn btn-primary" onClick={() => go('certificate')}>View certificate</button>}
         {!eligible && !unfinished && cs.modulesOk && !cs.practiceOk && <button className="btn btn-primary" onClick={() => go('practice')}>Last step: pass the Arena, our live AI role-play practice</button>}
-        {cs.modulesOk && !progress.selfEval?.after && <button className="btn btn-dark" onClick={() => go('selfeval', { phase: 'after' })}>Rate your skills again: see your before and after</button>}
+        {cs.modulesOk && <button className="btn btn-dark" onClick={() => go('selfeval', { phase: 'results' })}>See your before and after report</button>}
         {!eligible && unfinished && <button className="btn btn-primary" onClick={() => go('module', { moduleId: unfinished.id })}>Go to Module {unfinished.number}: {unfinished.title}</button>}
         <button className="btn" onClick={() => go('dashboard')}>Back to dashboard</button>
       </div>
