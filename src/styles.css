@@ -1963,14 +1963,17 @@ li.done > .prog-dot, .prog-mod.done .prog-dot { background: var(--good); color: 
 .hit-route-note { text-align: center; margin: .8rem 0 0; }
 @media (max-width: 640px) {
   .hit-route { padding: .5rem 0 0; }
-  .hit-route-cut { display: none; }
+  .hit-route-track { position: relative; padding-right: 2.6rem; }
+  .hit-route-cut { display: block; left: auto; right: .4rem; top: .8rem; bottom: .8rem; height: auto; width: 2rem; border: 2.5px dashed var(--muted); border-left: 0; border-radius: 0 1.4rem 1.4rem 0; }
+  .hit-route-cut svg { display: none; }
+  .hit-route-cut::after { content: ""; position: absolute; left: -2px; bottom: -7.5px; border: 6px solid transparent; border-right: 9px solid var(--muted); border-left: 0; }
+  .hit-route-cut span { left: auto; right: .5rem; top: 50%; width: 1rem; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; white-space: nowrap; text-align: center; font-size: .78rem; line-height: 1rem; }
   .hit-route-line { grid-template-columns: 1fr; gap: .9rem; padding-left: .2rem; }
   .hit-route-line::before { left: 1.4rem; right: auto; top: .8rem; bottom: .8rem; width: 8px; height: auto; }
   .hit-route-line > li { flex-direction: row; flex-wrap: wrap; text-align: left; align-items: center; column-gap: .7rem; row-gap: 0; }
   .hit-route-end .dot { margin: 0 .7rem 0 .7rem; }
   .hit-route-stop strong { margin: 0; }
   .hit-route-stop .small, .hit-route-stop .hit-route-mods { flex-basis: 100%; padding-left: 3.7rem; }
-  .hit-route-note::before { content: "The short cut skips all three: give in to make the pressure stop. "; }
   .hit-route-note { text-align: left; }
 }
 .hit-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }

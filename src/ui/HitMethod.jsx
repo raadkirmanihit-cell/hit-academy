@@ -14,22 +14,24 @@ export function HitRoute() {
   const leads = { H: 'Leads Modules 1 and 5', I: 'Leads Modules 2 and 3', T: 'Leads Modules 4 and 6' }
   return (
     <div className="hit-route" role="img" aria-label="The H.I.T. Method as a route from pressure to agreement: Hold, then Inquire, then Translate. A dashed short cut over the top skips all three and gives in to make the pressure stop. Module 7 trains all three together.">
-      <div className="hit-route-cut" aria-hidden="true">
-        <svg viewBox="0 0 1000 120" preserveAspectRatio="none"><path d="M40 118 C 260 -20, 740 -20, 960 118" /></svg>
-        <span>The short cut: give in to make the pressure stop</span>
+      <div className="hit-route-track">
+        <div className="hit-route-cut" aria-hidden="true">
+          <svg viewBox="0 0 1000 120" preserveAspectRatio="none"><path d="M40 118 C 260 -20, 740 -20, 960 118" /></svg>
+          <span>The short cut: give in to make the pressure stop</span>
+        </div>
+        <ol className="hit-route-line" aria-hidden="true">
+          <li className="hit-route-end"><span className="dot" /><strong>Pressure</strong></li>
+          {ORDER.map((l) => (
+            <li key={l} className="hit-route-stop">
+              <HitLetter l={l} size="l" />
+              <strong>{LETTERS[l].word}</strong>
+              <span className="small muted">{LETTERS[l].short}</span>
+              <span className="hit-route-mods">{leads[l]}</span>
+            </li>
+          ))}
+          <li className="hit-route-end goal"><span className="dot" /><strong>Agreement</strong></li>
+        </ol>
       </div>
-      <ol className="hit-route-line" aria-hidden="true">
-        <li className="hit-route-end"><span className="dot" /><strong>Pressure</strong></li>
-        {ORDER.map((l) => (
-          <li key={l} className="hit-route-stop">
-            <HitLetter l={l} size="l" />
-            <strong>{LETTERS[l].word}</strong>
-            <span className="small muted">{LETTERS[l].short}</span>
-            <span className="hit-route-mods">{leads[l]}</span>
-          </li>
-        ))}
-        <li className="hit-route-end goal"><span className="dot" /><strong>Agreement</strong></li>
-      </ol>
       <p className="hit-route-note small muted">Module 7 trains all three together.</p>
     </div>
   )
