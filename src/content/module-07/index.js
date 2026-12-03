@@ -7,6 +7,7 @@ import * as P from './practice.js'
 import { withPractice } from '../withPractice.js'
 import * as sc from './dialogues.js'
 import * as act from './activities.js'
+import { cast as m1Cast } from '../module-01/dialogues.js'
 
 const img = (name) => `img/m7/${name}.webp`
 
@@ -489,6 +490,19 @@ const m7 = {
         {
           id: 'l7-plan', title: 'Your H.I.T. plan',
           blocks: [
+            // Optional worked example, closed by default (moved here from the Module 1 opener, Raad 2026-12-03).
+            { t: 'scene', reveal: 'See a worked example: Riley\'s pay review', label: 'The H.I.T. Method in action', cast: m1Cast,
+              intro: 'Riley and Alex from Module 1, Lesson 2. Riley is offered a 5% pay rise and uses all three stops in one short conversation.',
+              lines: [
+              ['Alex', 'Riley, thanks for a strong year. We\'re offering a 5% pay rise. That\'s what the budget allows this year.'],
+              ['', 'Riley feels the pull to say "OK, thanks" and end the discomfort. That is the short cut.'],
+              ['Riley', 'Thank you. Let me think about that for a second.', 'Hold: a pause and one slow breath. Riley already knows the market range for the role (8 to 12% above current pay) and the lowest rise they will accept, and keeps that number private.'],
+              ['Riley', 'What does the budget have to cover this year? And how was the 5% worked out?', 'Inquire: two calibrated questions, then silence. Riley asks before proposing anything.'],
+              ['Alex', 'Pay rises are capped at 5% across the team. Promotions come from a separate budget.'],
+              ['Riley', 'That helps. This year I ran the product launch and mentored two new hires. What would it take to move me to the senior role in this review cycle?', 'Translate: a new option built on what Riley just learned, backed by evidence.'],
+              ['Alex', 'I\'d have to make the case to HR.'],
+              ['Riley', 'Would it be unreasonable to agree that you take the senior case to HR by the 15th, and we meet again on the 20th?', 'Translate: a no-oriented question that ends with what, by when and who: a real commitment, not a polite yes.'],
+            ], note: 'The 5% cap was real. The short cut would have ended the conversation there. Holding, inquiring and translating found the separate promotion budget.' },
             { t: 'hitPlan' },
           ],
         },

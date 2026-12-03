@@ -71,3 +71,31 @@ export function HitModuleCard({ module }) {
     </aside>
   )
 }
+
+// "Where each module fits": the module list with each lead letter in its own colour.
+// rows: [number, title, what it trains]; the lead letters come from MODULE_LETTERS.
+export function HitModuleTable({ rows }) {
+  return (
+    <figure className="figure">
+      <div className="tablewrap hit-mods-wrap">
+        <table className="data hit-mods">
+          <thead><tr><th>Module</th><th>Leads with</th><th>What it trains</th></tr></thead>
+          <tbody>
+            {rows.map(([n, title, trains]) => {
+              const lead = MODULE_LETTERS['m' + n]?.lead || []
+              return (
+                <tr key={n} className={'hit-mods-row lead-' + lead.join('')}>
+                  <td className="hit-mods-first"><span className="hit-mods-mod"><span className="hit-mods-n">{n}</span><strong>{title}</strong></span></td>
+                  <td><span className="hit-mods-leads">{lead.map((l) => (
+                    <span key={l} className={`hit-pill hit-pill-${l}`}><HitLetter l={l} size="s" />{LETTERS[l].word}</span>
+                  ))}</span></td>
+                  <td>{trains}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </figure>
+  )
+}

@@ -24,7 +24,7 @@ import WriteIt from '../activities/WriteIt.jsx'
 import Planner from '../activities/Planner.jsx'
 import Confidence from '../activities/Confidence.jsx'
 import HitPlan from '../activities/HitPlan.jsx'
-import { HitRoute, HitLetterCards, HitModuleCard } from './HitMethod.jsx'
+import { HitRoute, HitLetterCards, HitModuleCard, HitModuleTable } from './HitMethod.jsx'
 import { moduleState } from '../platform/progress.js'
 import { saveUrl } from '../platform/files.js'
 
@@ -109,7 +109,15 @@ function Block({ b, module }) {
         {b.items.map((t) => <p key={t} className="quote-block" style={{ font: '500 1.02rem/1.5 var(--f-body)' }}>"{t}"</p>)}
       </div>
     )
-    case 'scene': return <Scene b={b} />
+    case 'scene': return b.reveal ? (
+      <details className="reveal">
+        <summary>{b.reveal}</summary>
+        <div className="reveal-body">
+          {b.intro && <p className="muted">{b.intro}</p>}
+          <Scene b={b} />
+        </div>
+      </details>
+    ) : <Scene b={b} />
     case 'situationCards': return (
       <div className="cards-4">
         {b.items.map((it) => (
@@ -139,6 +147,7 @@ function Block({ b, module }) {
     case 'planner': return <Planner module={module} />
     case 'hitRoute': return <figure className="figure"><HitRoute />{b.caption && <figcaption>{b.caption}</figcaption>}</figure>
     case 'hitLetters': return <HitLetterCards />
+    case 'hitModules': return <HitModuleTable rows={b.rows} />
     case 'hitPlan': return <HitPlan module={module} />
     case 'confidence': return <Confidence phase={b.phase} module={module} />
     case 'voices': return <Voices items={b.items} />
