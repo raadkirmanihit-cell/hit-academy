@@ -12,7 +12,7 @@ export const MOVES = [
   { id: 'calm-assertiveness', name: 'Calm assertiveness', lesson: 'm1/l3-adapt',
     what: 'Staying firm and respectful while the other side gets forceful, without matching their heat.',
     why: 'It holds your boundary without escalating, so you look strong, not aggressive.',
-    tryIt: 'Answer "My way is the only one that makes sense" in one calm sentence that keeps your point.' },
+    tryIt: 'Answer "My approach is clearly the better one, so let\'s just go with it" in one calm sentence that keeps your point.' },
   { id: 'transparent-assertiveness', name: 'Transparent assertiveness', lesson: 'm1/l3-adapt',
     what: 'Answering guilt, flattery or hidden agendas with calm clarity: you say plainly what you see and what you want.',
     why: 'A tactic loses its pull once it is out in the open, and clarity leaves nothing to manipulate.',

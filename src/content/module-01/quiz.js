@@ -160,7 +160,7 @@ export const quiz = {
         { t: 'You should always wait for the other side to name the first number', fb: 'That is the misunderstanding the module warns about. Inquiring first is not the same as letting them go first.' },
         { t: 'You should only make an offer once the other side asks you for one', fb: 'Waiting to be asked hands them control of the timing. Inquiring is about learning, not waiting.' },
         { t: 'You should open with a number straight away, to set the frame early', fb: 'Opening before you know enough risks a number you can\'t defend. Inquire first, then anchor.' },
-        { t: 'Ask or research first; you can still set the first number yourself', correct: true, fb: 'Correct. Inquire before you propose, then set the first number yourself (Module 6) once you know enough to make it credible.' },
+        { t: 'Ask or research first; once confident, you can set the first number', correct: true, fb: 'Correct. Inquire before you propose. Asking questions and researching show you where you stand, and once you are confident you can still set the first number yourself (Module 6).' },
       ],
     },
     {
@@ -175,7 +175,7 @@ export const quiz = {
     },
     {
       id: 'q18', added: true,
-      q: 'Your counterpart interrupts: "You\'re clearly not listening! My way is the only one that makes sense." Which reply fits the module\'s advice?',
+      q: 'Your counterpart cuts in: "Look, we\'ve been over this. My approach is clearly the better one, so let\'s just go with it." Which reply fits the module\'s advice?',
       options: [
         { t: '"Fine, let\'s do it your way. I don\'t want this to become an argument."', fb: 'That is passive. You give up your view to make the pressure stop.' },
         { t: '"You\'re the one who isn\'t listening. Let me finish what I was saying."', fb: 'Matching aggression with aggression escalates the conflict.' },
