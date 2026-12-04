@@ -4,7 +4,7 @@
 // Raad (ADMIN_EMAILS) moderates: remove posts, pin and lock threads, block members, resolve reports.
 // Removals and blocks send the member a statement of reasons, as the EU Digital Services Act asks.
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { requireUser, isAdmin, db, env, readJson, notifyOwner, sendEmail, siteUrl, fail } from './_lib.js'
+import { requireUser, isAdmin, isAdminEmail, db, env, readJson, notifyOwner, sendEmail, siteUrl, fail } from './_lib.js'
 import { COURSE_PRODUCT_IDS } from '../src/content/pricing.js'
 import { CATEGORIES, categoryOf, checkText, reservedName, parsePhoto, LIMITS, reportReason, removalReason, REPORT_REASONS, REMOVAL_REASONS } from '../src/content/forum.js'
 
@@ -87,7 +87,7 @@ async function authors(ids) {
   ])
   const emails = new Map((profiles.data || []).map((p) => [p.id, p.email]))
   const out = new Map()
-  for (const id of ids) out.set(id, { name: '', photo: null, trainer: isAdmin({ email: emails.get(id) }) })
+  for (const id of ids) out.set(id, { name: '', photo: null, trainer: isAdminEmail(emails.get(id)) })
   for (const n of names.data || []) Object.assign(out.get(n.user_id), { name: n.display_name, photo: photoUrl(n.user_id, n.avatar_v) })
   return out
 }
@@ -273,7 +273,7 @@ async function act(req, user, me, body) {
     if (a === 'removePhoto') {
       if (!uuid(body.userId) || !REMOVAL_REASONS.some((r) => r.id === body.reason)) throw bad('Choose the member and a reason.')
       const who = await emailOf(body.userId)
-      if (isAdmin({ email: who?.email })) throw bad('Use your own community profile to change your photo.')
+      if (isAdminEmail(who?.email)) throw bad('Use your own community profile to change your photo.')
       must(await db().from('forum_members').update({ avatar: null, avatar_v: null }).eq('user_id', body.userId))
       const note = String(body.note || '').trim().slice(0, 1000)
       if (who?.email) await sendEmail(who.email, 'Your community profile photo was removed', reasonsEmail({
@@ -292,7 +292,7 @@ async function act(req, user, me, body) {
       await recount(p.thread_id)
       // Close the reports about this post and tell each reporter (DSA Art. 16 (5)).
       await resolveReports(req, p.id, 'removed')
-      const author = p.user_id && !isAdmin({ email: (await emailOf(p.user_id))?.email }) ? await emailOf(p.user_id) : null
+      const author = p.user_id && !isAdminEmail((await emailOf(p.user_id))?.email) ? await emailOf(p.user_id) : null
       if (author?.email) {
         await sendEmail(author.email, 'Your community post was removed', reasonsEmail({
           what: `Hello${author.name ? ` ${author.name.split(' ')[0]}` : ''},\n\nwe removed ${p.is_first ? 'a conversation you started' : 'one of your posts'} in the H.I.T. Academy community. It is no longer visible to other members. You can still see it, with this reason, when you open the conversation.\n\nYour post: "${p.body.slice(0, 400)}${p.body.length > 400 ? '…' : ''}"`,
@@ -316,7 +316,7 @@ async function act(req, user, me, body) {
     if (a === 'block') {
       if (!uuid(body.userId)) throw bad('Member not found.', 404)
       const who = await emailOf(body.userId)
-      if (isAdmin({ email: who?.email })) throw bad('You cannot block yourself.')
+      if (isAdminEmail(who?.email)) throw bad('You cannot block yourself.')
       if (body.on && !REMOVAL_REASONS.some((r) => r.id === body.reason)) throw bad('Please choose a reason.')
       const note = String(body.note || '').trim().slice(0, 1000)
       const reason = body.on ? `${removalReason(body.reason)}${note ? `: ${note}` : ''}` : null

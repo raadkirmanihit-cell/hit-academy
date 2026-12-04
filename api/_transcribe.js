@@ -36,14 +36,26 @@ async function usedToday(userId) {
   return false
 }
 export async function voiceAllowed(user) {
-  if (isAdmin(user)) return true
+  if (isAdmin(user)) { allowed.set(user.id, { ok: true, paid: true, until: Date.now() + ACCESS_MS }); return true }
   const hit = allowed.get(user.id)
   if (hit && hit.until > Date.now()) return hit.ok
   const a = await coachAccess(user)
-  const ok = a.arenaAccess || a.subscribed || a.left > 0 || await usedToday(user.id)
-  allowed.set(user.id, { ok, until: Date.now() + (ok ? ACCESS_MS : 30_000) }) // a 'no' is rechecked soon (they may have just bought)
+  // Paid: Arena access or a HIT Mentor subscription. Free accounts (taster messages only) get a smaller daily allowance.
+  const paid = !!(a.arenaAccess || a.subscribed)
+  const ok = paid || a.left > 0 || await usedToday(user.id)
+  allowed.set(user.id, { ok, paid, until: Date.now() + (ok ? ACCESS_MS : 30_000) }) // a 'no' is rechecked soon (they may have just bought)
   if (allowed.size > 5000) allowed.clear()
   return ok
+}
+// Whether the account has paid AI access (for the daily voice allowance). Uses the answer voiceAllowed
+// just stored; when that has expired (a voice pass lasts longer), it is looked up again.
+async function paidVoice(userId) {
+  const hit = allowed.get(userId)
+  if (hit && hit.until > Date.now()) return !!hit.paid
+  const { data } = await db().auth.admin.getUserById(userId)
+  if (isAdmin(data?.user)) return true
+  const a = await coachAccess(data?.user || userId)
+  return !!(a.arenaAccess || a.subscribed)
 }
 const NO_ACCESS = { error: 'Natural voices come with the Arena or HIT Mentor.', code: 'voice_access' }
 
@@ -52,13 +64,17 @@ const NO_ACCESS = { error: 'Natural voices come with the Arena or HIT Mentor.', 
 // (Some phones record at a higher quality than asked, so their minutes are counted on the generous side.)
 // Past the limit the app quietly switches to the device's own voice and speech recognition.
 export const VOICE_DAILY_MINUTES = Number(process.env.VOICE_DAILY_MINUTES || 120)
+// Free accounts (only the free HIT Mentor messages) get less, so a throwaway account can't be used
+// as a free voice service: 30 minutes covers their free messages read aloud with room to spare.
+export const VOICE_FREE_DAILY_MINUTES = Number(process.env.VOICE_FREE_DAILY_MINUTES || 30)
 const LIMIT = { error: 'You have reached today\'s limit for natural voices. Your device\'s own voice is used until midnight.', code: 'voice_limit' }
 // Adds secs to today's count; true while the account is within its daily limit.
 // Before update 14 is run the table is missing: the per-server brake (tooMany) is then the only limit.
-async function withinDailyVoice(userId, secs) {
+async function withinDailyVoice(userId, secs, admin = false) {
   const { data, error } = await db().rpc('bump_voice_usage', { p_user: userId, p_secs: Math.ceil(secs) })
   if (error) { console.warn('voice usage not counted (run supabase/update-14-voice-usage.sql)', error.message); return true }
-  return data <= VOICE_DAILY_MINUTES * 60
+  const minutes = admin || await paidVoice(userId) ? VOICE_DAILY_MINUTES : VOICE_FREE_DAILY_MINUTES
+  return data <= minutes * 60
 }
 // Seconds of speech: recordings are made at 48 kbit/s (6,000 bytes a second); a line of text is
 // read at about 15 characters a second.
@@ -88,7 +104,7 @@ export async function transcribeHandler(req, res) {
     const buf = Buffer.from(String(audio || ''), 'base64')
     if (buf.length > MAX_BYTES) return res.status(413).json({ error: 'That recording is too long. Please speak in shorter turns.' })
     if (buf.length < 800) return res.status(200).json({ text: '' })
-    if (!await withinDailyVoice(user.id, recordedSecs(buf.length))) return res.status(429).json(LIMIT)
+    if (!await withinDailyVoice(user.id, recordedSecs(buf.length), isAdmin(user))) return res.status(429).json(LIMIT)
     const mime = String(type || 'audio/webm').split(';')[0].trim().toLowerCase()
     const form = new FormData()
     form.append('file', new Blob([buf], { type: mime }), `turn.${EXT[mime] || 'webm'}`)

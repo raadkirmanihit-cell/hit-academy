@@ -51,7 +51,10 @@ export default async function handler(req, res) {
     // A thumbs up or down on a coach plan (Vercel's plan limits the number of API files, so it lives here).
     if (body.action === 'feedback') return await feedback(req, res, user, body)
     tier = body.modelTier === 'quick' ? 'quick' : 'default'
-    practice = body.purpose === 'practice' // an Arena role-play (or its feedback report)
+    // Arena role-plays and their reports are built and run by the server (api/practice.js), so the
+    // browser can't send its own prompt and have it paid for with Arena tokens.
+    if (body.purpose === 'practice') return res.status(400).json({ error: 'Please use the Arena for role-plays.' })
+    practice = false
     messages = (Array.isArray(body.messages) ? body.messages : [{ role: 'user', content: String(body.messages || '') }])
       .filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
       .map((m) => ({ role: m.role, content: m.content }))
