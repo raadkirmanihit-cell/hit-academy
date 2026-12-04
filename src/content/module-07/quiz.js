@@ -147,5 +147,11 @@ export const quiz = {
       { t: 'When the consequence is invented, but plausible enough that they will believe it', fb: 'An invented consequence is a bluff, and destroys trust when discovered.' },
       { t: 'Only with colleagues inside your own company, never with clients or suppliers', fb: 'The principle is the same with clients, suppliers and colleagues.' },
     ] },
+    { id: 'q25', added: true, q: 'Any tactic: According to Fisher, Ury and Patton, what is the three-step response to a tricky tactic?', options: [
+      { t: 'Match the tactic, raise the stakes, then walk away', fb: 'Matching tactics escalates the game and damages trust.' },
+      { t: 'Ignore it, carry on, and concede a little to move on', fb: 'Ignoring a tactic lets it keep working, and conceding rewards it.' },
+      { t: 'Recognise it, raise it openly, question its legitimacy', correct: true, fb: 'Correct. You negotiate about the rules of the game, not only about the terms.' },
+      { t: 'Report it, pause the talks, and bring in your own manager', fb: 'Escalating is rarely the first step. Start by recognising the tactic and naming it.' },
+    ] },
   ],
 }

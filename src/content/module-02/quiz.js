@@ -153,5 +153,55 @@ export const quiz = {
         { t: '"No problem. Let me know whenever."', fb: 'Polite, but you lose the chance to learn what is holding them back.' },
       ],
     },
+    {
+      id: 'q16', added: true,
+      q: 'Which of these is one of the signs that de-escalation is needed?',
+      options: [
+        { t: 'The other side asks a lot of detailed questions about your offer', fb: 'Detailed questions show engagement, not escalation.' },
+        { t: 'The other side pauses for a long moment before they answer you', fb: 'A pause can mean careful thought. On its own it is not a sign of escalation.' },
+        { t: 'The other side asks for time to check the offer with their team', fb: 'Checking with the team is a normal part of the process.' },
+        { t: 'The discussion moves from the issue to personal criticism', correct: true, fb: 'Correct. When the talk shifts from the issue to the person, emotions have overtaken logic.' },
+      ],
+    },
+    {
+      id: 'q17', added: true,
+      q: 'You say, "It sounds like the timeline worries you." What should you do next?',
+      options: [
+        { t: 'Explain straight away why the timeline is realistic', fb: 'You jump back to logic before they can respond to the label.' },
+        { t: 'Add two or three more labels to show you understand', fb: 'Stacking labels feels like a technique. One label, then listen.' },
+        { t: 'Pause and let them confirm, correct or add to it', correct: true, fb: 'Correct. The silence after a label is where they tell you what is really going on.' },
+        { t: 'Ask them to rate how worried they feel, from 1 to 10', fb: 'That turns empathy into a survey. Let them answer the label in their own words.' },
+      ],
+    },
+    {
+      id: 'q18', added: true,
+      q: 'In the six-step flow for confronting without confrontation, when do you offer a solution?',
+      options: [
+        { t: 'First, so the other person knows straight away that you will fix it', fb: 'Fixing too early skips their need to feel heard, and the solution lands badly.' },
+        { t: 'Last, once the other person feels heard and understood', correct: true, fb: 'Correct. You acknowledge, label, mirror and pause first. The solution comes after they feel heard.' },
+        { t: 'Only if the other person asks you directly for one', fb: 'You still bring a solution. The point is when, not whether.' },
+        { t: 'Straight after your first apology, while the mood is calm', fb: 'One apology is not enough. Labelling, mirroring and silence come before the solution.' },
+      ],
+    },
+    {
+      id: 'q19', added: true,
+      q: 'A client shouts: "This is unacceptable! Do you have any idea what this delay has cost us?" Which reply fits the module?',
+      options: [
+        { t: '"Calm down, please. Shouting won\'t help us solve anything."', fb: '"Calm down" almost always has the opposite effect.' },
+        { t: '"To be fair, the delay came from your late approvals."', fb: 'Even if it is accurate, it answers anger with blame and escalates.' },
+        { t: '"Let\'s not worry about whose fault it was. What matters is the next step."', fb: 'Better than arguing, but it skips past their need to feel heard.' },
+        { t: '"I can see this matters to you. Walk me through what it cost."', correct: true, fb: 'Correct. You acknowledge the intensity and turn it into information.' },
+      ],
+    },
+    {
+      id: 'q20', added: true,
+      q: 'The four emotional intelligence skills come in two pairs. Which two are about the other person?',
+      options: [
+        { t: 'Social awareness and empathy', correct: true, fb: 'Correct. Self-awareness and self-regulation are about you; social awareness and empathy are about them.' },
+        { t: 'Self-awareness and self-regulation', fb: 'These two are about you: noticing and managing your own reactions.' },
+        { t: 'Self-regulation and social awareness', fb: 'Self-regulation is about managing your own reactions, so this mixes the two pairs.' },
+        { t: 'Self-awareness and empathy', fb: 'Self-awareness is about you. The pair about them is social awareness and empathy.' },
+      ],
+    },
   ],
 }

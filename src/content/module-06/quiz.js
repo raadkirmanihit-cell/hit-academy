@@ -153,5 +153,55 @@ export const quiz = {
         { t: 'Pointing to a real deadline, such as a quote that genuinely expires on Friday', correct: true, fb: 'Correct. Loss aversion is ethical when the loss is real and you state it honestly.' },
       ],
     },
+    {
+      id: 'q16', added: true,
+      q: 'Why can adding a clearly worse option make one of the other options more popular?',
+      options: [
+        { t: 'Because people always choose the middle option', fb: 'The middle option is often popular, but the finding is about the clearly worse option.' },
+        { t: 'It makes the similar, better option look stronger', correct: true, fb: 'Correct. This is the decoy effect: next to a clearly worse option, the similar better one looks more attractive.' },
+        { t: 'Because more options always make people decide faster', fb: 'Too many options often slow decisions down.' },
+        { t: 'Because people feel guilty choosing the cheapest option', fb: 'Guilt is not part of the decoy effect.' },
+      ],
+    },
+    {
+      id: 'q17', added: true,
+      q: 'The other side offers a number well below the industry norm. Which reply challenges it without confrontation?',
+      options: [
+        { t: '"That looks low next to the norm. What would feel fair to you?"', correct: true, fb: 'Correct. You acknowledge their offer, point to the norm and invite them to define what is fair.' },
+        { t: '"That\'s an insulting offer. Come back when you\'re being serious."', fb: 'This is confrontation. It puts them on the defensive.' },
+        { t: '"Fine. If that\'s your number, I suppose we\'ll have to accept it."', fb: 'Accepting an unfair number gives away value without testing it.' },
+        { t: '"Our lawyers will have to look at whether that offer is even legal."', fb: 'A veiled threat raises the heat instead of the standard.' },
+      ],
+    },
+    {
+      id: 'q18', added: true,
+      q: 'What keeps the illusion of choice honest?',
+      options: [
+        { t: 'Offering as many options as possible', fb: 'Too many options overwhelm people and delay the decision.' },
+        { t: 'Hiding the option that you would prefer them to pick', fb: 'Honesty is about what the options do for them, not about hiding your preference.' },
+        { t: 'Options that genuinely serve the other side too', correct: true, fb: 'Correct. If they later feel steered into a bad choice, you lose the relationship, and the next deal.' },
+        { t: 'Only giving options that all cost the same', fb: 'Equal prices are not the point. Each option should work for them.' },
+      ],
+    },
+    {
+      id: 'q19', added: true,
+      q: 'A new client asks for your day rate. The market range is €1,100 to €1,400 and your target is €1,250. Which reply uses anchoring best?',
+      options: [
+        { t: '"Rates run €1,100 to €1,400. For this scope, mine is €1,380."', correct: true, fb: 'Correct. You set the first number, start high so any reduction feels like a concession, and support it with data.' },
+        { t: '"What sort of budget did you have in mind for this project?"', fb: 'You hand them the anchor, and their number will shape the whole talk.' },
+        { t: '"Around a thousand a day, but I\'m very flexible on that number."', fb: 'A low, soft number anchors the talk below your own target.' },
+        { t: '"My rate is €1,250, which sits right in the middle of the market."', fb: 'Opening at your target leaves no room to move, and gives no reason for the number.' },
+      ],
+    },
+    {
+      id: 'q20', added: true,
+      q: 'You need a supplier to deliver faster. Which question is calibrated?',
+      options: [
+        { t: '"Can you get this done by Friday?"', fb: 'A yes or no question makes "no" an easy answer.' },
+        { t: '"Why can\'t you deliver any faster?"', fb: '"Why" sounds like an accusation and puts them on the defensive.' },
+        { t: '"Will you commit to Friday or not?"', fb: 'This forces a yes or no and adds pressure.' },
+        { t: '"What would it take to hit Friday?"', correct: true, fb: 'Correct. A "what" question gets them looking for a way, instead of answering yes or no.' },
+      ],
+    },
   ],
 }

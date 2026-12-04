@@ -153,5 +153,55 @@ export const quiz = {
         { t: 'Because it is fair by design: the one who divides has every reason to make both packages equal.', correct: true, fb: 'Correct. The procedure is impartial and transparent, so both accept the result without a contest of will.' },
       ],
     },
+    {
+      id: 'q16', added: true,
+      q: 'In principled negotiation, how do you see the other side?',
+      options: [
+        { t: 'As partners solving a shared problem', correct: true, fb: 'Correct. Principled negotiators are respectful with the person and firm on the issue.' },
+        { t: 'As friends whose goodwill you must keep', fb: 'That is the soft approach, which gives way to keep the peace.' },
+        { t: 'As opponents who must be beaten', fb: 'That is the hard approach, which turns the talk into a contest of will.' },
+        { t: 'As customers you must keep satisfied', fb: 'Keeping them satisfied at any cost is closer to the soft approach.' },
+      ],
+    },
+    {
+      id: 'q17', added: true,
+      q: 'Which statement follows the advice to speak about yourself, not about them?',
+      options: [
+        { t: '"You broke your promise about the delivery date."', fb: 'This blames them, and blame makes people defend themselves.' },
+        { t: '"I feel let down that the delivery date slipped."', correct: true, fb: 'Correct. Speaking about your own reaction keeps the focus on the problem, not on their character.' },
+        { t: '"You always seem to deliver later than you promise."', fb: '"Always" turns one problem into a judgement about the person.' },
+        { t: '"Your team clearly doesn\'t take our deadlines seriously."', fb: 'Guessing their intentions from your fears turns a delay into an attack.' },
+      ],
+    },
+    {
+      id: 'q18', added: true,
+      q: 'You want to understand why the other side needs delivery by Friday. Which question follows the module\'s advice?',
+      options: [
+        { t: '"Why do you really need it by Friday?"', fb: '"Why" can sound like a challenge and make them defend the position.' },
+        { t: '"Is Friday really a hard deadline for you?"', fb: 'A yes or no question invites a quick yes, and you learn little.' },
+        { t: '"What happens on your side on Friday?"', correct: true, fb: 'Correct. Turning "why" into "what" invites an answer about their interests.' },
+        { t: '"Could you live with the following Monday?"', fb: 'This jumps to a proposal before you understand the interest.' },
+      ],
+    },
+    {
+      id: 'q19', added: true,
+      q: 'When you talk about interests, what order does the module recommend?',
+      options: [
+        { t: 'Your proposal first, then the reasons behind it', fb: 'If the conclusion comes first, people stop listening to the reasons.' },
+        { t: 'The problem and your reasons first, then your proposal', correct: true, fb: 'Correct. Give your reasons first and your conclusion last, so they hear the problem before the answer.' },
+        { t: 'Their interests first, and your own ones only if they ask', fb: 'Your interests matter too. Bring them to life, specifically and vividly.' },
+        { t: 'Your bottom line first, so they know your limit', fb: 'Revealing your limit early weakens your position and skips the interests.' },
+      ],
+    },
+    {
+      id: 'q20', added: true,
+      q: 'What is the fixed-pie assumption?',
+      options: [
+        { t: 'The belief that prices are fixed and cannot be negotiated', fb: 'The bias is about the size of the gains, not about fixed prices.' },
+        { t: 'The belief that both sides always want the same things', fb: 'It is closer to the opposite: assuming every interest is opposed.' },
+        { t: 'The rule that each side should get an equal share', fb: 'Equal shares are one fairness standard, not the bias.' },
+        { t: 'The belief that whatever one side gains, the other loses', correct: true, fb: 'Correct. It makes negotiators miss easy wins where both sides could gain.' },
+      ],
+    },
   ],
 }

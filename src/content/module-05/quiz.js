@@ -163,5 +163,45 @@ export const quiz = {
         { t: 'Anything above €72,000', fb: 'Above €72,000 the employer prefers their BATNA, so no deal is possible there.' },
       ],
     },
+    {
+      id: 'q17', added: true,
+      q: 'Research on goal focus found that negotiators who kept their ideal target in mind:',
+      options: [
+        { t: 'reached better deals but felt less satisfied with them', correct: true, fb: 'Correct. Aiming at your ideal gets better results, even if the gap to it can feel disappointing.' },
+        { t: 'reached worse deals because they asked for far too much', fb: 'In the experiments, focusing on the ideal led to objectively better deals.' },
+        { t: 'reached the same deals but felt more satisfied', fb: 'The deals were better, and satisfaction was lower, not higher.' },
+        { t: 'walked away more often without any agreement', fb: 'The finding was about better deals, not more walk-aways.' },
+      ],
+    },
+    {
+      id: 'q18', added: true,
+      q: 'The other side says: "We need this signed before our board meets on Friday." What does this suggest about their BATNA?',
+      options: [
+        { t: 'It is strong, because they have a clear plan and timetable', fb: 'A deadline on their side is pressure, not a strong alternative.' },
+        { t: 'Nothing at all, because deadlines are always made up', fb: 'Some deadlines are tactics (Module 7), but treat this one as a clue and test it.' },
+        { t: 'It is strong, because boards only approve good options', fb: 'Board approval says nothing about their alternatives.' },
+        { t: 'It may be weak, because the pressure sits on their side', correct: true, fb: 'Correct. Urgency and an external deadline suggest pressure on their side, so their alternatives may be limited.' },
+      ],
+    },
+    {
+      id: 'q19', added: true,
+      q: 'You learn that the other side\'s BATNA is strong. What does the module suggest?',
+      options: [
+        { t: 'Lower your price at once, before they walk away to the other option', fb: 'Conceding straight away gives value without learning what they need.' },
+        { t: 'Focus on partnership, differentiation and value beyond price', correct: true, fb: 'Correct. When their alternatives are strong, compete on what makes you different, not only on price.' },
+        { t: 'Point out the weaknesses of their alternative firmly', fb: 'Attacking their option tends to make them defend it.' },
+        { t: 'Hide your own BATNA and wait for them to make a move', fb: 'Waiting does not change their alternatives. Show the value you add.' },
+      ],
+    },
+    {
+      id: 'q20', added: true,
+      q: 'In the five-step execution framework, how should you sequence the topics?',
+      options: [
+        { t: 'Start with the hardest issue, while everyone is still fresh', fb: 'Opening with the hardest issue risks conflict before any trust is built.' },
+        { t: 'Leave the agenda open and follow the other side\'s lead', fb: 'An open agenda hands control to them. Plan the path.' },
+        { t: 'Start with a few easy wins, then move to the tough issues', correct: true, fb: 'Correct. Early agreement builds trust and momentum for the harder topics.' },
+        { t: 'Deal with price first, then all the other terms', fb: 'Price first often turns the meeting into a fight over one number.' },
+      ],
+    },
   ],
 }
