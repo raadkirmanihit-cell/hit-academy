@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
 import { Meter } from '../ui/Blocks.jsx'
+import { Explanation } from '../ui/explain.jsx'
 
 const clamp = (v) => Math.max(0, Math.min(100, v))
 const tagColor = { Aggressive: 'var(--b-aggressive)', Passive: 'var(--b-passive)', Manipulative: 'var(--b-manipulative)', Assertive: 'var(--b-assertive)', Dismissive: 'var(--b-aggressive)', Defensive: 'var(--b-aggressive)', Avoidant: 'var(--b-passive)', Empathetic: 'var(--b-assertive)', Strategic: 'var(--b-assertive)', Effective: 'var(--b-assertive)', Risky: 'var(--b-manipulative)' }
@@ -62,7 +63,7 @@ export default function Branching({ a, module }) {
                     <div className="bubble" style={{ justifySelf: 'end' }}>
                       <span className="name">You · <span style={{ color: tagColor[ch.tag] || 'var(--muted)' }}>{ch.tag}</span></span>
                       <span>{ch.t}</span>
-                      <span className="annot">{ch.fb}</span>
+                      <span className="annot"><Explanation fb={ch.fb} /></span>
                     </div>
                     <span className="who" style={{ background: 'var(--orange)', color: '#1c0f00', fontSize: '.7rem', order: 2 }}>YOU</span>
                   </div>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
 import { Icon } from '../ui/icons.jsx'
+import { Explanation } from '../ui/explain.jsx'
 
 // A sequence of short situations, each with options and feedback on every option.
 export default function Scenarios({ a, module }) {
@@ -48,7 +49,7 @@ export default function Scenarios({ a, module }) {
           return (
             <button key={k} className={cls} disabled={p != null} onClick={() => pick(k)}>
               <span className="key">{'ABC'[k]}</span><span>{o.t}</span>
-              {p != null && <span className="fb">{o.fb}</span>}
+              {p != null && <span className="fb"><Explanation fb={o.fb} /></span>}
             </button>
           )
         })}

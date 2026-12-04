@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
+import { Explanation } from '../ui/explain.jsx'
 
 // One question straight after a concept. Instant feedback; it does not count towards the graded quiz.
 export default function QuickCheck({ b, module }) {
@@ -30,7 +31,7 @@ export default function QuickCheck({ b, module }) {
           return (
             <button key={k} className={cls} disabled={answered} onClick={() => choose(k)}>
               <span className="key">{'ABCD'[k]}</span><span>{o.t}</span>
-              {answered && (o.correct || k === pick) && <span className="fb">{o.fb}</span>}
+              {answered && (o.correct || k === pick) && <span className="fb"><Explanation fb={o.fb} /></span>}
             </button>
           )
         })}

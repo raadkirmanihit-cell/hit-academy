@@ -3,6 +3,7 @@ import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
 import { backend, isLive } from '../platform/backend.js'
 import { Icon } from './icons.jsx'
+import { Explanation } from './explain.jsx'
 
 const KEYS = 'ABCD'
 
@@ -77,7 +78,7 @@ export default function Quiz({ module }) {
                 <strong>{qq.q}</strong>
                 <span style={{ color: opt?.correct ? 'var(--good)' : 'var(--bad)' }}>{opt?.correct ? '✓' : '✗'} Your answer: {opt ? opt.t : 'No answer'}</span>
                 {!opt?.correct && <span className="small">Correct answer: {right.t}</span>}
-                <span className="small muted">{(opt?.correct ? opt : right).fb}</span>
+                <span className="small muted"><Explanation fb={(opt?.correct ? opt : right).fb} /></span>
               </div>
             )
           })}
@@ -102,7 +103,7 @@ export default function Quiz({ module }) {
             <button key={k} className={cls} disabled={answered} onClick={() => pick(k)} role="radio" aria-checked={k === picked}>
               <span className="key">{KEYS[k]}</span>
               <span>{o.t}</span>
-              {answered && (k === picked || o.correct) && <span className="fb">{o.fb}</span>}
+              {answered && (k === picked || o.correct) && <span className="fb"><Explanation fb={o.fb} /></span>}
             </button>
           )
         })}
