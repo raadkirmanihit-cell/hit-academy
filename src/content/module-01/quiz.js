@@ -153,5 +153,55 @@ export const quiz = {
         { t: 'The small "won\'t-have" items, because they are quick and easy wins to collect', fb: 'In the chart, the Won\'t zone takes half of the effort and adds almost no benefit.' },
       ],
     },
+    {
+      id: 'q16', added: true,
+      q: 'The H.I.T. Method says Inquire comes before you propose. What does that mean for making the first offer?',
+      options: [
+        { t: 'You should always wait for the other side to name the first number', fb: 'That is the misunderstanding the module warns about. Inquiring first is not the same as letting them go first.' },
+        { t: 'You should only make an offer once the other side asks you for one', fb: 'Waiting to be asked hands them control of the timing. Inquiring is about learning, not waiting.' },
+        { t: 'You should open with a number straight away, to set the frame early on', fb: 'Opening before you know enough risks a number you can\'t defend. Inquire first, then anchor.' },
+        { t: 'Ask or research first; once confident, you can set the first number', correct: true, fb: 'Correct. Inquire before you propose. Asking questions and researching show you where you stand, and once you are confident you can still set the first number yourself (Module 6).' },
+      ],
+    },
+    {
+      id: 'q17', added: true,
+      q: 'Why does the H.I.T. route start with Hold, before any technique?',
+      options: [
+        { t: 'Because the other side always makes the first move in a negotiation', fb: 'Who moves first varies. Hold is about you, not about the order of moves.' },
+        { t: 'Because staying silent is the strongest tactic in every negotiation', fb: 'Silence is one tool (Module 3). Hold is about managing your own reaction to pressure.' },
+        { t: 'Because pressure changes what you do before technique can help', correct: true, fb: 'Correct. In the research, anxious negotiators expected less, made lower first offers, answered faster, left earlier and got worse outcomes.' },
+        { t: 'Because holding back information always gives you the upper hand', fb: 'Hold is not about hiding information. It is about not letting pressure decide for you.' },
+      ],
+    },
+    {
+      id: 'q18', added: true,
+      q: 'Your counterpart cuts in: "Look, we\'ve been over this. My approach is clearly the better one, so let\'s just go with it." Which reply fits the module\'s advice?',
+      options: [
+        { t: '"Fine, let\'s just do it your way, then. I really don\'t want this to turn into a long and tiring argument between the two of us."', fb: 'That is passive. You give up your view to make the pressure stop.' },
+        { t: '"Honestly, you\'re the one who isn\'t listening here. Let me finish what I was saying before you jump in again."', fb: 'Matching aggression with aggression escalates the conflict.' },
+        { t: '"Let\'s leave it there for now. We\'re clearly not getting anywhere today, so we can pick this up again another time."', fb: 'Avoiding can help on a bad day, but here it leaves the issue open and lets aggression win.' },
+        { t: '"I see you\'re passionate about this, and I respect that. Let me share my view fully, then we weigh both objectively."', correct: true, fb: 'Correct. You acknowledge their energy sincerely, keep your boundary and move to an objective comparison. That is calm assertiveness: strength without aggression.' },
+      ],
+    },
+    {
+      id: 'q19', added: true,
+      q: 'You planned a collaborative negotiation. Halfway through, the other side suddenly takes a hard line: they mention a strong alternative and a tight deadline. What is the best next step?',
+      options: [
+        { t: 'Hold, ask what is driving the change, then steer back to collaborating', correct: true, fb: 'Correct. Hold your reaction, then inquire: why the sudden change, what is driving it, and what they now need. Once you understand that, try to bring the talk back to working together before you change your own approach.' },
+        { t: 'Carry on with your plan exactly as if nothing had changed on their side', fb: 'Ignoring the shift means you never learn what is behind it, and the hard line will keep coming back.' },
+        { t: 'Switch at once to competing, because they have now shown their power', fb: 'Matching their hard line straight away can turn a workable deal into a contest. Find out what is driving it first.' },
+        { t: 'End the talks, because the plan you prepared no longer fits the situation', fb: 'A sudden change calls for questions, not necessarily an exit.' },
+      ],
+    },
+    {
+      id: 'q20', added: true,
+      q: 'A review of 28 studies looked at which negotiators reached the best joint outcomes. Which combination did best?',
+      options: [
+        { t: 'Cooperative negotiators who were quick to yield to keep the peace', fb: 'Cooperative but yielding negotiators did worse: they gave away their own interests.' },
+        { t: 'Cooperative negotiators who stayed firm on their own interests', correct: true, fb: 'Correct. Caring about the other side while holding firm on your interests is the assertive and collaborative combination.' },
+        { t: 'Firm negotiators who focused only on getting the most for themselves', fb: 'Firm but selfish negotiators also did worse. They missed the value a joint solution creates.' },
+        { t: 'Negotiators who kept all of their goals hidden until the end', fb: 'The review compared motives and firmness. Hiding your goals makes collaboration harder.' },
+      ],
+    },
   ],
 }

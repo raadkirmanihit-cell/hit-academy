@@ -163,5 +163,45 @@ export const quiz = {
         { t: 'Drop the deadline at once, because pressing the point would damage the relationship', fb: 'Adjust your delivery, not your position. You can keep the deadline and still ask gently.' },
       ],
     },
+    {
+      id: 'q17', added: true,
+      q: 'Lesson 2 suggests confirming a yes with what, when and who. Why does this help?',
+      options: [
+        { t: 'It makes the conversation feel more formal, and so more serious to both sides', fb: 'Formality is not the point. Specifics are what make people follow through.' },
+        { t: 'It gives you a written record to hold against them later on if things go wrong', fb: 'The aim is shared clarity, not ammunition.' },
+        { t: 'It turns a vague yes into a clear plan and draws out hidden objections', correct: true, fb: 'Correct. A specific plan (what, when, who) makes follow-through far more likely, and asking for it brings out doubts a polite yes can hide. If they hesitate on the details, ask what is holding them back.' },
+        { t: 'It shows the other side, politely, that you do not fully trust them', fb: 'Asked well, these questions show care for the agreement, not distrust.' },
+      ],
+    },
+    {
+      id: 'q18', added: true,
+      q: 'According to Lesson 5, how should you primarily work out a new counterpart\'s communication style?',
+      options: [
+        { t: 'From their nationality, which tells you their culture', fb: 'Culture describes averages across large groups. It can be useful background, but the person in front of you may be very different.' },
+        { t: 'From their name and accent, as a quick first guess', fb: 'Never guess someone\'s style from their name, accent or passport.' },
+        { t: 'From the country where their company is based', fb: 'Where the company is based can add some context, but it says little about the person. Watch what they actually do.' },
+        { t: 'From what they do and say, tested with a question', correct: true, fb: 'Correct. Background can add context, but behaviour comes first. Treat any style idea as a guess to test, never as a verdict about a person.' },
+      ],
+    },
+    {
+      id: 'q19', added: true,
+      q: 'A counterpart listens without interrupting, pauses for a long time before answering, and responds to your proposal rather than opening with their own. Which style do these behaviours suggest?',
+      options: [
+        { t: 'Reactive (listen first)', correct: true, fb: 'Correct. Listening fully, thinking before speaking and responding to your proposal point to a reactive style. Test your reading with a question.' },
+        { t: 'Linear-active (task first)', fb: 'Linear-active counterparts tend to drive the agenda and get to the facts quickly.' },
+        { t: 'Multi-active (people first)', fb: 'Multi-active counterparts tend to be talkative and expressive, not quiet listeners.' },
+        { t: 'None: it simply means they are unhappy with you', fb: 'Silence can be careful thought or respect. Don\'t read it as rejection without testing it.' },
+      ],
+    },
+    {
+      id: 'q20', added: true,
+      q: 'When you bridge a style gap with H.I.T., what does Translate mean?',
+      options: [
+        { t: 'Bringing in an interpreter whenever the styles are different', fb: 'Translate here is about how you deliver your point, not about language.' },
+        { t: 'Changing the packaging of your point, not your position', correct: true, fb: 'Correct. More context or less, relationship first or data first, softer or plainer. Your goals stay where they were.' },
+        { t: 'Adopting the other side\'s style and goals for the deal', fb: 'You adapt your delivery, never your goals or your limits.' },
+        { t: 'Rewording your offer until the other side accepts it', fb: 'Rewording until they accept usually means giving ground. Translate keeps the position.' },
+      ],
+    },
   ],
 }
