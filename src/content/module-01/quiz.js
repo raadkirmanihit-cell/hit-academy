@@ -177,7 +177,7 @@ export const quiz = {
       id: 'q18', added: true,
       q: 'Your counterpart cuts in: "Look, we\'ve been over this. My approach is clearly the better one, so let\'s just go with it." Which reply fits the module\'s advice?',
       options: [
-        { t: '"Fine, let\'s just do it your way, then. I really don\'t want this to turn into a long and tiring argument between us."', fb: 'That is passive. You give up your view to make the pressure stop.' },
+        { t: '"Fine, let\'s just do it your way, then. I really don\'t want this to turn into a long and tiring argument between the two of us."', fb: 'That is passive. You give up your view to make the pressure stop.' },
         { t: '"Honestly, you\'re the one who isn\'t listening here. Let me finish what I was saying before you jump in again."', fb: 'Matching aggression with aggression escalates the conflict.' },
         { t: '"Let\'s leave it there for now. We\'re clearly not getting anywhere today, so we can pick this up again another time."', fb: 'Avoiding can help on a bad day, but here it leaves the issue open and lets aggression win.' },
         { t: '"I see you\'re passionate about this, and I respect that. Let me share my view fully, then we weigh both objectively."', correct: true, fb: 'Correct. You acknowledge their energy sincerely, keep your boundary and move to an objective comparison. That is calm assertiveness: strength without aggression.' },
