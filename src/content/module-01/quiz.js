@@ -159,7 +159,7 @@ export const quiz = {
       options: [
         { t: 'You should always wait for the other side to name the first number', fb: 'That is the misunderstanding the module warns about. Inquiring first is not the same as letting them go first.' },
         { t: 'You should only make an offer once the other side asks you for one', fb: 'Waiting to be asked hands them control of the timing. Inquiring is about learning, not waiting.' },
-        { t: 'You should open with a number straight away, to set the frame early', fb: 'Opening before you know enough risks a number you can\'t defend. Inquire first, then anchor.' },
+        { t: 'You should open with a number straight away, to set the frame early on', fb: 'Opening before you know enough risks a number you can\'t defend. Inquire first, then anchor.' },
         { t: 'Ask or research first; once confident, you can set the first number', correct: true, fb: 'Correct. Inquire before you propose. Asking questions and researching show you where you stand, and once you are confident you can still set the first number yourself (Module 6).' },
       ],
     },
