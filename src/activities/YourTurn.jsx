@@ -3,6 +3,7 @@ import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
 import { Line } from '../ui/Blocks.jsx'
 import { Icon } from '../ui/icons.jsx'
+import { explanationText } from '../ui/explain.jsx'
 
 // An example script that stops at "your turn" moments. The learner picks a line (or writes their
 // own), then sees the line an expert would use and why, and the script carries on.
@@ -78,7 +79,7 @@ export default function YourTurn({ b, module }) {
               {picked && (
                 <div className={'feedback ' + (picked.best ? 'good' : 'bad')}>
                   <b>{picked.best ? 'That\'s the expert move.' : 'Here\'s how that lands.'}</b>
-                  <span>{picked.fb}</span>
+                  <span>{explanationText(picked.fb)}</span>
                 </div>
               )}
               {!picked?.best && (
