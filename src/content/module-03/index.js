@@ -7,6 +7,7 @@ import * as P from './practice.js'
 import { withPractice } from '../withPractice.js'
 import { counterfeitScene, confirmationScene, commitmentScene, pauseScene } from './dialogues.js'
 import * as act from './activities.js'
+import { cultureLesson } from './culture.js'
 
 const img = (name) => `img/m3/${name}.webp`
 
@@ -18,9 +19,9 @@ const m3 = {
   cover: img('cover'),
   coverAlt: 'Three colleagues in a focused discussion across a meeting table',
   tags: ['Yes', 'No', 'Silence'],
-  duration: '75–90 min',
+  duration: '90–105 min',
   author: 'Raad Kirmani',
-  summary: `Not every "yes" means yes, and not every "no" means no. In this module you learn to read the unspoken: the shifts in tone, timing and body language that tell you what someone really means. You will tell apart three kinds of "yes" and turn a polite one into a real commitment, reframe your questions so that "no" feels safe and honest answers follow, handle a "no" as the start of the conversation rather than the end, and use silence and strategic pauses as instruments of influence.`,
+  summary: `Not every "yes" means yes, and not every "no" means no. In this module you learn to read the unspoken: the shifts in tone, timing and body language that tell you what someone really means. You will tell apart three kinds of "yes" and turn a polite one into a real commitment, reframe your questions so that "no" feels safe and honest answers follow, handle a "no" as the start of the conversation rather than the end, and use silence and strategic pauses as instruments of influence. A final lesson shows how all three get misread across cultures, and how to check what someone really means.`,
   objectives: [
     `Distinguish a counterfeit, a confirmation and a commitment "yes", and spot the signals of each.`,
     `Respond to each type of yes, and turn agreement into commitment with follow-up questions, probing and a test of agreement.`,
@@ -28,6 +29,7 @@ const m3 = {
     `Reframe yes-questions into no-oriented questions that lower pressure and surface real objections.`,
     `Handle a "no" productively with open-ended questions, validation and strategic empathy, and a positive reframe.`,
     `Use silence, and six strategic pauses, to project confidence, draw out information and calm tension.`,
+    `Recognise when a yes, a no or a silence may mean something different across cultures, and test your reading with Hold, Inquire and Translate instead of assuming.`,
   ],
   references,
   quiz,
@@ -272,6 +274,7 @@ const m3 = {
         },
       ],
     },
+    cultureLesson,
     { id: 'quiz', kind: 'quiz', title: 'Knowledge check', steps: [{ id: 'quiz', title: 'Graded quiz', kind: 'quiz', blocks: [{ t: 'quiz' }] }] },
     {
       id: 'wrap', kind: 'takeaways', title: 'Wrap-up',
@@ -292,6 +295,7 @@ const m3 = {
     'Stop chasing "yes": reframe questions so "no" is the safe answer. "Have I caught you at a bad time?"',
     'When you hear a no, ask open-ended questions, validate and label the concern, and reframe the no positively.',
     'Silence and strategic pauses project confidence, draw out information and calm tension. Let the silence work.',
+    'Across cultures, the same yes, no or silence can mean different things. Treat any style reading as a guess to test with a question, and adjust your delivery, never your position.',
   ],
   worksheet: {
     file: 'worksheets/module-03-silent-advantage-worksheet.pdf',

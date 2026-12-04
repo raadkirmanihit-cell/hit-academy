@@ -16,4 +16,10 @@ export const references = {
   freedman1966: { added: true, short: 'Freedman & Fraser (1966)', text: 'Freedman, J. L., & Fraser, S. C. (1966). Compliance without pressure: The foot-in-the-door technique. Journal of Personality and Social Psychology, 4(2), 195–202.', url: 'https://doi.org/10.1037/h0023552' },
   burger1999: { added: true, short: 'Burger (1999)', text: 'Burger, J. M. (1999). The foot-in-the-door compliance procedure: A multiple-process analysis and review. Personality and Social Psychology Review, 3(4), 303–325.', url: 'https://doi.org/10.1207/s15327957pspr0304_2' },
   redelmeier1996: { added: true, short: 'Redelmeier & Kahneman (1996)', text: 'Redelmeier, D. A., & Kahneman, D. (1996). Patients\' memories of painful medical treatments: Real-time and retrospective evaluations of two minimally invasive procedures. Pain, 66(1), 3–8.', url: 'https://doi.org/10.1016/0304-3959(96)02994-6' },
+  brett1998: { added: true, short: 'Brett & Okumura (1998)', text: 'Brett, J. M., & Okumura, T. (1998). Inter- and intracultural negotiation: U.S. and Japanese negotiators. Academy of Management Journal, 41(5), 495–510.' },
+  adair2005: { added: true, short: 'Adair & Brett (2005)', text: 'Adair, W. L., & Brett, J. M. (2005). The negotiation dance: Time, culture, and behavioral sequences in negotiation. Organization Science, 16(1), 33–51.' },
+  lewis2006: { added: true, short: 'Lewis (2006)', text: 'Lewis, R. D. (2006). When cultures collide: Leading across cultures (3rd ed.). Nicholas Brealey International.' },
+  meyer2014: { added: true, short: 'Meyer (2014)', text: 'Meyer, E. (2014). The culture map: Breaking through the invisible boundaries of global business. PublicAffairs.' },
+  hall1976: { added: true, short: 'Hall (1976)', text: 'Hall, E. T. (1976). Beyond culture. Anchor Press/Doubleday.' },
+  hofstede2001: { added: true, short: 'Hofstede (2001)', text: 'Hofstede, G. (2001). Culture\'s consequences: Comparing values, behaviors, institutions, and organizations across nations (2nd ed.). Sage.' },
 }

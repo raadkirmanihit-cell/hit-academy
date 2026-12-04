@@ -32,6 +32,8 @@ export const SOURCES = {
   gty: 'Fisher, Ury & Patton, Getting to Yes (3rd ed., 2011)',
   nsd: 'Voss & Raz, Never Split the Difference (2016)',
   hwf: 'Carnegie, How to Win Friends and Influence People (1936)',
+  lewis: 'Lewis, When Cultures Collide (3rd ed., 2006)',
+  meyer: 'Meyer, The Culture Map (2014)',
 }
 
 export const CARDS = [
@@ -405,13 +407,102 @@ export const CARDS = [
     guard: 'Avoiding the fight never means hiding your position (Module 1).', fit: 'Reworded to fit M1 (assertiveness) and M4 (soft on people, firm on the problem).' },
 ]
 
+// ── Culture cards (4 December 2026) ── Cross-cultural style gaps, from Lewis's three communication styles and
+// Meyer's eight scales, in our own words, with the same copyright rules as above. They have their own switch and
+// their own blind test (node scripts/coach-eval/compare.mjs --culture), because culture is a gap where a plain
+// AI tends to give generic or stereotyped advice. Guard rails (Raad): ask, don't assume; describe behaviour,
+// never nationality; never infer culture from a name. Taught in Module 3, Lesson 5.
+export const CULTURE_ON = false
+const C = '2026-12-04'
+
+export const CULTURE_CARDS = [
+  { id: 'cul-ask-first', from: 'meyer', step: 'I', mod: 'M3', ev: 'practitioner', written: C,
+    tags: 'culture cultural international foreign abroad different country style clash misunderstanding',
+    idea: 'Culture describes group averages, not the person in front of you. When a clash might be a style difference, offer that as a guess to check against what they actually said and did.',
+    say: 'Can I check how you meant that? I want to be sure I understood you correctly.',
+    guard: 'Never infer culture from a name, accent or nationality, and never label the person.', fit: 'Fits M3 lesson 5 (ask, don\'t assume).' },
+  { id: 'cul-polite-yes', from: 'meyer', step: 'I', mod: 'M3', ev: 'practitioner', written: C,
+    tags: 'yes agreed nodded polite international client supplier nothing happened follow through indirect',
+    idea: 'In more indirect styles a quick yes can mean "I hear you" rather than "I agree". Across a style gap, test any yes with a concrete next step before you rely on it.',
+    say: 'Great. So that I can plan, what is the first step on your side, and roughly when?',
+    guard: 'Test the yes; never accuse them of giving a fake one.', fit: 'Extends M3 (counterfeit yes) to cross-cultural talks.' },
+  { id: 'cul-soft-no', from: 'lewis', step: 'I', mod: 'M3', ev: 'practitioner', written: C,
+    tags: 'difficult we will study it look into it vague change subject indirect no polite refusal face',
+    idea: 'Where open refusal costs face, a no often arrives as "difficult", "we will study it" or a change of subject. Treat it as a possible no and ask what would need to change, instead of pushing for a public yes or no.',
+    say: 'It sounds like that could be hard. What would need to change for it to work for you?',
+    guard: 'Never force someone to refuse in front of others; ask one to one if needed.', fit: 'Extends M3 (handling no, no-oriented questions).' },
+  { id: 'cul-silence', from: 'lewis', step: 'H', mod: 'M3', ev: 'practitioner', written: C,
+    tags: 'silence quiet pause no reaction after offer said nothing reserved listener',
+    idea: 'In listen-first styles, a long silence after an offer often means careful thought, not rejection. Hold the pause and do not fill it with a concession.',
+    say: 'Take your time. I am happy to send the figures over so you can look at them properly.',
+    guard: 'If the silence goes on, check gently; never read silence as a yes.', fit: 'Extends M3 (silence and pauses).' },
+  { id: 'cul-blunt', from: 'meyer', step: 'H', mod: 'M2', ev: 'practitioner', written: C,
+    tags: 'blunt harsh rude direct criticism in front of team public feedback offended attacked',
+    idea: 'In some styles, blunt criticism, even in front of others, is normal and not personal. Hold your reaction, ask which point matters most, and answer that point with facts.',
+    say: 'Thank you for being direct. Which of those points matters most to you?',
+    guard: 'Not personal does not mean right: hold your position where the facts support it.', fit: 'Extends M2 (self-regulation) and M4 (soft on people, firm on the problem).' },
+  { id: 'cul-relationship-trust', from: 'meyer', step: 'T', mod: 'M5', ev: 'practitioner', written: C,
+    tags: 'small talk dinner relationship rapport slow get to the point numbers trust first meeting wasting time',
+    idea: 'Where trust grows from the relationship rather than the work, pushing straight to the numbers can feel cold or untrustworthy. Invest time in the person first, then bring in the business, and still agree a next step.',
+    say: 'I have enjoyed hearing about your plans. Shall we put Thursday in the diary for the numbers?',
+    guard: 'Relationship time is not a concession: your figures and limits stay the same.', fit: 'Extends M5 (understand the other party).' },
+  { id: 'cul-task-first', from: 'meyer', step: 'T', mod: 'M5', ev: 'practitioner', written: C,
+    tags: 'impatient agenda straight to business data facts efficient too much small talk frustrated',
+    idea: 'Task-first counterparts can read a long warm-up or a vague answer as a lack of focus. Give them a clear agenda, the data and a direct answer early.',
+    say: 'Here is the agenda: price, timeline, then support. On price, our position is this.',
+    guard: 'Direct is not harsh: stay respectful.', fit: 'Extends M5 (understand the other party).' },
+  { id: 'cul-who-decides', from: 'meyer', step: 'I', mod: 'M5', ev: 'practitioner', written: C,
+    tags: 'boss director approval sign off check with hierarchy decision maker group agree reopened',
+    idea: 'In top-down styles the person across the table may not be the one who decides; in group-agreement styles a deal may need wider buy-in. Ask early how decisions get made and who signs off.',
+    say: 'How do decisions like this usually get made on your side, and who else will want to see it?',
+    guard: 'Ask to understand, not to go over their head. If it turns out to be a tactic, handle it as one.', fit: 'Extends M5; M7 covers authority as a tactic.' },
+  { id: 'cul-decision-pace', from: 'meyer', step: 'H', mod: 'M5', ev: 'practitioner', written: C,
+    tags: 'slow decision taking forever consensus committee timeline delay revisit changed mind after agreement',
+    idea: 'Group-agreement styles tend to decide slowly and then act fast; top-down styles decide fast and may revise later. Plan your timeline and follow-up around the one you face.',
+    say: 'What does your process look like between now and a final decision, so we can plan around it?',
+    guard: 'Never invent a deadline to rush a group decision.', fit: 'Extends M5 (planning) and M3 (commitment yes).' },
+  { id: 'cul-persuade-order', from: 'meyer', step: 'T', mod: 'M6', ev: 'practitioner', written: C,
+    tags: 'not convinced argument not landing pitch presentation theory example case study persuade',
+    idea: 'Some people are persuaded by the principle first, others by a practical example first. If your argument is not landing, change the order.',
+    say: 'Let me start with how this worked for a client in your position, then the reasoning behind it.',
+    guard: 'Change the order, never the facts.', fit: 'Extends M6 (framing).' },
+  { id: 'cul-rank', from: 'meyer', step: 'T', mod: 'M5', ev: 'practitioner', written: C,
+    tags: 'senior title rank hierarchy who attends meeting level respect formal',
+    idea: 'In hierarchical styles, who attends and who speaks first signals respect. Match seniority where you can, and address the senior person first.',
+    say: 'Our director will join the first meeting, so it would be good to have your decision maker there too.',
+    guard: 'Respect for rank never means accepting a worse deal.', fit: 'Extends M5 (logistics and the other party).' },
+  { id: 'cul-time', from: 'meyer', step: 'I', mod: 'M5', ev: 'practitioner', written: C,
+    tags: 'deadline late missed date flexible time punctual schedule start time slipped',
+    idea: 'People can mean different things by a deadline or a start time. Agree what a date commits each side to, and add a check point before it.',
+    say: 'When we say end of March, is that a firm date for you, or a target we review mid-month?',
+    guard: 'Clarify; do not lecture anyone about punctuality.', fit: 'Extends M3 (commitment yes: what, when, who).' },
+  { id: 'cul-relative', from: 'meyer', step: 'H', mod: 'M1', ev: 'practitioner', written: C,
+    tags: 'how do I come across too direct too soft prepare international meeting adapt style',
+    idea: 'Style is relative: the same words can sound blunt to one person and vague to another. Before the conversation, place yourself first and plan one change to your delivery.',
+    say: 'They tend to say less than I do, so I will offer two options instead of one hard proposal.',
+    guard: 'Adjust tone, never your goals or limits (Module 1).', fit: 'Extends M1 (adapting to the counterpart).' },
+  { id: 'cul-offers-signal', from: 'meyer', step: 'I', mod: 'M4', ev: 'mixed', written: C, study: 'Adair & Brett (2005)',
+    tags: 'will not say priorities hidden interests offers counteroffers pattern moved on price not on delivery',
+    idea: 'Not everyone states their priorities directly; many signal them through what they move on and what they hold. Read the pattern of their offers as information, then check it.',
+    say: 'You moved a lot on price but not at all on delivery. Is delivery the bigger issue for you?',
+    guard: 'Read the pattern, then check it out loud; do not act on it unchecked.', fit: 'Extends M4 (interests behind positions).' },
+  { id: 'cul-misread-priorities', from: 'meyer', step: 'I', mod: 'M5', ev: 'mixed', written: C, study: 'Brett & Okumura (1998)',
+    tags: 'cross-border international partner value trade priorities joint deal left on table',
+    idea: 'Across cultures, negotiators misjudge each other\'s priorities more often, so deals leave value on the table. Spend extra time asking about priorities before you start trading.',
+    say: 'Before we look at numbers, which matters most to you: price, timing or support?',
+    guard: 'Ask, then listen; do not assume their priorities match yours.', fit: 'Extends M4 (options for mutual gain) and M5.' },
+]
+
+const CULTURE_NOTE = 'Culture cards (marked culture): use one only when the learner mentions culture or another country, or describes a clash that sounds like a style difference (a yes that means "I hear you", an indirect no, silence, bluntness, relationship before business, who decides). Never infer anyone\'s culture from a name, accent or nationality, and never describe a nationality: describe the behaviour. Offer the style reading as a guess and ask the learner whether it fits, for example in your small insight or in "How I read this". Tie it to Hold (it may be style, not intent), Inquire (a question that tests style or substance) and Translate (change the delivery, never the position).'
+
 // ── For the Mentor ── The whole library goes into the fixed part of the Mentor's briefing, which is cached,
 // so it costs little. The Mentor itself picks the one or two cards that fit (keyword search proved too hit and miss).
 const EV = { strong: 'strong research', mixed: 'mixed evidence: say "often" or "can"', practitioner: 'practitioner experience: a move that tends to work' }
 const STEP = { H: 'Hold', I: 'Inquire', T: 'Translate' }
 
 export function formatInsights(cards) {
-  return cards.map((c) => `- [${STEP[c.step]}; builds on ${c.mod}; ${EV[c.ev]}${c.study ? `; research: ${c.study}` : ''}] ${c.idea} Example line: "${c.say}" Integrity: ${c.guard}`).join('\n')
+  return cards.map((c) => `- [${c.id.startsWith('cul-') ? 'culture; ' : ''}${STEP[c.step]}; builds on ${c.mod}; ${EV[c.ev]}${c.study ? `; research: ${c.study}` : ''}] ${c.idea} Example line: "${c.say}" Integrity: ${c.guard}`).join('\n')
 }
 
-export const insightLibrary = () => (INSIGHTS_ON ? formatInsights(CARDS) : '')
+export const cultureCards = () => `${CULTURE_NOTE}\n${formatInsights(CULTURE_CARDS)}`
+export const insightLibrary = () => [INSIGHTS_ON ? formatInsights(CARDS) : '', CULTURE_ON ? cultureCards() : ''].filter(Boolean).join('\n')

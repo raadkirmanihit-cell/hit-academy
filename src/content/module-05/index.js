@@ -337,7 +337,7 @@ const m5 = {
             { t: 'steps', items: [
               { title: 'Set clear goals', list: ['Define your ideal and minimum outcomes, walk-away points and acceptable trade-offs.'] },
               { title: 'Develop a strong BATNA', list: ['Actively strengthen your alternatives, and use them subtly as leverage to improve your position.'] },
-              { title: 'Understand the other party', list: ['Research their priorities, constraints, negotiation style and past behaviour.'] },
+              { title: 'Understand the other party', list: ['Research their priorities, constraints, negotiation style and past behaviour.', 'Note how they tend to communicate: how direct their yes and no are, what their silences mean, whether trust comes from the work or the relationship, and who really decides. Treat it as a guess to check in the conversation. *(See Module 3, Lesson 5.)*'] },
               { title: 'Identify leverage', list: ['Identify and apply positive, negative or normative leverage, adapted to the specific negotiation.'] },
               { title: 'Anticipate obstacles, to be consciously flexible with trade-offs', list: ['Prepare for potential barriers and adjust your strategy to maintain momentum and control. *(See Module 4.)*'] },
               { title: 'Value creation', list: ['Actively brainstorm ways to create mutual value beyond price, focusing on shared interests. *(See Module 4.)*'] },
