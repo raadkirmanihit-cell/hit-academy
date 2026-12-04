@@ -8,12 +8,12 @@ import { SCALES, STYLE_QUIZ, QUIZ_POINTS, positionsFrom, counterpartFor, hasStyl
 // scales where they differ most, without naming the style: spotting it from behaviour is part of the practice.
 
 // One question at a time: two opposite answers (A and B) with a 5-point scale between them. The learner taps
-// where they sit, then moves on. Answers are 0 (just like A) to 4 (just like B).
+// where they sit, then moves on. Answers are 0 (just like A) to 4 (just like B), keyed by question id.
 export function StyleQuiz({ onDone, onCancel }) {
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState({})
   const item = STYLE_QUIZ[i]
-  const val = answers[item.scale]
+  const val = answers[item.id]
   const last = i === STYLE_QUIZ.length - 1
   const next = () => (last ? onDone(answers) : setI(i + 1))
   return (
@@ -25,16 +25,16 @@ export function StyleQuiz({ onDone, onCancel }) {
       </div>
       <div className="style-quiz-bar" aria-hidden="true"><span style={{ width: `${(i / STYLE_QUIZ.length) * 100}%` }} /></div>
       <div className="style-quiz-pair">
-        <p className={'style-quiz-pole a' + (val != null && val < 2 ? ' on' : '')}><span className="tag">A</span>{item.left}</p>
+        <p className={'style-quiz-pole a' + (val != null && val < 2 ? ' on' : '')}><span className="tag">A</span>{item.A}</p>
         <div className="style-quiz-scale" role="radiogroup" aria-label="Where do you sit between A and B?">
           <div className="line" aria-hidden="true" />
           {QUIZ_POINTS.map((label, v) => (
-            <button key={v} type="button" role="radio" aria-checked={val === v} className={'pt' + (val === v ? ' on' : '')} onClick={() => setAnswers({ ...answers, [item.scale]: v })}>
+            <button key={v} type="button" role="radio" aria-checked={val === v} className={'pt' + (val === v ? ' on' : '')} onClick={() => setAnswers({ ...answers, [item.id]: v })}>
               <span className="dot" /><span className="lbl">{label}</span>
             </button>
           ))}
         </div>
-        <p className={'style-quiz-pole b' + (val != null && val > 2 ? ' on' : '')}><span className="tag">B</span>{item.right}</p>
+        <p className={'style-quiz-pole b' + (val != null && val > 2 ? ' on' : '')}><span className="tag">B</span>{item.B}</p>
       </div>
       <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
         <button type="button" className="btn btn-primary" disabled={val == null} onClick={next}>{last ? 'See my style' : 'Next'}</button>
@@ -75,7 +75,7 @@ export function StyleGate() {
       <div className="card" style={{ padding: '1.25rem 1.4rem', display: 'grid', gap: '.4rem' }}>
         <span className="eyebrow">The Arena · before you start</span>
         <h2 style={{ fontSize: 'clamp(1.4rem,3vw,1.8rem)' }}>First, your communication style</h2>
-        <p className="muted">Eight quick questions, each with two opposite answers, place you on the eight culture scales from Module 3, Lesson 5. In the Advanced role-plays, where you earn the Master Negotiator badge, the Arena then plays your counterpart in a style that differs from yours, so you practise bridging a real gap. Your answers are kept for the Arena only, and you can retake the quiz any time.</p>
+        <p className="muted">Sixteen quick questions (about three minutes), each with two opposite answers, place you on the eight culture scales from Module 3, Lesson 5. In the Advanced role-plays, where you earn the Master Negotiator badge, the Arena then plays your counterpart in a style that differs from yours, so you practise bridging a real gap. Your answers are kept for the Arena only, and you can retake the quiz any time.</p>
       </div>
       <StyleQuiz onDone={(answers) => saveArenaStyle(answers, positionsFrom(answers))} onCancel={() => go('dashboard')} />
     </div>
