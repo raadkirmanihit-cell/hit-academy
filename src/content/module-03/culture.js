@@ -231,17 +231,17 @@ export const cultureLesson = {
     {
       id: 'l5-scales', title: 'Eight scales: how far apart are you?',
       blocks: [
-        { t: 'p', text: 'Erin Meyer, a professor at INSEAD business school, breaks culture down further, into eight scales. Each scale runs between two ends. The useful question is not "where are they?" but **"how far apart are we, and on which scales?"**' },
-        { t: 'table', head: ['Scale', 'One end', 'Other end', 'In a negotiation, watch for'], rows: [
-          ['1. Communicating', 'What is said is what is meant', 'Meaning sits in the context; read between the lines', 'Whether "yes", "maybe" and "interesting" mean the same to both of you'],
-          ['2. Giving negative feedback', 'Criticism given straight, even in front of others', 'Criticism softened, private, wrapped in positives', 'How serious an objection really is'],
-          ['3. Persuading', 'Start from the principle, then apply it', 'Start from the practical example, then explain', 'Whether to open with your reasoning or with a real case'],
-          ['4. Leading', 'Flat: the boss is one of the team', 'Hierarchical: status and titles matter', 'Who should be in the room, and who speaks first'],
-          ['5. Deciding', 'By group agreement: slow to decide, quick to act', 'The boss decides: quick to decide, open to change later', 'Whether "we agreed" means the decision is final'],
-          ['6. Trusting', 'Trust grows from reliable work', 'Trust grows from time together and the relationship', 'Whether to go straight to business or invest in the relationship first'],
-          ['7. Disagreeing', 'Open debate is healthy and not personal', 'Open disagreement damages harmony', 'Whether a public "no" helps the talks or hurts them'],
-          ['8. Scheduling', 'Fixed deadlines and agendas', 'Flexible time; plans adapt to people', 'What a deadline or a start time really commits them to'],
-        ], caption: 'The eight scales, described in our own words. Scales 1, 2 and 7 shape how a yes, a no and a silence are meant.' },
+        { t: 'p', text: 'Erin Meyer, a professor at INSEAD business school, breaks culture down further, into eight scales. Each scale runs between two ends. The useful question is not "where are they?" but **"how far apart are we, and on which scales?"** Scales 1, 2 and 7 shape how a yes, a no and a silence are meant.' },
+        { t: 'cultureScales', items: [
+          { n: 1, title: 'Communicating', left: ['Says it plainly', 'What is said is what is meant'], right: ['Reads between the lines', 'Meaning sits in the context'], watch: 'Whether "yes", "maybe" and "interesting" mean the same to both of you.' },
+          { n: 2, title: 'Giving negative feedback', left: ['Straight', 'Criticism given directly, even in front of others'], right: ['Softened', 'Criticism private, wrapped in positives'], watch: 'How serious an objection really is.' },
+          { n: 3, title: 'Persuading', left: ['Principle first', 'Start from the theory, then apply it'], right: ['Example first', 'Start from a real case, then explain'], watch: 'Whether to open with your reasoning or with a real case.' },
+          { n: 4, title: 'Leading', left: ['Flat', 'The boss is one of the team'], right: ['Hierarchical', 'Status and titles matter'], watch: 'Who should be in the room, and who speaks first.' },
+          { n: 5, title: 'Deciding', left: ['Group agreement', 'Slow to decide, quick to act'], right: ['The boss decides', 'Quick to decide, open to change later'], watch: 'Whether "we agreed" means the decision is final.' },
+          { n: 6, title: 'Trusting', left: ['Through the work', 'Trust grows from reliable delivery'], right: ['Through the relationship', 'Trust grows from time together'], watch: 'Whether to go straight to business or invest in the relationship first.' },
+          { n: 7, title: 'Disagreeing', left: ['Open debate', 'Disagreement is healthy and not personal'], right: ['Avoids confrontation', 'Open disagreement damages harmony'], watch: 'Whether a public "no" helps the talks or hurts them.' },
+          { n: 8, title: 'Scheduling', left: ['Fixed time', 'Deadlines and agendas hold'], right: ['Flexible time', 'Plans adapt to people'], watch: 'What a deadline or a start time really commits them to.' },
+        ] },
         { t: 'callout', tone: 'key', title: 'Relative, not absolute', text: 'Where you sit on a scale only matters compared with the other person. To a very direct colleague you may seem vague; to a very indirect one, the same words may sound blunt. So start by placing **yourself** on the scales that matter for this conversation.' },
         { t: 'research', added: true, title: 'Where the eight scales come from', text: 'Meyer built the scales from earlier cross-cultural research, such as Edward Hall\'s work on **high-context** and **low-context** communication and Geert Hofstede\'s studies of attitudes to hierarchy, together with interviews with international managers. The scales are a practical summary of that research, not a test with fixed scores.', cite: ['meyer2014', 'hall1976', 'hofstede2001'] },
       ],
