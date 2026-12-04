@@ -1,0 +1,116 @@
+// Builds what HIT Mentor sends to the AI, from the learner's own words.
+// On the live site this runs ON THE SERVER (api/coach.js), so the browser only sends the learner's
+// messages and the server adds HIT Mentor's rules: nobody can swap the rules for their own.
+// The claude.ai preview runs the same code in the browser, so both give exactly the same prompt.
+//
+// kinds:
+//   coach     { messages, where?, moduleId?, stepId?, profile?, history? }  -> chat messages (rules first)
+//   rehearse  { parent, messages?, profile? }                             -> chat messages (rules first)
+//   debrief   { parent, rehearsal }                                       -> one prompt (text)
+//   prep      { chat, profile? }                                          -> one prompt asking for JSON
+//   voice     { moduleId, blockId, transcript, metrics? }                 -> one prompt asking for JSON
+import { retrieve, formatExcerpts } from './knowledge.js'
+import { insightLibrary } from './insights.js'
+import { COACH_RULES, REHEARSE_RULES, REHEARSE_FEEDBACK, PREP_PROMPT } from './prompts.js'
+import { VOICE_PROMPT } from './practicePrompts.js'
+import { lessonList } from './lessons.js'
+import { movesAsText } from './moves.js'
+
+export const MENTOR_KINDS = ['coach', 'rehearse', 'debrief', 'prep', 'voice']
+export const JSON_KINDS = new Set(['prep', 'voice'])
+export const JSON_ONLY = '\n\nReply with the JSON object only, no other text.'
+
+// Size limits for what the browser may send (generous: real chats are far smaller).
+const MAX_MESSAGE = 40_000 // characters in one message (a long plan with its case file stays well under this)
+const MAX_MESSAGES = 60 // messages in one chat or rehearsal
+const MAX_FIELD = 2_000 // where, history
+
+export const say = (m) => m.role === 'user' || m.role === 'assistant' // what the model sees
+// The coach ends each reply with its hidden case file (<case>{…}</case>). It is never shown.
+export const stripCase = (t) => String(t).replace(/<case>[\s\S]*?(<\/case>|$)/g, '').replace(/<c(a(s(e)?)?)?$/, '').trim()
+
+// For the model: only the latest case file is kept, older ones are dropped to save tokens.
+export function forModel(messages) {
+  const list = messages.filter(say)
+  const last = list.map((m) => m.role).lastIndexOf('assistant')
+  return list.map((m, i) => (m.role === 'assistant' && i !== last ? { role: m.role, content: stripCase(m.content) } : { role: m.role, content: m.content }))
+}
+
+export function chatText(messages) {
+  return messages.filter(say).map((m) => `${m.role === 'user' ? 'LEARNER' : 'COACH'}: ${movesAsText(stripCase(m.content))}`).join('\n\n').slice(-14000)
+}
+export function rehearsalText(messages) {
+  return messages.filter(say).map((m) => `${m.role === 'user' ? 'LEARNER' : 'OTHER SIDE'}: ${m.content}`).join('\n').slice(-12000)
+}
+
+// Older profiles stored some answers as lists of tapped options; show and send them as text.
+const asText = (x) => (Array.isArray(x) ? x.join(', ') : String(x || ''))
+export function profileText(p) {
+  if (!p || typeof p !== 'object') return ''
+  const v = (id) => asText(p[id]).trim()
+  return [['Role', 'role'], ['Industry', 'industry'], ['Usually negotiates with', 'with'], ['Finds hardest', 'challenge'], ['Wants from HIT Mentor', 'goal'], ['Also', 'note']]
+    .filter(([, id]) => v(id)).map(([l, id]) => `${l}: ${v(id).slice(0, 300)}`).join('. ')
+}
+
+// Only well-formed chat messages, within the size limits (anything else is dropped).
+export function cleanMessages(list) {
+  return (Array.isArray(list) ? list : [])
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .slice(-MAX_MESSAGES)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MESSAGE) }))
+}
+const field = (x) => String(x || '').slice(0, MAX_FIELD)
+const ident = (x) => (/^[a-z0-9-]{1,40}$/i.test(String(x || '')) ? String(x) : undefined)
+
+function findBlock(modules, moduleId, blockId) {
+  for (const s of modules[moduleId]?.sections || []) for (const st of s.steps) for (const b of st.blocks || []) if (b.id === blockId && b.t === 'sayItAloud') return b
+  return null
+}
+
+// Returns { messages } for a chat-style call, or { prompt } for a single prompt (json: reply is a JSON object),
+// or { error } when the request doesn't make sense.
+// env: { modules, kb, owned } — kb from buildChunks(modules) + library, owned = Set of module ids.
+export function buildMentorInput(kind, data = {}, { modules, kb, owned }) {
+  if (kind === 'coach') {
+    const messages = cleanMessages(data.messages)
+    if (!messages.length || messages[messages.length - 1].role !== 'user') return { error: 'Nothing to answer.' }
+    // Search with the learner's recent messages together, so follow-ups keep their topic.
+    const users = messages.filter((m) => m.role === 'user').map((m) => m.content)
+    const q = users[users.length - 1].trim()
+    const prevQ = users.slice(0, -1).slice(-3).join(' ')
+    const found = retrieve(kb, q + ' ' + q + ' ' + prevQ, { moduleId: ident(data.moduleId), stepId: ident(data.stepId) })
+    const rules = COACH_RULES({ where: field(data.where), library: kb.library, lessons: lessonList(modules, owned), excerpts: formatExcerpts(found), insights: insightLibrary(), profile: profileText(data.profile), history: field(data.history) })
+    return { messages: [{ role: 'user', content: rules }, ...forModel(messages).slice(-16)] }
+  }
+  if (kind === 'rehearse') {
+    const rules = { role: 'user', content: REHEARSE_RULES(chatText(cleanMessages(data.parent)), profileText(data.profile)) }
+    const turns = cleanMessages(data.messages).slice(-30)
+    if (turns.length && turns[turns.length - 1].role !== 'user') return { error: 'Nothing to answer.' }
+    return { messages: [rules, ...turns] }
+  }
+  if (kind === 'debrief') {
+    const reh = rehearsalText(cleanMessages(data.rehearsal))
+    if (!reh) return { error: 'Nothing to review yet.' }
+    const excerpts = formatExcerpts(retrieve(kb, reh, {}, 6))
+    return { prompt: REHEARSE_FEEDBACK(chatText(cleanMessages(data.parent)), reh, excerpts) }
+  }
+  if (kind === 'prep') {
+    const chat = cleanMessages(data.chat)
+    if (!chat.length) return { error: 'Nothing to prepare from yet.' }
+    return { prompt: PREP_PROMPT(chatText(chat), profileText(data.profile)) + JSON_ONLY, json: true }
+  }
+  if (kind === 'voice') {
+    const b = findBlock(modules, ident(data.moduleId), ident(data.blockId))
+    if (!b) return { error: 'Unknown exercise.' }
+    const transcript = String(data.transcript || '').trim().slice(0, 4000)
+    if (!transcript) return { error: 'Nothing to answer.' }
+    return { prompt: VOICE_PROMPT(b, transcript, cleanMetrics(data.metrics)) + JSON_ONLY, json: true }
+  }
+  return { error: 'Unknown request.' }
+}
+
+// The delivery numbers measured in the browser (see activities/speechMetrics.js): numbers and short lists only.
+function cleanMetrics(m) {
+  if (!m || typeof m !== 'object') return null
+  return JSON.parse(JSON.stringify(m, (k, v) => (typeof v === 'string' ? v.slice(0, 200) : Array.isArray(v) ? v.slice(0, 400) : v)))
+}

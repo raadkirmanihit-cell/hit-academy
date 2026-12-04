@@ -5,16 +5,13 @@ import { useApp } from '../App.jsx'
 import { isLive, backend } from '../platform/backend.js'
 import { COACH_VERSION, DOWN_REASONS } from './feedback.js'
 import { readJSON, writeJSON } from '../platform/storage.js'
-import { retrieve, formatExcerpts } from './knowledge.js'
-import { insightLibrary } from './insights.js'
-import { COACH_RULES, REHEARSE_RULES, REHEARSE_FEEDBACK, PREP_PROMPT } from './prompts.js'
-import { lessonList, lessonsAsText } from './lessons.js'
-import { movesAsText } from './moves.js'
+import { lessonsAsText } from './lessons.js'
+import { say, stripCase, profileText } from './mentorInput.js'
 import { SAFETY_TOKEN } from './safety.js'
 import { useVoice } from './voice.js'
 import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from './plan.jsx'
 import { loadChats, saveChat, deleteChat, loadProfile, saveProfile, newId } from './store.js'
-import { useKb, useSample, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, ClearButton, PlayButton, Unavailable, SUGGESTIONS } from './Coach.jsx'
+import { useMentor, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, ClearButton, PlayButton, Unavailable, SUGGESTIONS } from './Coach.jsx'
 import { PrepSheet } from './PrepSheet.jsx'
 import { CoachGuide } from './Guide.jsx'
 import { Icon } from '../ui/icons.jsx'
@@ -39,15 +36,9 @@ export const PROFILE_FIELDS = [
   { id: 'note', label: 'Anything else HIT Mentor should know', hint: 'e.g. I work across Germany and India' },
 ]
 
-// Older profiles stored some answers as lists of tapped options; show and send them as text.
+// Older profiles stored some answers as lists of tapped options; show them as text.
 const asText = (x) => (Array.isArray(x) ? x.join(', ') : String(x || ''))
-
-export function profileText(p) {
-  if (!p) return ''
-  const v = (id) => asText(p[id]).trim()
-  return [['Role', 'role'], ['Industry', 'industry'], ['Usually negotiates with', 'with'], ['Finds hardest', 'challenge'], ['Wants from HIT Mentor', 'goal'], ['Also', 'note']]
-    .filter(([, id]) => v(id)).map(([l, id]) => `${l}: ${v(id).slice(0, 300)}`).join('. ')
-}
+export { profileText, stripCase }
 
 function ProfileForm({ profile, onSave, onCancel }) {
   const [vals, setVals] = useState(() => Object.fromEntries(PROFILE_FIELDS.map((f) => [f.id, asText(profile?.[f.id])])))
@@ -182,30 +173,17 @@ function NextStep({ busy, hasPrep, prepOld, onRehearse, onPrep, onAsk }) {
 
 // ---- Helpers -----------------------------------------------------------------
 
-const say = (m) => m.role === 'user' || m.role === 'assistant' // what the model sees
-// The coach ends each reply with its hidden case file (<case>{…}</case>). It is never shown.
-export const stripCase = (t) => String(t).replace(/<case>[\s\S]*?(<\/case>|$)/g, '').replace(/<c(a(s(e)?)?)?$/, '').trim()
 export function caseOf(t) {
   const m = String(t).match(/<case>([\s\S]*?)<\/case>/)
   if (!m) return null
   try { return JSON.parse(m[1]) } catch { return null }
 }
-// For the model: only the latest case file is kept, older ones are dropped to save tokens.
-function forModel(messages) {
-  const list = messages.filter(say)
-  const last = list.map((m) => m.role).lastIndexOf('assistant')
-  return list.map((m, i) => (m.role === 'assistant' && i !== last ? { role: m.role, content: stripCase(m.content) } : { role: m.role, content: m.content }))
-}
+// The messages the model may see, as plain { role, content }.
+const chatMsgs = (chat) => chat.messages.filter(say).map((m) => ({ role: m.role, content: m.content }))
 const isPlan = (text) => /\*\*What to say\*\*/i.test(text)
 const titleOf = (q) => { const t = q.replace(/\s+/g, ' ').trim(); return t.length > 60 ? t.slice(0, 57).trim() + '…' : t }
 const when = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
-function chatText(chat) {
-  return chat.messages.filter(say).map((m) => `${m.role === 'user' ? 'LEARNER' : 'COACH'}: ${movesAsText(stripCase(m.content))}`).join('\n\n').slice(-14000)
-}
-function rehearsalText(chat) {
-  return chat.messages.filter(say).map((m) => `${m.role === 'user' ? 'LEARNER' : 'OTHER SIDE'}: ${m.content}`).join('\n').slice(-12000)
-}
 // What the coach may remember from other chats: the situation and, if made, the prep sheet's goal.
 function historyText(chats, currentId) {
   return chats.filter((c) => c.id !== currentId && c.kind !== 'rehearsal' && c.messages.some((m) => m.role === 'user')).slice(0, 5).map((c) => {
@@ -220,9 +198,9 @@ const FULL_KEY = 'hit.coach.full'
 // ---- The panel -----------------------------------------------------------------
 
 export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) {
-  const kb = useKb()
   const { user, modules, owned } = useApp()
-  const { ready, sample } = useSample()
+  const { ready, mentor } = useMentor()
+  const sample = mentor // truthy when HIT Mentor can answer here
   const { locked, plan } = useCoachPlan()
   const showPaywall = locked || (subscribe && plan && (!plan.subscribed || plan.included) && !plan.preview)
   const [chats, setChats] = useState([])
@@ -324,11 +302,12 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
   }
   function toggleFull() { setFull((f) => { writeJSON(FULL_KEY, !f); return !f }) }
 
-  // One model call. Returns the text, or null when it failed (the error is shown).
-  async function call(input, { onText } = {}) {
+  // One HIT Mentor call (the rules are added where the prompt is built: see mentorInput.js).
+  // Returns the text, or null when it failed (the error is shown).
+  async function call(kind, data, { onText } = {}) {
     ctl.current = new AbortController()
     try {
-      const { text, safety } = await sample(input, { cache: false, signal: ctl.current.signal, onText })
+      const { text, safety } = await mentor(kind, data, { cache: false, signal: ctl.current.signal, onText })
       if (!safety) usedOneMessage() // the safety reply with help lines is free
       return text
     } catch (e) {
@@ -351,18 +330,14 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
     let cur = store({ ...base, title: base.title || titleOf(q), messages: [...base.messages, mine] })
     scrollMode.current = 'start'; userScrolled.current = false; setScrollTick((n) => n + 1)
     setBusy('reply'); setLive('')
-    let input
+    let req
     if (cur.kind === 'rehearsal') {
       const p = chatsRef.current.find((c) => c.id === cur.parentId)
-      input = [{ role: 'user', content: REHEARSE_RULES(p ? chatText(p) : '', profileText(profile)) }, ...cur.messages.filter(say).slice(-30)]
+      req = ['rehearse', { parent: p ? chatMsgs(p) : [], messages: chatMsgs(cur), profile }]
     } else {
-      // Search with the learner's recent messages together, so follow-ups keep their topic.
-      const prevQ = base.messages.filter((t) => t.role === 'user').slice(-3).map((t) => t.content).join(' ')
-      const found = retrieve(kb, q + ' ' + q + ' ' + prevQ, ctx)
-      const rules = COACH_RULES({ where: ctx.where, library: kb.library, lessons: lessonList(modules, owned), excerpts: formatExcerpts(found), insights: insightLibrary(), profile: profileText(profile), history: historyText(chatsRef.current, cur.id) })
-      input = [{ role: 'user', content: rules }, ...forModel(cur.messages).slice(-16)]
+      req = ['coach', { messages: chatMsgs(cur), where: ctx.where, moduleId: ctx.moduleId, stepId: ctx.stepId, profile, history: historyText(chatsRef.current, cur.id) }]
     }
-    let text = await call(input, { onText: ({ text }) => setLive(text.replace('[END]', '')) })
+    let text = await call(...req, { onText: ({ text }) => setLive(text.replace('[END]', '')) })
     if (text?.incomplete) {
       // Cut off: take the question back out of the chat and put it in the box, so one press of Send retries it.
       text = null
@@ -393,7 +368,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
     const r = store(blank({ kind: 'rehearsal', parentId: from.id, title: from.title || 'My conversation' }))
     setScreen('chat'); scrollMode.current = 'end'
     setBusy('reply'); setLive('')
-    const text = await call([{ role: 'user', content: REHEARSE_RULES(chatText(from), profileText(profile)) }], { onText: ({ text }) => setLive(text) })
+    const text = await call('rehearse', { parent: chatMsgs(from), profile }, { onText: ({ text }) => setLive(text) })
     if (typeof text === 'string' && text) store({ ...r, messages: [{ role: 'assistant', content: text.replace('[END]', '').trim(), at: new Date().toISOString() }] })
     setBusy(''); setLive('')
   }
@@ -401,8 +376,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
   async function debrief() {
     if (busy || !parent) return
     setErr(''); setBusy('debrief')
-    const excerpts = formatExcerpts(retrieve(kb, rehearsalText(chat), {}, 6))
-    const text = await call(REHEARSE_FEEDBACK(chatText(parent), rehearsalText(chat), excerpts))
+    const text = await call('debrief', { parent: chatMsgs(parent), rehearsal: chatMsgs(chat) })
     if (typeof text === 'string' && text) store({ ...chat, ended: true, messages: [...chat.messages, { role: 'debrief', content: text.trim(), at: new Date().toISOString() }] })
     scrollMode.current = 'end'; setScrollTick((n) => n + 1)
     setBusy('')
@@ -413,7 +387,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
     setErr(''); setBusy('prep')
     ctl.current = new AbortController()
     try {
-      const sheet = await sample.json(PREP_PROMPT(chatText(from), profileText(profile)), { cache: false, signal: ctl.current.signal })
+      const sheet = await mentor('prep', { chat: chatMsgs(from), profile }, { cache: false, signal: ctl.current.signal })
       usedOneMessage()
       store({ ...from, prep: { ...sheet, at: new Date().toISOString(), upTo: from.messages.length } })
       setActiveId(from.id); setScreen('prep')

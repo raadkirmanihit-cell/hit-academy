@@ -3,10 +3,18 @@
 // Coach messages and Arena tokens are separate: see chargeCoach in _lib.js.
 // Subscribers have a monthly fair-use cap, and everyone has a daily limit.
 import Anthropic from '@anthropic-ai/sdk'
-import { env, requireUser, readJson, fail, chargeCoach, refundCoach } from './_lib.js'
+import { env, requireUser, readJson, fail, chargeCoach, refundCoach, coursePurchases } from './_lib.js'
+import { MENTOR_KINDS, buildMentorInput } from '../src/coach/mentorInput.js'
+import { buildChunks, library } from '../src/coach/knowledge.js'
+import { modules } from '../src/content/index.js'
+import { ownedModules } from '../src/content/pricing.js'
 import { soundsLikeCrisis, safetyReply } from '../src/coach/safety.js'
 import { feedback } from './_coach-feedback.js'
 import { INCOMPLETE } from '../src/coach/stream.js'
+
+// The course's search index for HIT Mentor's lesson excerpts, built once per server instance.
+let kb = null
+const knowledge = () => (kb ||= { ...buildChunks(modules), library: library(modules) })
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const MAX_CHARS = 120_000
@@ -55,9 +63,13 @@ export default async function handler(req, res) {
     // browser can't send its own prompt and have it paid for with Arena tokens.
     if (body.purpose === 'practice') return res.status(400).json({ error: 'Please use the Arena for role-plays.' })
     practice = false
-    messages = (Array.isArray(body.messages) ? body.messages : [{ role: 'user', content: String(body.messages || '') }])
-      .filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
-      .map((m) => ({ role: m.role, content: m.content }))
+    // The browser sends only the learner's words and the kind of reply; HIT Mentor's rules are added
+    // here (src/coach/mentorInput.js), so they can't be replaced with someone's own instructions.
+    if (!MENTOR_KINDS.includes(body.kind)) return res.status(400).json({ error: 'Please reload the page to get the latest version of HIT Mentor.', code: 'reload' })
+    const owned = body.kind === 'coach' ? ownedModules(await coursePurchases(user.id)) : new Set()
+    const built = buildMentorInput(body.kind, body.data || {}, { modules, kb: knowledge(), owned })
+    if (built.error) return res.status(400).json({ error: built.error })
+    messages = built.messages || [{ role: 'user', content: built.prompt }]
     if (!messages.length || messages[messages.length - 1].role !== 'user') return res.status(400).json({ error: 'Nothing to answer.' })
     if (JSON.stringify(messages).length > MAX_CHARS) return res.status(413).json({ error: 'That conversation is too long. Please start a new one.' })
   } catch { return res.status(400).json({ error: 'Bad request.' }) }
