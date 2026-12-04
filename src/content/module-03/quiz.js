@@ -167,8 +167,8 @@ export const quiz = {
       id: 'q17', added: true,
       q: 'Lesson 2 suggests confirming a yes with what, when and who. Why does this help?',
       options: [
-        { t: 'It makes the conversation feel more formal, and so more serious', fb: 'Formality is not the point. Specifics are what make people follow through.' },
-        { t: 'It gives you a written record to hold against them later on', fb: 'The aim is shared clarity, not ammunition.' },
+        { t: 'It makes the conversation feel more formal, and so more serious to both sides', fb: 'Formality is not the point. Specifics are what make people follow through.' },
+        { t: 'It gives you a written record to hold against them later on if things go wrong', fb: 'The aim is shared clarity, not ammunition.' },
         { t: 'It turns a vague yes into a clear plan and draws out hidden objections', correct: true, fb: 'Correct. A specific plan (what, when, who) makes follow-through far more likely, and asking for it brings out doubts a polite yes can hide. If they hesitate on the details, ask what is holding them back.' },
         { t: 'It shows the other side, politely, that you do not fully trust them', fb: 'Asked well, these questions show care for the agreement, not distrust.' },
       ],
