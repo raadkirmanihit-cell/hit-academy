@@ -68,6 +68,7 @@ export default function Topbar() {
                   <button role="menuitem" onClick={() => { setOpen(false); go('account') }}>My name</button>
                   <button role="menuitem" onClick={() => { setOpen(false); go('progress') }}>My progress</button>
                   {paid && <button role="menuitem" onClick={() => { setOpen(false); go('certificate') }}>My certificate</button>}
+                  {(user.managesTeam || user.membership) && <button role="menuitem" onClick={() => { setOpen(false); go('team') }}>My team</button>}
                   <button role="menuitem" onClick={() => { setOpen(false); go('community') }}>Community</button>
                   {paid && <button role="menuitem" onClick={() => { setOpen(false); go('reviews') }}>Review the course</button>}
                   <button role="menuitem" onClick={() => { setOpen(false); go('contact') }}>Message Raad</button>

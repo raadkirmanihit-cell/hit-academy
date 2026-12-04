@@ -2084,3 +2084,36 @@ li.done > .prog-dot, .prog-mod.done .prog-dot { background: var(--good); color: 
 .cscale-track .stop.static { cursor: default; display: block; }
 .style-gap-note { margin: 0; padding: .65rem .85rem; border-radius: 10px; background: var(--orange-soft); color: var(--ink-2); }
 .style-card { padding: 1rem 1.25rem; display: grid; gap: .8rem; }
+
+/* Company teams (ui/Team.jsx) */
+.team-page { padding-block: 2rem 3rem; }
+.team-card { padding: 1.4rem 1.5rem; }
+.team-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; }
+.team-head h1 { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.team-name-input { font: inherit; font-size: 1.4rem; padding: .4rem .7rem; border: 1px solid var(--line); border-radius: var(--r-m); min-width: 16rem; }
+.team-stats { display: flex; gap: .8rem; }
+.team-stats > div { display: grid; gap: .15rem; text-align: center; padding: .8rem 1.1rem; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); min-width: 5.5rem; }
+.team-stats strong { font-size: 1.5rem; color: var(--navy); }
+.team-tools { align-items: start; }
+.team-link { padding: .7rem .8rem; background: var(--surface-2); border-radius: var(--r-m); overflow-wrap: anywhere; font-size: .85rem; }
+.team-table td { vertical-align: middle; }
+.team-actions { white-space: nowrap; text-align: right; }
+.team-bar { display: inline-block; width: 64px; height: 6px; border-radius: 99px; background: var(--surface-2); vertical-align: middle; margin-right: .35rem; overflow: hidden; }
+.team-bar > span { display: block; height: 100%; background: var(--good); }
+.teams-hero { background: var(--navy); color: var(--on-navy); padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+.teams-hero h1 { color: #fff; max-width: 22ch; }
+.teams-hero .eyebrow { color: var(--orange); }
+.teams-hero .lede { font-size: 1.15rem; color: #c9d0e6; max-width: 60ch; }
+.btn-on-navy { background: transparent; border-color: rgba(255,255,255,.4); color: #fff; }
+.teams-body { padding-block: 2.5rem 3rem; gap: 1.6rem; }
+.cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.teams-point { padding: 1.3rem 1.4rem; display: grid; gap: .5rem; align-content: start; }
+.teams-steps { display: grid; gap: .7rem; padding-left: 1.3rem; max-width: 70ch; }
+.teams-included { padding: 1.4rem 1.5rem; }
+.teams-included ul { display: grid; gap: .4rem; padding-left: 1.2rem; margin: 0; }
+.dash-team { padding: 1.1rem 1.3rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .cards-3 { grid-template-columns: 1fr; }
+  .team-stats > div { min-width: 0; padding: .6rem .7rem; }
+  .team-name-input { min-width: 0; width: 100%; }
+}

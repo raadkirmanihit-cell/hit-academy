@@ -1,6 +1,7 @@
 // LIVE backend: Supabase for accounts and progress, Stripe (through /api/checkout) for payment.
 import { createClient } from '@supabase/supabase-js'
 import { TERMS_VERSION } from '../content/terms.js'
+import { BUNDLE_ID, TEAM_ID } from '../content/pricing.js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -60,10 +61,13 @@ async function api(path, body) {
 async function loadUser(authUser) {
   if (!authUser) return null
   const sbc = client()
-  const [{ data: profile }, { data: purchases }] = await Promise.all([
+  const [{ data: profile }, { data: purchases }, team] = await Promise.all([
     sbc.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
     sbc.from('purchases').select('product_id, status, amount, currency, created_at').eq('user_id', authUser.id),
+    api('/api/content?team=1').catch(() => null), // company teams (database update 16)
   ])
+  const own = (purchases || []).filter((p) => p.product_id !== TEAM_ID)
+    .map((p) => ({ productId: p.product_id, status: p.status, amount: p.amount, currency: p.currency, paidAt: p.created_at }))
   return {
     id: authUser.id,
     email: authUser.email,
@@ -73,7 +77,11 @@ async function loadUser(authUser) {
     // Terms acceptance: from the database (update 3), else from the sign-up details.
     termsVersion: profile?.terms_version || authUser.user_metadata?.terms_version || null,
     termsAcceptedAt: profile?.terms_accepted_at || authUser.user_metadata?.terms_accepted_at || null,
-    purchases: (purchases || []).map((p) => ({ productId: p.product_id, status: p.status, amount: p.amount, currency: p.currency, paidAt: p.created_at })),
+    // A seat in a company team unlocks the complete course, in the company edition.
+    purchases: team?.membership?.seated ? [...own, { productId: BUNDLE_ID, status: 'paid', team: true }] : own,
+    membership: team?.membership || null, // { teamId, teamName, seated, joinedAt }
+    managesTeam: !!team?.team,
+    edition: team?.membership ? 'company' : 'standard',
   }
 }
 
@@ -247,7 +255,11 @@ export const liveBackend = {
   async coachFeedback(payload) { return api('/api/coach', { action: 'feedback', ...payload }) },
   async isAdmin() { return !!(await api('/api/admin-students?check=1')).admin },
   // The full lessons of owned modules (the website itself carries only Module 1 and an outline of the others).
-  async loadModules(ids) { return (await api('/api/content?modules=' + ids.map(encodeURIComponent).join(','))).modules || {} },
+  // edition: 'company' or 'standard' lets Raad (admin) look at either edition; others get their own.
+  async loadModules(ids, edition) { return (await api('/api/content?modules=' + ids.map(encodeURIComponent).join(',') + (edition ? `&edition=${edition}` : ''))).modules || {} },
+  // Company teams: the user's team and seat, and the manager's actions (api/_team.js).
+  async team() { return api('/api/content?team=1') },
+  async teamAction(action, payload = {}) { return api('/api/content?team=1', { action, ...payload }) },
   // The graded quiz, marked and recorded by the server.
   async gradeQuiz(moduleId, answers) { return api('/api/content', { action: 'quiz', moduleId, answers }) },
   // The certificate, issued by the server once everything is done; and the public check by ID.

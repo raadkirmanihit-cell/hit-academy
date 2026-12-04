@@ -11,6 +11,8 @@ import { modules } from '../src/content/index.js'
 import { course } from '../src/content/course.js'
 import { ownedModules } from '../src/content/pricing.js'
 import { courseStats, emptyProgress } from '../src/platform/progress.js'
+import teamHandler, { teamSeat } from './_team.js'
+import { companyModule } from '../src/content/company/index.js'
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status })
 const notReady = (e) => /relation|schema cache|does not exist/i.test(e?.message || '')
@@ -32,7 +34,15 @@ async function readable(user) {
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 const newCertId = () => 'HIT-' + Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('')
 
+// The company edition (workplace examples instead of salary ones) for members of a company team.
+// Raad (admin) can look at it with ?edition=company.
+async function editionOf(user, q) {
+  if (isAdmin(user) && q.edition) return q.edition === 'company' ? 'company' : 'standard'
+  return (await teamSeat(user.id).catch(() => null)) ? 'company' : 'standard'
+}
+
 export default async function handler(req, res) {
+  if (/[?&]team=1\b/.test(req.url || '') || req.query?.team) return teamHandler(req, res) // company teams, see _team.js
   try {
     if (req.method === 'GET') {
       const q = query(req)
@@ -40,9 +50,11 @@ export default async function handler(req, res) {
       const user = await requireUser(req)
       const may = await readable(user)
       const want = String(q.modules || '').split(',').map((s) => s.trim()).filter((id) => modules[id])
-      const out = Object.fromEntries(want.filter((id) => may.has(id)).map((id) => [id, modules[id]]))
+      const edition = await editionOf(user, q)
+      const pick = (id) => (edition === 'company' ? companyModule(modules[id]) : modules[id])
+      const out = Object.fromEntries(want.filter((id) => may.has(id)).map((id) => [id, pick(id)]))
       res.setHeader('Cache-Control', 'private, no-store')
-      return res.status(200).json({ modules: out })
+      return res.status(200).json({ modules: out, edition })
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Use GET or POST.' })
     const user = await requireUser(req)

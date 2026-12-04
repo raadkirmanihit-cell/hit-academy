@@ -33,6 +33,19 @@ export const ARENA_PRICE = 48
 export const ARENA_TOKENS = 150
 // HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).
 export const COACH_MONTHLY_PRICE = 21
+// Company teams (the company edition): packs of seats. Each seat = the complete course in the company
+// edition, with the Arena and its tokens. Per seat a team is never dearer than the individual launch
+// price, so an individual is never cheaper per seat than a team. Bigger teams: price on request.
+export const TEAM_ID = 'hit-team'
+// Raad has not chosen team prices yet (4 December 2026): until then, teams are set up by hand
+// on the admin board (paid by invoice) and the packs below are placeholders, not shown or sold.
+export const TEAM_CHECKOUT_ON = false
+export const TEAM_PACKS = [
+  { seats: 5, price: 690 },
+  { seats: 10, price: 1290 },
+  { seats: 25, price: 2990 },
+]
+export const teamPack = (seats) => TEAM_PACKS.find((p) => p.seats === Number(seats)) || null
 export const BUNDLE_COACH_MONTHS = 3 // only for students who bought before 1 November 2026: the coach months they were given
 
 export const moduleProductId = (moduleId) => `hit-negotiation-${moduleId}`
@@ -73,6 +86,14 @@ export function offers(purchases, { launch = false } = {}) {
     ? { price: e(price), full, regular: BUNDLE_PRICE, launch, credit: e(credit), separately: e(separately), saving: e(separately - price) }
     : null
   return { bundle, modulePrice: MODULE_PRICE, owned, remaining, bought, arena, arenaCredit }
+}
+
+// The price of a team pack: choice 'team-5', 'team-10' or 'team-25'.
+export function teamQuote(choice) {
+  if (!TEAM_CHECKOUT_ON) return { error: 'Team seats are sold by invoice for now. Please send us a message and we\'ll set your team up.' }
+  const pack = teamPack(String(choice).replace(/^team-/, ''))
+  if (!pack) return { error: 'Please choose 5, 10 or 25 seats. For more, ask us for a quote.' }
+  return { productId: TEAM_ID, cents: Math.round(pack.price * 100), seats: pack.seats, name: `${pack.seats} seats: Negotiation & Conflict Resolution, company edition` }
 }
 
 // The server's price for a checkout request: 'bundle', a module id like 'm3', or 'practice' (message top-up).

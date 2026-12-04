@@ -1,5 +1,6 @@
 // Shared helpers for the server functions in /api (files starting with _ are not routes).
 import { createClient } from '@supabase/supabase-js'
+import { teamSeat } from './_team.js'
 import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE } from '../src/content/pricing.js'
 
 export const PRODUCT_ID = BUNDLE_ID // the complete course (all 7 modules); single modules are hit-negotiation-m1…m7
@@ -48,7 +49,10 @@ export async function coursePurchases(userId) {
   // The Arena is included too: it counts towards the complete-course upgrade price.
   const { data, error } = await db().from('purchases').select('product_id, status').eq('user_id', userId).eq('status', 'paid').in('product_id', [...COURSE_PRODUCT_IDS, ARENA_ID])
   if (error) throw error
-  return (data || []).map((p) => ({ productId: p.product_id, status: p.status }))
+  const out = (data || []).map((p) => ({ productId: p.product_id, status: p.status }))
+  // A seat in a company team unlocks the complete course (company edition), like a bundle purchase.
+  if (await teamSeat(userId).then((s) => s?.seated, () => false)) out.push({ productId: BUNDLE_ID, status: 'paid', team: true })
+  return out
 }
 
 // Bought the complete course or at least one module.
@@ -245,8 +249,14 @@ export async function coachAccess(user) {
   // so everyone can earn the certificate.
   const singles = PAID_MODULES.map((m) => rows.filter((p) => p.product_id === moduleProductId(m)).map((p) => p.created_at).sort()[0])
   const allSingles = singles.every(Boolean) ? singles.sort().at(-1) : null
-  const coursePack = bundle || allSingles
+  let coursePack = bundle || allSingles
   if (coursePack) batches.push({ kind: 'course', tokens: BUNDLE_PRACTICE_MESSAGES, at: coursePack })
+  // A company seat comes with the same pack of Arena tokens, from the day they joined the team.
+  const seat = await teamSeat(userId).catch(() => null)
+  if (!coursePack && seat?.seated) {
+    coursePack = seat.member.joined_at || new Date().toISOString()
+    batches.push({ kind: 'team', tokens: BUNDLE_PRACTICE_MESSAGES, at: coursePack })
+  }
   // The Arena bought on its own (not again if the complete course already gave the tokens).
   const arenaBuy = rows.filter((p) => p.product_id === ARENA_ID).map((p) => p.created_at).sort()[0]
   if (arenaBuy && !coursePack) batches.push({ kind: 'arena', tokens: ARENA_TOKENS, at: arenaBuy })

@@ -3,8 +3,9 @@
 //   body.choice: 'bundle' (all 7 modules: €240, or €144 at launch, less €48 per module already bought)
 //   a module id like 'm3' (€48), or 'practice' (150 extra Arena messages, €12). Module 1 is free.
 import Stripe from 'stripe'
-import { env, requireUser, coursePurchases, readJson, siteUrl, fail, INVOICE_FOOTER, launchStatus, coachAccess } from './_lib.js'
-import { quote } from '../src/content/pricing.js'
+import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, INVOICE_FOOTER, launchStatus, coachAccess } from './_lib.js'
+import { quote, teamQuote } from '../src/content/pricing.js'
+import { teamSeat } from './_team.js'
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
@@ -15,6 +16,7 @@ export default async function handler(req, res) {
     const user = await requireUser(req)
     const body = await readJson(req)
     if (!body.waiver) return res.status(400).json({ error: 'Please confirm the box about immediate access first.' })
+    if (String(body.choice || '').startsWith('team-')) return await teamCheckout(req, res, user, body)
     const [purchases, launch] = await Promise.all([coursePurchases(user.id), launchStatus()])
     const q = quote(body.choice || 'bundle', purchases, { launch: launch.launch })
     if (q.error) return res.status(400).json({ error: q.error })
@@ -46,4 +48,38 @@ export default async function handler(req, res) {
     })
     res.status(200).json({ url: session.url })
   } catch (e) { fail(res, e) }
+}
+
+// A pack of company seats. A new team needs its name; a manager adding seats sends addTo (their team).
+async function teamCheckout(req, res, user, body) {
+  const q = teamQuote(body.choice)
+  if (q.error) return res.status(400).json({ error: q.error })
+  if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Online payment isn\'t switched on yet. Please try again later.' })
+  let teamId = '', teamName = String(body.teamName || '').trim().replace(/\s+/g, ' ').slice(0, 80)
+  const { data: managed, error } = await db().from('teams').select('id, name').eq('manager_id', user.id).limit(1)
+  if (error) return res.status(503).json({ error: 'Company teams are being switched on. Please try again soon.' })
+  if (managed?.[0]) { teamId = managed[0].id; teamName = managed[0].name }
+  else {
+    if (teamName.length < 2) return res.status(400).json({ error: 'Type your company or team name.' })
+    const seat = await teamSeat(user.id)
+    if (seat) return res.status(400).json({ error: `You are already a member of ${seat.team.name}. Ask its manager to add seats.` })
+  }
+  const stripe = new Stripe(env('STRIPE_SECRET_KEY'))
+  const base = siteUrl(req)
+  const meta = { user_id: user.id, product_id: q.productId, seats: String(q.seats), team_id: teamId, team_name: teamName }
+  const session = await stripe.checkout.sessions.create({
+    mode: 'payment',
+    line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: q.cents, product_data: { name: q.name } } }],
+    customer_email: user.email,
+    client_reference_id: user.id,
+    metadata: { ...meta, withdrawal_waiver: 'yes', waiver_at: new Date().toISOString() },
+    payment_intent_data: { metadata: meta },
+    // A company invoice: billing address on it, and the § 19 UStG footer.
+    billing_address_collection: 'required',
+    invoice_creation: { enabled: true, invoice_data: { footer: INVOICE_FOOTER, description: `Team: ${teamName}` } },
+    allow_promotion_codes: true,
+    success_url: `${base}/?checkout=success&item=team`,
+    cancel_url: `${base}/?checkout=cancel`,
+  })
+  res.status(200).json({ url: session.url })
 }
