@@ -80,7 +80,7 @@ export default function Checkout({ choice }) {
           <div>
             <div className="order-line"><span>{bundle ? course.title : title(mod)}<br /><span className="small muted">{bundle ? (o.bundle.credit ? 'Complete course, upgrade' : 'Complete course, all 7 modules') : course.title}</span></span><span className="tnum">{euro(total)}</span></div>
             <div className="order-line" style={{ borderBottom: 0, fontWeight: 700 }}><span>Total</span><span className="tnum">{euro(total)}</span></div>
-            {LEGAL.smallBusiness && <p className="small muted">No VAT is charged: small business under § 19 UStG.</p>}
+            {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The total includes VAT.</p>}
           </div>
           {isLive
             ? <p className="small muted">You'll pay securely on Stripe's payment page. Your receipt and invoice are sent by email.</p>

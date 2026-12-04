@@ -65,7 +65,7 @@ third element on a line is a coaching note.
 | `STRIPE_WEBHOOK_SECRET` | Signing secret of the Stripe webhook pointing to `/api/stripe-webhook` (events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`) |
 | `STRIPE_PRICE_ID` | Optional: a Stripe price for the full €240 complete course (single modules at €48 and upgrades are always priced by the app, see `src/content/pricing.js`) |
 | `STRIPE_COACH_PRICE_ID` | Optional: a monthly Stripe price for the HIT Mentor subscription instead of the built-in €21/month |
-| `STRIPE_AUTOMATIC_TAX` | Leave unset while H.I.T. is a Kleinunternehmer (no VAT, § 19 UStG). `true` only once you charge VAT and Stripe Tax is set up |
+| `STRIPE_AUTOMATIC_TAX` | `true` once Stripe Tax is set up (VAT is charged from 2026-12: `CHARGES_VAT` in `src/content/pricing.js`). Individual prices include VAT; team seats are plus VAT, with VAT number collection for reverse charge |
 | `ANTHROPIC_API_KEY` | Claude API key for the AI coach |
 | `COACH_MODEL`, `COACH_DAILY_LIMIT` | Optional: coach model (default `claude-opus-5-5`) and messages per student per day (default 80) |
 | `COACH_TASTER`, `COACH_MONTHLY_LIMIT` | Optional: free coach messages for every account (default 10) and messages per subscriber per billing month (default 300) |
@@ -82,5 +82,5 @@ it on a date, or `LAUNCH_PRICE=off` to end it now). The complete course includes
 **AI coach subscription (€21/month, 300 messages a month).** Every account gets 10 free coach messages; then the
 included months or the subscription.
 In Stripe: turn on the customer portal (Settings → Billing → Customer portal → allow cancelling, at the end of
-the billing period) so the "Cancel subscription here" button works,. The § 19 UStG invoice footer is set by the app on every
+the billing period) so the "Cancel subscription here" button works,. The invoice footer (empty now that VAT is charged; the § 19 UStG note only if `CHARGES_VAT` is false) is set by the app on every
 Stripe customer (`INVOICE_FOOTER` in `api/_lib.js`), so course invoices and monthly coach invoices all carry it.

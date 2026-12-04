@@ -90,7 +90,7 @@ async function coachCheckoutDone(stripe, s) {
   if (!subId) return
   const sub = await stripe.subscriptions.retrieve(subId)
   if (!isCoach(sub)) return
-  // Make sure renewals carry the § 19 UStG footer, whichever way the customer was created.
+  // Make sure renewals carry the current invoice footer (empty now VAT is charged), whichever way the customer was created.
   const customer = typeof sub.customer === 'string' ? sub.customer : sub.customer?.id
   if (customer) await stripe.customers.update(customer, { invoice_settings: { footer: INVOICE_FOOTER } }).catch((e) => console.error('Invoice footer not set', e.message))
   const row = await saveSubscription(sub, { userId: s.client_reference_id || sub.metadata.user_id })

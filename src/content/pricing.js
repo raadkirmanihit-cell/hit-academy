@@ -12,6 +12,15 @@
 // All sums are done in cents, so prices never pick up rounding errors.
 
 export const CURRENCY = 'EUR'
+
+// VAT (Raad, 4 December 2026): VAT is charged on everything (no longer a small business under § 19 UStG).
+// Prices for individuals are final prices that include VAT. Team seat prices are shown plus VAT.
+// Stripe Tax works out the rate per country (and reverse charge for EU businesses with a VAT number)
+// once STRIPE_AUTOMATIC_TAX=true is set in Vercel.
+export const CHARGES_VAT = true
+export const VAT_RATE = 19 // German rate, used only to show a team's example total with VAT
+export const TEAM_PRICES_PLUS_VAT = true
+export const withVat = (amount) => Math.round(amount * (100 + VAT_RATE)) / 100
 export const BUNDLE_ID = 'hit-negotiation-selfpaced'
 export const BUNDLE_PRICE = 240
 export const LAUNCH_PRICE = 144

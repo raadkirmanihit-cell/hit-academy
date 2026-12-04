@@ -1,22 +1,25 @@
 // Shared helpers for the server functions in /api (files starting with _ are not routes).
 import { createClient } from '@supabase/supabase-js'
 import { teamSeat } from './_team.js'
-import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE } from '../src/content/pricing.js'
+import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT } from '../src/content/pricing.js'
 
 export const PRODUCT_ID = BUNDLE_ID // the complete course (all 7 modules); single modules are hit-negotiation-m1…m7
 
-// Small business (§ 19 UStG): every invoice must say why no VAT is shown.
-export const INVOICE_FOOTER = 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. / No VAT is charged under § 19 UStG (small business exemption).'
+// While a small business (§ 19 UStG), every invoice had to say why no VAT is shown. Now VAT is charged
+// (CHARGES_VAT in pricing.js), so the footer is empty and Stripe Tax puts the VAT on the invoice.
+export const INVOICE_FOOTER = CHARGES_VAT ? '' : 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. / No VAT is charged under § 19 UStG (small business exemption).'
+// Invoice settings for Checkout: the footer only when there is one.
+export const invoiceData = (extra = {}) => ({ ...(INVOICE_FOOTER ? { footer: INVOICE_FOOTER } : {}), ...extra })
 
-// The student's Stripe customer, with the § 19 footer saved on it, so every invoice Stripe creates
-// for them (including each monthly coach renewal) carries the footer.
+// The student's Stripe customer, with the invoice footer saved on it, so every invoice Stripe creates
+// for them (including each monthly coach renewal) carries it. An empty footer clears the old § 19 note.
 export async function stripeCustomerFor(stripe, user, existingId) {
   const invoice_settings = { footer: INVOICE_FOOTER }
   if (existingId) { await stripe.customers.update(existingId, { invoice_settings }); return existingId }
   const found = (await stripe.customers.list({ email: user.email, limit: 10 })).data
   const mine = found.find((c) => c.metadata?.user_id === user.id) || found[0]
   if (mine) { await stripe.customers.update(mine.id, { invoice_settings, metadata: { user_id: user.id } }); return mine.id }
-  const c = await stripe.customers.create({ email: user.email, name: user.user_metadata?.name || undefined, metadata: { user_id: user.id }, invoice_settings })
+  const c = await stripe.customers.create({ email: user.email, name: user.user_metadata?.name || undefined, metadata: { user_id: user.id }, ...(INVOICE_FOOTER ? { invoice_settings } : {}) })
   return c.id
 }
 

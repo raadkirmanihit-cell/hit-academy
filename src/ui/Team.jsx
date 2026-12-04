@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { backend, isLive } from '../platform/backend.js'
 import { course } from '../content/course.js'
-import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, euro } from '../content/pricing.js'
+import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro } from '../content/pricing.js'
 
 // Company teams (the company edition). Server side: api/_team.js.
 //   TeamPage   #/team        the manager's page (seats, invites, progress) and a member's team card
@@ -213,15 +213,15 @@ export function SeatPicker({ existing = 0, onDone }) {
         <input type="range" className="seat-range" min={min} max={300} value={Math.min(n, 300)} onChange={(e) => setSeats(+e.target.value)} aria-label="Number of people" />
       </div>
       <div className="seat-price">
-        <div><span className="small muted">Per person</span><strong className="tnum">{euro(p.perSeat)}</strong>{full && full !== p.perSeat && <span className="small muted"><s>{euro(full)}</s></span>}</div>
-        <div><span className="small muted">Total for {n} {n === 1 ? 'seat' : 'seats'}</span><strong className="tnum">{euro(p.total)}</strong></div>
+        <div><span className="small muted">Per person{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</span><strong className="tnum">{euro(p.perSeat)}</strong>{full && full !== p.perSeat && <span className="small muted"><s>{euro(full)}</s></span>}</div>
+        <div><span className="small muted">Total for {n} {n === 1 ? 'seat' : 'seats'}{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</span><strong className="tnum">{euro(p.total)}</strong>{TEAM_PRICES_PLUS_VAT && <span className="small muted">{euro(withVat(p.total))} with {VAT_RATE}% German VAT</span>}</div>
       </div>
       {existing > 0 && <p className="small muted">Your team will have {p.teamSize} seats, so the new seats are priced at the {p.teamSize > 25 ? 'lower' : 'standard'} rate for a team of that size.</p>}
       <table className="data seat-bands">
-        <thead><tr><th>Team size</th><th>Per person</th></tr></thead>
+        <thead><tr><th>Team size</th><th>Per person{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</th></tr></thead>
         <tbody>{TEAM_BANDS.map((b) => <tr key={b.label} className={b.perSeat === p.perSeat ? 'on' : ''}><td>{b.label}</td><td className="tnum">{euro(b.perSeat)}</td></tr>)}</tbody>
       </table>
-      <p className="small muted">No VAT is charged under § 19 UStG (small business). The invoice is sent by email. For more than {TEAM_MAX_ONLINE} people, ask us for a quote.</p>
+      <p className="small muted">{TEAM_PRICES_PLUS_VAT ? `Prices are plus VAT, added at checkout (${VAT_RATE}% for companies in Germany). Companies in other EU countries can enter their VAT number and pay no German VAT (reverse charge).` : 'Prices include VAT.'} The invoice is sent by email. For more than {TEAM_MAX_ONLINE} people, ask us for a quote.</p>
       {!TEAM_CHECKOUT_ON ? null : !user ? (
         <div className="row"><button className="btn btn-primary" onClick={() => go('signup')}>Create a free account to buy</button><button className="btn" onClick={() => go('signin')}>Sign in</button></div>
       ) : (
@@ -236,7 +236,7 @@ export function SeatPicker({ existing = 0, onDone }) {
             <span>I agree that access to the course starts as soon as each person joins, before any withdrawal period ends, and I understand that the right of withdrawal ends once access begins.</span>
           </label>
           {err && <p className="error" role="alert">{err}</p>}
-          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}`}</button></div>
+          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}${TEAM_PRICES_PLUS_VAT ? ' plus VAT' : ''}`}</button></div>
           <p className="small muted">You become the team manager: you invite your colleagues and see their progress. You can take one of the seats yourself.</p>
         </form>
       )}

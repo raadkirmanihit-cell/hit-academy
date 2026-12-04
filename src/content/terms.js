@@ -6,10 +6,10 @@
 //
 // Fill in the company details in LEGAL. Anything still in [square brackets] is a placeholder.
 
-import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS } from './pricing.js'
+import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, CHARGES_VAT, TEAM_PRICES_PLUS_VAT } from './pricing.js'
 
-export const TERMS_VERSION = '2026-12-04'
-export const TERMS_UPDATED = '4 December 2026'
+export const TERMS_VERSION = '2026-12-05'
+export const TERMS_UPDATED = '5 December 2026'
 
 export const LEGAL = {
   name: 'Human Interactions Translated',
@@ -18,8 +18,8 @@ export const LEGAL = {
   owner: 'Raad Kirmani',
   address: 'Mainzer Ring 103, 63075 Offenbach am Main, Germany',
   email: 'info@humaninteractionstranslated.com',
-  vatId: '', // VAT ID (USt-IdNr.), if you have one. Leave empty if not.
-  smallBusiness: true, // Kleinunternehmer under § 19 UStG: no VAT is charged.
+  vatId: '', // VAT ID (USt-IdNr.): FILL IN before selling. Shown in the legal notice.
+  smallBusiness: !CHARGES_VAT, // set CHARGES_VAT in pricing.js
   website: 'https://humaninteractionstranslated.com',
   privacyUrl: '/?page=privacy',
   court: 'Offenbach am Main',
@@ -52,7 +52,7 @@ export const TERMS = [
     id: 'contract',
     title: '3. Buying the course and price',
     body: [
-      `The price is shown on the course page and at checkout, in euros. ${LEGAL.smallBusiness ? 'As a small business under § 19 of the German VAT Act (UStG), we do not charge VAT, so the price is the final price.' : 'It includes any VAT that applies.'} Payment is handled securely by our payment provider Stripe. We never see or store your card details.`,
+      `The price is shown on the course page and at checkout, in euros. ${LEGAL.smallBusiness ? 'As a small business under § 19 of the German VAT Act (UStG), we do not charge VAT, so the price is the final price.' : `It includes VAT.${TEAM_PRICES_PLUS_VAT ? ' Company team seats are the exception: their price is shown plus VAT, and the VAT is added at checkout.' : ''}`} Payment is handled securely by our payment provider Stripe. We never see or store your card details.`,
       '**Free Module 1.** Module 1 and a small number of HIT Mentor messages (currently 10) are free with every account. No payment details are needed for them.',
       '**What you can buy.** You can buy the complete course (all seven modules, currently €240) or single modules 2 to 7 (currently €48 each). The complete course includes the Arena (AI role-plays) with 150 Arena tokens. You can also buy the Arena on its own, and extra Arena tokens (see section 10). If you already own single modules or the Arena, you can upgrade to the complete course and pay only the difference: we credit €48 for each module you bought and €48 for the Arena. The price that applies is the one shown at checkout.',
       '**Launch price.** For a limited time the complete course costs €144 instead of €240. The launch price applies to the first 100 students who buy the complete course, and ends earlier if we announce an end date on the course page. The checkout shows whether it still applies.',

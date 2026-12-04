@@ -3,7 +3,7 @@
 import { RUBRIC } from './scoring.js'
 import { COACH_SAFETY_RULE, SPAR_SAFETY_RULE } from './safety.js'
 import { moveList } from './moves.js'
-import { BUNDLE_PRICE, LAUNCH_PRICE, LAUNCH_BUYERS, MODULE_PRICE, ARENA_PRICE, ARENA_TOKENS, TOPUP_PRICE, TOPUP_MESSAGES, COACH_MONTHLY_PRICE } from '../content/pricing.js'
+import { BUNDLE_PRICE, LAUNCH_PRICE, LAUNCH_BUYERS, MODULE_PRICE, ARENA_PRICE, ARENA_TOKENS, TOPUP_PRICE, TOPUP_MESSAGES, COACH_MONTHLY_PRICE, TEAM_SEAT_PRICE } from '../content/pricing.js'
 import { LEGAL } from '../content/terms.js'
 
 const TERMS = `Use the course's own terms exactly: "Strategic empathy" (never "tactical empathy"), "Allegation Assessment", "Verbal mirroring", "Midnight voice (FM RJ)", BATNA, ZOPA, "calibrated questions".`
@@ -31,7 +31,7 @@ export const PRODUCT_FACTS = `- Module 1 is free with every account, with a few 
 - 14-day money-back guarantee on course purchases (the complete course or a single module): email within 14 days of the purchase and get the full price back, no reason needed. The Arena and token packs have the same guarantee only if not started yet. For anything outside this, the learner writes to the contact email; never promise or rule out a refund yourself.
 - Lifetime access: for as long as the course is offered online, with at least 3 months' notice before it would ever stop.
 - Certificate of completion: earned by completing all seven modules, passing each module quiz and passing one Arena role-play at each of the three levels. It confirms completion; it is not an accredited, academic or state-recognised qualification.
-- No VAT is charged (small business). Payment is through Stripe.
+- ${LEGAL.smallBusiness ? 'No VAT is charged (small business).' : 'Prices for individuals include VAT. Company team seats (€' + TEAM_SEAT_PRICE + ' per person, less for bigger teams) are plus VAT.'} Payment is through Stripe.
 - The course does not promise any particular result (a raise, a deal, a resolved conflict).
 - Contact for anything else: ${LEGAL.email}`
 

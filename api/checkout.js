@@ -3,8 +3,8 @@
 //   body.choice: 'bundle' (all 7 modules: €240, or €144 at launch, less €48 per module already bought)
 //   a module id like 'm3' (€48), or 'practice' (150 extra Arena messages, €12). Module 1 is free.
 import Stripe from 'stripe'
-import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, INVOICE_FOOTER, launchStatus, coachAccess } from './_lib.js'
-import { quote, teamQuote } from '../src/content/pricing.js'
+import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, invoiceData, launchStatus, coachAccess } from './_lib.js'
+import { quote, teamQuote, TEAM_PRICES_PLUS_VAT } from '../src/content/pricing.js'
 import { teamSeat, seatCount } from './_team.js'
 
 export default async function handler(req, res) {
@@ -33,13 +33,13 @@ export default async function handler(req, res) {
       mode: 'payment',
       line_items: [priceId
         ? { price: priceId, quantity: 1 }
-        : { quantity: 1, price_data: { currency: 'eur', unit_amount: q.cents, product_data: { name: q.name } } }],
+        : { quantity: 1, price_data: { currency: 'eur', unit_amount: q.cents, tax_behavior: 'inclusive', product_data: { name: q.name } } }],
       customer_email: user.email,
       client_reference_id: user.id,
       metadata: { user_id: user.id, product_id: q.productId, withdrawal_waiver: 'yes', waiver_at: new Date().toISOString() },
       payment_intent_data: { metadata: { user_id: user.id, product_id: q.productId } },
-      // Small business (§ 19 UStG): the invoice must say why no VAT is shown.
-      invoice_creation: { enabled: true, invoice_data: { footer: INVOICE_FOOTER } },
+      // Prices for individuals include VAT (tax_behavior inclusive); Stripe Tax shows it on the invoice.
+      invoice_creation: { enabled: true, invoice_data: invoiceData() },
       automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
       ...(process.env.STRIPE_AUTOMATIC_TAX === 'true' ? { billing_address_collection: 'required' } : {}),
       allow_promotion_codes: true,
@@ -69,14 +69,17 @@ async function teamCheckout(req, res, user, body) {
   const meta = { user_id: user.id, product_id: q.productId, seats: String(q.seats), team_id: teamId, team_name: teamName }
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
-    line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: q.cents, product_data: { name: q.name } } }],
+    line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: q.cents, tax_behavior: TEAM_PRICES_PLUS_VAT ? 'exclusive' : 'inclusive', product_data: { name: q.name } } }],
     customer_email: user.email,
     client_reference_id: user.id,
     metadata: { ...meta, withdrawal_waiver: 'yes', waiver_at: new Date().toISOString() },
     payment_intent_data: { metadata: meta },
-    // A company invoice: billing address on it, and the § 19 UStG footer.
+    // A company invoice: billing address on it. Team prices are plus VAT; with Stripe Tax on, a business
+    // can enter its VAT number (EU businesses outside Germany then pay no German VAT: reverse charge).
     billing_address_collection: 'required',
-    invoice_creation: { enabled: true, invoice_data: { footer: INVOICE_FOOTER, description: `Team: ${teamName}` } },
+    automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
+    ...(process.env.STRIPE_AUTOMATIC_TAX === 'true' ? { tax_id_collection: { enabled: true } } : {}),
+    invoice_creation: { enabled: true, invoice_data: invoiceData({ description: `Team: ${teamName}` }) },
     allow_promotion_codes: true,
     success_url: `${base}/?checkout=success&item=team`,
     cancel_url: `${base}/?checkout=cancel`,
