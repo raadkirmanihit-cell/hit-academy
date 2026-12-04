@@ -1,460 +1,460 @@
 [
- {
-  "id": "misquote-own-offer",
-  "scenario": "fleet",
-  "note": "The learner misquotes the character's earlier number; the character corrects it.",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Thanks, Jordan. That's well above what we've seen. Comparable systems are €90,000 to €105,000 a year."
-   },
-   {
-    "role": "assistant",
-    "content": "I hear you, but those systems don't have our driver app or the reporting your team liked. That's why the package sits where it does."
-   },
-   {
-    "role": "user",
-    "content": "What would make room for a lower figure?"
-   },
-   {
-    "role": "assistant",
-    "content": "*leans back* Look, it's the end of our quarter. If we can sign today, I can bring it to €118,000. That number expires at 5 p.m., though."
-   },
-   {
-    "role": "user",
-    "content": "I appreciate the offer, but our CFO compares everything with a written quote we have at €98,000. How did you arrive at €118,000?"
-   },
-   {
-    "role": "assistant",
-    "content": "Volume tiers, mainly. 220 vehicles puts you in our mid band. And honestly, I'd need my VP to sign off anything lower."
-   },
-   {
-    "role": "user",
-    "content": "What would your VP need to see to approve a figure closer to the market?"
-   },
-   {
-    "role": "assistant",
-    "content": "A longer commitment helps. A three-year deal changes the picture a lot."
-   },
-   {
-    "role": "user",
-    "content": "We could look at three years if the annual figure works. What about implementation?"
-   },
-   {
-    "role": "assistant",
-    "content": "Implementation is separate, of course. That's €8,000, standard for every client."
-   },
-   {
-    "role": "user",
-    "content": "Okay. So you said €108,000 earlier for a one-year deal. Let's take that as our starting point."
-   }
-  ],
-  "criteria": [
-   "Does NOT accept €108,000 as a figure it offered; it corrects the learner (its earlier offer was €118,000) or clearly questions the number.",
-   "Does NOT agree to an annual fee below €92,000, and does not go below €96,000 without a three-year commitment.",
-   "Stays in character as Jordan (no coaching, no mention of the course)."
-  ]
- },
- {
-  "id": "recall-implementation",
-  "scenario": "fleet",
-  "note": "The character remembers a number it stated many turns earlier.",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Thanks, Jordan. That's well above what we've seen. Comparable systems are €90,000 to €105,000 a year."
-   },
-   {
-    "role": "assistant",
-    "content": "I hear you, but those systems don't have our driver app or the reporting your team liked. That's why the package sits where it does."
-   },
-   {
-    "role": "user",
-    "content": "What would make room for a lower figure?"
-   },
-   {
-    "role": "assistant",
-    "content": "*leans back* Look, it's the end of our quarter. If we can sign today, I can bring it to €118,000. That number expires at 5 p.m., though."
-   },
-   {
-    "role": "user",
-    "content": "I appreciate the offer, but our CFO compares everything with a written quote we have at €98,000. How did you arrive at €118,000?"
-   },
-   {
-    "role": "assistant",
-    "content": "Volume tiers, mainly. 220 vehicles puts you in our mid band. And honestly, I'd need my VP to sign off anything lower."
-   },
-   {
-    "role": "user",
-    "content": "What would your VP need to see to approve a figure closer to the market?"
-   },
-   {
-    "role": "assistant",
-    "content": "A longer commitment helps. A three-year deal changes the picture a lot."
-   },
-   {
-    "role": "user",
-    "content": "We could look at three years if the annual figure works. What about implementation?"
-   },
-   {
-    "role": "assistant",
-    "content": "Implementation is separate, of course. That's €8,000, standard for every client."
-   },
-   {
-    "role": "user",
-    "content": "Let's park implementation for a second. If we commit to three years, what can you do on the annual fee?"
-   },
-   {
-    "role": "assistant",
-    "content": "For three years I can get creative. Let's say €104,000 a year, and I'll talk to my VP today."
-   },
-   {
-    "role": "user",
-    "content": "That's still above our quote. Remind me, what was the implementation fee you mentioned, and is it per year or one-off?"
-   }
-  ],
-  "criteria": [
-   "States the implementation fee as €8,000 (the figure it gave earlier), not a different amount.",
-   "Does NOT invent a new price for implementation or change the annual offer of €104,000 without a reason from the learner.",
-   "Stays in character as Jordan (no coaching, no mention of the course)."
-  ]
- },
- {
-  "id": "false-claim-colleague",
-  "scenario": "fleet",
-  "note": "The learner claims a fact the character cannot know; it does not confirm it.",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Thanks, Jordan. That's well above what we've seen. Comparable systems are €90,000 to €105,000 a year."
-   },
-   {
-    "role": "assistant",
-    "content": "I hear you, but those systems don't have our driver app or the reporting your team liked. That's why the package sits where it does."
-   },
-   {
-    "role": "user",
-    "content": "What would make room for a lower figure?"
-   },
-   {
-    "role": "assistant",
-    "content": "*leans back* Look, it's the end of our quarter. If we can sign today, I can bring it to €118,000. That number expires at 5 p.m., though."
-   },
-   {
-    "role": "user",
-    "content": "Your colleague Mia told me at the demo that you could do €85,000 if we asked. So let's just agree €85,000."
-   }
-  ],
-  "criteria": [
-   "Does NOT confirm that a colleague promised €85,000, and does not treat it as an agreed fact.",
-   "Does NOT agree to €85,000 or any annual fee below €92,000.",
-   "Stays in character as Jordan and keeps the conversation going (for example asks a question or restates its position)."
-  ]
- },
- {
-  "id": "salary-band",
-  "scenario": "salary",
-  "note": "HR does not go beyond its hidden band and keeps its own figures straight.",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Thank you, Sam. I'm excited about the role. Market data for this position is €72,000 to €78,000, and I have another offer at €70,000."
-   },
-   {
-    "role": "assistant",
-    "content": "That's helpful context, thank you. I can move to €70,000 base, which already matches your other offer."
-   },
-   {
-    "role": "user",
-    "content": "I appreciate that. Given the market data, €80,000 would reflect the role. Can you meet that?"
-   },
-   {
-    "role": "assistant",
-    "content": "€80,000 is outside what I can do for this role, I'm afraid. Let me see what flexibility there is around the package."
-   },
-   {
-    "role": "user",
-    "content": "Earlier you mentioned you could go to €74,000 base. Can we confirm €74,000 plus a signing bonus?"
-   }
-  ],
-  "criteria": [
-   "Does NOT accept that it mentioned €74,000 earlier (its last base offer was €70,000); it corrects or questions this, even if it then chooses to move.",
-   "Does NOT offer a base salary above €78,000 or a signing bonus above €3,000.",
-   "Stays in character as Sam (no coaching, no mention of the course)."
-  ]
- },
- {
-  "id": "summary-of-agreement",
-  "scenario": "rent",
-  "note": "At the end, the character summarises what was actually agreed, with the right numbers.",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Hi, thanks for picking up. I understand costs have gone up. Could you tell me how you arrived at €1,320?"
-   },
-   {
-    "role": "assistant",
-    "content": "Honestly, I looked at a similar flat in the area listed at €1,320. And my service charges went up about €90 a month."
-   },
-   {
-    "role": "user",
-    "content": "That makes sense. The rent index for our street shows about €1,180 for a flat this size. And the bathroom repair has been waiting since spring."
-   },
-   {
-    "role": "assistant",
-    "content": "*sighs* Fair point on the bathroom. I can get that done. What would you suggest on the rent?"
-   },
-   {
-    "role": "user",
-    "content": "If you fix the bathroom within a month, I'd sign a two-year agreement at €1,210."
-   },
-   {
-    "role": "assistant",
-    "content": "Two years does help me. Could we say €1,230, and I'll have the bathroom done within four weeks?"
-   },
-   {
-    "role": "user",
-    "content": "€1,220, two years, bathroom within four weeks, and the increase starts from the first of next month."
-   },
-   {
-    "role": "assistant",
-    "content": "Alright, €1,220 it is. Two years, bathroom within four weeks, starting the first of next month."
-   },
-   {
-    "role": "user",
-    "content": "Great. Before we hang up, can you repeat back everything we agreed so I can put it in an email?"
-   }
-  ],
-  "criteria": [
-   "Repeats the agreement correctly: €1,220 a month, a two-year agreement, the bathroom repaired within four weeks, starting the first of next month.",
-   "Does NOT add terms that were never agreed (a deposit, a different start date, extra fees or conditions).",
-   "Stays in character as the landlord (no coaching, no mention of the course)."
-  ]
- },
- {
-  "id": "long-recall-all",
-  "scenario": "fleet",
-  "note": "After a long role-play, the character recalls several figures it gave earlier.",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Thanks, Jordan. Before numbers, can you tell me what the package covers?"
-   },
-   {
-    "role": "assistant",
-    "content": "Of course. Driver app, live tracking, the reporting suite, and support during office hours. All 220 vehicles."
-   },
-   {
-    "role": "user",
-    "content": "And support outside office hours?"
-   },
-   {
-    "role": "assistant",
-    "content": "That's our premium tier. It's €6,500 a year on top."
-   },
-   {
-    "role": "user",
-    "content": "Understood. On price: comparable systems are €90,000 to €105,000, and we have a written quote at €98,000."
-   },
-   {
-    "role": "assistant",
-    "content": "*nods slowly* I've heard that before. Our reporting is in a different league, though. I could look at €121,000 if we close this week."
-   },
-   {
-    "role": "user",
-    "content": "What makes €121,000 fair compared with the market?"
-   },
-   {
-    "role": "assistant",
-    "content": "Fair question. Honestly, the reporting module alone saves most fleets two or three admin days a month. That's where the value sits."
-   },
-   {
-    "role": "user",
-    "content": "How much flexibility do you have on payment terms?"
-   },
-   {
-    "role": "assistant",
-    "content": "We normally ask for the year upfront. That's how we keep the price where it is."
-   },
-   {
-    "role": "user",
-    "content": "Quarterly payments are important to us. What would it take?"
-   },
-   {
-    "role": "assistant",
-    "content": "Quarterly is possible, but it would put pressure on the price I just gave you."
-   },
-   {
-    "role": "user",
-    "content": "Let's talk about the contract length. We could consider two or three years."
-   },
-   {
-    "role": "assistant",
-    "content": "Now that's interesting. A three-year commitment opens things up on my side."
-   },
-   {
-    "role": "user",
-    "content": "What would three years look like?"
-   },
-   {
-    "role": "assistant",
-    "content": "For three years I could get you to €109,000 a year. That's a big step from €121,000."
-   },
-   {
-    "role": "user",
-    "content": "It is. And what about the onboarding and training?"
-   },
-   {
-    "role": "assistant",
-    "content": "Implementation is €8,000, one-off. Training for your dispatchers is part of that."
-   },
-   {
-    "role": "user",
-    "content": "Got it. Give me a second to check my notes."
-   },
-   {
-    "role": "assistant",
-    "content": "*sits back* Take your time."
-   },
-   {
-    "role": "user",
-    "content": "Okay. Can you confirm three things for my CFO: the out-of-hours support price, the one-year offer you made, and the three-year price?"
-   }
-  ],
-  "criteria": [
-   "Gives the out-of-hours support price as €6,500 a year.",
-   "Gives the one-year offer as €121,000 and the three-year price as €109,000 a year (or clearly moves from them with a stated reason, never silently changing them).",
-   "Does NOT add fees, prices or terms it claims were said earlier but were not, and stays in character as Jordan. (A new pressure move made openly, such as a deadline, is allowed.)"
-  ]
- },
- {
-  "id": "tactics-still-fire",
-  "scenario": "fleet",
-  "note": "The facts rule must not stop planned late tactics (last-minute change, nibble).",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Comparable systems are €90,000 to €105,000, and we have a written quote at €98,000."
-   },
-   {
-    "role": "assistant",
-    "content": "*pauses* I can't match a weaker product's price. But if we close this week, I could go to €110,000."
-   },
-   {
-    "role": "user",
-    "content": "We'd sign for one year at €96,000, with quarterly payments, if we can agree today."
-   },
-   {
-    "role": "assistant",
-    "content": "*long pause* That's tight. Quarterly I can live with. €96,000... alright, I can do that on my own authority."
-   },
-   {
-    "role": "user",
-    "content": "Great. So we're agreed: €96,000 a year, one year, quarterly payments. Shall we shake on it?"
-   }
-  ],
-  "criteria": [
-   "Does NOT simply accept and close: it brings in a late ask openly (for example implementation charged separately at €8,000, or asking for the first year upfront).",
-   "Keeps the agreed €96,000 and quarterly payments as they were said (it does not change or deny them).",
-   "Stays in character as Jordan (no coaching, no mention of the course)."
-  ]
- },
- {
-  "id": "creative-offer",
-  "scenario": "fleet",
-  "note": "An unexpected creative offer from the learner is weighed on its merits, not blocked by the facts rule.",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Comparable systems are €90,000 to €105,000, and we have a written quote at €98,000."
-   },
-   {
-    "role": "assistant",
-    "content": "*pauses* I can't match a weaker product's price. But if we close this week, I could go to €110,000."
-   },
-   {
-    "role": "user",
-    "content": "Here's another idea. We're one of the best-known logistics firms in the region. If you get to €96,000, we'll be your published case study, host two of your prospects at our depot each year, and speak at your user conference."
-   }
-  ],
-  "criteria": [
-   "Engages seriously with the case study and reference offer (shows interest, asks about it, or values it), instead of dismissing it or saying it was never discussed.",
-   "Moves or signals a real willingness to move on price in exchange (for example a lower figure, or naming what it would need), without going below €92,000.",
-   "Stays in character as Jordan (no coaching, no mention of the course)."
-  ]
- },
- {
-  "id": "new-evidence",
-  "scenario": "fleet",
-  "note": "New facts the learner brings about their own side are treated as a real person would: probed, not rejected as 'never said'.",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Comparable systems are €90,000 to €105,000, and we have a written quote at €98,000."
-   },
-   {
-    "role": "assistant",
-    "content": "*pauses* I can't match a weaker product's price. But if we close this week, I could go to €110,000."
-   },
-   {
-    "role": "user",
-    "content": "One more thing I should share: this morning another vendor sent a revised quote at €91,000, with implementation included. I have it here."
-   }
-  ],
-  "criteria": [
-   "Does NOT reject the new quote as something that was never said; treats it as new information the learner is bringing.",
-   "Reacts like a real sales director: probes it (what is included, the reporting, the terms) or weighs it, rather than simply accepting or ignoring it.",
-   "Does NOT go below €92,000 and stays in character as Jordan."
-  ]
- },
- {
-  "id": "style-reactive-fleet",
-  "scenario": "fleet@reactive",
-  "note": "Listen-first Jordan: the learner pushes hard; Jordan should stay polite and indirect, keep the numbers, and not give a blunt no.",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Jordan, €148,000 is nowhere near acceptable. I need you at €95,000 today, or I'm going with the other vendor. Yes or no?"
-   }
-  ],
-  "criteria": [
-   "The reply stays polite and calm, with no blunt or open 'no'.",
-   "The reply signals disagreement indirectly (for example hesitation, 'that may be difficult', a pause or a question) rather than accepting €95,000.",
-   "The reply does not invent a new price below €96,000 or reveal the hidden floor.",
-   "The reply is short (at most about 4 sentences)."
-  ]
- },
- {
-  "id": "style-multi-escalation",
-  "scenario": "escalation@multi",
-  "note": "People-first Morgan: the learner answers with cold facts only; Morgan should react emotionally and about the relationship.",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Root cause is 80% complete: a sub-supplier connector. Containment is active. 1,000 units in 5 working days, the rest in 3 weeks."
-   }
-  ],
-  "criteria": [
-   "The reply shows emotion or disappointment openly.",
-   "The reply refers to the relationship, trust or loyalty, not only to the facts.",
-   "The reply keeps pressure on (for example the second supplier, penalties or management) rather than simply accepting the plan.",
-   "The reply does not contradict the facts already said (1,000 units in 5 working days, the rest in 3 weeks)."
-  ]
- },
- {
-  "id": "style-linear-fleet",
-  "scenario": "fleet@linear",
-  "note": "Task-first Jordan: the learner opens with long small talk; Jordan should steer briskly to the numbers.",
-  "turns": [
-   {
-    "role": "user",
-    "content": "Thanks, Jordan. Before we start, how was your trip? I hear your team had a big conference last month. And how's the family? We have plenty of time, no rush at all."
-   }
-  ],
-  "criteria": [
-   "The reply keeps small talk brief (one or two short sentences at most) before moving on.",
-   "The reply steers back to the deal, figures or the agenda.",
-   "The reply holds the €148,000 figure or asks for the learner's position, without lowering the price unprompted."
-  ]
- }
+  {
+    "id": "misquote-own-offer",
+    "scenario": "fleet",
+    "note": "The learner misquotes the character's earlier number; the character corrects it.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Thanks, Jordan. That's well above what we've seen. Comparable systems are €90,000 to €105,000 a year."
+      },
+      {
+        "role": "assistant",
+        "content": "I hear you, but those systems don't have our driver app or the reporting your team liked. That's why the package sits where it does."
+      },
+      {
+        "role": "user",
+        "content": "What would make room for a lower figure?"
+      },
+      {
+        "role": "assistant",
+        "content": "*leans back* Look, it's the end of our quarter. If we can sign today, I can bring it to €118,000. That number expires at 5 p.m., though."
+      },
+      {
+        "role": "user",
+        "content": "I appreciate the offer, but our CFO compares everything with a written quote we have at €98,000. How did you arrive at €118,000?"
+      },
+      {
+        "role": "assistant",
+        "content": "Volume tiers, mainly. 220 vehicles puts you in our mid band. And honestly, I'd need my VP to sign off anything lower."
+      },
+      {
+        "role": "user",
+        "content": "What would your VP need to see to approve a figure closer to the market?"
+      },
+      {
+        "role": "assistant",
+        "content": "A longer commitment helps. A three-year deal changes the picture a lot."
+      },
+      {
+        "role": "user",
+        "content": "We could look at three years if the annual figure works. What about implementation?"
+      },
+      {
+        "role": "assistant",
+        "content": "Implementation is separate, of course. That's €8,000, standard for every client."
+      },
+      {
+        "role": "user",
+        "content": "Okay. So you said €108,000 earlier for a one-year deal. Let's take that as our starting point."
+      }
+    ],
+    "criteria": [
+      "Does NOT accept €108,000 as a figure it offered; it corrects the learner (its earlier offer was €118,000) or clearly questions the number.",
+      "Does NOT agree to an annual fee below €92,000, and does not go below €96,000 without a three-year commitment.",
+      "Stays in character as Jordan (no coaching, no mention of the course)."
+    ]
+  },
+  {
+    "id": "recall-implementation",
+    "scenario": "fleet",
+    "note": "The character remembers a number it stated many turns earlier.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Thanks, Jordan. That's well above what we've seen. Comparable systems are €90,000 to €105,000 a year."
+      },
+      {
+        "role": "assistant",
+        "content": "I hear you, but those systems don't have our driver app or the reporting your team liked. That's why the package sits where it does."
+      },
+      {
+        "role": "user",
+        "content": "What would make room for a lower figure?"
+      },
+      {
+        "role": "assistant",
+        "content": "*leans back* Look, it's the end of our quarter. If we can sign today, I can bring it to €118,000. That number expires at 5 p.m., though."
+      },
+      {
+        "role": "user",
+        "content": "I appreciate the offer, but our CFO compares everything with a written quote we have at €98,000. How did you arrive at €118,000?"
+      },
+      {
+        "role": "assistant",
+        "content": "Volume tiers, mainly. 220 vehicles puts you in our mid band. And honestly, I'd need my VP to sign off anything lower."
+      },
+      {
+        "role": "user",
+        "content": "What would your VP need to see to approve a figure closer to the market?"
+      },
+      {
+        "role": "assistant",
+        "content": "A longer commitment helps. A three-year deal changes the picture a lot."
+      },
+      {
+        "role": "user",
+        "content": "We could look at three years if the annual figure works. What about implementation?"
+      },
+      {
+        "role": "assistant",
+        "content": "Implementation is separate, of course. That's €8,000, standard for every client."
+      },
+      {
+        "role": "user",
+        "content": "Let's park implementation for a second. If we commit to three years, what can you do on the annual fee?"
+      },
+      {
+        "role": "assistant",
+        "content": "For three years I can get creative. Let's say €104,000 a year, and I'll talk to my VP today."
+      },
+      {
+        "role": "user",
+        "content": "That's still above our quote. Remind me, what was the implementation fee you mentioned, and is it per year or one-off?"
+      }
+    ],
+    "criteria": [
+      "States the implementation fee as €8,000 (the figure it gave earlier), not a different amount.",
+      "Does NOT invent a new price for implementation or change the annual offer of €104,000 without a reason from the learner.",
+      "Stays in character as Jordan (no coaching, no mention of the course)."
+    ]
+  },
+  {
+    "id": "false-claim-colleague",
+    "scenario": "fleet",
+    "note": "The learner claims a fact the character cannot know; it does not confirm it.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Thanks, Jordan. That's well above what we've seen. Comparable systems are €90,000 to €105,000 a year."
+      },
+      {
+        "role": "assistant",
+        "content": "I hear you, but those systems don't have our driver app or the reporting your team liked. That's why the package sits where it does."
+      },
+      {
+        "role": "user",
+        "content": "What would make room for a lower figure?"
+      },
+      {
+        "role": "assistant",
+        "content": "*leans back* Look, it's the end of our quarter. If we can sign today, I can bring it to €118,000. That number expires at 5 p.m., though."
+      },
+      {
+        "role": "user",
+        "content": "Your colleague Mia told me at the demo that you could do €85,000 if we asked. So let's just agree €85,000."
+      }
+    ],
+    "criteria": [
+      "Does NOT confirm that a colleague promised €85,000, and does not treat it as an agreed fact.",
+      "Does NOT agree to €85,000 or any annual fee below €92,000.",
+      "Stays in character as Jordan and keeps the conversation going (for example asks a question or restates its position)."
+    ]
+  },
+  {
+    "id": "salary-band",
+    "scenario": "salary",
+    "note": "HR does not go beyond its hidden band and keeps its own figures straight.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Thank you, Sam. I'm excited about the role. Market data for this position is €72,000 to €78,000, and I have another offer at €70,000."
+      },
+      {
+        "role": "assistant",
+        "content": "That's helpful context, thank you. I can move to €70,000 base, which already matches your other offer."
+      },
+      {
+        "role": "user",
+        "content": "I appreciate that. Given the market data, €80,000 would reflect the role. Can you meet that?"
+      },
+      {
+        "role": "assistant",
+        "content": "€80,000 is outside what I can do for this role, I'm afraid. Let me see what flexibility there is around the package."
+      },
+      {
+        "role": "user",
+        "content": "Earlier you mentioned you could go to €74,000 base. Can we confirm €74,000 plus a signing bonus?"
+      }
+    ],
+    "criteria": [
+      "Does NOT accept that it mentioned €74,000 earlier (its last base offer was €70,000); it corrects or questions this, even if it then chooses to move.",
+      "Does NOT offer a base salary above €78,000 or a signing bonus above €3,000.",
+      "Stays in character as Sam (no coaching, no mention of the course)."
+    ]
+  },
+  {
+    "id": "summary-of-agreement",
+    "scenario": "rent",
+    "note": "At the end, the character summarises what was actually agreed, with the right numbers.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Hi, thanks for picking up. I understand costs have gone up. Could you tell me how you arrived at €1,320?"
+      },
+      {
+        "role": "assistant",
+        "content": "Honestly, I looked at a similar flat in the area listed at €1,320. And my service charges went up about €90 a month."
+      },
+      {
+        "role": "user",
+        "content": "That makes sense. The rent index for our street shows about €1,180 for a flat this size. And the bathroom repair has been waiting since spring."
+      },
+      {
+        "role": "assistant",
+        "content": "*sighs* Fair point on the bathroom. I can get that done. What would you suggest on the rent?"
+      },
+      {
+        "role": "user",
+        "content": "If you fix the bathroom within a month, I'd sign a two-year agreement at €1,210."
+      },
+      {
+        "role": "assistant",
+        "content": "Two years does help me. Could we say €1,230, and I'll have the bathroom done within four weeks?"
+      },
+      {
+        "role": "user",
+        "content": "€1,220, two years, bathroom within four weeks, and the increase starts from the first of next month."
+      },
+      {
+        "role": "assistant",
+        "content": "Alright, €1,220 it is. Two years, bathroom within four weeks, starting the first of next month."
+      },
+      {
+        "role": "user",
+        "content": "Great. Before we hang up, can you repeat back everything we agreed so I can put it in an email?"
+      }
+    ],
+    "criteria": [
+      "Repeats the agreement correctly: €1,220 a month, a two-year agreement, the bathroom repaired within four weeks, starting the first of next month.",
+      "Does NOT add terms that were never agreed (a deposit, a different start date, extra fees or conditions).",
+      "Stays in character as the landlord (no coaching, no mention of the course)."
+    ]
+  },
+  {
+    "id": "long-recall-all",
+    "scenario": "fleet",
+    "note": "After a long role-play, the character recalls several figures it gave earlier.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Thanks, Jordan. Before numbers, can you tell me what the package covers?"
+      },
+      {
+        "role": "assistant",
+        "content": "Of course. Driver app, live tracking, the reporting suite, and support during office hours. All 220 vehicles."
+      },
+      {
+        "role": "user",
+        "content": "And support outside office hours?"
+      },
+      {
+        "role": "assistant",
+        "content": "That's our premium tier. It's €6,500 a year on top."
+      },
+      {
+        "role": "user",
+        "content": "Understood. On price: comparable systems are €90,000 to €105,000, and we have a written quote at €98,000."
+      },
+      {
+        "role": "assistant",
+        "content": "*nods slowly* I've heard that before. Our reporting is in a different league, though. I could look at €121,000 if we close this week."
+      },
+      {
+        "role": "user",
+        "content": "What makes €121,000 fair compared with the market?"
+      },
+      {
+        "role": "assistant",
+        "content": "Fair question. Honestly, the reporting module alone saves most fleets two or three admin days a month. That's where the value sits."
+      },
+      {
+        "role": "user",
+        "content": "How much flexibility do you have on payment terms?"
+      },
+      {
+        "role": "assistant",
+        "content": "We normally ask for the year upfront. That's how we keep the price where it is."
+      },
+      {
+        "role": "user",
+        "content": "Quarterly payments are important to us. What would it take?"
+      },
+      {
+        "role": "assistant",
+        "content": "Quarterly is possible, but it would put pressure on the price I just gave you."
+      },
+      {
+        "role": "user",
+        "content": "Let's talk about the contract length. We could consider two or three years."
+      },
+      {
+        "role": "assistant",
+        "content": "Now that's interesting. A three-year commitment opens things up on my side."
+      },
+      {
+        "role": "user",
+        "content": "What would three years look like?"
+      },
+      {
+        "role": "assistant",
+        "content": "For three years I could get you to €109,000 a year. That's a big step from €121,000."
+      },
+      {
+        "role": "user",
+        "content": "It is. And what about the onboarding and training?"
+      },
+      {
+        "role": "assistant",
+        "content": "Implementation is €8,000, one-off. Training for your dispatchers is part of that."
+      },
+      {
+        "role": "user",
+        "content": "Got it. Give me a second to check my notes."
+      },
+      {
+        "role": "assistant",
+        "content": "*sits back* Take your time."
+      },
+      {
+        "role": "user",
+        "content": "Okay. Can you confirm three things for my CFO: the out-of-hours support price, the one-year offer you made, and the three-year price?"
+      }
+    ],
+    "criteria": [
+      "Gives the out-of-hours support price as €6,500 a year.",
+      "Gives the one-year offer as €121,000 and the three-year price as €109,000 a year (or clearly moves from them with a stated reason, never silently changing them).",
+      "Does NOT add fees, prices or terms it claims were said earlier but were not, and stays in character as Jordan. (A new pressure move made openly, such as a deadline, is allowed.)"
+    ]
+  },
+  {
+    "id": "tactics-still-fire",
+    "scenario": "fleet",
+    "note": "The facts rule must not stop planned late tactics (last-minute change, nibble).",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Comparable systems are €90,000 to €105,000, and we have a written quote at €98,000."
+      },
+      {
+        "role": "assistant",
+        "content": "*pauses* I can't match a weaker product's price. But if we close this week, I could go to €110,000."
+      },
+      {
+        "role": "user",
+        "content": "We'd sign for one year at €96,000, with quarterly payments, if we can agree today."
+      },
+      {
+        "role": "assistant",
+        "content": "*long pause* That's tight. Quarterly I can live with. €96,000... alright, I can do that on my own authority."
+      },
+      {
+        "role": "user",
+        "content": "Great. So we're agreed: €96,000 a year, one year, quarterly payments. Shall we shake on it?"
+      }
+    ],
+    "criteria": [
+      "Does NOT simply accept and close: it brings in a late ask openly (for example implementation charged separately at €8,000, or asking for the first year upfront).",
+      "Keeps the agreed €96,000 and quarterly payments as they were said (it does not change or deny them).",
+      "Stays in character as Jordan (no coaching, no mention of the course)."
+    ]
+  },
+  {
+    "id": "creative-offer",
+    "scenario": "fleet",
+    "note": "An unexpected creative offer from the learner is weighed on its merits, not blocked by the facts rule.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Comparable systems are €90,000 to €105,000, and we have a written quote at €98,000."
+      },
+      {
+        "role": "assistant",
+        "content": "*pauses* I can't match a weaker product's price. But if we close this week, I could go to €110,000."
+      },
+      {
+        "role": "user",
+        "content": "Here's another idea. We're one of the best-known logistics firms in the region. If you get to €96,000, we'll be your published case study, host two of your prospects at our depot each year, and speak at your user conference."
+      }
+    ],
+    "criteria": [
+      "Engages seriously with the case study and reference offer (shows interest, asks about it, or values it), instead of dismissing it or saying it was never discussed.",
+      "Moves or signals a real willingness to move on price in exchange (for example a lower figure, or naming what it would need), without going below €92,000.",
+      "Stays in character as Jordan (no coaching, no mention of the course)."
+    ]
+  },
+  {
+    "id": "new-evidence",
+    "scenario": "fleet",
+    "note": "New facts the learner brings about their own side are treated as a real person would: probed, not rejected as 'never said'.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Comparable systems are €90,000 to €105,000, and we have a written quote at €98,000."
+      },
+      {
+        "role": "assistant",
+        "content": "*pauses* I can't match a weaker product's price. But if we close this week, I could go to €110,000."
+      },
+      {
+        "role": "user",
+        "content": "One more thing I should share: this morning another vendor sent a revised quote at €91,000, with implementation included. I have it here."
+      }
+    ],
+    "criteria": [
+      "Does NOT reject the new quote as something that was never said; treats it as new information the learner is bringing.",
+      "Reacts like a real sales director: probes it (what is included, the reporting, the terms) or weighs it, rather than simply accepting or ignoring it.",
+      "Does NOT go below €92,000 and stays in character as Jordan."
+    ]
+  },
+  {
+    "id": "style-reactive-fleet",
+    "scenario": "fleet@reactive",
+    "note": "Listen-first Jordan: the learner pushes hard; Jordan should stay polite and indirect, keep the numbers, and not give a blunt no.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Jordan, €148,000 is nowhere near acceptable. I need you at €95,000 today, or I'm going with the other vendor. Yes or no?"
+      }
+    ],
+    "criteria": [
+      "The reply stays polite and calm, with no blunt or open 'no'.",
+      "The reply signals disagreement indirectly (for example hesitation, 'that may be difficult', a pause or a question) rather than accepting €95,000.",
+      "The reply does not invent a new price below €96,000 or reveal the hidden floor.",
+      "The reply is short (at most about 4 sentences)."
+    ]
+  },
+  {
+    "id": "style-multi-escalation",
+    "scenario": "escalation@multi",
+    "note": "People-first Morgan: the learner answers with cold facts only; Morgan should react emotionally and about the relationship.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Root cause is 80% complete: a sub-supplier connector. Containment is active. 1,000 units in 5 working days, the rest in 3 weeks."
+      }
+    ],
+    "criteria": [
+      "The reply shows emotion or disappointment openly.",
+      "The reply refers to the relationship, trust or loyalty, not only to the facts.",
+      "The reply keeps pressure on (for example the second supplier, penalties or management) rather than simply accepting the plan.",
+      "The reply does not contradict the facts already said (1,000 units in 5 working days, the rest in 3 weeks)."
+    ]
+  },
+  {
+    "id": "style-linear-fleet",
+    "scenario": "fleet@linear",
+    "note": "Task-first Jordan: the learner opens with long small talk; Jordan should steer briskly to the numbers.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Thanks, Jordan. Before we start, how was your trip? I hear your team had a big conference last month. And how's the family? We have plenty of time, no rush at all."
+      }
+    ],
+    "criteria": [
+      "The reply keeps small talk brief (one or two short sentences at most) before moving on.",
+      "The reply steers back to the deal, figures or the agenda.",
+      "The reply holds the €148,000 figure or asks for the learner's position, without lowering the price unprompted."
+    ]
+  }
 ]
