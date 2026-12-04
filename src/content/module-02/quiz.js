@@ -187,10 +187,10 @@ export const quiz = {
       id: 'q19', added: true,
       q: 'A client shouts: "This is unacceptable! Do you have any idea what this delay has cost us?" Which reply fits best?',
       options: [
-        { t: '"Calm down, please. Shouting at me like this won\'t help either of us solve anything here."', fb: '"Calm down" almost always has the opposite effect.' },
-        { t: '"To be fair, the delay actually came from your own late approvals, not from our team."', fb: 'Even if it is accurate, it answers anger with blame and escalates.' },
-        { t: '"Let\'s not worry about whose fault it was. What really matters right now is the next step."', fb: 'Better than arguing, but it skips past their need to feel heard.' },
-        { t: '"It sounds like this delay has put you in a difficult spot. Talk me through the impact."', correct: true, fb: 'Correct. You label the emotion ("It sounds like..."), which takes some of the heat out of it, then turn the intensity into information.' },
+        { t: '"Calm down, please. Shouting at me like this won\'t help either of us solve anything at all here."', fb: '"Calm down" almost always has the opposite effect.' },
+        { t: '"To be fair, the delay actually came from your own late approvals, not from anyone on our team."', fb: 'Even if it is accurate, it answers anger with blame and escalates.' },
+        { t: '"Let\'s not worry about whose fault it was. What really matters right now is agreeing the next step."', fb: 'Better than arguing, but it skips past their need to feel heard.' },
+        { t: '"It sounds like this delay has put you in a really difficult spot. Talk me through the impact."', correct: true, fb: 'Correct. You label the emotion ("It sounds like..."), which takes some of the heat out of it, then turn the intensity into information.' },
       ],
     },
     {
