@@ -2128,6 +2128,8 @@ li.done > .prog-dot, .prog-mod.done .prog-dot { background: var(--good); color: 
 .seat-price > div { display: flex; flex-direction: column; gap: .15rem; }
 .seat-price strong { font-size: 1.8rem; color: var(--navy); line-height: 1.1; }
 .seat-bands { max-width: 420px; }
+table.data.seat-bands { min-width: 0; }
+.teams-body, .team-page { grid-template-columns: minmax(0, 1fr); }
 .seat-bands tr.on td { background: #fff3e6; font-weight: 700; }
 .add-seats summary { cursor: pointer; font-weight: 700; color: var(--navy); }
 .add-seats[open] summary { margin-bottom: .8rem; }
