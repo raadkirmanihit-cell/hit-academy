@@ -4,6 +4,7 @@
 // Guard rails (Raad, 4 December 2026): ask, don't assume; describe behaviour, never nationality; never infer
 // culture from a name. The scenario names are deliberately not tied to any culture.
 
+const img = (name) => `img/m3/${name}.webp`
 const qc = (id, q, options) => ({ t: 'quickCheck', id, q, options })
 
 export const cultureLesson = {
@@ -37,19 +38,190 @@ export const cultureLesson = {
     {
       id: 'l5-styles', title: 'Three broad communication styles',
       blocks: [
-        { t: 'p', text: 'The British cross-cultural trainer Richard Lewis grouped communication into three broad styles. Most people mix all three and lean towards one. Use them to **describe behaviour you can see**, not to put people in boxes.' },
-        { t: 'cards', items: [
-          { eyebrow: 'Task first', title: 'Linear-active', color: 'var(--navy-2)', text: 'Plans step by step, handles one thing at a time, and keeps to facts and agendas.', list: ['**Yes** usually means yes; **no** is said plainly', 'Silence feels awkward, so they tend to fill it', 'Keeps business and social time apart', 'May misread long stories and warmth as a lack of focus'] },
-          { eyebrow: 'People first', title: 'Multi-active', color: 'var(--orange)', text: 'Lively, expressive and relationship-driven, comfortable juggling several topics at once.', list: ['**Yes** can be enthusiasm in the moment', '**No** may come as an emotional push back, not a final answer', 'Talks over silence; interruptions show interest', 'May misread a strict agenda as cold or distrustful'] },
-          { eyebrow: 'Listen first', title: 'Reactive', color: 'var(--b-assertive)', text: 'Listens closely, rarely interrupts, and responds to your proposal rather than opening.', list: ['**Yes** often means "I hear you"', '**No** is rarely said; it hides in "difficult" or "we will study it"', 'Silence is for thinking, and it is polite', 'May misread fast, blunt pushing as disrespect'] },
+        { t: 'p', text: 'The British cross-cultural trainer Richard Lewis grouped communication into three broad styles. Most people mix all three and lean towards one. Use them to **describe behaviour you can see**, not to put people in boxes. The next three pages give each style a full profile, so you can recognise it quickly.' },
+        { t: 'cards', imgRatio: '3/2', items: [
+          { img: img('style-linear'), eyebrow: 'Task first', title: 'Linear-active', color: 'var(--navy-2)', text: 'Organised planners who take one thing at a time, keep to facts and agendas, and say plainly what they mean.' },
+          { img: img('style-multi'), eyebrow: 'People first', title: 'Multi-active', color: 'var(--orange)', text: 'Lively, talkative and relationship-driven people who juggle several things at once and show their feelings openly.' },
+          { img: img('style-reactive'), eyebrow: 'Listen first', title: 'Reactive', color: 'var(--b-assertive)', text: 'Courteous, attentive listeners who protect harmony, think before they speak and respond to your proposal rather than opening.' },
         ] },
+        { t: 'h', text: 'Quick spotter: the three styles side by side' },
+        { t: 'table', head: ['What to watch', 'Linear-active', 'Multi-active', 'Reactive'], rows: [
+          ['Talking and listening', 'Talks and listens in turns', 'Talks most of the time', 'Listens most of the time'],
+          ['Interrupting', 'Rarely interrupts', 'Interrupts often, out of interest', 'Never interrupts'],
+          ['Agenda and plans', 'Detailed plan, one step at a time', 'Broad outline, several things at once', 'Big picture first, details later'],
+          ['Feelings and body language', 'Feelings partly hidden; few gestures', 'Feelings shown openly; big gestures', 'Feelings hidden; very subtle signals'],
+          ['Time', 'Punctual; the schedule rules', 'Flexible; people come before the clock', 'Patient; takes the time a decision needs'],
+          ['Trust comes from', 'Facts, documents and delivery', 'The personal relationship', 'Respect, harmony and a long-term bond'],
+          ['Facts or diplomacy', 'Truth before diplomacy', 'Feelings before facts', 'Diplomacy before truth'],
+          ['A "yes" usually means', 'Agreement', 'Enthusiasm right now', '"I hear you"'],
+          ['A "no" sounds like', 'A plain no, with reasons', 'An emotional push back that may still move', '"Difficult", "we will study it", a change of subject'],
+          ['Silence means', 'Something is wrong, so fill it', 'Rare; feels cold', 'Thinking, and respect'],
+        ], caption: 'Spot two or three matching behaviours before you lean on a style, and then test your reading with a question.' },
         { t: 'p', text: 'Lewis drew the three styles as the corners of a triangle and placed national cultures along its sides, as averages. We leave the country placements out on purpose: knowing a country\'s average tells you far less than watching the person in front of you.' },
         { t: 'research', added: true, title: 'How solid is the three-style model?', text: 'Lewis built the model from decades of language teaching, training and consulting across many countries, and it is widely used in business. It has had **far less independent testing** than research-based frameworks, so treat it as a practical shorthand for noticing differences, not a scientific measurement of anyone.', cite: ['lewis2006'] },
+      ],
+    },
+    {
+      id: 'l5-linear', title: 'Style 1: Linear-active (task first)',
+      blocks: [
+        { t: 'person', img: img('style-linear'), ratio: '3/2', alt: 'Illustration: a presenter pointing at an agenda with ticked items, a clock on the wall and a tidy desk', eyebrow: 'Style 1 · Task first', name: 'Linear-active', text: 'Structured, task-focused planners who like to get things done in order. They build arguments on logic and evidence, follow the agreed process, and expect what is said to be meant and what is agreed to be done.' },
+        { t: 'cols2', items: [
+          { title: 'How to spot them', list: [
+            'Talks and listens in turns, and rarely interrupts',
+            'Sticks to the agenda and handles one topic at a time',
+            'Plans step by step and keeps to the schedule',
+            'Arrives on time and expects you to as well',
+            'Backs points with facts, figures and documents',
+            'Polite but direct: says what they mean',
+            'Keeps feelings and body language fairly restrained',
+            'Keeps small talk short and separates work from private life',
+            'Respects rules, procedures and written agreements',
+            'Prefers an honest answer to a diplomatic one',
+          ] },
+          { title: 'Yes, no and silence', list: [
+            '**Yes** usually means agreement, and they expect it to hold.',
+            '**No** is said openly, with reasons. It is about the issue, not about you.',
+            '**Silence** feels uncomfortable. They may fill it, or read your silence as doubt.',
+          ], listTitle: 'What they mean' },
+        ] },
+        { t: 'cols2', items: [
+          { title: 'How they may misread other styles', list: [
+            'Long stories and warm-up time as a lack of focus',
+            'Flexible timing as unreliability',
+            'Vague or indirect answers as evasive or dishonest',
+            'Strong emotion as unprofessional',
+          ] },
+          { title: 'How to work with them', list: [
+            'Send a clear agenda and stick to it',
+            'Lead with data, evidence and a logical case',
+            'Be on time and keep to the time agreed',
+            'Give a straight answer, even when it is no',
+            'Confirm what was agreed in writing',
+          ], listTitle: 'Translate' },
+        ] },
+        qc('qc-culture-linear', 'In your first meeting, a counterpart hands out an agenda, keeps the small talk to a minute and asks for your figures. Which style do these behaviours point to?', [
+          { t: 'Multi-active: they are just warming up before the real conversation.', fb: 'A multi-active counterpart would usually spend longer on the relationship before any figures.' },
+          { t: 'Linear-active: task first, one step at a time, facts before feelings.', correct: true, fb: 'Right. Three matching behaviours: an agenda, short small talk and a request for data. Bring numbers and a clear answer.' },
+          { t: 'Reactive: they are waiting for you to make the first proposal.', fb: 'Reactive counterparts tend to listen and respond. Driving the agenda like this points elsewhere.' },
+        ]),
+      ],
+    },
+    {
+      id: 'l5-multi', title: 'Style 2: Multi-active (people first)',
+      blocks: [
+        { t: 'person', img: img('style-multi'), ratio: '3/2', alt: 'Illustration: two lively people at a café table, arms raised, surrounded by speech bubbles and a ringing phone', eyebrow: 'Style 2 · People first', name: 'Multi-active', text: 'Warm, expressive and talkative people for whom relationships and feelings come first. They juggle several things at once, adapt plans as they go, and trust the person before the paperwork.' },
+        { t: 'cols2', items: [
+          { title: 'How to spot them', list: [
+            'Talks a lot, with energy and feeling',
+            'Interrupts often, as a sign of interest',
+            'Juggles several topics, calls or tasks at once',
+            'Plans in broad outline and changes course as things move',
+            'Treats timings as flexible; people come before the clock',
+            'Uses expressive face, voice and hand gestures',
+            'Shows emotions openly, the good and the bad',
+            'Mixes business and social time; the long lunch is part of the deal',
+            'Goes to the key person rather than through the formal process',
+            'Persuades with warmth and story; feelings can outweigh facts',
+          ] },
+          { title: 'Yes, no and silence', list: [
+            '**Yes** can be enthusiasm in the moment rather than a final commitment.',
+            '**No** may come loud and emotional, yet still be open to discussion.',
+            '**Silence** is rare and can feel cold or unfriendly to them.',
+          ], listTitle: 'What they mean' },
+        ] },
+        { t: 'cols2', items: [
+          { title: 'How they may misread other styles', list: [
+            'A strict agenda as cold or distrustful',
+            'A calm, restrained manner as lack of interest',
+            'Quiet listening as disapproval',
+            'Insisting on the written process as not trusting them',
+          ] },
+          { title: 'How to work with them', list: [
+            'Invest time in the relationship before the numbers',
+            'Show warmth and energy; meet in person or on video when you can',
+            'Let the conversation wander, then bring it back to one next step',
+            'Turn an enthusiastic yes into a commitment (Lesson 2)',
+            'Send a friendly written summary of what was agreed',
+          ], listTitle: 'Translate' },
+        ] },
+        qc('qc-culture-multi', 'A partner talks over you with obvious excitement, takes a call mid-meeting, and says "Yes, we will absolutely do this!" What should you do next?', [
+          { t: 'Treat the enthusiasm as a firm yes and start the work straight away.', fb: 'Enthusiasm in the moment is not yet commitment. Test it before you invest.' },
+          { t: 'Point out politely that interrupting and phone calls are unprofessional.', fb: 'That judges their style instead of reading it, and it costs you the relationship that drives trust here.' },
+          { t: 'Share the energy, then pin down who does what by when before you leave.', correct: true, fb: 'Right. You match the warmth and still turn the yes into a commitment, as in Lesson 2.' },
+        ]),
+      ],
+    },
+    {
+      id: 'l5-reactive', title: 'Style 3: Reactive (listen first)',
+      blocks: [
+        { t: 'person', img: img('style-reactive'), ratio: '3/2', alt: 'Illustration: one person talks while the other listens quietly, hand at chin, with a thinking bubble', eyebrow: 'Style 3 · Listen first', name: 'Reactive', text: 'Courteous, attentive listeners who rarely start the discussion. They listen first, think carefully, and respond to your proposal. Harmony and saving face, theirs and yours, matter more than winning a point.' },
+        { t: 'cols2', items: [
+          { title: 'How to spot them', list: [
+            'Listens far more than they talk',
+            'Never interrupts, and waits for you to finish',
+            'Waits for your proposal, then reacts to it',
+            'Pauses before answering; silence is normal',
+            'Speaks quietly, often indirectly',
+            'Keeps facial expression and body language subtle',
+            'Avoids open confrontation, especially in front of others',
+            'Shows respect for seniority and for the long-term relationship',
+            'Looks at the general principle before the details',
+            'Is modest about their own strengths',
+          ] },
+          { title: 'Yes, no and silence', list: [
+            '**Yes** often means "I hear you", not "I agree".',
+            '**No** is rarely said outright. Listen for "difficult", "we will study it" or a change of subject.',
+            '**Silence** is for thinking, and it is a sign of respect.',
+          ], listTitle: 'What they mean' },
+        ] },
+        { t: 'cols2', items: [
+          { title: 'How they may misread other styles', list: [
+            'Fast, pushy proposals as aggression',
+            'Interruptions as rude',
+            'Blunt criticism, especially in public, as humiliating',
+            'Pressure for an instant answer as disrespect',
+          ] },
+          { title: 'How to work with them', list: [
+            'Send material ahead so they can study it',
+            'Leave pauses and let the silence work (Lesson 4)',
+            'Offer options instead of one take-it-or-leave-it proposal',
+            'Raise concerns one to one, never in front of the group',
+            'Make "no" safe with no-oriented questions (Lesson 3)',
+          ], listTitle: 'Translate' },
+        ] },
         qc('qc-culture-styles', 'Your counterpart listens without interrupting, says little, and pauses for a long time after your offer. Which reading fits best?', [
           { t: 'They are unhappy with the offer and are using silence to push you lower.', fb: 'Possible, but it is only one reading. Lowering your offer now would answer a question nobody asked.' },
           { t: 'They have not understood the offer, so you should explain it again in detail.', fb: 'Filling the silence with more words often interrupts their thinking. Let the pause work.' },
           { t: 'They may simply be thinking it through, so wait and check before changing anything.', correct: true, fb: 'Right. In a listen-first style, silence is often careful thought. Hold the pause, as in Lesson 4.' },
         ]),
+      ],
+    },
+    {
+      id: 'l5-spot', title: 'Practice: spot the style',
+      blocks: [
+        { t: 'activity',
+          id: 'a-spot-style',
+          kind: 'classify',
+          title: 'Spot the style',
+          prompt: 'Nine behaviours you might notice in a negotiation. Sort each one into the style it points to. On a phone, tap a card and then tap a box.',
+          buckets: [
+            { id: 'linear', label: 'Linear-active', hint: 'Task first', color: 'var(--navy-2)' },
+            { id: 'multi', label: 'Multi-active', hint: 'People first', color: 'var(--orange)' },
+            { id: 'reactive', label: 'Reactive', hint: 'Listen first', color: 'var(--b-assertive)' },
+          ],
+          items: [
+            { id: 's1', text: 'Asks you to send the agenda and the figures before the meeting', answer: 'linear', why: 'Preparation, structure and data first: task first.' },
+            { id: 's2', text: 'Answers your phone call while you are mid-sentence, then carries on happily', answer: 'multi', why: 'Doing several things at once, with people before the schedule.' },
+            { id: 's3', text: 'Listens to your whole pitch without a word, then asks one careful question', answer: 'reactive', why: 'Listen first, think, then respond.' },
+            { id: 's4', text: 'Says "we will study it" and moves on to the next topic', answer: 'reactive', why: 'An indirect, face-saving way of signalling doubt.' },
+            { id: 's5', text: 'Invites you to a long dinner before discussing any terms', answer: 'multi', why: 'Trust comes from the relationship before the business.' },
+            { id: 's6', text: 'Tells you plainly that your price is too high and explains why', answer: 'linear', why: 'Direct, fact-based and about the issue, not the person.' },
+            { id: 's7', text: 'Gets visibly upset about a clause, then laughs and suggests a fix', answer: 'multi', why: 'Feelings shown openly, and a no that is still open to movement.' },
+            { id: 's8', text: 'Checks with senior colleagues and asks for time before replying', answer: 'reactive', why: 'Respect for seniority and harmony, and time to think before committing.' },
+            { id: 's9', text: 'Wants the deal confirmed in writing, point by point', answer: 'linear', why: 'Rules, procedures and written agreements build their trust.' },
+          ],
+        },
+        { t: 'callout', tone: 'tip', title: 'One behaviour is not a style', text: 'Real people mix all three. Look for two or three behaviours that point the same way, and then test your reading with a question before you adapt.' },
       ],
     },
     {
