@@ -82,6 +82,10 @@ export const previewBackend = {
   async resetProgress(userId) { remove(K.progress(userId)) },
   async getToken() { return null },
   async isAdmin() { return false },
+  async loadModules() { return {} }, // the preview carries the whole course
+  async gradeQuiz() { return null }, // marked in the browser
+  async certificate() { return null },
+  async verifyCertificate() { return { valid: false } },
   async listStudents() { return [] },
   async adminData() { return { students: [], payments: [], messages: [], messagesReady: true } },
   async adminAction() { await wait(300); return { ok: true } },

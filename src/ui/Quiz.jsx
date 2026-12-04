@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
+import { backend, isLive } from '../platform/backend.js'
 import { Icon } from './icons.jsx'
 
 const KEYS = 'ABCD'
@@ -12,17 +13,26 @@ export default function Quiz({ module }) {
   const [phase, setPhase] = useState(prev?.passed ? 'summary' : 'intro')
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState({})
+  const [sending, setSending] = useState(false)
   const q = questions[i]
   const picked = answers[q?.id]
   const need = Math.ceil(passMark * questions.length)
 
   function start() { setAnswers({}); setI(0); setPhase('run') }
   function pick(k) { if (picked == null) setAnswers({ ...answers, [q.id]: k }) }
-  function nextQ() {
+  async function nextQ() {
     if (i < questions.length - 1) { setI(i + 1); return }
-    const correct = questions.filter((qq) => qq.options[answers[qq.id]]?.correct).length
-    const score = correct / questions.length
-    const passed = score >= passMark
+    let correct = questions.filter((qq) => qq.options[answers[qq.id]]?.correct).length
+    let score = correct / questions.length
+    let passed = score >= passMark
+    // Live site: the server marks the quiz too and keeps the result, which the certificate relies on.
+    if (isLive) {
+      setSending(true)
+      const r = await backend.gradeQuiz(module.id, answers).catch(() => null)
+      setSending(false)
+      if (!r) { notify('Your answers could not be sent. Please check your connection and press "See my score" again.', 6000); return }
+      ;({ correct, score, passed } = r)
+    }
     saveQuiz(module.id, { score, correct, total: questions.length, passed, answers, at: new Date().toISOString() })
     notify(passed ? 'Quiz passed. Well done!' : `Not quite. You need ${need} correct to pass.`)
     setPhase('result')
@@ -104,7 +114,7 @@ export default function Quiz({ module }) {
         </div>
       )}
       <div className="row" style={{ justifyContent: 'flex-end' }}>
-        <button className="btn btn-dark" disabled={!answered} onClick={nextQ}>{i === questions.length - 1 ? 'See my score' : 'Next question'} <Icon.arrowR /></button>
+        <button className="btn btn-dark" disabled={!answered || sending} onClick={nextQ}>{sending ? 'Checking…' : i === questions.length - 1 ? 'See my score' : 'Next question'} <Icon.arrowR /></button>
       </div>
     </div>
   )

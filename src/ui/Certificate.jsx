@@ -1,4 +1,5 @@
 import { firstName } from '../platform/names.js'
+import { backend } from '../platform/backend.js'
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { courseStats } from '../platform/progress.js'
@@ -14,7 +15,7 @@ function certId(user) {
   return 'HIT-' + h.toString(36).toUpperCase().padStart(7, '0')
 }
 
-async function draw(canvas, { name, course, date, id, locked, logo, stamp = 'PREVIEW' }) {
+async function draw(canvas, { name, course, date, id, locked, logo, stamp = 'PREVIEW', verifyAt }) {
   const ctx = canvas.getContext('2d')
   canvas.width = W; canvas.height = H
   try { await Promise.all(['italic 400 40px "DM Sans Variable"', '750 60px "Bricolage Grotesque Variable"', '500 18px "DM Mono"'].map((f) => document.fonts.load(f))); await document.fonts.ready } catch { /* fonts optional */ }
@@ -66,7 +67,7 @@ async function draw(canvas, { name, course, date, id, locked, logo, stamp = 'PRE
   ctx.fillText(course.certificate.signatoryRole, x, 972)
   ctx.fillText('Date of completion', x + 560, 940)
   ctx.font = '500 18px "DM Mono", monospace'
-  ctx.fillText(`Certificate ID ${id}`, x, 1060)
+  ctx.fillText(`Certificate ID ${id}${verifyAt ? `  ·  Verify at ${verifyAt}` : ''}`, x, 1060)
 
   if (locked) {
     ctx.save(); ctx.translate(W / 2 + 180, H / 2); ctx.rotate(-0.35)
@@ -88,20 +89,32 @@ export function CertificateSample({ course }) {
 }
 
 export default function CertificatePage() {
-  const { course, modules, user, progress, go, notify, practice } = useApp()
+  const { course, modules, user, progress, go, notify, practice, isLive } = useApp()
   const ref = useRef()
   const [ready, setReady] = useState(false)
-  const stats = courseStats(course, modules, progress, practice)
+  const local = courseStats(course, modules, progress, practice)
+  // Live site: the server checks everything again with records the browser can't change, and issues
+  // the certificate with an ID anyone can verify (api/content.js). Preview: worked out here.
+  const [server, setServer] = useState(null) // null while checking
+  useEffect(() => {
+    if (!isLive || !local.eligible) return
+    let on = true
+    backend.certificate().then((r) => on && setServer(r || { eligible: false }), (e) => on && setServer({ eligible: false, message: e.message }))
+    return () => { on = false }
+  }, [isLive, local.eligible, user.name])
+  const checking = isLive && local.eligible && !server
+  const stats = isLive && local.eligible ? { ...local, eligible: !!server?.eligible } : local
   const dates = Object.values(progress.modules).map((m) => m.completedAt).filter(Boolean).sort()
-  const date = new Date(dates[dates.length - 1] || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-  const id = certId(user)
+  const date = new Date((isLive && server?.issuedAt) || dates[dates.length - 1] || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+  const id = isLive ? server?.id || 'HIT-PENDING' : certId(user)
+  const verifyAt = isLive && server?.id ? `${window.location.host}/#/verify/${server.id}` : ''
 
   useEffect(() => {
     const logo = new Image()
     logo.src = 'img/brand/logo.webp'
-    const go2 = () => draw(ref.current, { name: user.name, course, date, id, locked: !stats.eligible, logo: logo.complete && logo.naturalWidth ? logo : null }).then(() => setReady(true))
+    const go2 = () => draw(ref.current, { name: user.name, course, date, id, verifyAt, locked: !stats.eligible, logo: logo.complete && logo.naturalWidth ? logo : null }).then(() => setReady(true))
     logo.onload = go2; logo.onerror = go2
-  }, [user.name, stats.eligible, date]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user.name, stats.eligible, date, id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function download() {
     ref.current.toBlob(async (blob) => {
@@ -117,7 +130,7 @@ export default function CertificatePage() {
         <div className="stack" style={{ gap: '.4rem' }}>
           <span className="eyebrow">Certificate</span>
           <h1 style={{ fontSize: 'clamp(1.8rem,4vw,2.4rem)' }}>{stats.eligible ? 'Congratulations, ' + firstName(user) : 'Your certificate'}</h1>
-          <p className="muted">{stats.eligible ? `Verified completion · ID ${id}` : `To unlock it: complete ${course.certificate.requires === 'all' ? `all ${course.modules.length} modules` : 'every released module'} and pass each quiz (${stats.completeCount} of ${stats.required} done)${stats.practiceLevels.length ? `, and pass one role-play at each level in the Arena, our live AI role-play practice (${stats.practicePassed.length} of ${stats.practiceLevels.length} done)` : ''}, and complete your self-evaluation.`}</p>
+          <p className="muted">{checking ? 'Checking your results…' : stats.eligible ? <>Verified completion · ID {id}{verifyAt && <> · anyone can check it at <a href={`#/verify/${id}`}>{verifyAt}</a></>}</> : server?.message && local.eligible ? server.message : `To unlock it: complete ${course.certificate.requires === 'all' ? `all ${course.modules.length} modules` : 'every released module'} and pass each quiz (${stats.completeCount} of ${stats.required} done)${stats.practiceLevels.length ? `, and pass one role-play at each level in the Arena, our live AI role-play practice (${stats.practicePassed.length} of ${stats.practiceLevels.length} done)` : ''}, and complete your self-evaluation.`}</p>
         </div>
         <div className="row">
           <button className="btn" onClick={() => go('dashboard')}><Icon.arrowL /> Dashboard</button>
@@ -165,6 +178,42 @@ function CertName() {
     <div className="card cert-name row">
       <span className="small"><span className="muted">Name on your certificate:</span> <strong>{user.name || 'not set yet'}</strong></span>
       <button className="btn btn-ghost btn-sm" onClick={() => go('account')}>Change name</button>
+    </div>
+  )
+}
+
+// Public page (no sign-in): anyone, for example an employer, can check a certificate by its ID.
+// Shows only the name, the course and the date.
+export function VerifyCertificate({ id }) {
+  const { go } = useApp()
+  const [r, setR] = useState(null)
+  useEffect(() => {
+    let on = true
+    if (!id) { setR({ valid: false }); return }
+    backend.verifyCertificate(id).then((x) => on && setR(x), () => on && setR({ error: true }))
+    return () => { on = false }
+  }, [id])
+  const date = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+  return (
+    <div className="wrap" style={{ maxWidth: 640, padding: '3rem 0' }}>
+      <div className="card stack" style={{ gap: '.8rem', padding: '1.75rem' }}>
+        <span className="eyebrow">Certificate check</span>
+        {!r ? <p className="muted">Checking certificate {id}…</p>
+          : r.error ? <p>The check could not be completed. Please try again in a moment.</p>
+          : r.valid ? (
+            <>
+              <h1 style={{ fontSize: '1.6rem' }}><Icon.check width="22" height="22" /> Valid certificate</h1>
+              <p><strong>{r.name}</strong> completed the self-paced course <strong>{r.course}</strong> by Human Interactions Translated.</p>
+              <p className="small muted">Certificate ID {r.id} · issued {date(r.issuedAt)}</p>
+            </>
+          ) : (
+            <>
+              <h1 style={{ fontSize: '1.6rem' }}>{r.revoked ? 'This certificate has been withdrawn' : 'No certificate found'}</h1>
+              <p className="muted">{r.revoked ? `Certificate ${id} is no longer valid.` : `There is no certificate with the ID ${id || '(none)'}. Please check the ID exactly as printed on the certificate.`}</p>
+            </>
+          )}
+        <div className="row"><button className="btn btn-sm" onClick={() => go('landing')}>About the course</button></div>
+      </div>
     </div>
   )
 }
