@@ -1,7 +1,7 @@
 // PREVIEW backend: accounts, purchases and progress live in the learner's browser.
 // Nothing is sent anywhere and no payment is taken. Used when the Supabase settings are absent
 // (the claude.ai preview and local development).
-import { quote, CURRENCY, BUNDLE_ID } from '../content/pricing.js'
+import { quote, teamQuote, CURRENCY, BUNDLE_ID } from '../content/pricing.js'
 import { readJSON, writeJSON, remove } from './storage.js'
 import { TERMS_VERSION } from '../content/terms.js'
 import { previewForum } from './forum.preview.js'
@@ -152,8 +152,20 @@ export const previewBackend = {
   hasAccess(user, productId) {
     return !!user?.purchases?.some((p) => p.productId === productId && p.status === 'paid')
   },
-  async startCheckout(user, choice) {
+  async startCheckout(user, choice, opts = {}) {
     await wait(900)
+    if (choice === 'team') {
+      // Company seats in the preview: no payment, the team simply gets the seats.
+      const u = stored()
+      const list = previewTeams.all()
+      const mine = list.find((t) => t.managerEmail === u.email)
+      const q = teamQuote(opts.seats, mine ? mine.seats : 0)
+      if (q.error) throw new Error(q.error)
+      if (mine) mine.seats += q.seats
+      else list.push({ id: 't_' + Date.now().toString(36), name: String(opts.teamName || '').trim() || 'My team', managerEmail: u.email, seats: q.seats, inviteCode: code(), createdAt: new Date().toISOString(), members: previewTeams.membership(u) ? [] : [{ id: Date.now(), email: u.email, status: 'joined', invitedAt: new Date().toISOString(), joinedAt: new Date().toISOString() }] })
+      previewTeams.put(list)
+      return current()
+    }
     const q = quote(choice, user.purchases)
     if (q.error) throw new Error(q.error)
     const purchase = {

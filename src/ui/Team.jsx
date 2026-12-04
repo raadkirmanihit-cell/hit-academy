@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { backend, isLive } from '../platform/backend.js'
 import { course } from '../content/course.js'
+import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, euro } from '../content/pricing.js'
 
 // Company teams (the company edition). Server side: api/_team.js.
 //   TeamPage   #/team        the manager's page (seats, invites, progress) and a member's team card
@@ -31,7 +32,8 @@ export function TeamPage() {
   const { user, go, notify, refreshUser } = useApp()
   const [data, setData] = useState(null)
   const [err, setErr] = useState('')
-  useEffect(() => { backend.team().then(setData, (e) => setErr(e.message)) }, [])
+  // Reloads when the user changes, for example after buying more seats.
+  useEffect(() => { backend.team().then(setData, (e) => setErr(e.message)) }, [user])
 
   if (err) return <div className="wrap team-page"><p className="error" role="alert">{err}</p></div>
   if (!data) return <div className="wrap team-page" aria-busy="true"><span className="boot-dot" /></div>
@@ -113,9 +115,13 @@ function ManagerView({ team, onChange, notify, go }) {
               ? <><span className="small">The old link will stop working.</span><button className="btn btn-sm btn-dark" disabled={busy === 'link'} onClick={() => act('link', 'newLink', {}, () => { setConfirmLink(false); notify('New invite link ready.') })}>Make a new link</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirmLink(false)}>Cancel</button></>
               : <button className="btn btn-sm btn-ghost" onClick={() => setConfirmLink(true)}>Make a new link</button>}
           </div>
-          <p className="small muted">Need more seats? <button type="button" className="linklike" onClick={() => go('contact')}>Message Raad</button> or email <a href={`mailto:${CONTACT}?subject=${encodeURIComponent(`More seats for ${team.name}`)}`}>{CONTACT}</a>.</p>
         </div>
       </div>
+
+      <details key={team.seats} className="card team-card add-seats">
+        <summary><strong>Add seats</strong> <span className="small muted">Your team has {team.seats}. Bigger teams pay less per person.</span></summary>
+        <SeatPicker existing={team.seats} />
+      </details>
 
       <div className="card team-card stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -171,6 +177,69 @@ function MemberCard({ membership, manages, onLeft }) {
             <button className="btn btn-sm btn-ghost" onClick={() => setSure(false)}>Stay</button></>
           : <button className="btn btn-sm btn-ghost" onClick={() => setSure(true)}>{manages ? 'Free my own seat' : 'Leave the team'}</button>}
       </div>
+    </div>
+  )
+}
+
+// ---- Buying seats: pick a number, the price follows -----------------------------------------
+
+// The price bands, for the table under the picker.
+export const TEAM_BANDS = [
+  { label: `1 to 25 people`, perSeat: TEAM_SEAT_PRICE },
+  ...[...TEAM_TIERS].reverse().map((t, i, all) => ({ label: all[i + 1] ? `${t.above + 1} to ${all[i + 1].above} people` : `More than ${t.above} people`, perSeat: TEAM_SEAT_PRICE - t.off })),
+]
+
+// existing: seats the manager's team already has (0 for a new team).
+export function SeatPicker({ existing = 0, onDone }) {
+  const { user, go, purchase, isLive } = useApp()
+  const min = existing ? 1 : TEAM_MIN_SEATS
+  const [seats, setSeats] = useState(existing ? 5 : 10)
+  const [name, setName] = useState('')
+  const [waiver, setWaiver] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const n = Math.max(min, Math.min(TEAM_MAX_ONLINE - existing, Math.floor(Number(seats)) || min))
+  const p = teamPrice(n, existing)
+  const full = teamPrice(n, 0).perSeat === TEAM_SEAT_PRICE ? null : TEAM_SEAT_PRICE
+  return (
+    <div className="seat-picker stack">
+      <div className="seat-row">
+        <label htmlFor="seat-n" className="seat-label">{existing ? 'Seats to add' : 'Number of people'}</label>
+        <div className="seat-input">
+          <button type="button" className="btn btn-sm" aria-label="One fewer" onClick={() => setSeats(Math.max(min, n - 1))}>−</button>
+          <input id="seat-n" type="number" min={min} max={TEAM_MAX_ONLINE - existing} value={seats} onChange={(e) => setSeats(e.target.value)} onBlur={() => setSeats(n)} />
+          <button type="button" className="btn btn-sm" aria-label="One more" onClick={() => setSeats(n + 1)}>+</button>
+        </div>
+        <input type="range" className="seat-range" min={min} max={300} value={Math.min(n, 300)} onChange={(e) => setSeats(+e.target.value)} aria-label="Number of people" />
+      </div>
+      <div className="seat-price">
+        <div><span className="small muted">Per person</span><strong className="tnum">{euro(p.perSeat)}</strong>{full && full !== p.perSeat && <span className="small muted"><s>{euro(full)}</s></span>}</div>
+        <div><span className="small muted">Total for {n} {n === 1 ? 'seat' : 'seats'}</span><strong className="tnum">{euro(p.total)}</strong></div>
+      </div>
+      {existing > 0 && <p className="small muted">Your team will have {p.teamSize} seats, so the new seats are priced at the {p.teamSize > 25 ? 'lower' : 'standard'} rate for a team of that size.</p>}
+      <table className="data seat-bands">
+        <thead><tr><th>Team size</th><th>Per person</th></tr></thead>
+        <tbody>{TEAM_BANDS.map((b) => <tr key={b.label} className={b.perSeat === p.perSeat ? 'on' : ''}><td>{b.label}</td><td className="tnum">{euro(b.perSeat)}</td></tr>)}</tbody>
+      </table>
+      <p className="small muted">No VAT is charged under § 19 UStG (small business). The invoice is sent by email. For more than {TEAM_MAX_ONLINE} people, ask us for a quote.</p>
+      {!TEAM_CHECKOUT_ON ? null : !user ? (
+        <div className="row"><button className="btn btn-primary" onClick={() => go('signup')}>Create a free account to buy</button><button className="btn" onClick={() => go('signin')}>Sign in</button></div>
+      ) : (
+        <form className="stack" style={{ gap: '.8rem' }} onSubmit={async (e) => {
+          e.preventDefault(); setBusy(true); setErr('')
+          try { await purchase('team', { waiver, seats: n, teamName: name }); onDone?.() } catch (x) { setErr(x.message); setBusy(false) }
+        }}>
+          {!existing && <div className="field"><label htmlFor="seat-team">Company or team name</label><input id="seat-team" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. Acme GmbH, Sales team" required /></div>}
+          {!isLive && <div className="notice">Preview checkout: no payment is taken. In the live course this button opens a secure payment page.</div>}
+          <label className="waiver">
+            <input type="checkbox" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
+            <span>I agree that access to the course starts as soon as each person joins, before any withdrawal period ends, and I understand that the right of withdrawal ends once access begins.</span>
+          </label>
+          {err && <p className="error" role="alert">{err}</p>}
+          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}`}</button></div>
+          <p className="small muted">You become the team manager: you invite your colleagues and see their progress. You can take one of the seats yourself.</p>
+        </form>
+      )}
     </div>
   )
 }
@@ -234,7 +303,8 @@ export function TeamsSales() {
           <h1>Negotiation and conflict skills for your whole team</h1>
           <p className="lede">The same self-paced course our individual learners take, in a company edition built around the conversations your people have at work: deadlines, budgets, suppliers, clients and colleagues.</p>
           <div className="row">
-            <a className="btn btn-primary" href={mail}>Ask for a team quote</a>
+            <button className="btn btn-primary" onClick={() => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })}>Choose your seats</button>
+            <a className="btn btn-on-navy" href={mail}>Ask for a quote</a>
             {user && <button className="btn btn-on-navy" onClick={() => go('contact')}>Message Raad</button>}
           </div>
         </div>
@@ -249,7 +319,7 @@ export function TeamsSales() {
 
         <h2>How it works</h2>
         <ol className="teams-steps">
-          <li><strong>Choose your seats.</strong> Tell us how many people and we send you an invoice. One seat per person.</li>
+          <li><strong>Choose your seats.</strong> Pick the number of people, pay online, and get your invoice by email. One seat per person. Bigger teams pay less per person.</li>
           <li><strong>Invite your team.</strong> You get a manager page where you type in work emails, or share one invite link.</li>
           <li><strong>They learn at their own pace.</strong> Each person signs up with their work email and the company edition unlocks straight away.</li>
           <li><strong>Follow progress, not conversations.</strong> See modules finished, quizzes passed and certificates. Free a seat when someone leaves and give it to someone new.</li>
@@ -263,7 +333,13 @@ export function TeamsSales() {
             <li>Graded quizzes and a certificate of completion</li>
             <li>The members' community</li>
           </ul>
-          <p className="muted">Prices depend on the number of seats. <a href={mail}>Ask for a quote</a> or email {CONTACT}.</p>
+        </div>
+
+        <div className="card teams-included stack" id="buy-seats">
+          <span className="eyebrow">Choose your seats</span>
+          <h2>Pick your team size and see the price</h2>
+          <SeatPicker />
+          <p className="small muted">Prefer to pay by bank transfer, or have questions first? <a href={mail}>Ask for a quote</a> or email {CONTACT}.</p>
         </div>
 
         {!isLive && user && (

@@ -33,19 +33,29 @@ export const ARENA_PRICE = 48
 export const ARENA_TOKENS = 150
 // HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).
 export const COACH_MONTHLY_PRICE = 21
-// Company teams (the company edition): packs of seats. Each seat = the complete course in the company
-// edition, with the Arena and its tokens. Per seat a team is never dearer than the individual launch
-// price, so an individual is never cheaper per seat than a team. Bigger teams: price on request.
+// Company teams (the company edition): the buyer picks the number of seats and pays per head.
+// Each seat = the complete course in the company edition, with the Arena and its tokens.
+// Per-head price (Raad, 4 December 2026): €340, less for bigger teams. The rate depends on the team's
+// total size after the purchase (seats already bought + new ones) and applies to every new seat:
+//   1 to 25 seats €340 · 26 to 50 €335 · 51 to 100 €330 · 101 to 200 €320 · more than 200 €300 (the most discount).
 export const TEAM_ID = 'hit-team'
-// Raad has not chosen team prices yet (4 December 2026): until then, teams are set up by hand
-// on the admin board (paid by invoice) and the packs below are placeholders, not shown or sold.
-export const TEAM_CHECKOUT_ON = false
-export const TEAM_PACKS = [
-  { seats: 5, price: 690 },
-  { seats: 10, price: 1290 },
-  { seats: 25, price: 2990 },
+export const TEAM_CHECKOUT_ON = true
+export const TEAM_SEAT_PRICE = 340
+export const TEAM_TIERS = [ // { above: team size, off: € off per head }, biggest first
+  { above: 200, off: 40 },
+  { above: 100, off: 20 },
+  { above: 50, off: 10 },
+  { above: 25, off: 5 },
 ]
-export const teamPack = (seats) => TEAM_PACKS.find((p) => p.seats === Number(seats)) || null
+export const TEAM_MIN_SEATS = 2 // a first team purchase; adding seats later can be 1
+export const TEAM_MAX_ONLINE = 1000 // above this, by quote
+export const teamSeatPrice = (teamSize) => TEAM_SEAT_PRICE - (TEAM_TIERS.find((t) => teamSize > t.above)?.off || 0)
+// The price of `seats` new seats for a team that already has `existing` seats.
+export function teamPrice(seats, existing = 0) {
+  const n = Math.floor(Number(seats))
+  const perSeat = teamSeatPrice(existing + n)
+  return { seats: n, perSeat, total: n * perSeat, teamSize: existing + n }
+}
 export const BUNDLE_COACH_MONTHS = 3 // only for students who bought before 1 November 2026: the coach months they were given
 
 export const moduleProductId = (moduleId) => `hit-negotiation-${moduleId}`
@@ -88,12 +98,15 @@ export function offers(purchases, { launch = false } = {}) {
   return { bundle, modulePrice: MODULE_PRICE, owned, remaining, bought, arena, arenaCredit }
 }
 
-// The price of a team pack: choice 'team-5', 'team-10' or 'team-25'.
-export function teamQuote(choice) {
+// The server's price for team seats. existing: seats the buyer's team already has (0 for a new team).
+export function teamQuote(seats, existing = 0) {
   if (!TEAM_CHECKOUT_ON) return { error: 'Team seats are sold by invoice for now. Please send us a message and we\'ll set your team up.' }
-  const pack = teamPack(String(choice).replace(/^team-/, ''))
-  if (!pack) return { error: 'Please choose 5, 10 or 25 seats. For more, ask us for a quote.' }
-  return { productId: TEAM_ID, cents: Math.round(pack.price * 100), seats: pack.seats, name: `${pack.seats} seats: Negotiation & Conflict Resolution, company edition` }
+  const n = Math.floor(Number(seats))
+  const min = existing ? 1 : TEAM_MIN_SEATS
+  if (!Number.isFinite(n) || n < min) return { error: `Please choose at least ${min} seats.` }
+  if (existing + n > TEAM_MAX_ONLINE) return { error: `For teams of more than ${TEAM_MAX_ONLINE} people, please ask us for a quote.` }
+  const p = teamPrice(n, existing)
+  return { productId: TEAM_ID, cents: Math.round(p.total * 100), seats: n, perSeat: p.perSeat, name: `${n} ${n === 1 ? 'seat' : 'seats'} (€${p.perSeat} per person): Negotiation & Conflict Resolution, company edition` }
 }
 
 // The server's price for a checkout request: 'bundle', a module id like 'm3', or 'practice' (message top-up).

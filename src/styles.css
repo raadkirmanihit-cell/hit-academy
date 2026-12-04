@@ -2117,3 +2117,17 @@ li.done > .prog-dot, .prog-mod.done .prog-dot { background: var(--good); color: 
   .team-stats > div { min-width: 0; padding: .6rem .7rem; }
   .team-name-input { min-width: 0; width: 100%; }
 }
+
+/* Team seat picker */
+.seat-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.seat-label { font-weight: 600; }
+.seat-input { display: inline-flex; align-items: center; gap: .35rem; }
+.seat-input input { width: 6rem; text-align: center; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.seat-range { flex: 1 1 220px; accent-color: var(--orange); }
+.seat-price { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; }
+.seat-price > div { display: flex; flex-direction: column; gap: .15rem; }
+.seat-price strong { font-size: 1.8rem; color: var(--navy); line-height: 1.1; }
+.seat-bands { max-width: 420px; }
+.seat-bands tr.on td { background: #fff3e6; font-weight: 700; }
+.add-seats summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+.add-seats[open] summary { margin-bottom: .8rem; }
