@@ -15,6 +15,7 @@ import ProgressPage from './ui/Progress.jsx'
 import SelfEvalPage, { needsBeforeGate } from './ui/SelfEval.jsx'
 import { CoachLauncher, PracticeStudio } from './coach/Coach.jsx'
 import { refreshCoachPlan } from './coach/plan.jsx'
+import { forgetLastChat } from './coach/store.js'
 import AdminPage from './ui/Admin.jsx'
 import ContactPage from './ui/Contact.jsx'
 import Community from './ui/Community.jsx'
@@ -88,7 +89,7 @@ export default function App() {
   const enter = useCallback(async (u, { welcome = false } = {}) => {
     loaded.current = false
     setUser(u)
-    if (!u) { setProgress(emptyProgress()); setPracticeLive([]); return }
+    if (!u) { forgetLastChat(); setProgress(emptyProgress()); setPracticeLive([]); return }
     const saved = await backend.loadProgress(u.id).catch(() => null)
     const start = saved || emptyProgress()
     lastSaved.current = JSON.stringify(start)
@@ -112,6 +113,7 @@ export default function App() {
       // Sign in first: links from confirmation and reset emails carry the login in the URL.
       backend.launchStatus().then(setLaunch, () => {})
       let u = await backend.init().catch(() => null)
+      if (!u) forgetLastChat() // signed out (or the session ended): HIT Mentor opens a new chat at the next sign-in
       const authError = backend.takeAuthError?.()
       if (checkout || coach || params.get('code') || params.get('error') || /access_token|error_description/.test(window.location.hash)) window.history.replaceState({}, '', window.location.pathname)
       if (authError) notify(authError, 7000)

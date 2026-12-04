@@ -10,7 +10,7 @@ import { say, stripCase, profileText } from './mentorInput.js'
 import { SAFETY_TOKEN } from './safety.js'
 import { useVoice } from './voice.js'
 import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from './plan.jsx'
-import { loadChats, saveChat, deleteChat, loadProfile, saveProfile, newId } from './store.js'
+import { loadChats, saveChat, deleteChat, loadProfile, saveProfile, newId, lastChat, rememberChat } from './store.js'
 import { useMentor, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, ClearButton, PlayButton, Unavailable, SUGGESTIONS } from './Coach.jsx'
 import { PrepSheet } from './PrepSheet.jsx'
 import { CoachGuide } from './Guide.jsx'
@@ -237,11 +237,16 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
     Promise.all([loadChats(user.id), loadProfile(user.id)]).then(([list, p]) => {
       if (!on) return
       setChats(list); setProfile(p)
-      if (list[0]) setActiveId(list[0].id)
+      // Same sign-in: reopen the chat they were in. A new sign-in starts with a new chat.
+      const last = lastChat(user.id)
+      if (last?.chat && list.some((c) => c.id === last.chat)) setActiveId(last.chat)
       setLoaded(true); setScrollTick((n) => n + 1)
     })
     return () => { on = false; ctl.current?.abort() }
   }, [user?.id])
+
+  // Remember the open chat (or a new one) for the rest of this sign-in.
+  useEffect(() => { if (user && loaded) rememberChat(user.id, activeId) }, [user?.id, loaded, activeId])
 
   const chat = chats.find((c) => c.id === activeId) || fresh
   const parent = chat.kind === 'rehearsal' ? chats.find((c) => c.id === chat.parentId) : null
