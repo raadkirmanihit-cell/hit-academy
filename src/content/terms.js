@@ -8,8 +8,8 @@
 
 import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS } from './pricing.js'
 
-export const TERMS_VERSION = '2026-12-02'
-export const TERMS_UPDATED = '2 December 2026'
+export const TERMS_VERSION = '2026-12-04'
+export const TERMS_UPDATED = '4 December 2026'
 
 export const LEGAL = {
   name: 'Human Interactions Translated',
@@ -42,7 +42,7 @@ export const TERMS = [
     id: 'account',
     title: '2. Your account',
     body: [
-      'You must be at least 18 years old to create an account, or have the consent of a parent or guardian if you are 16 or 17.',
+      'You must be at least 18 years old to create an account. The course is for adults only. If we learn that an account belongs to someone under 18, we will close it and refund any payment.',
       'Give your real name and a working email address. Your name appears on your certificate.',
       'Keep your password private. You are responsible for everything that happens in your account. Tell us straight away if you think someone else has used it.',
       '**One account, one person.** Your account and your access are personal. You may not share your login, let anyone else use your account, or buy one account for use by a group or a team. For team or company access, contact us for a licence.',
