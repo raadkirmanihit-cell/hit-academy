@@ -1070,17 +1070,17 @@ table.data tr.group td { background: var(--surface-2); font: 600 .72rem/1.3 var(
 .coach-dot.lg { width: 48px; height: 48px; font-size: .95rem; }
 .coach-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: inline-flex; align-items: center; gap: .55rem; padding: .6rem 1rem .6rem .6rem; border-radius: 999px; border: 0; background: var(--navy-2); color: var(--on-navy); font: 650 .95rem/1 var(--f-body); box-shadow: 0 8px 24px rgba(11,26,68,.28); cursor: pointer; }
 .coach-fab:hover { filter: brightness(1.1); }
-.coach-panel { position: fixed; right: 20px; bottom: 20px; z-index: 70; width: min(440px, calc(100vw - 32px)); height: min(680px, calc(100vh - 110px)); display: grid; grid-template-rows: auto 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: 0 18px 50px rgba(11,26,68,.3); overflow: hidden; }
+.coach-panel { position: fixed; right: 20px; bottom: 20px; z-index: 70; width: min(440px, calc(100vw - 32px)); height: min(680px, calc(100vh - 110px)); display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: 0 18px 50px rgba(11,26,68,.3); overflow: hidden; }
 .coach-panel.full { inset: 0; width: auto; height: auto; height: 100dvh; border-radius: 0; border: 0; z-index: 90; }
 @media (max-width: 640px) { .coach-panel, .coach-panel.full { inset: 0; width: auto; height: 100dvh; border-radius: 0; border: 0; z-index: 90; } .coach-fab { right: 16px; bottom: 16px; } .coach-full-btn { display: none; } }
-.coach-wrap { display: grid; grid-template-columns: 1fr; min-height: 0; }
+.coach-wrap { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
 .coach-panel.full .coach-wrap { grid-template-columns: 280px minmax(0, 1fr); }
-@media (max-width: 900px) { .coach-panel.full .coach-wrap { grid-template-columns: 1fr; } .coach-side { display: none; } }
+@media (max-width: 900px) { .coach-panel.full .coach-wrap { grid-template-columns: minmax(0, 1fr); } .coach-side { display: none; } }
 .coach-side { border-right: 1px solid var(--line); background: var(--surface-2); overflow-y: auto; overscroll-behavior: contain; padding: 1rem; }
 /* The chat covers the page (full screen, or a phone): lock the page behind it so only the chat scrolls. */
 html.coach-open-full, html.coach-open-full body { overflow: hidden; }
 @media (max-width: 640px) { html.coach-open, html.coach-open body { overflow: hidden; } }
-.coach-main { display: grid; grid-template-rows: 1fr auto auto auto; min-height: 0; }
+.coach-main { display: grid; grid-template-rows: 1fr auto auto auto; grid-template-columns: minmax(0, 1fr); min-height: 0; }
 .coach-panel.full .coach-main { width: 100%; max-width: 860px; justify-self: center; }
 .coach-head { display: grid; gap: .55rem; padding: .7rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface-2); }
 .coach-title-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
@@ -1190,7 +1190,7 @@ html.coach-open-full, html.coach-open-full body { overflow: hidden; }
 .coach-err { color: var(--b-aggressive); }
 .coach-off { padding: .8rem; border: 1px dashed var(--line); border-radius: 12px; }
 .coach-input { display: flex; gap: .5rem; align-items: flex-end; padding: .75rem 1rem; border-top: 1px solid var(--line); }
-.coach-input textarea { flex: 1; resize: none; min-height: 44px; padding: .6rem .7rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 400 .93rem/1.4 var(--f-body); }
+.coach-input textarea { flex: 1; min-width: 0; resize: none; min-height: 44px; padding: .6rem .7rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 400 .93rem/1.4 var(--f-body); }
 .coach-fine { margin: 0; padding: 0 1rem .7rem; font-size: .72rem; color: var(--muted); }
 .spar { display: grid; gap: 1rem; }
 .spar .coach-input { padding: 0; border: 0; }
@@ -1872,6 +1872,9 @@ img.cm-avatar { object-fit: cover; background: var(--surface-2); }
 .coach-q-own-row { display: flex; gap: .4rem; align-items: flex-start; }
 .coach-q-own-row .coach-q-own { flex: 1; min-width: 0; }
 .coach-input .input-clear { background: transparent; border: 1px solid var(--line); color: var(--muted, var(--ink)); }
+/* The buttons beside the box keep their size; the box shrinks instead, so Send stays on screen on phones. */
+.coach-input > button { flex: none; }
+@media (max-width: 480px) { .coach-input { gap: .35rem; padding: .6rem .7rem; } .coach-input > .btn:not(.mic-btn) { padding-left: .7rem; padding-right: .7rem; } }
 
 /* Progress summary (dashboard card and the "My progress" screen) */
 .prog-card { display: grid; gap: 1rem; padding: 1.3rem 1.4rem; }

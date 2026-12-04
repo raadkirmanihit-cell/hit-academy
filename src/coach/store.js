@@ -2,7 +2,7 @@
 // Live site: in the student's account (database update 11). Until that update is run, and in the
 // preview, they are kept in this browser instead, so nothing is lost either way.
 import { backend } from '../platform/backend.js'
-import { readJSON, writeJSON } from '../platform/storage.js'
+import { readJSON, writeJSON, remove } from '../platform/storage.js'
 
 const K = { chats: (u) => `hit.coach.chats.${u}`, profile: (u) => `hit.coach.profile.${u}` }
 const MAX_LOCAL = 60
@@ -10,6 +10,13 @@ let useLocal = !backend.coachChats // the preview backend has no coach tables
 
 const localChats = (u) => readJSON(K.chats(u), [])
 function writeLocal(u, list) { writeJSON(K.chats(u), list.slice(0, MAX_LOCAL)) }
+
+// The chat HIT Mentor shows when it opens: kept for the current sign-in only. A new sign-in starts
+// with a new chat (the old ones stay under Chats).
+const LAST = 'hit.coach.last'
+export function lastChat(userId) { const v = readJSON(LAST, null); return v && v.user === userId ? v : null }
+export function rememberChat(userId, chatId) { writeJSON(LAST, { user: userId, chat: chatId || null }) }
+export function forgetLastChat() { remove(LAST) }
 
 export const newId = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : 'c-' + Math.random().toString(36).slice(2) + Date.now().toString(36))
 
