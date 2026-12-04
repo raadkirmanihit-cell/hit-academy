@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { backend } from '../platform/backend.js'
 import { flatSteps } from '../platform/progress.js'
-import { scenarios as SCENARIOS } from '../coach/scenarios.js'
+import { scenarios as SCENARIOS, STYLE_PLAY } from '../coach/scenarios.js'
 import { SKILLS, LEVELS, band } from '../coach/scoring.js'
 import { REMOVAL_REASONS } from '../content/forum.js'
 import { REJECT_REASONS, topicLabel } from '../content/reviews.js'
@@ -328,13 +328,14 @@ function CoachSubs({ data }) {
   )
 }
 
-const scenarioName = (id) => SCENARIOS.find((s) => s.id === id)?.title || id
+// Style-gap variants are stored as "<scenario>@<style>" (see scenarios.js) and listed with their style.
+const scenarioName = (id) => { const [b, st] = String(id || '').split('@'); const s = SCENARIOS.find((x) => x.id === b); return s ? s.title + (st ? ` (${STYLE_PLAY[st]?.label || st})` : '') : id }
 
 function Practice({ data }) {
   const { ready, attempts = [] } = data.practice || {}
   const [q, setQ] = useState('')
   const byScenario = useMemo(() => SCENARIOS.map((sc) => {
-    const list = attempts.filter((a) => a.scenario === sc.id)
+    const list = attempts.filter((a) => String(a.scenario || '').split('@')[0] === sc.id)
     const scored = list.filter((a) => a.overall != null)
     return {
       sc, n: list.length, people: new Set(list.map((a) => a.email)).size,

@@ -2059,3 +2059,13 @@ li.done > .prog-dot, .prog-mod.done .prog-dot { background: var(--good); color: 
   .cscale-row { grid-template-columns: 1fr 1fr; gap: .4rem .8rem; }
   .cscale-track { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* Arena style quiz and style-gap role-play (coach/StyleGap.jsx) */
+.style-quiz-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.style-quiz-bar span { display: block; height: 100%; background: var(--orange); transition: width .25s; }
+.style-quiz-options { display: grid; gap: .55rem; }
+.style-quiz-opt { text-align: left; padding: .85rem 1rem; border-radius: var(--r-m); border: 1.5px solid var(--line); background: var(--surface); font: 500 .98rem/1.45 var(--f-body); color: var(--ink); cursor: pointer; }
+.style-quiz-opt:hover, .style-quiz-opt.on { border-color: var(--orange); background: var(--orange-soft); }
+.cscale-track .stop.static { cursor: default; display: block; }
+.style-gap-note { margin: 0; padding: .65rem .85rem; border-radius: 10px; background: var(--orange-soft); color: var(--ink-2); }
+.style-card { padding: 1rem 1.25rem; display: grid; gap: .8rem; }

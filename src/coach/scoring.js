@@ -89,7 +89,7 @@ export function practiceSummary(attempts) {
   const byScenario = {}
   const levels = new Set()
   for (const a of Array.isArray(attempts) ? attempts : []) {
-    const s = (byScenario[a.scenario_id] ||= { attempts: [], best: null, latest: null, passed: false })
+    const s = (byScenario[String(a.scenario_id || '').split('@')[0]] ||= { attempts: [], best: null, latest: null, passed: false })
     s.attempts.push(a)
     if (a.overall != null) s.best = Math.max(s.best ?? 0, a.overall)
     s.latest = a.overall

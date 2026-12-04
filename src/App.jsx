@@ -250,6 +250,10 @@ export default function App() {
     saveSelfEvalCheck(moduleId, answers) {
       setProgress((p) => { const se = p.selfEval || {}; return { ...p, selfEval: { ...se, check: { ...(se.check || {}), [moduleId]: { answers, at: new Date().toISOString() } } } } })
     },
+    // Arena style quiz (coach/StyleGap.jsx). Arena only: never sent to the HIT Mentor (Raad, 4 December 2026).
+    saveArenaStyle(answers, positions) {
+      setProgress((p) => ({ ...p, arenaStyle: { answers, positions, at: new Date().toISOString() } }))
+    },
     skipSelfEval() {
       setProgress((p) => ({ ...p, selfEval: { ...(p.selfEval || {}), skippedAt: new Date().toISOString() } }))
     },

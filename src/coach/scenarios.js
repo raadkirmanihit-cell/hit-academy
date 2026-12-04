@@ -20,6 +20,11 @@ export const scenarios = [
     tactics: ['Open with a highball: "the full package is €148,000 a year".', 'Create a false deadline: a lower price "only if you sign today, it expires at 5 p.m."', 'Claim limited authority: you need your VP to approve any further discount.', 'Introduce a last-minute change once a price is close: implementation is "separate, of course" (€8,000).', 'Nibble after agreement: ask for the first year to be paid upfront.'],
     counterpart: { name: 'Jordan', role: 'Sales director at the vendor', initials: 'JO', voices: { male: 'ash', female: 'coral', default: 'male' }, style: 'a confident sales director, polished and persuasive, who turns pushy and hard-nosed under pressure' },
     opening: 'Great to see you. Thanks for making the time. So, for the full package, the annual fee is €148,000.',
+    styles: {
+      linear: { style: 'a confident sales director, brisk and to the point, who turns pushy and hard-nosed under pressure', opening: 'Thanks for coming. I suggest we go straight to the numbers. For the full package, the annual fee is €148,000. Where do you stand?' },
+      multi: { style: 'a warm, talkative sales director who sells through the relationship and turns emotional and pushy under pressure', opening: '*shakes your hand warmly* So good to see you again! How did your team find the demo? They loved the driver app, I could tell. Honestly, we would love to have you with us. For the full package, the annual fee is €148,000.' },
+      reactive: { style: 'a calm, courteous and reserved sales director who holds firm quietly and politely under pressure', opening: '*nods and sits down* Thank you for your time today. We are glad your team chose our platform. *pause* For the full package, the annual fee is €148,000.' },
+    },
     query: 'highball lowball anchor false deadline limited authority last-minute changes nibbling BATNA ZOPA counter',
   },
   {
@@ -106,6 +111,11 @@ export const scenarios = [
     tactics: ['Open angry and accusing: the quality is unacceptable, this is the second problem this year, and your management wants answers today.', 'Demand guarantees on the spot: "I need a date I can trust, not another estimate."', 'Threaten: contract penalties and moving the business to the second supplier.', 'Escalate over their head: "Maybe I should be talking to your CEO."', 'If the programme manager acknowledges the impact, stays calm, gives facts and asks about your needs, slowly cool down and start working on a recovery plan together.', 'If they get defensive, blame others or overpromise, become more demanding and sceptical, and say you will put it all in writing.', 'Near the end, push for one more concession: full penalties or free resident engineers for 3 months.'],
     counterpart: { name: 'Morgan', role: 'Programme director at the customer', initials: 'MO', voices: { male: 'ballad', female: 'nova', default: 'male' }, style: 'a programme director at a customer, assertive and impatient, who gets angry and aggressive when escalating' },
     opening: '*sits down without small talk* Let\'s not waste time. My line stood still for half a day because of your parts. That\'s the second quality issue this year. My management wants to know why we shouldn\'t move this programme to our second supplier, and frankly, I\'m asking myself the same question.',
+    styles: {
+      linear: { style: 'a blunt, impatient programme director who wants facts and dates, and gets angry and aggressive when escalating', opening: '*sits down without small talk* Let\'s not waste time. My line stood still for half a day because of your parts. That\'s the second quality issue this year. My management wants to know why we shouldn\'t move this programme to our second supplier, and frankly, I\'m asking myself the same question.' },
+      multi: { style: 'an emotional, expressive programme director who takes the problem personally and gets loud and angry when escalating', opening: '*drops the inspection report on the table* Honestly, I am disappointed. Two years we have worked together, and I defended you to my management. My line stood still for half a day because of your parts, the second issue this year. Now they ask me why we don\'t move this to our second supplier. What do I tell them?' },
+      reactive: { style: 'a quiet, formal programme director whose anger shows in silence and cool politeness rather than shouting', opening: '*sits down, a long pause* Thank you for coming. Our line stopped for half a day last week. It is the second issue this year. *pause* My management has asked me to review our options, including our second supplier. I would like to hear your explanation.' },
+    },
     query: 'escalation emotional outburst calm assertiveness strategic empathy labelling acknowledge de-escalate threats separate people from problem interests options timeline recovery plan concession reciprocity aggressive counterpart',
     faced: 'Pressure you faced',
     feedbackFocus: 'This practice is a customer escalation handled by a programme manager. In "tactics", list the pressure Morgan applied (anger and accusation, demands for guarantees, threats of penalties or switching supplier, escalation over the programme manager\'s head, a last-minute concession request) and how the learner handled each one. Judge whether the learner acknowledged the customer\'s impact before defending, stayed calm and assertive, separated the people from the problem, found Morgan\'s real needs, gave facts and a realistic recovery plan with a new timeline instead of overpromising, and traded concessions instead of giving them away. Credit sound moves from the learner\'s own project experience as well.',
@@ -138,4 +148,54 @@ export const scenarios = [
 const ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 }
 scenarios.sort((a, b) => ORDER[a.level] - ORDER[b.level])
 
-export const scenarioById = (id) => scenarios.find((s) => s.id === id)
+// ── Style-gap counterparts (Raad, 4 December 2026) ──
+// The Advanced role-plays (those with "styles") put the learner opposite a counterpart whose communication
+// style differs most from their own, as saved by the Arena style quiz (src/content/style-profile.js, Arena only,
+// never sent to the HIT Mentor). The three styles are from Module 3, Lesson 5. A variant's id is "<scenario>@<style>",
+// e.g. "fleet@reactive"; scores are stored under that id and counted for the scenario and its level as before.
+// The style is behaviour only: never a nationality, a country or a name.
+export const STYLE_PLAY = {
+  linear: {
+    label: 'task first',
+    style: 'TASK FIRST (linear-active). You speak plainly and get to the point, stick to facts, numbers and the agenda, keep to time, decide quickly on the evidence and disagree openly, without taking it personally. You keep small talk short, read a long warm-up as wasted time and vague answers as evasion, and want commitments in writing with dates and owners.',
+    tactics: ['Show your style: push for figures early and get impatient with small talk, long stories or vague answers ("Can we get to the numbers?").', 'Disagree bluntly and openly when you disagree, then move on as if nothing personal happened.', 'Before you agree, ask for the exact terms in writing: numbers, dates and who does what.'],
+    adapt: 'Adaptation for a task-first counterpart: the learner gets to the point, brings facts, numbers and a clear structure, answers plainly, does not read bluntness as hostility, and confirms commitments in writing.',
+  },
+  multi: {
+    label: 'people first',
+    style: 'PEOPLE FIRST (multi-active). You talk warmly and at length, build rapport and tell stories, jump between topics, show emotion openly and care about the relationship and loyalty more than the paper. The agenda and time are flexible for you. You want to know who you are dealing with before you commit, and you read a cold, numbers-only approach as distrust.',
+    tactics: ['Show your style: open with warmth and personal talk, and steer back to the relationship when the learner rushes to the numbers.', 'Jump between issues and react with visible emotion; a cold or purely numerical reply makes you cooler and less flexible, while real interest in you and your situation makes you more flexible.', 'Hint that trust between you, not the contract, is what makes you move, and that the final word sits with someone senior on your side.'],
+    adapt: 'Adaptation for a people-first counterpart: the learner gives time to the relationship and acknowledges emotion before facts, tolerates topic jumps while steering back to the open issues, shows personal commitment, and still pins down numbers, dates and owners.',
+  },
+  reactive: {
+    label: 'listen first',
+    style: 'LISTEN FIRST (reactive). You speak little and politely, listen fully and leave long pauses before you answer. You avoid open confrontation and never give a blunt no: you show disagreement through hesitation, "that may be difficult", a question or a change of subject. Your polite yes often means "I hear you", not agreement. Face matters: public pressure, blame or being cornered makes you withdraw. You need to consult before committing, and you value consistency and long-term trust.',
+    tactics: ['Show your style: answer with short, polite replies and pauses (*pause*), and give a soft yes that is not a commitment unless the learner tests it.', 'Signal disagreement indirectly ("that may be difficult for us") instead of saying no; dig in quietly if you are pushed hard or embarrassed.', 'Say you need to consult your team before committing, unless the learner makes it safe and easy for you to say yes.'],
+    adapt: 'Adaptation for a listen-first counterpart: the learner slows down and leaves room for silence, asks open questions instead of pushing, reads an indirect "difficult" as a no and a polite yes as a signal to test, lets the counterpart save face, and offers time to consult while agreeing the next step.',
+  },
+}
+
+function withStyle(base, key) {
+  const v = base.styles?.[key], p = STYLE_PLAY[key]
+  if (!v || !p) return null
+  return {
+    ...base,
+    id: `${base.id}@${key}`,
+    baseId: base.id,
+    styleKey: key,
+    commStyle: `${p.style} Your interests, hidden facts and planned tactics stay the same: this style changes how you deliver them. When a planned tactic clashes with the style, use it the way this style would (for example a threat said quietly and politely, or anger shown as disappointment). Stay in this style for the whole conversation, while reacting to how the learner adapts.`,
+    counterpart: { ...base.counterpart, style: v.style },
+    opening: v.opening,
+    tactics: [...p.tactics.slice(0, 1), ...base.tactics, ...p.tactics.slice(1)],
+    feedbackFocus: `The counterpart's communication style in this role-play was ${p.label} (Module 3, Lesson 5), and it differed from the learner's own style. Judge whether the learner noticed the style from the behaviour and adapted their delivery without giving up their position (H.I.T.: Hold, do not take the style personally; Inquire, test whether a reaction is style or substance; Translate, change the packaging, not the position). ${p.adapt} In "tactics", include the style moments alongside the pressure tactics. ${base.feedbackFocus || ''}`.trim(),
+  }
+}
+
+// "fleet" gives the base scenario; "fleet@reactive" the same scenario with a listen-first counterpart.
+export const scenarioById = (id) => {
+  const [baseId, key] = String(id || '').split('@')
+  const base = scenarios.find((s) => s.id === baseId)
+  if (!base || !key) return key ? null : base
+  return withStyle(base, key)
+}
+export const baseScenarioId = (id) => String(id || '').split('@')[0]
