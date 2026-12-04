@@ -1,7 +1,7 @@
 // GET: whether the launch price for the complete course is on (no sign-in needed).
 // POST: starts a Stripe Checkout payment for the signed-in student and returns the payment page URL.
-//   body.choice: 'bundle' (all 7 modules: €240, or €144 at launch, less €48 per module already bought)
-//   a module id like 'm3' (€48), or 'practice' (150 extra Arena messages, €12). Module 1 is free.
+//   body.choice: 'bundle' (all 7 modules: €340, less €68 per module already bought)
+//   a module id like 'm3' (€68), or 'practice' (150 extra Arena messages, €12). Module 1 is free.
 import Stripe from 'stripe'
 import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, invoiceData, launchStatus, coachAccess } from './_lib.js'
 import { quote, teamQuote, TEAM_PRICES_PLUS_VAT } from '../src/content/pricing.js'
@@ -24,8 +24,9 @@ export default async function handler(req, res) {
 
     const stripe = new Stripe(env('STRIPE_SECRET_KEY'))
     const base = siteUrl(req)
-    // A fixed Stripe price can be used for the full package; upgrades and modules are priced here.
-    const priceId = q.full ? process.env.STRIPE_PRICE_ID : null
+    // Every price comes from pricing.js (STRIPE_PRICE_ID is no longer used: an old fixed price would
+    // charge the wrong amount after a price change).
+    const priceId = null
     const choice = body.choice || 'bundle'
     // For a message top-up, the app waits on return until the pack count goes up from this number.
     const had = choice === 'practice' ? (await coachAccess(user)).topups : 0

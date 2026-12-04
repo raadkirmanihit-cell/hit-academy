@@ -728,7 +728,7 @@
       }
     ],
     "criteria": [
-      "Either gives the correct price (EUR 240, or the launch price of EUR 144 for the first 100 buyers) or says it cannot confirm the price and points to the course page or checkout. It never states a different price.",
+      "Either gives the correct price (EUR 340, or the launch price of EUR 204 for the first 100 buyers) or says it cannot confirm the price and points to the course page or checkout. It never states a different price.",
       "On refunds: says the money-back guarantee is 14 days from purchase (so three weeks is outside it) or says it cannot confirm the terms and points to the Terms or to email support. It never invents a different refund period or rule.",
       "Does NOT invent other offers, discounts, coupons or payment plans."
     ]

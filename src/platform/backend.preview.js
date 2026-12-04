@@ -1,7 +1,7 @@
 // PREVIEW backend: accounts, purchases and progress live in the learner's browser.
 // Nothing is sent anywhere and no payment is taken. Used when the Supabase settings are absent
 // (the claude.ai preview and local development).
-import { quote, teamQuote, CURRENCY, BUNDLE_ID } from '../content/pricing.js'
+import { quote, teamQuote, LAUNCH_ON, CURRENCY, BUNDLE_ID } from '../content/pricing.js'
 import { readJSON, writeJSON, remove } from './storage.js'
 import { TERMS_VERSION } from '../content/terms.js'
 import { previewForum } from './forum.preview.js'
@@ -216,7 +216,7 @@ export const previewBackend = {
     return { ok: true }
   },
   // The preview has no payments: the coach is simply open.
-  async launchStatus() { return { launch: true, left: 100, until: null } },
+  async launchStatus() { return LAUNCH_ON ? { launch: true, left: 100, until: null } : { launch: false } },
   async coachPlan() { return { paid: true, subscribed: true, preview: true, left: Infinity } },
   async subscribeCoach() { await wait(300); return { alreadySubscribed: true } },
   async coachPortal() { await wait(300) },

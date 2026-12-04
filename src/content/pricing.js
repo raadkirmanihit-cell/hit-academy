@@ -2,13 +2,13 @@
 // so the price shown is always the price charged.
 //
 // - Module 1 is free for every account (no payment needed).
-// - Single modules 2 to 7: €48 each (€288 for all six).
-// - Complete course (all 7 modules): €240, or €144 at the launch price (first 100 buyers, or until
-//   LAUNCH_PRICE_UNTIL if that is set on the server). It includes a pack of Arena tokens
+// - Single modules 2 to 7: €68 each (€408 for all six).
+// - Complete course (all 7 modules): €340. No launch price (Raad, 4 December 2026): LAUNCH_ON is false.
+//   If it is ever switched on: LAUNCH_PRICE for the first LAUNCH_BUYERS buyers (or until LAUNCH_PRICE_UNTIL). It includes a pack of Arena tokens
 //   for AI role-plays (valid 12 months).
 // - Arena tokens (1 token = 1 AI reply in the Arena) and AI coach messages are separate and never mixed.
 // - Students who already bought single modules can upgrade to the complete course and pay only
-//   the difference: the package price minus €48 for each module they bought.
+//   the difference: the package price minus €68 for each module they bought.
 // All sums are done in cents, so prices never pick up rounding errors.
 
 export const CURRENCY = 'EUR'
@@ -22,10 +22,11 @@ export const VAT_RATE = 19 // German rate, used only to show a team's example to
 export const TEAM_PRICES_PLUS_VAT = true
 export const withVat = (amount) => Math.round(amount * (100 + VAT_RATE)) / 100
 export const BUNDLE_ID = 'hit-negotiation-selfpaced'
-export const BUNDLE_PRICE = 240
-export const LAUNCH_PRICE = 144
+export const BUNDLE_PRICE = 340 // Raad 2026-12-04: same per head as a team seat (here VAT included)
+export const LAUNCH_ON = false // Raad 2026-12-04: no launch price, everyone pays BUNDLE_PRICE
+export const LAUNCH_PRICE = 204
 export const LAUNCH_BUYERS = 100 // the launch price ends after this many (real) package sales
-export const MODULE_PRICE = 48
+export const MODULE_PRICE = 68 // Raad 2026-12-04 (six paid modules €408 vs €340 complete course)
 export const MODULE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']
 export const FREE_MODULES = ['m1']
 export const PAID_MODULES = MODULE_IDS.filter((m) => !FREE_MODULES.includes(m))

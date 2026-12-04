@@ -1,7 +1,7 @@
 // Shared helpers for the server functions in /api (files starting with _ are not routes).
 import { createClient } from '@supabase/supabase-js'
 import { teamSeat } from './_team.js'
-import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT } from '../src/content/pricing.js'
+import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, LAUNCH_ON, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT } from '../src/content/pricing.js'
 
 export const PRODUCT_ID = BUNDLE_ID // the complete course (all 7 modules); single modules are hit-negotiation-m1…m7
 
@@ -152,7 +152,7 @@ export async function grantBundleCoach(userId, { livemode = false } = {}) {
 // and (if LAUNCH_PRICE_UNTIL is set, e.g. 2026-12-31) until that date.
 export async function launchStatus() {
   const until = process.env.LAUNCH_PRICE_UNTIL ? new Date(`${process.env.LAUNCH_PRICE_UNTIL}T23:59:59Z`) : null
-  if (process.env.LAUNCH_PRICE === 'off' || (until && until < new Date())) return { launch: false }
+  if (!LAUNCH_ON || process.env.LAUNCH_PRICE === 'off' || (until && until < new Date())) return { launch: false }
   const { count, error } = await db().from('purchases').select('id', { count: 'exact', head: true })
     .eq('product_id', BUNDLE_ID).eq('status', 'paid').eq('livemode', true)
   const sold = error ? 0 : count || 0
