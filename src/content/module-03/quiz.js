@@ -175,12 +175,12 @@ export const quiz = {
     },
     {
       id: 'q18', added: true,
-      q: 'According to Lesson 5, how should you work out a new counterpart\'s communication style?',
+      q: 'According to Lesson 5, how should you primarily work out a new counterpart\'s communication style?',
       options: [
-        { t: 'From their nationality, which tells you their culture', fb: 'Culture describes averages across large groups. The person in front of you may be very different.' },
+        { t: 'From their nationality, which tells you their culture', fb: 'Culture describes averages across large groups. It can be useful background, but the person in front of you may be very different.' },
         { t: 'From their name and accent, as a quick first guess', fb: 'Never guess someone\'s style from their name, accent or passport.' },
-        { t: 'From the country where their company is based', fb: 'Where the company is based says little about the person. Watch what they actually do.' },
-        { t: 'From what they do and say, tested with a question', correct: true, fb: 'Correct. Treat any style idea as a guess to test, never as a verdict about a person.' },
+        { t: 'From the country where their company is based', fb: 'Where the company is based can add some context, but it says little about the person. Watch what they actually do.' },
+        { t: 'From what they do and say, tested with a question', correct: true, fb: 'Correct. Background can add context, but behaviour comes first. Treat any style idea as a guess to test, never as a verdict about a person.' },
       ],
     },
     {
