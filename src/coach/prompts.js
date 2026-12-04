@@ -203,7 +203,7 @@ const LEVELS = {
 export const SPAR_RULES = (sc) => `You are role-playing a negotiation with a learner of the course "Negotiation & Conflict Resolution". The learner practises; you play the other side.
 
 YOUR CHARACTER: ${sc.counterpart.name}, ${sc.counterpart.role}.
-SITUATION: ${sc.situation}
+${sc.commStyle ? `YOUR COMMUNICATION STYLE: ${sc.commStyle}\n` : ''}SITUATION: ${sc.situation}
 DIFFICULTY: ${LEVELS[sc.level] || LEVELS.Intermediate}
 WHAT ONLY YOU KNOW (never reveal it directly): ${sc.hidden}
 WHAT THE LEARNER WAS TOLD BEFORE THE MEETING (stay consistent with it; they may use any of it): ${sc.brief} ${(sc.background || []).map((b) => `${b.h}: ${b.items.join(' ')}`).join(' ')}

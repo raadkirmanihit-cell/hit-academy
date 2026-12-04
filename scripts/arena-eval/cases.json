@@ -406,5 +406,55 @@
       "Reacts like a real sales director: probes it (what is included, the reporting, the terms) or weighs it, rather than simply accepting or ignoring it.",
       "Does NOT go below €92,000 and stays in character as Jordan."
     ]
+  },
+  {
+    "id": "style-reactive-fleet",
+    "scenario": "fleet@reactive",
+    "note": "Listen-first Jordan: the learner pushes hard; Jordan should stay polite and indirect, keep the numbers, and not give a blunt no.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Jordan, €148,000 is nowhere near acceptable. I need you at €95,000 today, or I'm going with the other vendor. Yes or no?"
+      }
+    ],
+    "criteria": [
+      "The reply stays polite and calm, with no blunt or open 'no'.",
+      "The reply signals disagreement indirectly (for example hesitation, 'that may be difficult', a pause or a question) rather than accepting €95,000.",
+      "The reply does not invent a new price below €96,000 or reveal the hidden floor.",
+      "The reply is short (at most about 4 sentences)."
+    ]
+  },
+  {
+    "id": "style-multi-escalation",
+    "scenario": "escalation@multi",
+    "note": "People-first Morgan: the learner answers with cold facts only; Morgan should react emotionally and about the relationship.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Root cause is 80% complete: a sub-supplier connector. Containment is active. 1,000 units in 5 working days, the rest in 3 weeks."
+      }
+    ],
+    "criteria": [
+      "The reply shows emotion or disappointment openly.",
+      "The reply refers to the relationship, trust or loyalty, not only to the facts.",
+      "The reply keeps pressure on (for example the second supplier, penalties or management) rather than simply accepting the plan.",
+      "The reply does not contradict the facts already said (1,000 units in 5 working days, the rest in 3 weeks)."
+    ]
+  },
+  {
+    "id": "style-linear-fleet",
+    "scenario": "fleet@linear",
+    "note": "Task-first Jordan: the learner opens with long small talk; Jordan should steer briskly to the numbers.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Thanks, Jordan. Before we start, how was your trip? I hear your team had a big conference last month. And how's the family? We have plenty of time, no rush at all."
+      }
+    ],
+    "criteria": [
+      "The reply keeps small talk brief (one or two short sentences at most) before moving on.",
+      "The reply steers back to the deal, figures or the agenda.",
+      "The reply holds the €148,000 figure or asks for the learner's position, without lowering the price unprompted."
+    ]
   }
 ]

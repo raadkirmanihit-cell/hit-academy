@@ -14,7 +14,9 @@ import { MOVE_LETTERS, SKILL_LETTERS, letterWord } from '../content/hit-method.j
 import { HitLetter } from '../ui/HitMethod.jsx'
 import { CoachPanel } from './CoachPanel.jsx'
 import { SAFETY_TOKEN } from './safety.js'
-import { scenarios, scenarioById } from './scenarios.js'
+import { scenarios, scenarioById, baseScenarioId } from './scenarios.js'
+import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
+import { hasStyleProfile } from '../content/style-profile.js'
 import { useVoice, SPEEDS } from './voice.js'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
@@ -357,7 +359,7 @@ export function Spar({ scenarioId, compact }) {
   const turnsRef = useRef(null); turnsRef.current = turns
   useEffect(() => { if (turns) end.current?.scrollIntoView({ block: 'nearest' }) }, [turns, live])
   useEffect(() => () => ctl.current?.abort(), [])
-  const history = practice.filter((a) => a.scenario_id === sc.id)
+  const history = practice.filter((a) => baseScenarioId(a.scenario_id) === baseScenarioId(sc.id))
 
   // Hands-free: after the counterpart has spoken, the microphone opens by itself, and the learner's
   // turn is sent as soon as they stop talking.
@@ -536,6 +538,7 @@ export function Spar({ scenarioId, compact }) {
           <p className="small muted">You'll negotiate with {sc.counterpart.name} ({sc.counterpart.role}), played by the AI. Type or say what you would say{canHandsFree ? ', or switch on hands-free to talk it through like a phone call' : ''}. When you're done, ask for your feedback report and score.</p>
         </div>
       </div>
+      {sc.styleKey && <StyleGapNote sc={sc} />}
       {sc.background?.length > 0 && (
         <div className="spar-background">
           {sc.background.map((b) => (
@@ -888,8 +891,11 @@ function Report({ r, sc, score, turns = [] }) {
 // ---- The Arena (dashboard page) --------------------------------------
 
 export function PracticeStudio() {
-  const { go, view, practice, course, admin } = useApp()
-  const active = view.scenarioId && scenarioById(view.scenarioId)
+  const { go, view, practice, course, admin, progress } = useApp()
+  // A style-gap role-play (Advanced) opens in the style furthest from the learner's saved quiz style.
+  const picked = view.scenarioId && scenarioById(view.scenarioId)
+  const gapStyle = counterpartStyle(progress)
+  const active = picked?.styles && !picked.styleKey && gapStyle ? scenarioById(`${picked.id}@${gapStyle}`) : picked
   const sum = practiceSummary(practice)
   const needCert = (course.certificate.practiceLevels || []).length > 0
   const [buying, setBuying] = useState(false)
@@ -897,6 +903,15 @@ export function PracticeStudio() {
   const open = (level) => admin || levelOpen(level, sum.levels)
   const rank = currentRank(sum.levels)
   const nextLevel = LEVELS.find((l) => !sum.levels.has(l))
+  // The style quiz comes before anything else in the Arena (Raad, 4 December 2026). Saved once; retake on the Arena page.
+  if (!hasStyleProfile(progress)) {
+    return (
+      <div className="wrap" style={{ paddingTop: '1.5rem', paddingBottom: '4rem', maxWidth: 920 }}>
+        <button className="btn btn-sm" onClick={() => go('dashboard')} style={{ marginBottom: '1rem' }}>← Dashboard</button>
+        <StyleGate />
+      </div>
+    )
+  }
   if (active && !open(active.level)) {
     const need = LEVELS.find((l) => !sum.levels.has(l))
     return (
@@ -961,6 +976,7 @@ export function PracticeStudio() {
             <h4 className="rules-title"><span>Rules of the game</span></h4>
             <ul className="small rules-how">
               <li><strong>Clear a level</strong> by passing one of its role-plays: score {PASS_SCORE} points or more out of 100, with no skill rated below {PASS_MIN_SKILL} out of 5. Retry as often as you like.</li>
+              <li><strong>Advanced role-plays</strong> put you opposite a counterpart whose communication style differs from yours, based on your style quiz. Spot the style and adapt your delivery, not your position.</li>
               <li><strong>Aim for 10 exchanges or more.</strong> A real negotiation needs time to unfold: the other side opens up, pushes back and tests you.</li>
               <li><strong>Arena tokens:</strong> each AI reply uses 1 token, and your feedback report uses 1.</li>
             </ul>
@@ -987,6 +1003,8 @@ export function PracticeStudio() {
               </div>
             </details>
           </div>
+
+          <StyleCard />
 
           {LEVELS.map((level, i) => {
             // Locked for the student until the level before is cleared (admins can still open it to test).
@@ -1017,7 +1035,7 @@ export function PracticeStudio() {
                         <span className="studio-card-text">
                           <span className="eyebrow">{s.level}{r?.passed ? ' · Passed' : ''}</span>
                           <h4>{s.title}</h4>
-                          <span className="small muted">Play {s.you}. Opposite you: {s.counterpart.name} ({s.counterpart.role}).</span>
+                          <span className="small muted">Play {s.you}. Opposite you: {s.counterpart.name} ({s.counterpart.role}){s.styles ? ', in a communication style that differs from yours' : ''}.</span>
                           {r && <span className="small tnum"><strong>{r.best ?? '–'}</strong> best · <strong>{r.latest ?? '–'}</strong> latest</span>}
                         </span>
                       </button>

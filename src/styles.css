@@ -2059,3 +2059,25 @@ li.done > .prog-dot, .prog-mod.done .prog-dot { background: var(--good); color: 
   .cscale-row { grid-template-columns: 1fr 1fr; gap: .4rem .8rem; }
   .cscale-track { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* Arena style quiz and style-gap role-play (coach/StyleGap.jsx) */
+.style-quiz-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.style-quiz-bar span { display: block; height: 100%; background: var(--orange); transition: width .25s; }
+.style-quiz-pair { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 1rem; align-items: center; }
+.style-quiz-pole { margin: 0; padding: .85rem 1rem; border-radius: var(--r-m); border: 1.5px solid var(--line); background: var(--surface); font: 500 .96rem/1.45 var(--f-body); color: var(--ink); transition: border-color .15s, background .15s; }
+.style-quiz-pole.on { border-color: var(--orange); background: var(--orange-soft); }
+.style-quiz-pole .tag { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; margin-right: .45rem; border-radius: 50%; background: var(--navy); color: #fff; font: 700 .75rem/1 var(--f-body); vertical-align: 2px; }
+.style-quiz-scale { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); align-items: start; }
+.style-quiz-scale .line { position: absolute; left: 10%; right: 10%; top: 13px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--navy-soft, #c9d0e4), var(--orange-soft)); }
+.style-quiz-scale .pt { position: relative; display: grid; justify-items: center; gap: .35rem; padding: 0; border: 0; background: none; cursor: pointer; font: 500 .74rem/1.2 var(--f-body); color: var(--ink-2); text-align: center; }
+.style-quiz-scale .dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); transition: transform .15s, background .15s, border-color .15s; }
+.style-quiz-scale .pt:hover .dot { border-color: var(--orange); }
+.style-quiz-scale .pt.on .dot { background: var(--orange); border-color: var(--orange); transform: scale(1.12); }
+.style-quiz-scale .pt.on .lbl { color: var(--ink); font-weight: 700; }
+@media (max-width: 640px) {
+  .style-quiz-pair { grid-template-columns: 1fr; gap: .8rem; }
+  .style-quiz-scale .lbl { font-size: .68rem; }
+}
+.cscale-track .stop.static { cursor: default; display: block; }
+.style-gap-note { margin: 0; padding: .65rem .85rem; border-radius: 10px; background: var(--orange-soft); color: var(--ink-2); }
+.style-card { padding: 1rem 1.25rem; display: grid; gap: .8rem; }
