@@ -153,5 +153,15 @@ export const quiz = {
         { t: 'Commitment: they move towards yes on their own', fb: 'This is one of the three. "No, it\'s not a bad idea at all. Let\'s do it."' },
       ],
     },
+    {
+      id: 'q16', added: true,
+      q: 'You propose a new deadline. Your counterpart smiles, says "That may be a little difficult", and changes the subject. What does Lesson 5 suggest?',
+      options: [
+        { t: 'Treat it as a possible polite no, and ask what would need to change for it to work', correct: true, fb: 'Correct. You don\'t assume either way: you test the reading with a question that lets them name the obstacle safely.' },
+        { t: 'Treat it as a yes, because they did not actually refuse the deadline you proposed', fb: 'That risks a counterfeit yes. In many styles, "difficult" is how a no is said politely.' },
+        { t: 'Push for a clear yes or no straight away, in front of everyone in the meeting', fb: 'Forcing a public no can cost them face, and you may get a yes that isn\'t real.' },
+        { t: 'Drop the deadline at once, because pressing the point would damage the relationship', fb: 'Adjust your delivery, not your position. You can keep the deadline and still ask gently.' },
+      ],
+    },
   ],
 }

@@ -1,7 +1,8 @@
 // Checks HIT Mentor's insight library (src/coach/insights.js) against the copyright and style rules.
 //   node scripts/check-insights.mjs
 // Fails (exit 1) on any problem, so it can run before every change to the cards.
-import { CARDS, SOURCES } from '../src/coach/insights.js'
+import { CARDS as BOOK_CARDS, CULTURE_CARDS, SOURCES } from '../src/coach/insights.js'
+const CARDS = [...BOOK_CARDS, ...CULTURE_CARDS]
 
 // Authors' own branded names for techniques, and labels tied to one book. Cards use plain words or course terms.
 const BANNED = [
@@ -10,6 +11,7 @@ const BANNED = [
   'naked thank', 'word detective', 'click, whirr', 'click whirr', 'weapons of influence', 'never split the difference',
   'getting to yes', 'how to win friends', 'how to talk to anyone', 'thinking, fast and slow', 'kahneman', 'cialdini', 'voss',
   'carnegie', 'lowndes', 'fisher', 'ury', 'harvard negotiation', 'yesable', 'jujitsu', 'one-text',
+  'culture map', 'when cultures collide', 'lewis', 'meyer', 'linear-active', 'multi-active', 'reactive',
 ]
 const AMERICAN = /\b(color|behavior|organiz|recogniz|realiz|center|favor|honor|analyz|program\b|percent)\w*/i
 const FIELDS = ['id', 'from', 'step', 'mod', 'ev', 'written', 'tags', 'idea', 'say', 'guard', 'fit']

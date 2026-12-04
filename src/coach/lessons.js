@@ -38,6 +38,7 @@ export const LESSONS = [
   ['m3/l3-handling', 'handling a "no" or a rejection productively'],
   ['m3/l4-silence', 'the power of silence'],
   ['m3/l4-pauses', 'strategic pauses: when and how to pause'],
+  ['m3/l5-hit', 'cross-cultural style gaps: a yes, no or silence that means something different; direct vs indirect, relationship first, who decides'],
   // Module 4: Break the Stalemate
   ['m4/l1-principled', 'principled vs positional bargaining; deadlocks and stalemates'],
   ['m4/l2-how', 'separating the people from the problem; protecting the relationship'],

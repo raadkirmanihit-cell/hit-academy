@@ -24,6 +24,7 @@ import WriteIt from '../activities/WriteIt.jsx'
 import Planner from '../activities/Planner.jsx'
 import Confidence from '../activities/Confidence.jsx'
 import HitPlan from '../activities/HitPlan.jsx'
+import CultureScales from '../activities/CultureScales.jsx'
 import { HitRoute, HitLetterCards, HitModuleCard, HitModuleTable } from './HitMethod.jsx'
 import { moduleState } from '../platform/progress.js'
 import { saveUrl } from '../platform/files.js'
@@ -52,6 +53,13 @@ function Block({ b, module }) {
         <img src={b.src} alt={b.alt} loading="lazy" style={{ aspectRatio: b.ratio || 'auto', objectPosition: b.pos || 'center' }} />
         {b.caption && <figcaption>{b.caption}</figcaption>}
       </figure>
+    )
+    case 'cultureScales': return <CultureScales items={b.items} />
+    case 'reveal': return (
+      <details className="reveal">
+        <summary>{b.label}</summary>
+        <div className="reveal-body"><Blocks blocks={b.blocks} module={module} /></div>
+      </details>
     )
     case 'callout': return (
       <div className={'callout' + (b.tone === 'tip' ? ' tip' : '')}>
