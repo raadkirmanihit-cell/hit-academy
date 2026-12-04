@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
-import { useSample, noteError, errorText } from '../coach/Coach.jsx'
+import { useMentor, noteError, errorText } from '../coach/Coach.jsx'
 import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from '../coach/plan.jsx'
-import { VOICE_PROMPT } from '../coach/practicePrompts.js'
 import { startCapture, analyse, readings, wordTimes } from './speechMetrics.js'
 import { speakable } from '../coach/voice.js'
 
@@ -36,7 +35,8 @@ export default function SayItAloud({ b, module }) {
   const [fb, setFb] = useState(saved?.feedback || null)
   const [asking, setAsking] = useState(false)
   const cap = useRef(null), tick = useRef(null)
-  const { ready, sample } = useSample()
+  const { ready, mentor } = useMentor()
+  const sample = mentor // truthy when HIT Mentor can answer here
   const { locked } = useCoachPlan()
   const canRecord = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window.MediaRecorder !== 'undefined'
 
@@ -87,7 +87,8 @@ export default function SayItAloud({ b, module }) {
     if (!sample || asking || !text.trim()) return
     setAsking(true); setErr('')
     try {
-      const r = await sample.json(VOICE_PROMPT(b, text.trim(), metrics), { cache: false })
+      // The server adds the exercise and HIT Mentor's rules (see coach/mentorInput.js).
+      const r = await mentor('voice', { moduleId: module.id, blockId: b.id, transcript: text.trim(), metrics: metrics ? strip(metrics) : null }, { cache: false })
       usedOneMessage()
       if (!r || typeof r !== 'object') throw Object.assign(new Error(), { code: 'invalid_json' })
       setFb(r)

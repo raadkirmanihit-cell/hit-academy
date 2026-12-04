@@ -91,7 +91,7 @@ export function TermsCheckbox({ checked, onChange }) {
     <label className="waiver">
       <input type="checkbox" required checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
-        I have read and agree to the <TermsLink /> and have read the <TermsLink page="privacy" />. I understand that the course is for educational purposes only,
+        I confirm that I am 18 or older. I have read and agree to the <TermsLink /> and have read the <TermsLink page="privacy" />. I understand that the course is for educational purposes only,
         that no results are guaranteed, and that it is not legal, psychological, medical or financial advice.
       </span>
     </label>

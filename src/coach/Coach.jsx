@@ -1,12 +1,13 @@
 import { isLive } from '../platform/backend.js'
 import { makeServerSample } from './serverSample.js'
+import { buildMentorInput, JSON_ONLY } from './mentorInput.js'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { Icon } from '../ui/icons.jsx'
 import { flatSteps } from '../platform/progress.js'
 import { Md } from '../ui/md.jsx'
 import { buildChunks, retrieve, formatExcerpts, library } from './knowledge.js'
-import { COACH_RULES, SPAR_RULES, FEEDBACK_PROMPT } from './prompts.js'
+import { SPAR_RULES, FEEDBACK_PROMPT } from './prompts.js'
 import { numberLedger } from './ledger.js'
 import { lessonOf } from './lessons.js'
 import { moveOf } from './moves.js'
@@ -108,6 +109,25 @@ export function useSample() {
     return () => { live = false }
   }, [])
   return state
+}
+
+// HIT Mentor: mentor(kind, data, opts) -> { text, safety } (or the parsed object for 'prep' and 'voice').
+// Live site: the server builds the prompt. claude.ai preview: the same builder runs here (mentorInput.js).
+export function useMentor() {
+  const { ready, sample } = useSample()
+  const { modules, owned } = useApp()
+  const kb = useKb()
+  const mentor = useMemo(() => {
+    if (!sample) return null
+    if (sample.mentor) return sample.mentor
+    return async (kind, data, opts = {}) => {
+      const built = buildMentorInput(kind, data, { modules, kb, owned })
+      if (built.error) throw Object.assign(new Error(built.error), { code: 'bad_request' })
+      if (built.json) return sample.json(built.prompt.slice(0, -JSON_ONLY.length), opts)
+      return sample(built.messages || built.prompt, opts)
+    }
+  }, [sample, modules, kb, owned])
+  return { ready, mentor }
 }
 
 const ERRORS = {

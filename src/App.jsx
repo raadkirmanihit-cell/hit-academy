@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { course } from './content/course.js'
-import { modules } from './content/index.js'
+import { modules as bundled } from 'virtual:course-modules'
 import { backend, isLive } from './platform/backend.js'
 import { emptyProgress, update } from './platform/progress.js'
 import Topbar from './ui/Topbar.jsx'
@@ -10,7 +10,7 @@ import AccountName from './ui/AccountName.jsx'
 import Checkout from './ui/Checkout.jsx'
 import Dashboard from './ui/Dashboard.jsx'
 import Player from './ui/Player.jsx'
-import CertificatePage from './ui/Certificate.jsx'
+import CertificatePage, { VerifyCertificate } from './ui/Certificate.jsx'
 import ProgressPage from './ui/Progress.jsx'
 import SelfEvalPage, { needsBeforeGate } from './ui/SelfEval.jsx'
 import { CoachLauncher, PracticeStudio } from './coach/Coach.jsx'
@@ -39,6 +39,11 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [progress, setProgress] = useState(emptyProgress)
   const owned = useMemo(() => ownedOf(user), [user])
+  // Course content. On the live site the website carries Module 1 and an outline of the others; the
+  // lessons of each module the student owns are loaded from the server (api/content.js).
+  const [loadedModules, setLoadedModules] = useState({})
+  const modules = useMemo(() => ({ ...bundled, ...loadedModules }), [loadedModules])
+  const [contentError, setContentError] = useState(false)
   const paid = owned.size > 0
   const [view, setView] = useState({ name: 'landing' })
   const [toast, setToast] = useState(null)
@@ -179,6 +184,17 @@ export default function App() {
 
   useEffect(() => { window.scrollTo({ top: 0 }) }, [view.name, view.moduleId, view.threadId])
 
+  // Load the full lessons of every owned module that the website only has in outline.
+  useEffect(() => {
+    if (!user) return
+    const want = Object.keys(bundled).filter((id) => bundled[id].outline && !loadedModules[id] && owned.has(id))
+    if (!want.length) return
+    let on = true
+    setContentError(false)
+    backend.loadModules(want).then((got) => { if (on) setLoadedModules((m) => ({ ...m, ...got })) }, () => { if (on) setContentError(true) })
+    return () => { on = false }
+  }, [user, owned]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const practice = isLive ? practiceLive : (progress.practice || [])
   const api = useMemo(() => ({
     course, modules, user, paid, owned, launch, progress, view, go, notify, authorMode, setAuthorMode, admin, isLive, practice,
@@ -260,12 +276,13 @@ export default function App() {
     completeModule(moduleId) {
       setProgress((p) => update(p, moduleId, (ms) => { if (!ms.completedAt) ms.completedAt = new Date().toISOString() }))
     },
-  }), [user, paid, owned, launch, progress, view, go, notify, authorMode, admin, enter, practice])
+  }), [modules, user, paid, owned, launch, progress, view, go, notify, authorMode, admin, enter, practice])
 
   if (!booted) return <div className="boot" aria-busy="true"><span className="boot-dot" /></div>
 
   let screen
   if (view.name === 'legal') screen = <TermsPage key={view.page} page={view.page} />
+  else if (view.name === 'verify') screen = <VerifyCertificate key={view.certId} id={view.certId} />
   else if (view.name === 'newpass') screen = <AuthScreen mode="newpass" />
   else if (user && user.termsVersion !== TERMS_VERSION) screen = <AcceptTerms />
   else if (!user && !['landing', 'signup', 'signin', 'reset'].includes(view.name)) screen = <Landing />
@@ -276,6 +293,7 @@ export default function App() {
   else if (['signup', 'signin', 'reset'].includes(view.name)) screen = <AuthScreen mode={view.name} />
   else if (view.name === 'checkout') screen = <Checkout choice={view.choice} />
   else if (view.name === 'module' && modules[view.moduleId] && !owned.has(view.moduleId)) screen = <Checkout choice={view.moduleId} />
+  else if (view.name === 'module' && modules[view.moduleId]?.outline) screen = <ModuleLoading failed={contentError} />
   else if (view.name === 'module' && modules[view.moduleId] && needsBeforeGate(progress)) screen = <SelfEvalPage phase="before" gate={{ moduleId: view.moduleId, stepId: view.stepId }} />
   else if (view.name === 'module' && modules[view.moduleId]) screen = <Player key={view.moduleId} module={modules[view.moduleId]} initialStep={view.stepId} />
   else if (view.name === 'reviews') screen = <ReviewsPage />
@@ -301,5 +319,16 @@ export default function App() {
         {toast && <div className="toast fade-in" role="status">{toast}</div>}
       </div>
     </Ctx.Provider>
+  )
+}
+
+// Shown for a moment while an owned module's lessons arrive from the server.
+function ModuleLoading({ failed }) {
+  return (
+    <div className="wrap" style={{ padding: '4rem 0', textAlign: 'center' }} aria-busy={!failed}>
+      {failed
+        ? <p className="muted">The module could not be loaded. Please check your internet connection and <button type="button" className="linklike" onClick={() => window.location.reload()}>reload the page</button>.</p>
+        : <><span className="boot-dot" /><p className="muted">Opening the module…</p></>}
+    </div>
   )
 }

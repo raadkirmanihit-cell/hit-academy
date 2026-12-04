@@ -1,13 +1,15 @@
-// On the live website the coach talks to our own server (/api/coach) instead of the claude.ai
-// preview's `sample` capability. Same call shape: sample(input, { onText, signal, modelTier, purpose }),
-// and sample.json(input) for the feedback report.
+// On the live website HIT Mentor talks to our own server (/api/coach) instead of the claude.ai
+// preview's `sample` capability. The browser sends only the learner's words and what kind of reply it
+// wants: sample.mentor(kind, data, { onText, signal, modelTier }). The server adds HIT Mentor's rules
+// (see mentorInput.js), so they can't be changed in the browser.
 import { backend } from '../platform/backend.js'
 import { INCOMPLETE } from './stream.js'
+import { JSON_KINDS } from './mentorInput.js'
 
 const err = (code, message, text) => Object.assign(new Error(message), { code, text })
 
 export function makeServerSample() {
-  async function sample(input, opts = {}) {
+  async function sample(request, opts = {}) {
     const token = await backend.getToken()
     if (!token) throw err('not_granted', 'Please sign in first.')
     let r
@@ -15,7 +17,7 @@ export function makeServerSample() {
       r = await fetch('/api/coach', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ messages: input, modelTier: opts.modelTier || 'default', ...(opts.purpose ? { purpose: opts.purpose } : {}) }),
+        body: JSON.stringify({ ...request, modelTier: opts.modelTier || 'default' }),
         signal: opts.signal,
       })
     } catch (e) {
@@ -49,10 +51,12 @@ export function makeServerSample() {
     // safety: the server answered a crisis message itself with help lines (no message used).
     return { text, truncated: false, safety: r.headers.get('X-Safety') === '1' }
   }
-  sample.json = async (input, opts = {}) => {
-    const { text } = await sample(input + '\n\nReply with the JSON object only, no other text.', opts)
-    const m = text.match(/\{[\s\S]*\}/)
-    try { return JSON.parse(m ? m[0] : text) } catch { throw err('invalid_json', 'Could not read the reply.') }
+  // One HIT Mentor reply. JSON kinds (prep, voice) come back as the parsed object.
+  sample.mentor = async (kind, data, opts = {}) => {
+    const r = await sample({ kind, data }, opts)
+    if (!JSON_KINDS.has(kind)) return r
+    const m = r.text.match(/\{[\s\S]*\}/)
+    try { return JSON.parse(m ? m[0] : r.text) } catch { throw err('invalid_json', 'Could not read the reply.') }
   }
   return sample
 }

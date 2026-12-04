@@ -1,11 +1,26 @@
 // A signed-in student sends Raad a message. It is saved for the control board and emailed to Raad.
+// POST { action: 'signup' }: called once after a student registers, so Raad gets an email about the
+// new sign-up (it lives here because the Vercel Hobby plan allows only 12 server functions).
 import { requireUser, db, readJson, notifyOwner, fail } from './_lib.js'
+
+async function announceSignup(user, res) {
+  // Only announce brand-new accounts (created in the last 2 hours), and only once.
+  const created = new Date(user.created_at).getTime()
+  if (Date.now() - created > 2 * 3600e3 || user.user_metadata?.announced) return res.status(200).json({ ok: true })
+  await db().auth.admin.updateUserById(user.id, { user_metadata: { ...user.user_metadata, announced: true } })
+  await notifyOwner(`New registration: ${user.user_metadata?.name || user.email}`, [
+    `${user.user_metadata?.name || '(no name)'} <${user.email}> just created an account on H.I.T. Academy.`,
+    'They have not paid yet. You will get a separate email when they buy the course.',
+  ])
+  res.status(200).json({ ok: true })
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' })
   try {
     const user = await requireUser(req)
     const body = await readJson(req)
+    if (body.action === 'signup') return await announceSignup(user, res)
     const text = String(body.body || '').trim().slice(0, 5000)
     const subject = String(body.subject || '').trim().slice(0, 200)
     if (text.length < 2) return res.status(400).json({ error: 'Please write a message first.' })

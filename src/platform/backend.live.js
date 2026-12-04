@@ -103,7 +103,7 @@ export const liveBackend = {
           await this.acceptTerms().catch(() => {})
           authUser = (await sbc.auth.getUser()).data.user || authUser
         }
-        api('/api/notify-signup', {}).catch(() => {}) // tells Raad about brand-new accounts only
+        api('/api/message', { action: 'signup' }).catch(() => {}) // tells Raad about brand-new accounts only
       }
     }
     return loadUser(authUser)
@@ -147,13 +147,13 @@ export const liveBackend = {
     if (error) throw new Error(friendly(error))
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('An account with this email already exists. Sign in instead.')
     if (!data.session) throw Object.assign(new Error('confirm'), { code: 'confirm_email' })
-    api('/api/notify-signup', {}).catch(() => {})
+    api('/api/message', { action: 'signup' }).catch(() => {})
     return loadUser(data.user)
   },
   async signIn({ email, password }) {
     const { data, error } = await client().auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
     if (error) throw Object.assign(new Error(friendly(error)), /email not confirmed/i.test(error.message || '') ? { code: 'email_not_confirmed' } : {})
-    api('/api/notify-signup', {}).catch(() => {}) // first sign-in after confirming the email
+    api('/api/message', { action: 'signup' }).catch(() => {}) // first sign-in after confirming the email
     return loadUser(data.user)
   },
   async signOut() { await client().auth.signOut() },
@@ -246,6 +246,13 @@ export const liveBackend = {
   // A thumbs up or down on a coach plan (anonymous analysis on the server, src/coach/feedback.js).
   async coachFeedback(payload) { return api('/api/coach', { action: 'feedback', ...payload }) },
   async isAdmin() { return !!(await api('/api/admin-students?check=1')).admin },
+  // The full lessons of owned modules (the website itself carries only Module 1 and an outline of the others).
+  async loadModules(ids) { return (await api('/api/content?modules=' + ids.map(encodeURIComponent).join(','))).modules || {} },
+  // The graded quiz, marked and recorded by the server.
+  async gradeQuiz(moduleId, answers) { return api('/api/content', { action: 'quiz', moduleId, answers }) },
+  // The certificate, issued by the server once everything is done; and the public check by ID.
+  async certificate() { return api('/api/content', { action: 'certificate' }) },
+  async verifyCertificate(id) { return api('/api/content?verify=' + encodeURIComponent(id)) },
   async listStudents() { return (await api('/api/admin-students')).students },
   async adminData() { return api('/api/admin-students') },
   async adminAction(action, payload = {}) { return api('/api/admin-action', { action, ...payload }) },
