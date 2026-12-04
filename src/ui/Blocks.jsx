@@ -53,6 +53,12 @@ function Block({ b, module }) {
         {b.caption && <figcaption>{b.caption}</figcaption>}
       </figure>
     )
+    case 'reveal': return (
+      <details className="reveal">
+        <summary>{b.label}</summary>
+        <div className="reveal-body"><Blocks blocks={b.blocks} module={module} /></div>
+      </details>
+    )
     case 'callout': return (
       <div className={'callout' + (b.tone === 'tip' ? ' tip' : '')}>
         <span className="ico">{b.tone === 'warn' ? '!' : b.tone === 'tip' ? 'i' : '★'}</span>

@@ -57,7 +57,11 @@ export const cultureLesson = {
           ['A "no" sounds like', 'A plain no, with reasons', 'An emotional push back that may still move', '"Difficult", "we will study it", a change of subject'],
           ['Silence means', 'Something is wrong, so fill it', 'Rare; feels cold', 'Thinking, and respect'],
         ], caption: 'Spot two or three matching behaviours before you lean on a style, and then test your reading with a question.' },
-        { t: 'p', text: 'Lewis drew the three styles as the corners of a triangle and placed national cultures along its sides, as averages. We leave the country placements out on purpose: knowing a country\'s average tells you far less than watching the person in front of you.' },
+        { t: 'p', text: 'Lewis drew the three styles as the corners of a triangle and placed national cultures along its sides, as averages. We keep them out of the lesson itself on purpose: knowing a country\'s average tells you far less than watching the person in front of you.' },
+        { t: 'reveal', label: 'For reference: Lewis\'s triangle with country positions (optional)', blocks: [
+          { t: 'p', text: 'If you are curious, this is where Lewis placed national cultures, as averages. Read it with the "Ask, don\'t assume" rule from the first page of this lesson: it says nothing reliable about any one person, and it is never a reason to guess someone\'s style from their nationality.' },
+          { t: 'img', src: img('lewis-triangle'), alt: 'Triangle diagram with Linear-active, Multi-active and Reactive at the corners and national cultures placed along the sides as averages', ratio: '1400/1000' },
+        ] },
         { t: 'research', added: true, title: 'How solid is the three-style model?', text: 'Lewis built the model from decades of language teaching, training and consulting across many countries, and it is widely used in business. It has had **far less independent testing** than research-based frameworks, so treat it as a practical shorthand for noticing differences, not a scientific measurement of anyone.', cite: ['lewis2006'] },
       ],
     },
