@@ -11,7 +11,7 @@ import { SAFETY_TOKEN } from './safety.js'
 import { useVoice } from './voice.js'
 import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from './plan.jsx'
 import { loadChats, saveChat, deleteChat, loadProfile, saveProfile, newId, lastChat, rememberChat } from './store.js'
-import { useMentor, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, ClearButton, PlayButton, Unavailable, SUGGESTIONS } from './Coach.jsx'
+import { useMentor, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, ClearButton, PlayButton, Unavailable, suggestionsFor } from './Coach.jsx'
 import { PrepSheet } from './PrepSheet.jsx'
 import { CoachGuide } from './Guide.jsx'
 import { Icon } from '../ui/icons.jsx'
@@ -41,6 +41,8 @@ const asText = (x) => (Array.isArray(x) ? x.join(', ') : String(x || ''))
 export { profileText, stripCase }
 
 function ProfileForm({ profile, onSave, onCancel }) {
+  const { edition } = useApp() || {}
+  const hint = (f) => (f.id === 'goal' && edition === 'company' ? 'e.g. prepare a budget review, win back a key client' : f.hint)
   const [vals, setVals] = useState(() => Object.fromEntries(PROFILE_FIELDS.map((f) => [f.id, asText(profile?.[f.id])])))
   const set = (id, x) => setVals((v) => ({ ...v, [id]: x }))
   return (
@@ -49,7 +51,7 @@ function ProfileForm({ profile, onSave, onCancel }) {
       <p className="small muted">A few words on each helps HIT Mentor fit its advice to you. Everything is optional, and you can change it any time.</p>
       {PROFILE_FIELDS.map((f) => (
         <label key={f.id} className="coach-profile-field">
-          <span className="coach-profile-label">{f.label} <span className="coach-profile-hint">{f.hint}</span></span>
+          <span className="coach-profile-label">{f.label} <span className="coach-profile-hint">{hint(f)}</span></span>
           <input type="text" value={vals[f.id]} maxLength={200} onChange={(e) => set(f.id, e.target.value)} />
         </label>
       ))}
@@ -198,7 +200,7 @@ const FULL_KEY = 'hit.coach.full'
 // ---- The panel -----------------------------------------------------------------
 
 export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) {
-  const { user, modules, owned } = useApp()
+  const { user, modules, owned, edition } = useApp()
   const { ready, mentor } = useMentor()
   const sample = mentor // truthy when HIT Mentor can answer here
   const { locked, plan } = useCoachPlan()
@@ -476,7 +478,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
             <p>Tell me about a negotiation or a conflict you're facing, in your own words. What happened, who's involved, and what you'd like to come out of it: the more you share, the better your plan fits. I'll ask a few quick questions first, then you get a game plan, the exact words to say, and how to answer their pushback.</p>
             {ctx.where && <p className="small muted">I can see you're on {ctx.where}.</p>}
             <p className="small"><button type="button" className="linklike" onClick={() => setScreen('guide')}>New to HIT Mentor? Read the 2-minute guide</button></p>
-            <div className="coach-sugs">{SUGGESTIONS.map((s) => <button key={s} className="coach-sug" onClick={() => ask(s)}>{s}</button>)}</div>
+            <div className="coach-sugs">{suggestionsFor(edition).map((s) => <button key={s} className="coach-sug" onClick={() => ask(s)}>{s}</button>)}</div>
           </div>
         )}
         {rehearsing && (

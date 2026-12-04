@@ -15,7 +15,7 @@ import { MOVE_LETTERS, SKILL_LETTERS, letterWord } from '../content/hit-method.j
 import { HitLetter } from '../ui/HitMethod.jsx'
 import { CoachPanel } from './CoachPanel.jsx'
 import { SAFETY_TOKEN } from './safety.js'
-import { scenarios, scenarioById, baseScenarioId } from './scenarios.js'
+import { scenariosFor, scenarioById, baseScenarioId } from './scenarios.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
 import { hasStyleProfile } from '../content/style-profile.js'
 import { useVoice, SPEEDS } from './voice.js'
@@ -306,6 +306,10 @@ export const SUGGESTIONS = [
   'My business partner and I keep arguing about priorities.',
   'How do I respond to "this is our final offer"?',
 ]
+// The company edition starts with a workplace example instead of the pay rise.
+export const suggestionsFor = (edition) => (edition === 'company'
+  ? ['I need to push back on a deadline my manager just set.', ...SUGGESTIONS.slice(1)]
+  : SUGGESTIONS)
 
 // ---- Ask the coach (side panel) --------------------------------------------
 
@@ -911,7 +915,8 @@ function Report({ r, sc, score, turns = [] }) {
 // ---- The Arena (dashboard page) --------------------------------------
 
 export function PracticeStudio() {
-  const { go, view, practice, course, admin, progress } = useApp()
+  const { go, view, practice, course, admin, progress, edition } = useApp()
+  const scenarios = scenariosFor(edition) // the company edition has "The contract renewal" instead of "The salary offer"
   // A style-gap role-play (Advanced) opens in the style furthest from the learner's saved quiz style.
   const picked = view.scenarioId && scenarioById(view.scenarioId)
   const gapStyle = counterpartStyle(progress)

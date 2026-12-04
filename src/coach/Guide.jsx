@@ -1,6 +1,7 @@
 // "How to get the most from HIT Mentor": a short user guide shown inside the HIT Mentor window.
 // Plain words for people who have never taken the course. Keep it in step with what HIT Mentor
 // really does (src/coach/prompts.js, CoachPanel.jsx). British English, no dashes as punctuation.
+import { useApp } from '../App.jsx'
 import { COACH_PRICE, COACH_MONTHLY } from './plan.jsx'
 
 const STEPS = [
@@ -37,7 +38,12 @@ const EXAMPLES = [
   ['My colleague is difficult.', 'A colleague in my team keeps changing my slides before client meetings without telling me. When I raised it, he said "I\'m just trying to help". I want us to agree who owns what, without a falling out.'],
 ]
 
+// The company edition's first example is a budget cut instead of a salary review.
+const COMPANY_FIRST = ['I need to agree a budget cut with my director.', 'My director wants to cut my team\'s budget by 15 per cent next year. We won two new clients this year and the team already works overtime. I want to keep at least 95 per cent of the budget, or get the work reduced to match. Last time he said "every department has to share the pain".']
+
 export function CoachGuide({ onStart }) {
+  const { edition } = useApp() || {}
+  const examples = edition === 'company' ? [COMPANY_FIRST, ...EXAMPLES.slice(1)] : EXAMPLES
   return (
     <article className="coach-guide">
       <header>
@@ -56,7 +62,7 @@ export function CoachGuide({ onStart }) {
       <section>
         <h5>Good first messages</h5>
         <p className="small muted">The more HIT Mentor knows, the fewer questions it needs to ask and the better your plan fits.</p>
-        {EXAMPLES.map(([weak, strong]) => (
+        {examples.map(([weak, strong]) => (
           <div key={weak} className="coach-guide-ex">
             <p><span className="coach-guide-tag weak">Too thin</span>{weak}</p>
             <p><span className="coach-guide-tag strong">Much better</span>{strong}</p>

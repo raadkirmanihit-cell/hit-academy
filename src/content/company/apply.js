@@ -3,7 +3,9 @@
 //   swaps:   [[from, to], …]  exact text replaced wherever it appears in the module (lesson text, quiz
 //                              questions, tables). Quiz answers and ids never change, so grading is the same.
 //   byId:    { [id]: {…} }    fields replaced on any block, activity or question with that id
+//                              (or a function node => newNode, for changes inside a lesson)
 //   byLabel: { [label]: {…} } fields replaced on any example scene with that label
+//                              (or a function node => newNode; return the node itself to leave it)
 // scripts/check-company.mjs checks that every swap and replacement still finds its target.
 export function applyOverlay(mod, overlay, hits = null) {
   if (!overlay) return mod
@@ -19,8 +21,16 @@ export function applyOverlay(mod, overlay, hits = null) {
     if (Array.isArray(v)) return v.map(walk)
     if (!v || typeof v !== 'object') return v
     let node = v
-    if (typeof node.id === 'string' && byId[node.id]) { hit('id:' + node.id); node = { ...node, ...byId[node.id] } }
-    if (typeof node.label === 'string' && byLabel[node.label]) { hit('label:' + node.label); node = { ...node, ...byLabel[node.label] } }
+    if (typeof node.id === 'string' && byId[node.id]) {
+      hit('id:' + node.id)
+      const o = byId[node.id]
+      node = typeof o === 'function' ? o(node) : { ...node, ...o }
+    }
+    if (typeof node.label === 'string' && byLabel[node.label]) {
+      const o = byLabel[node.label]
+      const next = typeof o === 'function' ? o(node) : { ...node, ...o }
+      if (next !== node) { hit('label:' + node.label); node = next }
+    }
     const out = {}
     for (const [k, x] of Object.entries(node)) out[k] = walk(x)
     return out

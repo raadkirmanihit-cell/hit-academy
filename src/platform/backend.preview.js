@@ -130,6 +130,8 @@ export const previewBackend = {
         const fresh = emails.filter((e) => !t.members.some((m) => m.email === e))
         if (t.members.length + fresh.length > t.seats) fail(`You have ${t.seats - t.members.length} free seats and tried to invite ${fresh.length} new people. Free some seats or add more.`)
         fresh.forEach((email, i) => t.members.push({ id: Date.now() + i, email, status: 'invited', invitedAt: new Date().toISOString(), joinedAt: null }))
+        previewTeams.put(list)
+        return { ok: true, invited: fresh.length, already: emails.length - fresh.length, ...previewTeams.status(u) }
       } else if (action === 'remove') t.members = t.members.filter((m) => m.id !== p.memberId)
       else if (action === 'rename') t.name = String(p.name || '').trim() || t.name
       else if (action === 'newLink') t.inviteCode = code()

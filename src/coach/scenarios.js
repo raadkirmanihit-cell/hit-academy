@@ -29,6 +29,7 @@ export const scenarios = [
   },
   {
     id: 'salary',
+    edition: 'standard', // the company edition shows "The contract renewal" instead
     title: 'The salary offer',
     level: 'Intermediate',
     img: 'img/practice/salary.webp',
@@ -47,6 +48,30 @@ export const scenarios = [
     counterpart: { name: 'Sam', role: 'HR manager', initials: 'SA', voices: { male: 'verse', female: 'coral', default: 'female' }, style: 'an HR manager, warm but careful and businesslike' },
     opening: 'We\'re delighted to offer you the role. We\'re proposing a base salary of €64,000, which is a strong offer for this level. How does that sound?',
     query: 'salary anchor counter-anchor market data BATNA silence flinch ultimatum fairness calibrated questions',
+  },
+  {
+    id: 'renewal',
+    edition: 'company', // company edition only, in place of "The salary offer"
+    title: 'The contract renewal',
+    level: 'Intermediate',
+    img: 'img/practice/renewal.webp',
+    you: 'an account manager whose biggest client wants a 12% price cut to renew',
+    brief: "Your biggest client wants a 12% price cut to renew their contract, and you are meeting their procurement manager to discuss it.",
+    background: [
+      { h: "The situation", items: ["You are account manager at a company that provides facilities and cleaning services for offices.", "Your biggest client has used you for three years and pays €200,000 a year.", "The contract ends in two months. Their procurement manager has written that they want 12% off (€176,000) to renew, or they will put the contract out to tender."] },
+      { h: "Who you are dealing with", items: ["Sam, the client's procurement manager. Professional and pleasant, and measured on savings."] },
+      { h: "What you know", items: ["Your service has been good: 96% of tasks done on time, and two complaints last year, both fixed within a day.", "Your own costs have risen about 4% this year, mostly wages.", "Your director has authorised you to go down to €188,000 (6% off) on your own.", "You could offer cheaper options: fewer cleaning visits to rooms that are rarely used, or a three-year contract."] },
+      { h: "What is at stake", items: ["The biggest client in your portfolio, and its revenue.", "Your standing with your director, who expects you to protect the margin."] },
+      { h: "Your goals", items: ["Renew at €190,000 or more, or a package worth the same to you.", "Keep a good working relationship with the client."] },
+    ],
+    situation: 'You are the procurement manager at a client company. Your company has used the same facilities and cleaning supplier for three years, at €200,000 a year. You have asked for a 12% price cut to renew, otherwise you will put the contract out to tender. Now you are meeting the supplier\'s account manager.',
+    hidden: 'Your finance team has told you to cut this budget line by 8% (to €184,000). The supplier\'s service has been good and your operations team does not want to switch: a tender would take three months, and a new supplier would need time to learn the buildings. You would accept €186,000 to €190,000 if the supplier reduces the scope sensibly (for example fewer visits to rarely used rooms) or offers a longer contract with a price freeze. You would rather not go above €192,000.',
+    tactics: ['Open with the 12% cut as fixed: "Our budget for this has been cut. €176,000 is what we can pay."', 'Threaten the tender: "Several suppliers have already contacted us."', 'When the account manager counters, use silence or a flinch ("That\'s a long way from our budget").', 'If the account manager asks about your needs and offers sensible scope changes or a longer contract, move towards a deal around €186,000 to €190,000.', 'Near the end, try a nibble: "And you\'ll include the window cleaning, of course."'],
+    counterpart: { name: 'Sam', role: 'The client\'s procurement manager', initials: 'SA', voices: { male: 'verse', female: 'coral', default: 'female' }, style: 'a procurement manager, polite and businesslike, firm on the budget' },
+    opening: 'Thanks for coming in. I\'ll be direct: our budget for facilities has been cut, and we need 12% off to renew. That\'s €176,000 a year. Otherwise we\'ll have to put the contract out to tender.',
+    query: 'anchor counter-anchor objective criteria BATNA threat tender silence flinch nibbling interests options trade calibrated questions',
+    faced: 'Pressure you faced',
+    feedbackFocus: 'This practice is an account manager renewing a contract with a client\'s procurement manager. In "tactics", list the pressure Sam applied (the cut framed as fixed, the tender threat, silence or a flinch, a last-minute nibble) and how the learner handled each one. Judge whether the learner stayed calm and assertive, used objective criteria (service record, rising costs) rather than only their own position, asked about Sam\'s real interests (the budget target, the cost and risk of switching supplier), used their BATNA without threatening, and traded rather than conceded (for example less scope or a longer contract for a better price). Credit sound moves from the learner\'s own experience as well.',
   },
   {
     id: 'colleague',
@@ -146,6 +171,8 @@ export const scenarios = [
 ]
 
 const ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 }
+// The role-plays shown in an edition: company team members see "The contract renewal" instead of "The salary offer".
+export const scenariosFor = (edition) => scenarios.filter((s) => !s.edition || s.edition === (edition === 'company' ? 'company' : 'standard'))
 scenarios.sort((a, b) => ORDER[a.level] - ORDER[b.level])
 
 // ── Style-gap counterparts (Raad, 4 December 2026) ──
