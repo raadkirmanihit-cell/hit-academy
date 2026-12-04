@@ -325,7 +325,7 @@ const m1 = {
               { key: 'accommodating', strategy: 'Accommodating', outcome: 1, relationship: 3, context: 'Building goodwill with someone senior', example: 'Helping a mentor organise the offsite' },
               { key: 'avoiding', strategy: 'Avoiding', outcome: 1, relationship: 1, context: 'Bad timing; a hectic deadline day', example: 'Parking the coffee-reimbursement debate' },
             ] },
-            { t: 'callout', tone: 'tip', title: 'Re-check the factors as you go', text: 'The factors can change during a negotiation: a deadline appears, the other side reveals leverage, or the relationship turns out to matter more than you thought. When they change, a skilled negotiator shifts strategy.' },
+            { t: 'callout', tone: 'tip', title: 'Re-check the factors as you go', text: 'The factors can change during a negotiation: a deadline appears, the other side reveals leverage, or the relationship turns out to matter more than you thought. When the other side suddenly changes course, find out why first: what is driving the change, and what do they now need? Often you can bring the talk back to working together. Shift your own strategy only when the situation really has changed.' },
             P.checks.factors,
           ],
         },

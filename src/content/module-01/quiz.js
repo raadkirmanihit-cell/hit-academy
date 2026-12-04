@@ -185,12 +185,12 @@ export const quiz = {
     },
     {
       id: 'q19', added: true,
-      q: 'You planned a collaborative negotiation. Halfway through, the other side reveals a strong alternative and a tight deadline. What does the module advise?',
+      q: 'You planned a collaborative negotiation. Halfway through, the other side suddenly takes a hard line: they mention a strong alternative and a tight deadline. What is the best next step?',
       options: [
-        { t: 'Re-check the three factors and shift your strategy if they have changed', correct: true, fb: 'Correct. Outcome, counterpart and context can change during a negotiation, and a skilled negotiator shifts with them.' },
-        { t: 'Stick to collaborating, because changing strategy halfway looks weak', fb: 'Strategy should follow the situation. Holding on to a plan the facts no longer support is not strength.' },
-        { t: 'Switch at once to competing, because they have now shown their power', fb: 'Moving straight to competing can damage the relationship. Re-check the factors before you decide.' },
-        { t: 'End the talks, because the plan you prepared no longer fits the situation', fb: 'A changed situation calls for a new strategy, not necessarily an exit.' },
+        { t: 'Hold, ask what is driving the change, then steer back to collaborating', correct: true, fb: 'Correct. Hold your reaction, then inquire: why the sudden change, what is driving it, and what they now need. Once you understand that, try to bring the talk back to working together before you change your own approach.' },
+        { t: 'Carry on with your plan exactly as if nothing had changed on their side', fb: 'Ignoring the shift means you never learn what is behind it, and the hard line will keep coming back.' },
+        { t: 'Switch at once to competing, because they have now shown their power', fb: 'Matching their hard line straight away can turn a workable deal into a contest. Find out what is driving it first.' },
+        { t: 'End the talks, because the plan you prepared no longer fits the situation', fb: 'A sudden change calls for questions, not necessarily an exit.' },
       ],
     },
     {
