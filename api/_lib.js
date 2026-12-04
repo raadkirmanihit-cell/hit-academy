@@ -56,9 +56,17 @@ export async function hasPaid(userId) {
   return (await coursePurchases(userId)).some((p) => p.productId !== ARENA_ID)
 }
 
-export function isAdmin(user) {
+// Whether an email address is on the ADMIN_EMAILS list (for labels such as the trainer badge).
+export function isAdminEmail(email) {
   const list = (process.env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
-  return !!user?.email && list.includes(user.email.toLowerCase())
+  return !!email && list.includes(String(email).toLowerCase())
+}
+
+// Whether the signed-in user may use admin powers. The email must be on ADMIN_EMAILS AND confirmed,
+// so nobody can sign up with an admin address they don't own (for example if email confirmation
+// is ever switched off in Supabase) and get into the control board.
+export function isAdmin(user) {
+  return isAdminEmail(user?.email) && !!(user?.email_confirmed_at || user?.confirmed_at)
 }
 
 export async function readJson(req) {
