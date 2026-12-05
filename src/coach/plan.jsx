@@ -1,5 +1,5 @@
 // The student's AI plan, in two separate allowances that are never mixed:
-// - coach messages: the free taster, included months, or the €21/month subscription (coach only);
+// - coach messages: the free taster, included months, or the €28/month subscription (coach only);
 // - Arena tokens: free starter, course pack and extra packs, each valid 12 months (Arena only).
 // One shared copy for the whole page, so the coach panel, the Arena and the dashboard agree.
 import { useEffect, useState } from 'react'
@@ -95,7 +95,7 @@ export function CoachPaywall({ compact }) {
         <li>Up to {COACH_MONTHLY} HIT Mentor messages a month (fair use)</li>
         <li>For HIT Mentor only: role-plays in the Arena use Arena tokens</li>
       </ul>
-      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes VAT.</p>}
+      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes taxes.</p>}
       <label className="waiver">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I want HIT Mentor to start right away, before the 14-day withdrawal period ends. If I withdraw within those 14 days, I pay only for the days I had HIT Mentor.</span>
@@ -199,7 +199,7 @@ export function ArenaUnlockCard({ compact }) {
           <span className="eyebrow">Unlock the Arena</span>
           <h4>Put your skills to the test with AI role-plays</h4>
         </div>
-        <p className="coach-price"><strong className="tnum">€{ARENA_PRICE}</strong> <span className="muted">one payment</span></p>
+        <p className="coach-price"><strong className="tnum">€{ARENA_PRICE}</strong> <span className="muted">one payment, including taxes</span></p>
       </div>
       <ul className="small">
         <li>Live role-plays with AI counterparts at three levels, scored on five skills</li>
@@ -207,7 +207,7 @@ export function ArenaUnlockCard({ compact }) {
         <li>Earn the three badges you need for your certificate of completion (together with all 7 modules)</li>
       </ul>
       {o.bundle && <p className="small muted">Or get the complete course for {euro(o.bundle.price)}: all 7 modules with the Arena included, everything you need for the certificate of completion. <button type="button" className="linklike" onClick={() => go('checkout', { choice: 'bundle' })}>See the complete course</button></p>}
-      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes VAT.</p>}
+      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes taxes.</p>}
       <label className="waiver">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I want the Arena right away, before the 14-day withdrawal period ends. I understand that I lose my right of withdrawal once I start using it.</span>
@@ -242,7 +242,7 @@ export function ArenaTile({ onOpen, onBuy }) {
       <div className="tile-meter">
         {!access ? <>
           <strong>€{ARENA_PRICE} · or included in the complete course</strong>
-          <span className="small muted">Comes with {ARENA_TOKENS} Arena tokens, valid for 12 months.</span>
+          <span className="small muted">Including taxes. Comes with {ARENA_TOKENS} Arena tokens, valid for 12 months.</span>
         </> : live ? <>
           <strong>{plural(plan.arenaLeft, 'token')} left</strong>
           <Meter left={plan.arenaLeft} total={plan.arenaTokens} tone="good" />
@@ -295,7 +295,7 @@ export function TopUpCard({ onClose }) {
           <span className="eyebrow">Arena tokens</span>
           <h4>{TOPUP_MESSAGES} more Arena tokens</h4>
         </div>
-        <p className="coach-price"><strong className="tnum">€{TOPUP_PRICE}</strong> <span className="muted">one payment</span></p>
+        <p className="coach-price"><strong className="tnum">€{TOPUP_PRICE}</strong> <span className="muted">one payment, including taxes</span></p>
       </div>
       <ul className="small">
         <li>Enough for about 9 full role-plays with feedback reports</li>
@@ -303,7 +303,7 @@ export function TopUpCard({ onClose }) {
         <li>For the Arena only: HIT Mentor has its own messages</li>
         <li>No subscription: you pay once</li>
       </ul>
-      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes VAT.</p>}
+      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes taxes.</p>}
       <label className="waiver">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I want the tokens right away, before the 14-day withdrawal period ends. I understand that I lose my right of withdrawal once I start using them.</span>
