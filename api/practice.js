@@ -37,7 +37,7 @@ function voiceOf(v) {
   return {
     wpm: Number.isInteger(v.wpm) && v.wpm > 0 && v.wpm < 600 ? v.wpm : null,
     up: count(v.up), down: count(v.down), level: count(v.level), pauses: count(v.pauses),
-    strategic: count(v.strategic), hesitant: count(v.hesitant), hedges: count(v.hedges),
+    strategic: count(v.strategic), hesitant: count(v.hesitant), hedges: count(v.hedges), fillers: count(v.fillers), long: count(v.long),
     hedgeWords: Array.isArray(v.hedgeWords) ? v.hedgeWords.filter((w) => typeof w === 'string').map((w) => w.slice(0, 20)).slice(0, 6) : [],
   }
 }
@@ -53,7 +53,7 @@ function deliveryOf(turns) {
     const words = String(t.content).split(/\s+/).filter(Boolean).length
     const wpm = Math.round(words / (t.delivery.secs / 60))
     const v = t.delivery.voice
-    const more = v ? ` Sentence endings: ${v.down} falling, ${v.level} level, ${v.up} rising. Pauses: ${v.strategic} strategic (after a complete point), ${v.hesitant} hesitant. Hedges and fillers: ${v.hedges}${v.hedgeWords?.length ? ` (${v.hedgeWords.join(', ')})` : ''}.` : ''
+    const more = v ? ` Sentence endings: ${v.down} falling, ${v.level} level, ${v.up} rising. Pauses: ${v.strategic} strategic (after a complete point), ${v.hesitant} hesitant, ${v.long} long silences (2.5 s or more). Fillers and sounds (um, uh, erm, hmm, aah): ${v.fillers}. Hedges and fillers together: ${v.hedges}${v.hedgeWords?.length ? ` (${v.hedgeWords.join(', ')})` : ''}.` : ''
     return `Spoken turn ${i + 1}: ${words} words in ${t.delivery.secs.toFixed(1)} s (about ${wpm} words a minute).${more}`
   }).join('\n') + '\nA calm, clear pace is roughly 120–160 words a minute; much faster can sound rushed or anxious. Falling endings on a position sound sure; rising ones can sound like asking permission (fine on a real question). A pause after a complete point lets it land; hedges soften a position.' + timing
 }
@@ -271,6 +271,15 @@ async function score(req, res, user, body) {
     return { id, score: n >= 1 && n <= 5 && evidence ? n : null, evidence, reason: String(s.reason || '').slice(0, 400) }
   })
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
+  // Delivery (Raad, 2026-12-05): a separate rating of how the learner sounded, shown in the report but
+  // not part of the overall score or the pass (typed role-plays have no voice to rate). Only kept when at
+  // least two spoken turns were measured.
+  const measured = turns.filter((t) => t.role === 'user' && t.delivery?.voice).length
+  const d = report.delivery || {}
+  const dn = Math.round(Number(d.score))
+  report.delivery = measured >= 2 && dn >= 1 && dn <= 5
+    ? { score: dn, reason: String(d.reason || '').slice(0, 500), tip: String(d.tip || '').slice(0, 300), turns: measured }
+    : null
   // Slow answers lower the empathy (composure) score; the report shows why.
   const rt = responseTime(turns)
   if (rt) {

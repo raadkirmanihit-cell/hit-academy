@@ -2338,3 +2338,5 @@ table.data.seat-bands { min-width: 0; }
 .coach-hands-free { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .coach-hands-free .voice-toggle { font-size: .78rem; }
 .coach-main > .hands-free-status, .coach-main > p.small.muted[role="status"] { margin: 0 1rem .4rem; }
+.delivery-rating { padding: .6rem .8rem; border-radius: var(--r-m); background: var(--surface-2); }
+.delivery-rating .bar { background: var(--surface); }

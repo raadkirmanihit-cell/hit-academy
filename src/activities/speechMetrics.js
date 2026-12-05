@@ -385,8 +385,12 @@ export function voiceSummary(m) {
   return {
     wpm: m.wpm, up: m.up, down: m.down, level: m.level, pauses: m.pauses, strategic: m.strategic, hesitant: m.hesitant,
     hedges: m.hedges.reduce((a, h) => a + h.n, 0), hedgeWords: m.hedges.map((h) => h.word).slice(0, 6),
+    // Fillers and sounds only (a subset of the hedges), and silences of 2.5 s or more inside the turn.
+    fillers: m.hedges.filter((h) => FILLERS.includes(h.word)).reduce((a, h) => a + h.n, 0),
+    long: (m.pauseList || []).filter((x) => x.len >= 2.5).length,
   }
 }
+export const FILLERS = ['um', 'uh', 'erm', 'er', 'hmm', 'aah']
 
 // Several spoken turns combined into one set of measurements that readings() can describe.
 export function combineVoice(list) {
