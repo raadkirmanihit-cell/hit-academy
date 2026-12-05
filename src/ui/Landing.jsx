@@ -2,6 +2,7 @@ import { CertificateSample } from './Certificate.jsx'
 import { MODULE_PRICE, euro, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, ARENA_PRICE } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 import { LegalLinks } from './Terms.jsx'
+import { ThemeChoice } from './ThemeSwitch.jsx'
 import { Icon } from './icons.jsx'
 import { StudentReviews } from './Reviews.jsx'
 import { ReviewCarousel } from './ReviewCarousel.jsx'
@@ -183,6 +184,7 @@ export default function Landing() {
 
       <footer className="wrap" style={{ paddingBlock: '2rem', borderTop: '1px solid var(--line)' }}>
         <p className="small muted">© 2026 HIT Academy by Human Interactions Translated · Offenbach, Germany · All rights reserved · <button type="button" className="linklike" onClick={() => go('teams')}>HIT Academy for Business</button> · <LegalLinks /></p>
+        <ThemeChoice />
       </footer>
     </>
   )

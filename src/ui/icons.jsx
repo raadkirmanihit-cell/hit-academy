@@ -21,4 +21,7 @@ export const Icon = {
   chart: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><path d="M4 4v16h16" /><path d="M8 15v-3M12 15V8M16 15v-5" /></svg>,
   briefcase: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><rect x="3" y="7" width="18" height="12" rx="1.5" /><path d="M9 7V5h6v2M3 12h18" /></svg>,
   doc: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 12h6M9 16h6" /></svg>,
+  sun: (p) => <svg viewBox="0 0 24 24" width="18" height="18" {...P} {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>,
+  moon: (p) => <svg viewBox="0 0 24 24" width="18" height="18" {...P} {...p}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>,
+  monitor: (p) => <svg viewBox="0 0 24 24" width="18" height="18" {...P} {...p}><rect x="3" y="4.5" width="18" height="12" rx="1.5" /><path d="M9 20h6M12 16.5V20" /></svg>,
 }

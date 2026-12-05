@@ -7,6 +7,10 @@
     <meta name="claude:viewport-fit-sides" content="cover" />
     <meta name="description" content="HIT Academy: practical, self-paced courses by Human Interactions Translated. Now open: Negotiation & Conflict Resolution." />
     <meta name="theme-color" content="#0B1A44" />
+    <script>
+      // Apply the saved colour mode (Light / Dark) before the page paints. No saved choice = follow the device.
+      try { var t = localStorage.getItem('hit-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch (e) {}
+    </script>
     <link rel="icon" type="image/webp" href="/img/brand/logo.webp" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Negotiation & Conflict Resolution | HIT Academy" />
