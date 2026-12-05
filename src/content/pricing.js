@@ -14,7 +14,10 @@
 export const CURRENCY = 'EUR'
 
 // VAT (Raad, 4 December 2026): VAT is charged on everything (no longer a small business under § 19 UStG).
-// Prices for individuals are final prices that include VAT. Team seat prices are shown plus VAT.
+// Prices for individuals are final prices "including taxes" (Raad, 5 December 2026: wording chosen because
+// buyers outside the EU may pay another tax, such as GST): Stripe works the tax out INSIDE the price
+// (tax_behavior 'inclusive' in api/checkout.js and api/coach-plan.js), so the buyer never pays more than shown.
+// Team seat prices are shown plus VAT (tax_behavior 'exclusive').
 // Stripe Tax works out the rate per country (and reverse charge for EU businesses with a VAT number)
 // once STRIPE_AUTOMATIC_TAX=true is set in Vercel.
 export const CHARGES_VAT = true
