@@ -11,8 +11,17 @@ const COPY = {
   signup: { eyebrow: 'Free account · no card needed', title: 'Create your free account', sub: 'Start Module 1 for free right away. Your progress and certificate are tied to this account.', button: 'Create account and start' },
   signin: { eyebrow: 'Welcome back', title: 'Sign in', sub: 'Pick up exactly where you left off.', button: 'Sign in' },
   reset: { eyebrow: 'Forgot your password?', title: 'Reset your password', sub: 'Enter your email and we\'ll send you a link to choose a new password.', button: 'Send reset link' },
-  newpass: { eyebrow: 'Almost done', title: 'Choose a new password', sub: 'Use at least 8 characters.', button: 'Save new password' },
+  newpass: { eyebrow: 'Almost done', title: 'Choose a new password', sub: 'Use at least 8 characters, with letters, numbers and a special character.', button: 'Save new password' },
 }
+
+// Password rules for new passwords (sign-up and choosing a new one). Raad 2026-12-05.
+const PASSWORD_RULES = [
+  ['At least 8 characters', (p) => p.length >= 8],
+  ['Letters', (p) => /\p{L}/u.test(p)],
+  ['Numbers', (p) => /\d/.test(p)],
+  ['A special character (! ? # @)', (p) => /[^\p{L}\d\s]/u.test(p)],
+]
+export const passwordOk = (p) => PASSWORD_RULES.every(([, test]) => test(p))
 
 export default function AuthScreen({ mode }) {
   const { signUp, signIn, requestPasswordReset, resendConfirmation, setNewPassword, socialProviders, signInWithProvider, go } = useApp()
@@ -27,6 +36,7 @@ export default function AuthScreen({ mode }) {
   const isUp = mode === 'signup'
   const needsEmail = mode !== 'newpass'
   const needsPassword = mode !== 'reset'
+  const needsRules = mode === 'signup' || mode === 'newpass' // signing in keeps working with older passwords
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
   const [providers, setProviders] = useState([])
   const showSocial = mode === 'signup' || mode === 'signin'
@@ -50,7 +60,8 @@ export default function AuthScreen({ mode }) {
     setUnconfirmed(false)
     if (isUp && form.name.trim().length < 2) return setErr('Enter your full name. It appears on your certificate.')
     if (needsEmail && !/^\S+@\S+\.\S+$/.test(form.email)) return setErr('Enter a valid email address.')
-    if (needsPassword && form.password.length < 8) return setErr('Use at least 8 characters for your password.')
+    if (needsPassword && mode === 'signin' && !form.password) return setErr('Enter your password.')
+    if (needsRules && !passwordOk(form.password)) return setErr('Your password needs at least 8 characters, with letters, numbers and a special character.')
     if (isUp && !terms) return setErr('Please tick the box to accept the Terms and Conditions.')
     setBusy(true)
     try {
@@ -125,12 +136,20 @@ export default function AuthScreen({ mode }) {
         {needsPassword && (
           <div className="field"><label htmlFor="f-pass">{mode === 'newpass' ? 'New password' : 'Password'}</label>
             <div className="pass-wrap">
-              <input id="f-pass" type={showPass ? 'text' : 'password'} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={form.password} onChange={set('password')} placeholder="At least 8 characters" />
+              <input id="f-pass" type={showPass ? 'text' : 'password'} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={form.password} onChange={set('password')} placeholder={needsRules ? 'At least 8 characters' : ''} aria-describedby={needsRules ? 'f-pass-rules' : undefined} />
               <button type="button" className="pass-eye" onClick={() => setShowPass((v) => !v)}
                 aria-label={showPass ? 'Hide password' : 'Show password'} aria-pressed={showPass} aria-controls="f-pass" title={showPass ? 'Hide password' : 'Show password'}>
                 {showPass ? <EyeOff /> : <Eye />}
               </button>
             </div>
+            {needsRules && (
+              <ul className="pass-rules" id="f-pass-rules" aria-label="Password requirements">
+                {PASSWORD_RULES.map(([label, test]) => {
+                  const ok = test(form.password)
+                  return <li key={label} className={ok ? 'ok' : ''}><span aria-hidden="true">{ok ? '✓' : '○'}</span> {label}<span className="sr-only">{ok ? ' (done)' : ''}</span></li>
+                })}
+              </ul>
+            )}
             {mode === 'signin' && (
               <button type="button" className="btn btn-ghost btn-sm" style={{ justifySelf: 'end' }} onClick={() => go('reset')}>Forgot password?</button>
             )}
