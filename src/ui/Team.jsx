@@ -323,7 +323,10 @@ export function TeamsSales() {
               <li><Icon.doc width="16" height="16" /> Company invoice{TEAM_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
             </ul>
           </div>
-          <ManagerMock />
+          <div className="corp-visual">
+            <ArenaMock />
+            <ManagerMock />
+          </div>
         </div>
       </section>
 
@@ -494,6 +497,26 @@ const TEAM_FAQ = [
   { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Ask for a quote and we set your team up by hand. For more than ${TEAM_MAX_ONLINE} people we always quote.` },
   { q: 'Can I take a seat myself?', a: 'Yes. As the buyer you become the team manager, and you can use one of the seats to take the course alongside your team.' },
 ]
+
+// A picture of an Arena report (example scores, same 1 to 5 scale and bands as the real report).
+function ArenaMock() {
+  const rows = [['Emotional control and empathy', 4], ['Questions and listening', 4], ['Interests and options', 3], ['Alternatives and leverage', 4], ['Handling tactics and closing', 5]]
+  return (
+    <figure className="arena-mock" aria-label="Example of an Arena report">
+      <div className="am-head">
+        <div><span className="am-kicker">Arena report · Intermediate</span><strong>Contract renewal with procurement</strong></div>
+        <div className="am-score"><b>75</b><span>/100</span></div>
+      </div>
+      <div className="am-tags"><span className="pill good">Passed</span><span className="pill">Good</span></div>
+      <div className="am-skills">
+        {rows.map(([n, v]) => (
+          <div className="am-skill" key={n}><span>{n}</span><span className="am-dots" aria-label={`${v} of 5`}>{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= v ? 'on' : ''} />)}</span></div>
+        ))}
+      </div>
+      <figcaption className="small muted">Example of an Arena report. Each person sees their own.</figcaption>
+    </figure>
+  )
+}
 
 // A picture of the manager page with made-up example people, so buyers can see what they get.
 function ManagerMock() {

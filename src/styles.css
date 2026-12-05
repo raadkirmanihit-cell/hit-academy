@@ -2233,3 +2233,20 @@ table.data.seat-bands { min-width: 0; }
 .corp-cert-points li { display: flex; gap: .5rem; align-items: flex-start; color: var(--ink-2); }
 .corp-cert-points svg { flex: none; color: var(--orange-ink); margin-top: .15rem; }
 @media (max-width: 860px) { .corp-cert { grid-template-columns: minmax(0, 1fr); } }
+.corp-visual { display: grid; gap: 0; position: relative; }
+.arena-mock { margin: 0 0 -1.6rem 0; width: min(100%, 400px); justify-self: start; position: relative; z-index: 2; background: #fff; border: 1px solid var(--line); border-radius: var(--r-l); padding: 1.1rem 1.2rem; display: grid; gap: .6rem; box-shadow: 0 16px 36px rgba(11, 26, 68, .16); transform: rotate(-1.5deg); }
+.corp-visual .manager-mock { position: relative; z-index: 1; padding-top: 2.4rem; }
+.am-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.am-head strong { display: block; color: var(--navy); font: 700 1rem/1.25 var(--f-display); margin-top: .2rem; }
+.am-kicker { font: 500 .7rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.am-score { display: flex; align-items: baseline; gap: .15rem; color: var(--navy); }
+.am-score b { font: 750 2rem/1 var(--f-display); color: var(--orange-ink); }
+.am-score span { font-size: .85rem; color: var(--muted); }
+.am-tags { display: flex; gap: .4rem; }
+.am-skills { display: grid; gap: .35rem; }
+.am-skill { display: flex; justify-content: space-between; align-items: center; gap: .8rem; font-size: .82rem; color: var(--ink-2); }
+.am-dots { display: inline-flex; gap: 3px; flex: none; }
+.am-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
+.am-dots i.on { background: var(--orange); border-color: var(--orange); }
+.arena-mock figcaption { margin-top: .1rem; }
+@media (max-width: 560px) { .arena-mock { transform: none; } }
