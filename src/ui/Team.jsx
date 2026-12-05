@@ -498,21 +498,31 @@ const TEAM_FAQ = [
   { q: 'Can I take a seat myself?', a: 'Yes. As the buyer you become the team manager, and you can use one of the seats to take the course alongside your team.' },
 ]
 
-// A picture of an Arena report (example scores, same 1 to 5 scale and bands as the real report).
+// A picture of an Arena report (example scores, same 1 to 5 scale, bands and evidence rule as the real report).
 function ArenaMock() {
   const rows = [['Emotional control and empathy', 4], ['Questions and listening', 4], ['Interests and options', 3], ['Alternatives and leverage', 4], ['Handling tactics and closing', 5]]
+  const score = 75
   return (
     <figure className="arena-mock" aria-label="Example of an Arena report">
-      <div className="am-head">
-        <div><span className="am-kicker">Arena report · Intermediate</span><strong>Contract renewal with procurement</strong></div>
-        <div className="am-score"><b>75</b><span>/100</span></div>
+      <div className="am-top">
+        <div className="am-ring" style={{ '--p': score }} aria-label={`Score ${score} out of 100`}><b>{score}</b><span>/100</span></div>
+        <div className="stack" style={{ gap: '.3rem' }}>
+          <span className="am-kicker">Arena report · Intermediate</span>
+          <strong className="am-title">Contract renewal with procurement</strong>
+          <div className="am-tags"><span className="pill good">Passed</span><span className="pill orange">Good</span></div>
+        </div>
       </div>
-      <div className="am-tags"><span className="pill good">Passed</span><span className="pill">Good</span></div>
       <div className="am-skills">
         {rows.map(([n, v]) => (
-          <div className="am-skill" key={n}><span>{n}</span><span className="am-dots" aria-label={`${v} of 5`}>{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= v ? 'on' : ''} />)}</span></div>
+          <div className="am-skill" key={n}>
+            <span className="am-name">{n}</span>
+            <span className="am-bar"><span style={{ width: `${v * 20}%` }} /></span>
+            <span className="am-val">{v}/5</span>
+          </div>
         ))}
       </div>
+      <blockquote className="am-quote"><span className="am-kicker">Evidence · Questions and listening</span>"So the 12% is about this year's budget, not about our service. What would need to be true for the full contract to fit?"</blockquote>
+      <p className="am-next"><Icon.target width="16" height="16" /> <span><strong>Next focus:</strong> offer a second option before you talk price.</span></p>
       <figcaption className="small muted">Example of an Arena report. Each person sees their own.</figcaption>
     </figure>
   )
