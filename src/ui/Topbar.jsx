@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { backend } from '../platform/backend.js'
 import { courseStats } from '../platform/progress.js'
+import ThemeSwitch, { ThemeChoice } from './ThemeSwitch.jsx'
 
 export default function Topbar() {
   const { course, modules, user, paid, progress, go, signOut, resetProgress, authorMode, setAuthorMode, view, admin, isLive, practice, notify } = useApp()
@@ -50,6 +51,7 @@ export default function Topbar() {
               <span className="hide-phone">Dashboard</span> <span className="pill orange tnum">{stats.pctCert}%</span>
             </button>
           )}
+          <ThemeSwitch className="hide-phone" />
           {!user && (
             <div className="row">
               <button className="btn btn-ghost btn-sm" onClick={() => go('signin')}>Sign in</button>
@@ -76,6 +78,7 @@ export default function Topbar() {
                   {paid && <button role="menuitem" onClick={() => { setOpen(false); go('reviews') }}>Review the course</button>}
                   <button role="menuitem" onClick={() => { setOpen(false); go('contact') }}>Message Raad</button>
                   {admin && <button role="menuitem" onClick={() => { setOpen(false); go('admin') }}>Control board (admin)</button>}
+                  <div className="menu-theme phone-only"><ThemeChoice /></div>
                   <button role="menuitem" onClick={() => setAuthorMode(!authorMode)}>
                     {authorMode ? 'Hide' : 'Highlight'} content added beyond the module
                   </button>

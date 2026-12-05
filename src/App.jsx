@@ -28,6 +28,7 @@ import { TERMS_VERSION } from './content/terms.js'
 import { ownedModules, hasArena } from './content/pricing.js'
 import { practiceHistory } from './coach/practiceApi.js'
 import { fromHash, writeHash } from './platform/route.js'
+import { ThemeChoice } from './ui/ThemeSwitch.jsx'
 
 // Modules the student may open, and whether they bought anything at all.
 const ownedOf = (u) => ownedModules(u?.purchases)
@@ -340,6 +341,7 @@ export default function App() {
         {view.name !== 'landing' && (
           <footer className="wrap site-footer small muted">
             © {new Date().getFullYear()} {course.org} · <LegalLinks />
+            <ThemeChoice />
           </footer>
         )}
         <CoachLauncher />
