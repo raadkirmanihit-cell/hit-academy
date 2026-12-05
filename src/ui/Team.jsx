@@ -507,7 +507,7 @@ function ArenaMock() {
       <div className="am-top">
         <div className="am-ring" style={{ '--p': score }} aria-label={`Score ${score} out of 100`}><b>{score}</b><span>/100</span></div>
         <div className="stack" style={{ gap: '.3rem' }}>
-          <span className="am-kicker">Example Arena report · Intermediate</span>
+          <span className="am-kicker">Arena report · Intermediate</span>
           <strong className="am-title">Contract renewal with procurement</strong>
           <div className="am-tags"><span className="pill good">Passed</span><span className="pill orange">Good</span></div>
         </div>
@@ -521,10 +521,9 @@ function ArenaMock() {
           </div>
         ))}
       </div>
-      <div className="am-foot">
-        <blockquote className="am-quote"><span className="am-kicker">Evidence · listening</span>"So the 12% is about this year's budget, not our service?"</blockquote>
-        <p className="am-next"><Icon.target width="16" height="16" /> <span><strong>Next focus:</strong> offer a second option before price.</span></p>
-      </div>
+      <blockquote className="am-quote"><span className="am-kicker">Evidence · Questions and listening</span>"So the 12% is about this year's budget, not about our service. What would need to be true for the full contract to fit?"</blockquote>
+      <p className="am-next"><Icon.target width="16" height="16" /> <span><strong>Next focus:</strong> offer a second option before you talk price.</span></p>
+      <figcaption className="small muted">Example of an Arena report. Each person sees their own.</figcaption>
     </figure>
   )
 }
