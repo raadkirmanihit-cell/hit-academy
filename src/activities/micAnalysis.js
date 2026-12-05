@@ -168,7 +168,9 @@ export function speechSummary(frames, noise, frameMs = 50, hfNoise = -200) {
 // Word accuracy of a test transcription against the sentence the learner read (1 = every word right).
 export function wordAccuracy(expected, heard) {
   const words = (s) => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean)
-  const a = words(expected), b = words(heard)
+  // Fillers and sounds ("um", "hmm") are written down too, but are not mistakes in the reading.
+  const FILL = /^(?:u+h*m*|u+m+|e+r+m*|h+m+|a{2,}h*|ah+|m{2,})$/
+  const a = words(expected), b = words(heard).filter((w) => !FILL.test(w))
   if (!a.length) return 0
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
   for (let j = 1; j <= b.length; j++) d[0][j] = j

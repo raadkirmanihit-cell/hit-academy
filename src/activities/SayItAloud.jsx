@@ -74,7 +74,7 @@ export default function SayItAloud({ b, module }) {
     const r = await c.stop()
     let t = r.transcript || ''
     if (service && r.blob && r.frames?.some((f) => f.rms > 0.01)) {
-      const w = await transcribeClip(r.blob, `${b.situation} ${b.task}`)
+      const w = await transcribeClip(r.blob, `${b.situation} ${b.task}`, { verbatim: true })
       if (!w.code && w.text) t = w.text
     }
     setText((old) => t || old)

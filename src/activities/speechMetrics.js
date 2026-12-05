@@ -225,10 +225,16 @@ export function trackPitch(x, rate, step = 0.03) {
 const median = (xs) => { if (!xs.length) return 0; const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] }
 const pct = (xs, p) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor((s.length - 1) * p)] || 0 }
 
-export const HEDGES = ['um', 'uh', 'erm', 'er', 'kind of', 'sort of', 'i guess', 'maybe', 'just', 'i mean', 'you know', 'actually', 'sorry', 'i was wondering', 'a little bit', 'hopefully']
+export const HEDGES = ['um', 'uh', 'erm', 'er', 'hmm', 'aah', 'kind of', 'sort of', 'i guess', 'maybe', 'just', 'i mean', 'you know', 'actually', 'sorry', 'i was wondering', 'a little bit', 'hopefully']
 
+// Fillers written in different ways ("umm", "uhm", "errm", "hmmm", "aaah") are counted as one word each.
+export function fillerForms(t) {
+  return String(t)
+    .replace(/\b(?:u+h*m+|u+m+)\b/g, 'um').replace(/\bu+h+\b/g, 'uh').replace(/\be+r+m+\b/g, 'erm').replace(/\be+r{2,}\b/g, 'er')
+    .replace(/\bh+m{2,}\b|\bhm\b/g, 'hmm').replace(/\ba{2,}h*\b|\bah{2,}\b/g, 'aah')
+}
 export function countHedges(text) {
-  const t = ' ' + String(text).toLowerCase().replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ') + ' '
+  const t = ' ' + fillerForms(String(text).toLowerCase().replace(/[^a-z' ]+/g, ' ')).replace(/\s+/g, ' ') + ' '
   const found = []
   for (const h of HEDGES) {
     const m = t.split(' ' + h + ' ').length - 1

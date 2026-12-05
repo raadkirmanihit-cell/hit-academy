@@ -19,6 +19,7 @@ import { scenariosFor, scenarioById, baseScenarioId } from './scenarios.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
 import { hasStyleProfile } from '../content/style-profile.js'
 import { useVoice, SPEEDS } from './voice.js'
+import { isEcho } from './echo.js'
 import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
@@ -71,17 +72,18 @@ const readingSecs = (line) => (String(line || '').match(/\S+/g) || []).length / 
 // Hands-free waits this long for the learner to start speaking before it stops listening.
 const HANDS_FREE_WAIT_MS = 60000
 // The first spoken turn in a browser starts with the microphone test (see activities/MicCheck.jsx).
-export function MicButton({ voice, onText, onFinal, disabled, measure = false, context }) {
+// onStop: what a tap does while listening (default: end the turn). verbatim: keep fillers and sounds.
+export function MicButton({ voice, onText, onFinal, disabled, measure = false, context, onStop, verbatim = false, stopLabel = 'Stop listening' }) {
   const [gate, micCheck] = useMicGate()
   if (!voice.canListen) return (
     <button type="button" className="btn btn-sm mic-btn off" disabled={disabled} aria-label="How to speak instead of typing" onClick={() => voice.dictationTip()}><MicIcon /></button>
   )
-  const go = () => voice.listen(onText, onFinal, undefined, { measure, context: typeof context === 'function' ? context() : context })
+  const go = () => voice.listen(onText, onFinal, undefined, { measure, verbatim, context: typeof context === 'function' ? context() : context })
   return (
     <>
       <button type="button" className={'btn btn-sm mic-btn' + (voice.listening ? ' listening' : '')} disabled={disabled || voice.transcribing}
-        aria-label={voice.listening ? 'Stop listening' : 'Speak instead of typing'} aria-pressed={voice.listening}
-        onClick={() => (voice.listening ? go() : gate(go))}><MicIcon /></button>
+        aria-label={voice.listening ? stopLabel : 'Speak instead of typing'} title={voice.listening ? stopLabel : undefined} aria-pressed={voice.listening}
+        onClick={() => (voice.listening ? (onStop || go)() : gate(go))}><MicIcon /></button>
       {micCheck}
     </>
   )
@@ -378,6 +380,7 @@ export function Spar({ scenarioId, compact }) {
   const [err, setErr] = useState('')
   const [handsFree, setHandsFree] = useState(false)
   const [hint, setHint] = useState('')
+  const [quiet, setQuiet] = useState(0) // hands-free: seconds left before a paused turn is sent
   const ctl = useRef(null)
   const end = useRef(null)
   const session = useRef(null) // the server's id for this role-play
@@ -388,6 +391,7 @@ export function Spar({ scenarioId, compact }) {
   const voiceOn = useRef(false); voiceOn.current = voice.voiceOn
   const hf = useRef(false); hf.current = handsFree
   const sendRef = useRef(null)
+  const heardRef = useRef(null)
   const spoken = useRef(null) // how the words now in the box were spoken (kept for the score when they are sent)
   const inputRef = useRef(null)
   const sending = useRef(false) // blocks a second send before the first has finished (state updates arrive too late)
@@ -399,16 +403,25 @@ export function Spar({ scenarioId, compact }) {
 
   // Hands-free: after the counterpart has spoken, the microphone opens by itself, and the learner's
   // turn is sent as soon as they stop talking.
-  function listenNext() {
+  function listenNext(keepHint = false) {
     if (!hf.current || endedRef.current || !voice.canListen) return
-    setHint('')
-    voice.listen(setDraft, (t, d) => sendRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { measure: true, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
+    if (!keepHint) setHint('')
+    setQuiet(0)
+    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
   }
   // A spoken turn goes into the box first, so the learner can fix or delete a slip before sending it
   // (in hands-free mode it is sent straight away, as the learner chose).
+  // A turn that is really the character's own line coming back (an echo) is never sent.
   function heard(t, d) {
     voice.setVoiceOn(true); voiceOn.current = true
-    if (hf.current) return send(t, d)
+    const lastLine = [...(turnsRef.current || [])].reverse().find((x) => x.role === 'assistant')?.content || ''
+    if (isEcho(t, lastLine)) {
+      setDraft(''); spoken.current = null
+      setHint(`That sounded like ${sc.counterpart.name}'s own line coming back through your microphone, so it wasn't sent. Please say your reply again.`)
+      if (hf.current) setTimeout(() => latest.current.listenNext(true), 50)
+      return
+    }
+    if (hf.current) return sendRef.current(t, d)
     setDraft(t); spoken.current = d
     setTimeout(() => inputRef.current?.focus(), 0)
   }
@@ -474,9 +487,16 @@ export function Spar({ scenarioId, compact }) {
   }
   function switchHandsFree() {
     const on = !hf.current
-    setHandsFree(on); hf.current = on
-    if (on) { voice.setVoiceOn(true); voiceOn.current = true; if (turns && !ended && !busy && !voice.listening) listenNext() }
-    else voice.stopSpeaking()
+    if (!on) return stopHandsFree()
+    setHandsFree(true); hf.current = true
+    voice.setVoiceOn(true); voiceOn.current = true; if (turns && !ended && !busy && !voice.listening) listenNext()
+  }
+  // Stops hands-free (the switch, or the microphone while it listens). Nothing is sent: anything already
+  // said is written into the box, to send, edit or clear.
+  function stopHandsFree() {
+    setHandsFree(false); hf.current = false; setQuiet(0); setHint('')
+    voice.stopSpeaking()
+    if (voice.listening) voice.endTurn()
   }
 
   async function send(msg, delivery) {
@@ -538,6 +558,7 @@ export function Spar({ scenarioId, compact }) {
     } finally { sending.current = false; setBusy(false); setLive('') }
   }
   sendRef.current = send
+  heardRef.current = heard
 
   async function feedback() {
     if (!sample || reporting) return
@@ -610,15 +631,17 @@ export function Spar({ scenarioId, compact }) {
           {reporting && <ReportProgress />}
           {err && <p className="small coach-err" role="alert">{err}</p>}
           <MicNote voice={voice} />
-          {handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? 'Listening… speak now. Your turn is sent after a 4-second pause, or tap the microphone to send it straight away. Said something by mistake? Tap Start over.' : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
+          {handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + 'Listening… speak now. Your turn is sent after a 4-second pause, or tap Send now. Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!ended && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft, spoken.current) }}>
               <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => { if (!typedAt.current && readyAt.current) typedAt.current = performance.now(); if (!e.target.value.trim()) spoken.current = null; setDraft(e.target.value) }} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : `Your reply to ${sc.counterpart.name}…`}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(draft, spoken.current) } }} aria-label="Your reply" disabled={busy} />
               {!busy && (draft || voice.listening || voice.transcribing) && <ClearButton listening={voice.listening || voice.transcribing} onClick={clearTurn} />}
-              <MicButton voice={voice} disabled={busy} measure context={sttContext} onText={setDraft} onFinal={heard} />
+              <MicButton voice={voice} disabled={busy} measure verbatim context={sttContext} onText={setDraft} onFinal={heard}
+                {...(handsFree ? { onStop: stopHandsFree, stopLabel: 'Stop hands-free' } : {})} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
+                : handsFree && voice.listening ? <button type="button" className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>
                 : <button className="btn btn-primary btn-sm" disabled={!draft.trim()}>Send</button>}
             </form>
           )}
@@ -650,7 +673,7 @@ function HandsFreeToggle({ on, onClick }) {
   return (
     <button type="button" className={'btn btn-sm voice-toggle' + (on ? ' on' : '')} aria-pressed={on} onClick={onClick}
       title="Talk it through like a phone call: the microphone opens after each reply and sends your turn when you stop talking.">
-      <MicIcon /> {on ? 'Hands-free on' : 'Hands-free'}
+      <MicIcon /> {on ? 'Stop hands-free' : 'Hands-free'}
     </button>
   )
 }

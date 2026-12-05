@@ -71,8 +71,8 @@ export function sttReady() {
   return sttCheck
 }
 
-async function transcribe(blob, context) {
-  const r = await transcribeClip(blob, context)
+async function transcribe(blob, context, verbatim) {
+  const r = await transcribeClip(blob, context, { verbatim })
   // No voice access, or today's voice limit reached: the device's own recognition takes over.
   if (r.code === 'voice_access' || r.code === 'voice_limit') sttOff = r.code
   return r.text
@@ -80,12 +80,13 @@ async function transcribe(blob, context) {
 // One recording written down by our speech service: { text, code } (code: '' when it worked, else
 // 'voice_access', 'voice_limit', 'signed_out' or 'error'). Also used by the microphone check and by
 // "Say it out loud". Counts towards the daily voice time only, never messages or Arena tokens.
-export async function transcribeClip(blob, context = '') {
+// verbatim: keep every filler and hesitation sound (um, hmm, aah), for activities that assess delivery.
+export async function transcribeClip(blob, context = '', { verbatim = false } = {}) {
   try {
     const token = await backend.getToken()
     if (!token) return { text: '', code: 'signed_out' }
     const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob) })
-    const r = await fetch('/api/practice?stt=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: blob.type, context: String(context || '').slice(-700) }) })
+    const r = await fetch('/api/practice?stt=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: blob.type, context: String(context || '').slice(-700), verbatim }) })
     if (!r.ok) {
       const code = r.status === 403 || r.status === 429 ? (await r.json().catch(() => ({}))).code : ''
       return { text: '', code: code === 'voice_access' || code === 'voice_limit' ? code : 'error' }
@@ -354,10 +355,12 @@ export function useVoice({ alt = false, natural = null } = {}) {
   // the browser's own recogniser, which misheard accents and invented words); the browser's words are only
   // a live preview, and the fallback if the service can't be reached. context: the conversation so far,
   // which helps the service get names and numbers right.
-  function listen(onText, onFinal, onNothing, { pauseMs = PAUSE_MS, measure = false, context = '', nothingMs = NOTHING_MS, onStart } = {}) {
+  // onQuiet(n): while the learner is silent after speaking, the whole seconds left before the turn is sent
+  // (0 when they speak again). verbatim: fillers and sounds are written down too (The Arena).
+  function listen(onText, onFinal, onNothing, { pauseMs = PAUSE_MS, measure = false, context = '', nothingMs = NOTHING_MS, onStart, onQuiet, verbatim = false } = {}) {
     if (transcribingRef.current) return
     if (listeningRef.current || rec.current) { rec.current?.stop(); return } // a second tap ends the turn
-    if (accurate.current && !sttOff) return listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart })
+    if (accurate.current && !sttOff) return listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart, onQuiet, verbatim })
     const R = Recognition(); if (!R) return
     stopSpeaking()
     const r = new R()
@@ -403,24 +406,40 @@ export function useVoice({ alt = false, natural = null } = {}) {
 
   // Records the turn, ends it after pauseMs of silence (judged from the microphone level), then has it
   // written down on the server.
-  function listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart }) {
+  function listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart, onQuiet, verbatim }) {
     stopSpeaking()
     const turn = { stop: () => finish() } // stands in rec.current while this turn runs
     rec.current = turn
     setMicNote('')
-    let c = null, done = false, floor = 0, frames = 0, speechMs = 0, first = 0, last = 0, timer = 0
+    let c = null, done = false, frames = 0, speechMs = 0, first = 0, last = 0, timer = 0, run = 0, quietShown = -1
+    const recent = [] // the last few seconds of microphone levels, to learn the background noise
     const t0 = performance.now()
+    // Turn end by microphone level. The background noise is learnt from the quietest moments of the last
+    // eight seconds (so a fan, traffic or a boosted microphone can't keep the turn open for ever), and only
+    // sound that lasts at least 90 ms counts as speech (a click, a tap on the desk or a breath doesn't
+    // restart the 4-second pause).
     const onLevel = (lv) => {
       if (done) return
       const now = performance.now(); frames++
-      // Background noise level, learnt from the quietest moments.
-      floor = frames === 1 || lv < floor ? lv : floor + (lv - floor) * 0.005
-      if (lv > Math.max(0.05, floor * 3)) {
-        speechMs += 30; last = now
-        if (!first && speechMs >= 90) first = now - 90
+      recent.push(lv); if (recent.length > 270) recent.shift()
+      if (frames <= 3) return // the first readings of a fresh recording can be silent
+      const sorted = [...recent].sort((a, b) => a - b)
+      const floor = sorted[Math.floor(sorted.length * 0.1)]
+      const voiced = lv > Math.max(0.05, Math.min(0.3, floor * 2.5 + 0.02))
+      run = voiced ? run + 1 : 0
+      if (run >= 3) {
+        if (!first) { first = now - 90; speechMs = 90 } else speechMs += 30
+        last = now
       }
-      if (first && speechMs >= 250 && now - last > pauseMs) finish()
-      else if (speechMs < 250 && now - t0 > nothingMs && (!last || now - last > pauseMs)) finish() // nothing (or only a cough) was said
+      // A blip under a quarter of a second, then silence: a cough or a knock, not a turn. Forget it.
+      if (first && speechMs < 250 && now - last > 1500) { first = 0; speechMs = 0; last = 0 }
+      const quiet = first ? now - last : 0
+      if (onQuiet) {
+        const left = first && quiet > 1000 ? Math.max(1, Math.ceil((pauseMs - quiet) / 1000)) : 0
+        if (left !== quietShown) { quietShown = left; onQuiet(left) }
+      }
+      if (first && speechMs >= 250 && quiet > pauseMs) finish()
+      else if (!first && now - t0 > nothingMs) finish() // nothing was said
       else if (now - t0 > MAX_TURN_MS) finish()
     }
     const preview = (t) => { if (!done && rec.current === turn) onText(t) }
@@ -440,7 +459,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
 
     async function finish() {
       if (done) return
-      done = true; clearTimeout(timer); closeMicLater()
+      done = true; clearTimeout(timer); closeMicLater(); onQuiet?.(0)
       if (rec.current === turn) rec.current = null
       setListening(false)
       if (!c) return
@@ -452,7 +471,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       try {
         r = await c.stop()
         if (turn.cancelled) return
-        text = r.blob ? await transcribe(r.blob, context) : ''
+        text = r.blob ? await transcribe(r.blob, context, verbatim) : ''
       } catch { text = '' }
       finally { setTranscribing(false) }
       if (turn.cancelled) return
@@ -472,8 +491,11 @@ export function useVoice({ alt = false, natural = null } = {}) {
       try { voice = measure && r ? voiceSummary(analyse(r.frames, text)) : null } catch { voice = null }
       onFinal(text, { secs, startedAt: first, ...(voice ? { voice } : {}) })
     }
-    turn.cancel = () => { turn.cancelled = true; done = true; closeMicLater(); clearTimeout(timer); if (rec.current === turn) rec.current = null; setListening(false); setTranscribing(false); c?.stop().catch(() => {}) }
+    turn.cancel = () => { turn.cancelled = true; done = true; onQuiet?.(0); closeMicLater(); clearTimeout(timer); if (rec.current === turn) rec.current = null; setListening(false); setTranscribing(false); c?.stop().catch(() => {}) }
   }
+
+  // Ends the spoken turn now, as if the learner had paused: what was said is written down and handed on.
+  function endTurn() { rec.current?.stop() }
 
   // Drops the current spoken turn without sending it (used when the learner sends a typed message).
   function cancelListen() {
@@ -497,5 +519,5 @@ export function useVoice({ alt = false, natural = null } = {}) {
     setMicNote(`The microphone can't be used directly in this preview. To speak instead of typing, ${how}. Replies can still be read aloud with Voice on.`)
   }
 
-  return { speakStream, rate, setRate, canSpeak, naturalReady, canChooseVoice, gender, setGender, canListen, listening, transcribing, cancelListen, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
+  return { speakStream, rate, setRate, canSpeak, naturalReady, canChooseVoice, gender, setGender, canListen, listening, transcribing, cancelListen, endTurn, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
 }

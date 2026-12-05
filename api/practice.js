@@ -4,6 +4,7 @@
 //   POST { action: 'turn', scenarioId, sessionId?, message, delivery? }  -> streams the counterpart's reply
 //   POST { action: 'score', sessionId }                                -> { report, score }
 //   GET                                                                -> the student's attempts (history)
+import { isEcho } from '../src/coach/echo.js'
 import Anthropic from '@anthropic-ai/sdk'
 import { randomUUID } from 'node:crypto'
 import { env, db, requireUser, readJson, fail, chargeCoach, isAdmin } from './_lib.js'
@@ -165,6 +166,10 @@ async function turn(req, res, user, body) {
       else if (error) return fail(res, error)
     }
   }
+  // The counterpart's own last line sent back as the learner's (a microphone or speech service echo):
+  // refused before any token is used, and not added to the role-play.
+  const lastLine = [...session.turns].reverse().find((t) => t.role === 'assistant')?.content || ''
+  if (isEcho(message, lastLine)) return res.status(422).json({ error: `That was ${sc.counterpart.name}'s own line coming back, not your reply, so it wasn't sent and no token was used. Please say or type your answer again.`, code: 'echo' })
   const turns = [...session.turns, { role: 'user', content: message, ...(Object.keys(delivery).length ? { delivery } : {}) }]
   if (turns.filter((t) => t.role === 'user').length > MAX_TURNS) return res.status(413).json({ error: 'This role-play is very long. Ask for your feedback report, or start again.' })
 
