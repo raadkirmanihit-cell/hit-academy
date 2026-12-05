@@ -2,12 +2,67 @@
 // delete a student's account (GDPR right to erasure).
 import Stripe from 'stripe'
 import { env, db, requireAdmin, readJson, siteUrl, markRefunded, fail, getCoachSubscription, sendEmail } from './_lib.js'
+import { newInviteCode, seatUser } from './_team.js'
+
+// The account with this email (managers must have an account before they can run a team).
+async function accountByEmail(email) {
+  const e = String(email || '').trim().toLowerCase()
+  if (!e) return null
+  const { data } = await db().from('profiles').select('id, email, name').eq('email', e).maybeSingle()
+  return data || null
+}
+
+// Company teams set up by hand, for companies that pay by invoice (database update 16).
+async function teamAction(res, body) {
+  const seats = Math.max(0, Math.min(10000, Math.floor(Number(body.extraSeats) || 0)))
+  if (body.action === 'team-create') {
+    const name = String(body.name || '').trim().replace(/\s+/g, ' ').slice(0, 80)
+    if (name.length < 2) return res.status(400).json({ error: 'Type the company or team name.' })
+    const mgr = await accountByEmail(body.managerEmail)
+    if (!mgr) return res.status(400).json({ error: 'No account with that email yet. Ask the manager to create an account first (free), then try again.' })
+    const { data: team, error } = await db().from('teams').insert({ name, manager_id: mgr.id, invite_code: newInviteCode(), extra_seats: seats, note: String(body.note || '').slice(0, 500) || null }).select().single()
+    if (error) throw error
+    if (body.managerSeat && seats > 0) {
+      const { data: { user } } = await db().auth.admin.getUserById(mgr.id)
+      if (user) await seatUser(team, user).catch(() => {})
+    }
+    return res.status(200).json({ ok: true, id: team.id })
+  }
+  const id = String(body.teamId || '')
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ error: 'Team missing.' })
+  if (body.action === 'team-seats') {
+    const { error } = await db().from('teams').update({ extra_seats: seats }).eq('id', id)
+    if (error) throw error
+    return res.status(200).json({ ok: true })
+  }
+  if (body.action === 'team-note') {
+    const { error } = await db().from('teams').update({ note: String(body.note || '').slice(0, 500) || null }).eq('id', id)
+    if (error) throw error
+    return res.status(200).json({ ok: true })
+  }
+  if (body.action === 'team-manager') {
+    const mgr = await accountByEmail(body.managerEmail)
+    if (!mgr) return res.status(400).json({ error: 'No account with that email yet. Ask them to create an account first.' })
+    const { error } = await db().from('teams').update({ manager_id: mgr.id }).eq('id', id)
+    if (error) throw error
+    return res.status(200).json({ ok: true })
+  }
+  if (body.action === 'team-delete') {
+    // Members lose the company seat (their own purchases and progress stay). Payments stay recorded.
+    const { error } = await db().from('teams').delete().eq('id', id)
+    if (error) throw error
+    return res.status(200).json({ ok: true })
+  }
+  return res.status(400).json({ error: 'Unknown action.' })
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' })
   try {
     const admin = await requireAdmin(req)
     const body = await readJson(req)
+
+    if (String(body.action || '').startsWith('team-')) return await teamAction(res, body)
 
     if (body.action === 'refund') {
       const { data: p, error } = await db().from('purchases').select('*').eq('id', body.purchaseId).maybeSingle()

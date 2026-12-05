@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useApp } from '../App.jsx'
 // Explanatory diagrams. All colours come from theme tokens so they work in light and dark.
 const F = (v) => ({ fill: v })
 const ST = (v, w = 1.5) => ({ stroke: v, strokeWidth: w, fill: 'none' })
@@ -425,7 +426,27 @@ export function PauseMap() {
 }
 
 // Module 4: positional vs principled bargaining, as a toggle.
+// The words in DealZone: the standard course (a pay rise) and the company edition (a budget request).
+const DZ = {
+  standard: {
+    me: '"I want a 15% pay rise."', you: '"We can offer 3%."', split: '9%',
+    mine: ['Pay that keeps up with my role', 'Room to grow'],
+    shared: ['Keep a strong performer', 'Recognise the bigger role', 'A clear path forward'],
+    yours: ['Stay within this year\'s budget', 'Fairness across the team'],
+    options: '6% now and a review in six months; a new title; a training budget; a bonus tied to results',
+  },
+  company: {
+    me: '"I need a 15% bigger budget next year."', you: '"We can offer 3% more."', split: '9%',
+    mine: ['Hit next year\'s targets', 'Recognition for the team\'s results'],
+    shared: ['Deliver the targets', 'Recognise the team\'s results', 'A clear plan for the money'],
+    yours: ['Stay within the company budget', 'Fairness across departments'],
+    options: '6% now and a review after the first quarter; extra funding released when a target is hit; sharing a tool with another team',
+  },
+}
+
 export function DealZone() {
+  const { edition } = useApp() || {}
+  const w = DZ[edition === 'company' ? 'company' : 'standard']
   const [mode, setMode] = useState('positional')
   const pos = mode === 'positional'
   return (
@@ -438,7 +459,7 @@ export function DealZone() {
         <div className="dz-pos">
           <div className="dz-side me">
             <span className="eyebrow">Me</span>
-            <strong>"I want a 15% pay rise."</strong>
+            <strong>{w.me}</strong>
             <span className="small muted">My position</span>
           </div>
           <div className="dz-gap" aria-hidden="true">
@@ -446,12 +467,12 @@ export function DealZone() {
           </div>
           <div className="dz-side you">
             <span className="eyebrow">You</span>
-            <strong>"We can offer 3%."</strong>
+            <strong>{w.you}</strong>
             <span className="small muted">Your position</span>
           </div>
           <div className="dz-results">
             <span><b>Stalemate:</b> no agreement</span>
-            <span><b>Split the difference:</b> 9%, and both feel short-changed</span>
+            <span><b>Split the difference:</b> {w.split}, and both feel short-changed</span>
             <span><b>Damaged relationship:</b> someone "lost"</span>
           </div>
         </div>
@@ -460,19 +481,19 @@ export function DealZone() {
           <div className="dz-venn">
             <div className="dz-circle me">
               <span className="eyebrow">My interests</span>
-              <ul><li>Pay that keeps up with my role</li><li>Room to grow</li></ul>
+              <ul>{w.mine.map((x) => <li key={x}>{x}</li>)}</ul>
             </div>
             <div className="dz-overlap">
               <span className="eyebrow">I-Deal zone</span>
-              <ul><li>Keep a strong performer</li><li>Recognise the bigger role</li><li>A clear path forward</li></ul>
+              <ul>{w.shared.map((x) => <li key={x}>{x}</li>)}</ul>
             </div>
             <div className="dz-circle you">
               <span className="eyebrow">Your interests</span>
-              <ul><li>Stay within this year's budget</li><li>Fairness across the team</li></ul>
+              <ul>{w.yours.map((x) => <li key={x}>{x}</li>)}</ul>
             </div>
           </div>
           <div className="dz-results ok">
-            <span><b>Options appear:</b> 6% now and a review in six months; a new title; a training budget; a bonus tied to results</span>
+            <span><b>Options appear:</b> {w.options}</span>
           </div>
         </div>
       )}

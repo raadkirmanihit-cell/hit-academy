@@ -1,6 +1,7 @@
 // Data for Raad's control board: students, progress, payments and messages. Admins only (ADMIN_EMAILS).
 import { requireUser, isAdmin, db, fail } from './_lib.js'
-import { moduleFromProduct, TOPUP_ID, TOPUP_MESSAGES, ARENA_ID } from '../src/content/pricing.js'
+import { moduleFromProduct, TOPUP_ID, TOPUP_MESSAGES, ARENA_ID, TEAM_ID } from '../src/content/pricing.js'
+import { teamView } from './_team.js'
 
 // Short per-module summary from a student's saved progress.
 function moduleSummary(mods) {
@@ -26,7 +27,7 @@ export default async function handler(req, res) {
     const user = await requireUser(req)
     if (req.query?.check !== undefined || /[?&]check\b/.test(req.url || '')) return res.status(200).json({ admin: isAdmin(user) })
     if (!isAdmin(user)) return res.status(403).json({ error: 'Admins only.' })
-    const [profiles, purchases, progress, messages, coachSubs, coachPays, attempts, feedback] = await Promise.all([
+    const [profiles, purchases, progress, messages, coachSubs, coachPays, attempts, feedback, teamRows] = await Promise.all([
       db().from('profiles').select('*').order('created_at', { ascending: false }).limit(5000),
       db().from('purchases').select('*').order('created_at', { ascending: false }),
       db().from('progress').select('user_id, data, updated_at'),
@@ -35,6 +36,7 @@ export default async function handler(req, res) {
       db().from('coach_payments').select('*').order('paid_at', { ascending: false }),
       db().from('practice_attempts').select('id, user_id, scenario_id, level, overall, passed, skills, learner_turns, created_at').order('created_at', { ascending: false }).limit(5000),
       db().from('coach_feedback').select('*').order('created_at', { ascending: false }).limit(2000),
+      db().from('teams').select('*').order('created_at', { ascending: false }),
     ])
     for (const r of [profiles, purchases, progress]) if (r.error) throw r.error
     const people = new Map(profiles.data.map((p) => [p.id, p]))
@@ -61,7 +63,7 @@ export default async function handler(req, res) {
     const payments = purchases.data.map((p) => ({
       id: p.id, sessionId: p.stripe_session_id, name: people.get(p.user_id)?.name || '', email: people.get(p.user_id)?.email || '',
       amount: p.amount, currency: p.currency, status: p.status, live: !!p.livemode, paidAt: p.created_at, refundedAt: p.refunded_at || null,
-      item: p.product_id === TOPUP_ID ? `Arena tokens (+${TOPUP_MESSAGES})` : p.product_id === ARENA_ID ? 'The Arena' : moduleFromProduct(p.product_id) ? `Module ${moduleFromProduct(p.product_id).slice(1)}` : 'Complete course',
+      item: p.product_id === TEAM_ID ? `Team seats (+${p.seats || '?'})` : p.product_id === TOPUP_ID ? `Arena tokens (+${TOPUP_MESSAGES})` : p.product_id === ARENA_ID ? 'The Arena' : moduleFromProduct(p.product_id) ? `Module ${moduleFromProduct(p.product_id).slice(1)}` : 'Complete course',
     }))
     // AI coach subscriptions need database update 4; until then these lists are empty.
     const who = (id) => ({ name: people.get(id)?.name || '', email: people.get(id)?.email || '' })
@@ -81,6 +83,8 @@ export default async function handler(req, res) {
       attempts: tries.map((a) => ({ ...who(a.user_id), scenario: a.scenario_id, level: a.level, overall: a.overall, passed: a.passed, skills: a.skills, turns: a.learner_turns, at: a.created_at })),
     }
     // Messages need database update 2; until then the inbox is simply empty.
-    res.status(200).json({ students, payments, coach, practice, messages: messages.error ? [] : messages.data, messagesReady: !messages.error, coachFeedback: feedback.error ? null : feedback.data })
+    // Company teams need database update 16; until then the list is null.
+    const teams = teamRows.error ? null : await Promise.all(teamRows.data.map((t) => teamView(t, { forAdmin: true })))
+    res.status(200).json({ teams, students, payments, coach, practice, messages: messages.error ? [] : messages.data, messagesReady: !messages.error, coachFeedback: feedback.error ? null : feedback.data })
   } catch (e) { fail(res, e) }
 }

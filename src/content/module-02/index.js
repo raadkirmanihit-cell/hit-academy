@@ -81,7 +81,7 @@ const m2 = {
           id: 'l2-intro', title: 'EI is a skillset, not a trait',
           blocks: [
             { t: 'p', text: `Emotional intelligence is not just about "being nice". In negotiation, it's about being **strategically aware, emotionally composed and socially effective**, especially when things get tense.` },
-            { t: 'p', text: `This lesson breaks down the four EI skills that matter most at the table. They are based on Daniel Goleman's emotional intelligence framework, tailored for negotiation and conflict.` },
+            { t: 'p', text: `This lesson breaks down the four EI skills that matter most at the table. They are based on Daniel Goleman's emotional intelligence framework, tailored for negotiation and conflict resolution.` },
             { t: 'diagram', name: 'EIGrid', caption: 'Two skills are about you, two are about them. In each pair, you first notice, then respond.' },
             { t: 'p', text: `**One moment, four skills.** You're presenting a price increase to a long-standing client. Here is how the four skills work together in just a few seconds:` },
             { t: 'cards', cols: 4, items: [

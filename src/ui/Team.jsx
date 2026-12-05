@@ -1,0 +1,622 @@
+import { useEffect, useState } from 'react'
+import { useApp } from '../App.jsx'
+import { backend, isLive } from '../platform/backend.js'
+import { course } from '../content/course.js'
+import { Icon } from './icons.jsx'
+import { CertificateSample } from './Certificate.jsx'
+import { ReviewCarousel } from './ReviewCarousel.jsx'
+import { GOOGLE_REVIEWS, TrainerCard } from './Landing.jsx'
+import { HitLetter } from './HitMethod.jsx'
+import { TermsLink } from './Terms.jsx'
+import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
+import { pitch } from '../content/module-pitch.js'
+import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro } from '../content/pricing.js'
+
+// Company teams (the company edition). Server side: api/_team.js.
+//   TeamPage   #/team        the manager's page (seats, invites, progress) and a member's team card
+//   JoinTeam   #/join/CODE   the invite link: sign in or sign up, then take a seat
+//   TeamsSales #/teams       the sales page for companies (also at …/teams)
+
+const JOIN_KEY = 'hit.joinCode'
+const ss = {
+  get(k) { try { return window.sessionStorage.getItem(k) } catch { return null } },
+  set(k, v) { try { window.sessionStorage.setItem(k, v) } catch { /* private mode */ } },
+  del(k) { try { window.sessionStorage.removeItem(k) } catch { /* private mode */ } },
+}
+// The invite code kept while someone signs up or signs in from an invite link, once.
+export function takeJoinCode() { const c = ss.get(JOIN_KEY); ss.del(JOIN_KEY); return c }
+
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
+const MODULES = course.modules.length
+const CONTACT = 'info@humaninteractionstranslated.com'
+
+export function inviteLink(code) {
+  return `${window.location.origin}${window.location.pathname.replace(/\/teams\/?$/, '/')}#/join/${code}`
+}
+
+// ---- The manager's page, and a member's view of their team ------------------------------------
+
+export function TeamPage() {
+  const { user, go, notify, refreshUser } = useApp()
+  const [data, setData] = useState(null)
+  const [err, setErr] = useState('')
+  // Reloads when the user changes, for example after buying more seats.
+  useEffect(() => { backend.team().then(setData, (e) => setErr(e.message)) }, [user])
+
+  if (err) return <div className="wrap team-page"><p className="error" role="alert">{err}</p></div>
+  if (!data) return <div className="wrap team-page" aria-busy="true"><span className="boot-dot" /></div>
+  if (!data.ready) return <div className="wrap team-page"><div className="card team-card"><h2>Company teams are being switched on</h2><p className="muted">Please try again soon.</p></div></div>
+
+  const apply = (r) => { setData(r); refreshUser().catch(() => {}) }
+  return (
+    <div className="wrap team-page stack">
+      {data.team && <ManagerView team={data.team} onChange={apply} notify={notify} go={go} />}
+      {data.membership && <MemberCard membership={data.membership} manages={!!data.team} onLeft={(r) => { apply(r); notify('You have left the team.') }} />}
+      {!data.team && !data.membership && (
+        <div className="card team-card stack">
+          <span className="eyebrow">Company team</span>
+          <h2>You're not in a company team</h2>
+          <p className="muted">If your company gave you a seat, open the invite link from your email, or sign in with the email address the invite was sent to ({user.email}).</p>
+          <div className="row"><button className="btn" onClick={() => go('teams')}>HIT Academy for Business</button></div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ManagerView({ team, onChange, notify, go }) {
+  const [emails, setEmails] = useState('')
+  const [busy, setBusy] = useState('')
+  const [err, setErr] = useState('')
+  const [renaming, setRenaming] = useState(false)
+  const [name, setName] = useState(team.name)
+  const [confirmLink, setConfirmLink] = useState(false)
+  const [confirmRemove, setConfirmRemove] = useState(null)
+  const link = inviteLink(team.inviteCode)
+  const act = async (key, action, payload, done) => {
+    setBusy(key); setErr('')
+    try { const r = await backend.teamAction(action, payload); onChange(r); done?.(r) } catch (e) { setErr(e.message) } finally { setBusy('') }
+  }
+  const joined = team.members.filter((m) => m.status === 'joined').length
+  const finished = team.members.filter((m) => m.certificate || m.modulesCompleted >= MODULES).length
+
+  return (
+    <>
+      <div className="team-head">
+        <div className="stack" style={{ gap: '.4rem' }}>
+          <span className="eyebrow">Your company team</span>
+          {renaming ? (
+            <form className="row" onSubmit={(e) => { e.preventDefault(); act('rename', 'rename', { name }, () => setRenaming(false)) }}>
+              <input className="team-name-input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} aria-label="Team name" autoFocus />
+              <button className="btn btn-sm btn-primary" disabled={busy === 'rename'}>Save</button>
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setRenaming(false); setName(team.name) }}>Cancel</button>
+            </form>
+          ) : (
+            <h1>{team.name} <button className="btn btn-sm btn-ghost" onClick={() => setRenaming(true)}>Rename</button></h1>
+          )}
+          <p className="muted">HIT Academy for Business edition of {course.displayName}: workplace examples and role-plays throughout.</p>
+        </div>
+        <div className="team-stats">
+          <div><strong className="tnum">{team.used}/{team.seats}</strong><span className="small muted">seats used</span></div>
+          <div><strong className="tnum">{joined}</strong><span className="small muted">joined</span></div>
+          <div><strong className="tnum">{finished}</strong><span className="small muted">finished</span></div>
+        </div>
+      </div>
+
+      {err && <p className="error" role="alert">{err}</p>}
+
+      <div className="cards-2 team-tools">
+        <form className="card team-card stack" onSubmit={(e) => { e.preventDefault(); act('invite', 'invite', { emails }, (r) => { setEmails(''); notify(r.invited ? `Invite sent to ${r.invited} ${r.invited === 1 ? 'person' : 'people'}.` : 'Everyone on the list already has a seat.') }) }}>
+          <h3>Invite colleagues by email</h3>
+          <p className="small muted">Type or paste their work email addresses, one per line or separated by commas. Each person gets an email with a link, and the course unlocks as soon as they sign up with that address. {team.free} {team.free === 1 ? 'seat is' : 'seats are'} free.</p>
+          <div className="field"><label htmlFor="team-emails">Email addresses</label>
+            <textarea id="team-emails" rows={4} value={emails} onChange={(e) => setEmails(e.target.value)} placeholder={'alex@yourcompany.com\nsam@yourcompany.com'} /></div>
+          <div><button className="btn btn-primary" disabled={!emails.trim() || busy === 'invite' || team.free < 1}>{busy === 'invite' ? 'Sending…' : 'Send invites'}</button></div>
+        </form>
+        <div className="card team-card stack">
+          <h3>Or share an invite link</h3>
+          <p className="small muted">Anyone with this link can take a free seat, so share it only inside your company, for example on your intranet or in a team chat.</p>
+          <div className="team-link"><code>{link}</code></div>
+          <div className="row">
+            <button className="btn btn-sm" onClick={() => navigator.clipboard?.writeText(link).then(() => notify('Invite link copied.'), () => notify('Copy the link from the box above.'))}>Copy link</button>
+            {confirmLink
+              ? <><span className="small">The old link will stop working.</span><button className="btn btn-sm btn-dark" disabled={busy === 'link'} onClick={() => act('link', 'newLink', {}, () => { setConfirmLink(false); notify('New invite link ready.') })}>Make a new link</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirmLink(false)}>Cancel</button></>
+              : <button className="btn btn-sm btn-ghost" onClick={() => setConfirmLink(true)}>Make a new link</button>}
+          </div>
+        </div>
+      </div>
+
+      <details key={team.seats} className="card team-card add-seats">
+        <summary><strong>Add seats</strong> <span className="small muted">Your team has {team.seats}. Bigger teams pay less per person.</span></summary>
+        <SeatPicker existing={team.seats} />
+      </details>
+
+      <div className="card team-card stack">
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <h3>Your team's progress</h3>
+          <span className="small muted">Progress only. HIT Mentor and Arena conversations, reflections and answers stay private to each person.</span>
+        </div>
+        {team.members.length === 0 ? <p className="muted">Nobody yet. Invite your first colleagues above.</p> : (
+          <div className="tablewrap">
+            <table className="data team-table">
+              <thead><tr><th>Person</th><th>Status</th><th>Modules finished</th><th>Quizzes passed</th><th>Certificate</th><th aria-label="Actions" /></tr></thead>
+              <tbody>
+                {team.members.map((m) => (
+                  <tr key={m.id}>
+                    <td><strong>{m.name || m.email}</strong>{m.name && <div className="small muted">{m.email}</div>}{m.isManager && <div className="small muted">Team manager</div>}</td>
+                    <td>{m.status === 'left' ? <span className="pill">No access · seat used</span> : !m.seated ? <span className="pill">No seat</span> : m.status === 'joined' ? <span className="pill good">Joined {day(m.joinedAt)}</span> : <span className="pill orange">Invited {day(m.invitedAt)}</span>}</td>
+                    <td className="tnum">{m.status !== 'invited' ? <><span className="team-bar"><span style={{ width: `${Math.round(((m.modulesCompleted || 0) / MODULES) * 100)}%` }} /></span> {m.modulesCompleted || 0} of {MODULES}</> : '–'}</td>
+                    <td className="tnum">{m.status !== 'invited' ? `${m.quizzesPassed || 0} of ${MODULES}` : '–'}</td>
+                    <td>{m.certificate ? <span className="pill good">{day(m.certificate)}</span> : '–'}</td>
+                    <td className="team-actions">
+                      {m.status === 'invited' && <button className="btn btn-sm btn-ghost" disabled={busy === 'resend' + m.id} onClick={() => act('resend' + m.id, 'resend', { memberId: m.id }, () => notify(`Invite sent again to ${m.email}.`))}>Resend</button>}
+                      {m.status === 'left' ? null : confirmRemove === m.id
+                        ? <>{m.status === 'joined' && <span className="small muted">The seat stays used. </span>}<button className="btn btn-sm btn-dark" disabled={busy === 'rm' + m.id} onClick={() => act('rm' + m.id, 'remove', { memberId: m.id }, () => { setConfirmRemove(null); notify(m.status === 'invited' ? 'Invite withdrawn. The seat is free again.' : 'Access removed. The seat stays used.') })}>{m.status === 'invited' ? 'Withdraw invite' : 'Remove access'}</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirmRemove(null)}>Keep</button></>
+                        : <button className="btn btn-sm btn-ghost" onClick={() => setConfirmRemove(m.id)}>{m.status === 'invited' ? 'Withdraw invite' : 'Remove access'}</button>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="small muted">A seat is used for good once someone joins. You can withdraw an invite that nobody has accepted yet and use that seat for someone else. Removing someone who has joined ends their access through your company, but their seat stays used. Their own account and progress stay theirs.</p>
+      </div>
+    </>
+  )
+}
+
+function MemberCard({ membership, manages, onLeft }) {
+  const [sure, setSure] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  return (
+    <div className="card team-card stack">
+      <span className="eyebrow">{manages ? 'Your own seat' : 'Your company team'}</span>
+      <h3>You're learning with {membership.teamName}</h3>
+      <p className="muted">{membership.seated
+        ? 'Your seat gives you the complete course in the company edition, with the Arena included. Your team manager sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.'
+        : 'Your team has more people than seats at the moment, so the course is locked for you. Please ask your team manager to add a seat.'}</p>
+      {err && <p className="error" role="alert">{err}</p>}
+      <div className="row">
+        {sure
+          ? <><span className="small">{manages ? 'You lose your own course access and your seat stays used. You stay the team manager.' : 'You lose the course access that comes with your seat.'}</span>
+            <button className="btn btn-sm btn-dark" disabled={busy} onClick={async () => { setBusy(true); setErr(''); try { onLeft(await backend.teamAction('leave')) } catch (e) { setErr(e.message) } finally { setBusy(false); setSure(false) } }}>Leave the team</button>
+            <button className="btn btn-sm btn-ghost" onClick={() => setSure(false)}>Stay</button></>
+          : <button className="btn btn-sm btn-ghost" onClick={() => setSure(true)}>{manages ? 'Give up my own seat' : 'Leave the team'}</button>}
+      </div>
+    </div>
+  )
+}
+
+// ---- Buying seats: pick a number, the price follows -----------------------------------------
+
+// The price bands, for the table under the picker.
+export const TEAM_BANDS = [
+  { label: `1 to 25 people`, perSeat: TEAM_SEAT_PRICE },
+  ...[...TEAM_TIERS].reverse().map((t, i, all) => ({ label: all[i + 1] ? `${t.above + 1} to ${all[i + 1].above} people` : `More than ${t.above} people`, perSeat: TEAM_SEAT_PRICE - t.off })),
+]
+
+// existing: seats the manager's team already has (0 for a new team).
+export function SeatPicker({ existing = 0, onDone }) {
+  const { user, go, purchase, isLive } = useApp()
+  const min = existing ? 1 : TEAM_MIN_SEATS
+  const [seats, setSeats] = useState(existing ? 5 : 10)
+  const [name, setName] = useState('')
+  const [waiver, setWaiver] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const n = Math.max(min, Math.min(TEAM_MAX_ONLINE - existing, Math.floor(Number(seats)) || min))
+  const p = teamPrice(n, existing)
+  const full = teamPrice(n, 0).perSeat === TEAM_SEAT_PRICE ? null : TEAM_SEAT_PRICE
+  return (
+    <div className="seat-picker stack">
+      <div className="seat-row">
+        <label htmlFor="seat-n" className="seat-label">{existing ? 'Seats to add' : 'Number of people'}</label>
+        <div className="seat-input">
+          <button type="button" className="btn btn-sm" aria-label="One fewer" onClick={() => setSeats(Math.max(min, n - 1))}>−</button>
+          <input id="seat-n" type="number" min={min} max={TEAM_MAX_ONLINE - existing} value={seats} onChange={(e) => setSeats(e.target.value)} onBlur={() => setSeats(n)} />
+          <button type="button" className="btn btn-sm" aria-label="One more" onClick={() => setSeats(n + 1)}>+</button>
+        </div>
+        <input type="range" className="seat-range" min={min} max={300} value={Math.min(n, 300)} onChange={(e) => setSeats(+e.target.value)} aria-label="Number of people" />
+      </div>
+      <div className="seat-price">
+        <div><span className="small muted">Per person{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</span><strong className="tnum">{euro(p.perSeat)}</strong>{full && full !== p.perSeat && <span className="small muted"><s>{euro(full)}</s></span>}</div>
+        <div><span className="small muted">Total for {n} {n === 1 ? 'seat' : 'seats'}{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</span><strong className="tnum">{euro(p.total)}</strong>{TEAM_PRICES_PLUS_VAT && <span className="small muted">{euro(withVat(p.total))} with {VAT_RATE}% German VAT</span>}</div>
+      </div>
+      {existing > 0 && <p className="small muted">Your team will have {p.teamSize} seats, so the new seats are priced at the {p.teamSize > 25 ? 'lower' : 'standard'} rate for a team of that size.</p>}
+      <table className="data seat-bands">
+        <thead><tr><th>Team size</th><th>Per person{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</th></tr></thead>
+        <tbody>{TEAM_BANDS.map((b) => <tr key={b.label} className={b.perSeat === p.perSeat ? 'on' : ''}><td>{b.label}</td><td className="tnum">{euro(b.perSeat)}</td></tr>)}</tbody>
+      </table>
+      <p className="small muted">{TEAM_PRICES_PLUS_VAT ? `Prices are plus VAT, added at checkout (${VAT_RATE}% for companies in Germany). Companies in other EU countries can enter their VAT number and pay no German VAT (reverse charge).` : 'Prices include VAT.'} The invoice is sent by email. For more than {TEAM_MAX_ONLINE} people, ask us for a quote.</p>
+      {!TEAM_CHECKOUT_ON ? null : !user ? (
+        <div className="row"><button className="btn btn-primary" onClick={() => go('signup')}>Create a free account to buy</button><button className="btn" onClick={() => go('signin')}>Sign in</button></div>
+      ) : (
+        <form className="stack" style={{ gap: '.8rem' }} onSubmit={async (e) => {
+          e.preventDefault(); setBusy(true); setErr('')
+          try { await purchase('team', { waiver, seats: n, teamName: name }); onDone?.() } catch (x) { setErr(x.message); setBusy(false) }
+        }}>
+          {!existing && <div className="field"><label htmlFor="seat-team">Company or team name</label><input id="seat-team" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. Acme GmbH, Sales team" required /></div>}
+          {!isLive && <div className="notice">Preview checkout: no payment is taken. In the live course this button opens a secure payment page.</div>}
+          <label className="waiver">
+            <input type="checkbox" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
+            <span>I agree that access to the course starts as soon as each person joins, before any withdrawal period ends, and I understand that the right of withdrawal ends once access begins.</span>
+          </label>
+          {err && <p className="error" role="alert">{err}</p>}
+          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}${TEAM_PRICES_PLUS_VAT ? ' plus VAT' : ''}`}</button></div>
+          <p className="small muted">You become the team manager: you invite your colleagues and see their progress. You can take one of the seats yourself.</p>
+        </form>
+      )}
+    </div>
+  )
+}
+
+// ---- The invite link ------------------------------------------------------------------------
+
+export function JoinTeam({ code }) {
+  const { user, go, refreshUser } = useApp()
+  const [state, setState] = useState(user ? 'joining' : 'signin')
+  const [msg, setMsg] = useState('')
+  useEffect(() => {
+    if (!user) { ss.set(JOIN_KEY, code || ''); return }
+    let on = true
+    backend.teamAction('join', { code }).then(async (r) => {
+      await refreshUser().catch(() => {})
+      if (on) { setMsg(r.membership?.teamName || r.joined || ''); setState('joined') }
+    }, (e) => { if (on) { setMsg(e.message); setState('error') } })
+    return () => { on = false }
+  }, [user?.id, code]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className="wrap auth-shell">
+      <div className="card auth-card fade-in stack" style={{ gap: '1rem' }}>
+        <span className="eyebrow">Company team invite</span>
+        {state === 'signin' && <>
+          <h2>Your seat is waiting</h2>
+          <p>Your company has given you a seat on <b>{course.displayName}</b>: seven self-paced modules, the Arena for AI role-plays, and a certificate of completion.</p>
+          <p className="muted">Create your free account or sign in, and you'll join the team straight away. Use your work email if your manager invited you by email.</p>
+          <div className="row">
+            <button className="btn btn-primary" onClick={() => go('signup')}>Create my account</button>
+            <button className="btn" onClick={() => go('signin')}>Sign in</button>
+          </div>
+        </>}
+        {state === 'joining' && <><h2>Taking your seat…</h2><span className="boot-dot" /></>}
+        {state === 'joined' && <>
+          <h2>You're in{msg ? `: ${msg}` : ''}</h2>
+          <p>The complete course is unlocked for you, with workplace examples throughout. Your progress is private: your team manager sees only which modules you have finished.</p>
+          <div className="row"><button className="btn btn-primary" onClick={() => go('dashboard')}>Start learning</button></div>
+        </>}
+        {state === 'error' && <>
+          <h2>We couldn't add you to the team</h2>
+          <p className="error" role="alert">{msg}</p>
+          <div className="row"><button className="btn" onClick={() => go('dashboard')}>Go to my dashboard</button></div>
+        </>}
+      </div>
+    </div>
+  )
+}
+
+// ---- The quote form (emails Raad through /api/message, no sign-in needed) -----------------------
+
+const QUOTE_EMPTY = { name: '', email: '', company: '', role: '', people: '', country: '', start: '', payment: '', message: '', website: '' }
+const optional = <span className="muted" style={{ fontWeight: 400 }}>(optional)</span>
+
+function QuoteForm() {
+  const { user } = useApp()
+  const [form, setForm] = useState(() => ({ ...QUOTE_EMPTY, name: user?.name || '', email: user?.email || '' }))
+  const [opened] = useState(() => Date.now())
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [done, setDone] = useState(false)
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  async function submit(e) {
+    e.preventDefault()
+    setErr(''); setBusy(true)
+    try {
+      await backend.requestQuote({ ...form, elapsed: Date.now() - opened })
+      setDone(true)
+    } catch (e2) { setErr(e2.message) } finally { setBusy(false) }
+  }
+
+  if (done) {
+    return (
+      <div className="card quote-card stack" role="status">
+        <span className="eyebrow">Request a quote</span>
+        <h2>Thank you, your request is on its way</h2>
+        <p className="muted" style={{ margin: 0 }}>Raad will reply to {form.email} within two working days with a quote for {form.people} {Number(form.people) === 1 ? 'person' : 'people'} at {form.company}.</p>
+      </div>
+    )
+  }
+
+  return (
+    <form className="card quote-card stack" onSubmit={submit}>
+      <span className="eyebrow">Request a quote</span>
+      <h2>Tell us about your team</h2>
+      <p className="muted" style={{ margin: 0 }}>For payment by invoice or bank transfer, teams of more than {TEAM_MAX_ONLINE.toLocaleString('en-GB')} people, or any questions before you buy. Raad replies personally within two working days.</p>
+      <div className="quote-grid">
+        <div className="field"><label htmlFor="q-name">Your name</label><input id="q-name" value={form.name} maxLength={120} onChange={set('name')} autoComplete="name" required /></div>
+        <div className="field"><label htmlFor="q-email">Work email</label><input id="q-email" type="email" value={form.email} maxLength={200} onChange={set('email')} autoComplete="email" required /></div>
+        <div className="field"><label htmlFor="q-company">Company</label><input id="q-company" value={form.company} maxLength={160} onChange={set('company')} autoComplete="organization" required /></div>
+        <div className="field"><label htmlFor="q-role">Your role {optional}</label><input id="q-role" value={form.role} maxLength={120} onChange={set('role')} placeholder="For example HR, L&D or team lead" autoComplete="organization-title" /></div>
+        <div className="field"><label htmlFor="q-people">Number of people</label><input id="q-people" type="number" inputMode="numeric" min="1" max="100000" value={form.people} onChange={set('people')} required /></div>
+        <div className="field"><label htmlFor="q-country">Country {optional}</label><input id="q-country" value={form.country} maxLength={80} onChange={set('country')} autoComplete="country-name" /></div>
+        <div className="field"><label htmlFor="q-start">Preferred start {optional}</label><input id="q-start" value={form.start} maxLength={80} onChange={set('start')} placeholder="For example February 2027" /></div>
+        <div className="field"><label htmlFor="q-pay">How would you like to pay?</label>
+          <select id="q-pay" value={form.payment} onChange={set('payment')}>
+            <option value="">No preference</option>
+            <option>Invoice and bank transfer</option>
+            <option>Card or online payment</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+      </div>
+      <div className="field"><label htmlFor="q-msg">Anything else? {optional}</label><textarea id="q-msg" value={form.message} maxLength={3000} onChange={set('message')} placeholder="Goals for the training, purchase order needs, questions" /></div>
+      <div className="quote-hp" aria-hidden="true"><label htmlFor="q-web">Website</label><input id="q-web" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></div>
+      {err && <p className="error" role="alert" style={{ margin: 0 }}>{err}</p>}
+      <div className="row" style={{ gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
+        <button className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : 'Send my request'}</button>
+        <span className="small muted">We only use these details to reply to you. <TermsLink page="privacy">Privacy policy</TermsLink></span>
+      </div>
+    </form>
+  )
+}
+
+// ---- The sales page for companies -------------------------------------------------------------
+
+export function TeamsSales() {
+  const { user, go, notify, refreshUser } = useApp()
+  const [demoBusy, setDemoBusy] = useState(false)
+  const toSeats = () => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })
+  const toQuote = () => document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' })
+  const lowest = TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off))
+  return (
+    <div className="teams-sales">
+      <section className="corp-hero">
+        <div className="wrap corp-hero-grid">
+          <div className="stack" style={{ gap: '1.3rem' }}>
+            <span className="corp-badge"><Icon.briefcase width="16" height="16" /> HIT Academy for Business</span>
+            <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your whole organisation</span></h1>
+            <p className="lede">Give your people a proven way to handle the conversations that cost money when they go wrong: moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues. A company edition built around the work they actually do.</p>
+            <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
+              <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
+              <button className="btn btn-dark" onClick={toQuote}>Ask for a quote</button>
+              {user && <button className="btn btn-ghost" onClick={() => go('contact')}>Message Raad</button>}
+            </div>
+            <ul className="corp-chips">
+              <li><span className="stars" aria-hidden="true">★★★★★</span> <a href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer">5.0 · 25 Google reviews</a></li>
+              <li><Icon.shield width="16" height="16" /> Private by design</li>
+              <li><Icon.doc width="16" height="16" /> Company invoice{TEAM_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
+            </ul>
+          </div>
+          <div className="corp-visual">
+            <ArenaMock />
+            <ManagerMock />
+          </div>
+        </div>
+      </section>
+
+      <section className="corp-band">
+        <div className="wrap corp-figures">
+          <div><strong>7</strong><span>modules, from behaviour to objections</span></div>
+          <div><strong>~15 h</strong><span>per person, at their own pace</span></div>
+          <div><strong>5</strong><span>skills scored in live AI role-plays</span></div>
+          <div><strong>{euro(lowest)}</strong><span>lowest price per person, for bigger teams</span></div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap stack" style={{ gap: '1.5rem' }}>
+          <div className="stack" style={{ gap: '.5rem', maxWidth: '62ch' }}>
+            <span className="eyebrow">Why organisations choose it</span>
+            <h2>Training that sticks, without taking people out of work</h2>
+            <p className="muted" style={{ margin: 0 }}>The same method Raad teaches in live workshops, in a company edition your people can fit around their calendar.</p>
+          </div>
+          <div className="corp-features">
+            {TEAM_FEATURES.map((f) => { const I = Icon[f.icon]; return (
+              <div className="corp-feature" key={f.title}><span className="corp-icon" aria-hidden="true"><I /></span><div><h4>{f.title}</h4><p className="muted small">{f.text}</p></div></div>
+            ) })}
+          </div>
+        </div>
+      </section>
+
+      <section className="section corp-steps-section">
+        <div className="wrap stack" style={{ gap: '1.5rem' }}>
+          <div className="stack" style={{ gap: '.5rem' }}>
+            <span className="eyebrow">How it works</span>
+            <h2>Simple to set up, simple to run</h2>
+          </div>
+          <ol className="corp-steps">
+            {TEAM_STEPS.map((st, k) => (
+              <li key={st.title}><span className="corp-step-num">{k + 1}</span><h4>{st.title}</h4><p className="muted small">{st.text}</p></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap corp-video">
+          <div className="stack" style={{ gap: '.8rem', alignContent: 'center' }}>
+            <span className="eyebrow">See the course</span>
+            <h2>One minute inside the course</h2>
+            <p className="muted" style={{ margin: 0 }}>Short lessons, branching role-plays, graded quizzes and the Arena, where each person negotiates live with an AI counterpart who answers back.</p>
+          </div>
+          <video className="promo-video" src="video/promo.mp4" poster="video/promo-poster.jpg" muted loop playsInline controls preload="metadata" aria-label="Course overview video, about one minute" />
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap stack" style={{ gap: '1.5rem' }}>
+          <span className="eyebrow">What our clients have to say</span>
+          <ReviewCarousel />
+          <a className="google-link" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer">
+            <span className="stars" aria-hidden="true">★★★★★</span> Read our reviews on Google <Icon.arrowR />
+          </a>
+          <p className="small muted review-note">Shortened excerpts from Google reviews.</p>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap stack" style={{ gap: '1.5rem' }}>
+          <div className="stack" style={{ gap: '.5rem', maxWidth: '62ch' }}>
+            <span className="eyebrow">What your people learn</span>
+            <h2>Seven modules, one complete method</h2>
+            <p className="muted" style={{ margin: 0 }}>{METHOD.name}: Hold. Inquire. Translate. Every module trains one part of it, with workplace examples in place of salary talks.</p>
+          </div>
+          <div className="corp-modules">
+            {course.modules.map((m) => (
+              <div className="corp-module" key={m.id}>
+                <span className="corp-module-num">{String(m.number).padStart(2, '0')}</span>
+                <h4>{m.title}{MODULE_LETTERS[m.id] && <span className="hit-skill-letters">{MODULE_LETTERS[m.id].lead.map((l) => <HitLetter key={l} l={l} size="s" />)}</span>}</h4>
+                {pitch[m.id]?.about && <p className="muted small">{pitch[m.id].about.hook}</p>}
+              </div>
+            ))}
+            <div className="corp-module corp-module-arena">
+              <span className="corp-module-num"><Icon.chat width="18" height="18" /></span>
+              <h4>The Arena: live AI role-plays</h4>
+              <p className="small">Workplace scenarios such as a contract renewal with a tough procurement manager, scored on five skills.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <div className="corp-cert">
+            <div className="stack" style={{ gap: '.8rem', alignContent: 'center' }}>
+              <span className="eyebrow">Certificate of completion</span>
+              <h2>A certificate for everyone who finishes</h2>
+              <p className="muted" style={{ margin: 0 }}>Each person earns it by finishing all seven modules, passing each module quiz and passing one Arena role-play at each of the three levels. It carries their name and a unique ID, and you see on your manager page who has earned it.</p>
+              <ul className="corp-cert-points">
+                <li><Icon.check width="18" height="18" /> 7 modules and 7 quizzes passed</li>
+                <li><Icon.check width="18" height="18" /> Arena role-plays passed at Beginner, Intermediate and Advanced</li>
+                <li><Icon.check width="18" height="18" /> Name and unique certificate ID</li>
+              </ul>
+            </div>
+            <CertificateSample course={course} />
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }} id="buy-seats">
+        <div className="wrap">
+          <div className="card teams-buy stack">
+            <span className="eyebrow">HIT Academy for Business pricing</span>
+            <h2>Pick your team size and see the price</h2>
+            <p className="muted" style={{ margin: 0 }}>One seat per person. The bigger the team, the lower the price for every seat.</p>
+            <SeatPicker />
+            <p className="small muted">Prefer to pay by bank transfer, or have questions first? <button className="linklike" onClick={toQuote}>Ask for a quote</button> or email {CONTACT}.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }} id="quote">
+        <div className="wrap">
+          <QuoteForm />
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap stack" style={{ gap: '1rem' }}>
+          <span className="eyebrow">Frequently Asked Questions</span>
+          <div className="teams-faq">
+            {TEAM_FAQ.map((q) => <details key={q.q} className="card"><summary>{q.q}</summary><p className="muted">{q.a}</p></details>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <TrainerCard intro="I train teams to handle high-stakes conversations in live workshops and one-to-one coaching. The company edition brings the same method to your whole team, with practice built around the conversations they have at work." />
+      </section>
+
+      {!isLive && user && (
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="wrap"><div className="card teams-buy stack">
+            <span className="eyebrow">Preview only</span>
+            <p className="muted">Try the manager page in this preview: it sets up a 5-seat demo team with you as manager. Nothing is sent or charged.</p>
+            <div><button className="btn" disabled={demoBusy} onClick={async () => {
+              setDemoBusy(true)
+              try { await backend.teamAction('demo', { name: 'Demo company' }); await refreshUser(); go('team') } catch (e) { notify(e.message) } finally { setDemoBusy(false) }
+            }}>Try the manager page</button></div>
+          </div></div>
+        </section>
+      )}
+
+    </div>
+  )
+}
+
+const TEAM_FEATURES = [
+  { icon: 'briefcase', title: 'Workplace examples throughout', text: 'No salary talks. Your team practises moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues.' },
+  { icon: 'chat', title: 'Practice, not just theory', text: 'Branching role-plays in every module, plus the Arena: live AI role-plays with a scored report on five skills.' },
+  { icon: 'shield', title: 'Private by design', text: 'People practise honestly because nobody reads their conversations. Managers see progress only.' },
+  { icon: 'chart', title: 'Progress at a glance', text: 'See who has joined, modules finished, quizzes passed and certificates earned, all on one page.' },
+  { icon: 'clock', title: 'About 15 hours, at their own pace', text: 'Roughly 100 minutes per module. Progress saves automatically, on a laptop at work or a phone on the train.' },
+  { icon: 'users', title: 'Add seats as you grow', text: 'Start with the people who need it most and add seats any time from your manager page. Bigger teams pay less per person.' },
+]
+
+const TEAM_STEPS = [
+  { title: 'Choose your seats', text: 'Pick the number of people and pay online. Your invoice arrives by email.' },
+  { title: 'Invite your team', text: 'Type in work email addresses, or share one invite link on your intranet or team chat.' },
+  { title: 'They learn at their own pace', text: 'Each person signs up with their work email and the company edition unlocks straight away.' },
+  { title: 'Follow progress, not conversations', text: 'See modules finished, quizzes passed and certificates, and add seats as your team grows.' },
+]
+
+const TEAM_FAQ = [
+  { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
+  { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
+  { q: 'How does the price work?', a: `${euro(TEAM_SEAT_PRICE)} per person for teams of up to 25, then less for every seat as the team grows, down to ${euro(TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off)))} above 200 people.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
+  { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Ask for a quote and we set your team up by hand. For more than ${TEAM_MAX_ONLINE} people we always quote.` },
+  { q: 'Can I take a seat myself?', a: 'Yes. As the buyer you become the team manager, and you can use one of the seats to take the course alongside your team.' },
+]
+
+// A picture of an Arena report (example scores, same 1 to 5 scale, bands and evidence rule as the real report).
+function ArenaMock() {
+  const rows = [['Emotional control and empathy', 4], ['Questions and listening', 4], ['Interests and options', 3], ['Alternatives and leverage', 4], ['Handling tactics and closing', 5]]
+  const score = 75
+  return (
+    <figure className="arena-mock" aria-label="Example of an Arena report">
+      <div className="am-top">
+        <div className="am-ring" style={{ '--p': score }} aria-label={`Score ${score} out of 100`}><b>{score}</b><span>/100</span></div>
+        <div className="stack" style={{ gap: '.3rem' }}>
+          <span className="am-kicker">Arena report · Intermediate</span>
+          <strong className="am-title">Contract renewal with procurement</strong>
+          <div className="am-tags"><span className="pill good">Passed</span><span className="pill orange">Good</span></div>
+        </div>
+      </div>
+      <div className="am-skills">
+        {rows.map(([n, v]) => (
+          <div className="am-skill" key={n}>
+            <span className="am-name">{n}</span>
+            <span className="am-bar"><span style={{ width: `${v * 20}%` }} /></span>
+            <span className="am-val">{v}/5</span>
+          </div>
+        ))}
+      </div>
+      <blockquote className="am-quote"><span className="am-kicker">Evidence · Questions and listening</span>"So the 12% is about this year's budget, not about our service. What would need to be true for the full contract to fit?"</blockquote>
+      <p className="am-next"><Icon.target width="16" height="16" /> <span><strong>Next focus:</strong> offer a second option before you talk price.</span></p>
+      <figcaption className="small muted">Example of an Arena report. Each person sees their own.</figcaption>
+    </figure>
+  )
+}
+
+// A picture of the manager page with made-up example people, so buyers can see what they get.
+function ManagerMock() {
+  const rows = [['Alex', 7, true], ['Priya', 5, false], ['Sam', 3, false], ['Jordan', 1, false]]
+  return (
+    <figure className="manager-mock" aria-label="Example of the manager page">
+      <div className="mm-head"><strong>Your team</strong><span className="mm-stats"><span><b>4/10</b> seats used</span><span><b>1</b> finished</span></span></div>
+      {rows.map(([n, done, cert]) => (
+        <div className="mm-row" key={n}>
+          <span className="mm-avatar" aria-hidden="true">{n[0]}</span>
+          <span className="mm-name">{n}</span>
+          <span className="mm-bar"><span style={{ width: `${(done / 7) * 100}%` }} /></span>
+          <span className="mm-num">{done} of 7</span>
+          {cert ? <span className="pill good">Certificate</span> : <span className="mm-gap" />}
+        </div>
+      ))}
+      <figcaption className="small">Example of the manager page. Progress only: conversations stay private.</figcaption>
+    </figure>
+  )
+}

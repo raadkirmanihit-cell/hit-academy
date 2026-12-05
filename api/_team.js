@@ -1,0 +1,313 @@
+// Company teams (the company edition). Served from /api/content?team=1 to stay within Vercel's
+// 12-function limit. Needs database update 16 (supabase/update-16-teams.sql).
+//
+// A company buys a pack of seats (or Raad sets the team up by hand for a company paying by invoice).
+// The buyer becomes the team manager. Each seat is an invited email or a colleague who has joined.
+// Members get the complete course in the company edition (workplace examples instead of salary ones).
+// The manager sees who joined and how far each person got: never HIT Mentor or Arena chats,
+// reflections or anything else they wrote (Raad's privacy rule).
+//
+//   GET                         -> { ready, team, membership } the signed-in user's team (joins a waiting invite)
+//   POST { action: 'invite', emails }       manager: invite colleagues by email
+//   POST { action: 'remove', memberId }     manager: withdraw an invite (seat free again) or end a member's access (seat stays used)
+//   POST { action: 'rename', name }         manager: change the team name
+//   POST { action: 'newLink' }              manager: a new invite link (the old one stops working)
+//   POST { action: 'join', code }           anyone signed in: take a seat with an invite link
+//   POST { action: 'leave' }                member: leave the team (frees the seat)
+import { randomInt } from 'node:crypto'
+import { db, requireUser, readJson, fail, sendEmail, siteUrl, notifyOwner } from './_lib.js'
+import { course } from '../src/content/course.js'
+import { TEAM_ID } from '../src/content/pricing.js'
+
+const bad = (msg, status = 400) => Object.assign(new Error(msg), { status })
+export const teamsMissing = (e) => /relation|schema cache|does not exist|column/i.test(e?.message || '')
+const NOT_READY = 'Company teams are being switched on. Please try again soon.'
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const confirmed = (user) => !!(user?.email_confirmed_at || user?.confirmed_at)
+const norm = (email) => String(email || '').trim().toLowerCase()
+
+// Invite codes: 10 characters without look-alikes.
+const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
+export const newInviteCode = () => Array.from({ length: 10 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('')
+
+// The team's seats: bought packs (paid, not refunded) plus seats Raad added by hand.
+export async function seatCount(team) {
+  const { data, error } = await db().from('purchases').select('seats').eq('team_id', team.id).eq('status', 'paid')
+  if (error) throw error
+  return (team.extra_seats || 0) + (data || []).reduce((t, p) => t + (p.seats || 0), 0)
+}
+
+// Members in seat order: the first `seats` of them have access (only matters if seats were refunded).
+async function membersOf(teamId) {
+  const { data, error } = await db().from('team_members').select('*').eq('team_id', teamId)
+  if (error) throw error
+  return (data || []).sort((a, b) => String(a.joined_at || a.invited_at).localeCompare(String(b.joined_at || b.invited_at)))
+}
+
+// The signed-in user's company seat, or null. Used by _lib.js to unlock the course and the Arena.
+// Returns { team, member, seated } where seated means the course is unlocked through the team.
+export async function teamSeat(userId) {
+  if (!userId) return null
+  const { data: m, error } = await db().from('team_members').select('*').eq('user_id', userId).eq('status', 'joined').maybeSingle()
+  if (error) { if (teamsMissing(error)) return null; throw error }
+  if (!m) return null
+  const { data: team, error: te } = await db().from('teams').select('*').eq('id', m.team_id).maybeSingle()
+  if (te) throw te
+  if (!team) return null
+  const [seats, members] = await Promise.all([seatCount(team), membersOf(team.id)])
+  const seated = members.slice(0, seats).some((x) => x.id === m.id)
+  return { team, member: m, seated }
+}
+
+// The team the user manages (managers need not hold a seat themselves).
+async function managedTeam(userId) {
+  const { data, error } = await db().from('teams').select('*').eq('manager_id', userId).order('created_at', { ascending: false }).limit(1)
+  if (error) throw error
+  return data?.[0] || null
+}
+
+async function requireManager(user) {
+  const team = await managedTeam(user.id)
+  if (!team) throw bad('Only the team manager can do this.', 403)
+  return team
+}
+
+// Progress the manager may see: counts and dates only.
+async function memberProgress(userIds) {
+  if (!userIds.length) return new Map()
+  const [progress, quiz, certs] = await Promise.all([
+    db().from('progress').select('user_id, data, updated_at').in('user_id', userIds),
+    db().from('quiz_results').select('user_id, passed').in('user_id', userIds).eq('passed', true),
+    db().from('certificates').select('user_id, issued_at, revoked_at').in('user_id', userIds),
+  ])
+  const out = new Map(userIds.map((id) => [id, { modulesCompleted: 0, quizzesPassed: 0, certificate: null, lastActive: null }]))
+  for (const p of progress.data || []) {
+    const o = out.get(p.user_id)
+    o.modulesCompleted = Object.values(p.data?.modules || {}).filter((m) => m?.completedAt).length
+    o.lastActive = p.updated_at
+  }
+  for (const q of quiz.error ? [] : quiz.data || []) out.get(q.user_id).quizzesPassed++
+  for (const c of certs.error ? [] : certs.data || []) if (!c.revoked_at) out.get(c.user_id).certificate = c.issued_at
+  return out
+}
+
+// Everything the manager page shows.
+export async function teamView(team, { forAdmin = false } = {}) {
+  const [seats, members] = await Promise.all([seatCount(team), membersOf(team.id)])
+  const ids = members.filter((m) => m.user_id).map((m) => m.user_id)
+  const [prog, profiles, buys] = await Promise.all([
+    memberProgress(ids),
+    ids.length ? db().from('profiles').select('id, name').in('id', ids) : { data: [] },
+    db().from('purchases').select('seats, amount, currency, created_at, status').eq('team_id', team.id),
+  ])
+  const names = new Map((profiles.data || []).map((p) => [p.id, p.name]))
+  let manager = null
+  if (team.manager_id) {
+    const { data } = await db().from('profiles').select('name, email').eq('id', team.manager_id).maybeSingle()
+    manager = data ? { name: data.name, email: data.email } : null
+  }
+  return {
+    id: team.id,
+    name: team.name,
+    seats,
+    used: members.length,
+    free: Math.max(0, seats - members.length),
+    inviteCode: team.invite_code,
+    createdAt: team.created_at,
+    manager,
+    ...(forAdmin ? { extraSeats: team.extra_seats || 0, note: team.note || '', purchases: buys.data || [] } : {}),
+    members: members.map((m, i) => ({
+      id: m.id,
+      email: m.email,
+      name: m.user_id ? names.get(m.user_id) || '' : '',
+      status: m.status,
+      seated: i < seats,
+      invitedAt: m.invited_at,
+      joinedAt: m.joined_at,
+      isManager: !!m.user_id && m.user_id === team.manager_id,
+      ...(m.user_id ? prog.get(m.user_id) : {}),
+    })),
+  }
+}
+
+// Puts a user in a team seat. Used by invite links, waiting invites and new team purchases.
+export async function seatUser(team, user, { viaInvite = null } = {}) {
+  const email = norm(user.email)
+  const { data: other } = await db().from('team_members').select('team_id').eq('user_id', user.id).eq('status', 'joined').maybeSingle()
+  if (other && other.team_id !== team.id) throw bad('You are already in another company team. Leave it first from your Team page.', 409)
+  if (other) return 'already'
+  const members = await membersOf(team.id)
+  const mine = viaInvite || members.find((m) => m.email === email)
+  if (!mine && members.length >= (await seatCount(team))) throw bad('All seats in this team are taken. Please ask your team manager to add seats.', 409)
+  const now = new Date().toISOString()
+  if (mine) {
+    const { error } = await db().from('team_members').update({ user_id: user.id, status: 'joined', joined_at: now, email }).eq('id', mine.id)
+    if (error) throw error
+  } else {
+    const { error } = await db().from('team_members').insert({ team_id: team.id, email, user_id: user.id, status: 'joined', invited_at: now, joined_at: now })
+    if (error) throw error
+  }
+  return 'joined'
+}
+
+// A waiting email invite for this user (confirmed email only, so nobody can claim someone else's seat).
+async function claimInvite(user) {
+  if (!confirmed(user)) return
+  const { data, error } = await db().from('team_members').select('*').eq('email', norm(user.email)).eq('status', 'invited').order('invited_at').limit(1)
+  if (error || !data?.length) return
+  const { data: team } = await db().from('teams').select('*').eq('id', data[0].team_id).maybeSingle()
+  if (team) await seatUser(team, user, { viaInvite: data[0] }).catch(() => {})
+}
+
+async function status(user) {
+  await claimInvite(user)
+  const seat = await teamSeat(user.id)
+  const managed = await managedTeam(user.id)
+  return {
+    ready: true,
+    // The company edition is on for anyone with a seat in a team.
+    membership: seat ? { teamId: seat.team.id, teamName: seat.team.name, seated: seat.seated, joinedAt: seat.member.joined_at } : null,
+    team: managed ? await teamView(managed) : null,
+  }
+}
+
+function inviteEmail(to, team, inviter, base) {
+  return sendEmail(to, `${inviter || 'Your manager'} invited you to the ${course.title} course`, [
+    'Hello,', '',
+    `${inviter || 'Your manager'} has given you a seat on the ${course.title} course from HIT Academy for Business by Human Interactions Translated, as part of the ${team.name} team.`, '',
+    'Seven self-paced modules, quizzes, AI role-plays in the Arena and a certificate of completion.', '',
+    `To start, create your account with this email address (${to}), or sign in with Google using it: ${base}/#/signup`,
+    'Your seat is waiting and the course unlocks as soon as you sign in.', '',
+    'Your progress is private. Your manager sees only which modules you have finished, never what you write or practise.', '',
+    'Human Interactions Translated',
+  ])
+}
+
+export default async function teamHandler(req, res) {
+  try {
+    const user = await requireUser(req)
+    res.setHeader('Cache-Control', 'private, no-store')
+    if (req.method === 'GET') {
+      try { return res.status(200).json(await status(user)) } catch (e) {
+        if (teamsMissing(e)) return res.status(200).json({ ready: false, membership: null, team: null })
+        throw e
+      }
+    }
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Use GET or POST.' })
+    const body = await readJson(req)
+    try { return await act(req, res, user, body) } catch (e) { if (teamsMissing(e)) throw bad(NOT_READY, 503); throw e }
+  } catch (e) { fail(res, e) }
+}
+
+async function act(req, res, user, body) {
+  const done = async (extra = {}) => res.status(200).json({ ok: true, ...(await status(user)), ...extra })
+
+  if (body.action === 'join') {
+    const code = String(body.code || '').trim().toUpperCase()
+    const { data: team } = await db().from('teams').select('*').eq('invite_code', code).maybeSingle()
+    if (!team) throw bad('This invite link is not valid any more. Please ask your team manager for a new one.', 404)
+    const r = await seatUser(team, user)
+    if (r === 'joined') {
+      const { data: mgr } = team.manager_id ? await db().from('profiles').select('email').eq('id', team.manager_id).maybeSingle() : { data: null }
+      if (mgr?.email && mgr.email !== user.email) sendEmail(mgr.email, `${user.user_metadata?.name || user.email} joined ${team.name}`, [`${user.user_metadata?.name || ''} <${user.email}> has joined your team with the invite link.`, '', 'Human Interactions Translated']).catch(() => {})
+    }
+    return done({ joined: team.name })
+  }
+
+  if (body.action === 'leave') {
+    const seat = await teamSeat(user.id)
+    if (!seat) throw bad('You are not in a company team.')
+    // No reuse (Raad, 5 Dec 2026): once someone has joined, their seat stays used even after they leave.
+    const { error } = await db().from('team_members').update({ status: 'left' }).eq('id', seat.member.id)
+    if (error) throw error
+    return done()
+  }
+
+  const team = await requireManager(user)
+
+  if (body.action === 'invite') {
+    const list = [...new Set((Array.isArray(body.emails) ? body.emails : String(body.emails || '').split(/[\s,;]+/)).map(norm).filter(Boolean))]
+    const wrong = list.filter((e) => !EMAIL.test(e))
+    if (!list.length) throw bad('Type at least one email address.')
+    if (wrong.length) throw bad(`Please check ${wrong.length === 1 ? 'this address' : 'these addresses'}: ${wrong.join(', ')}`)
+    if (list.length > 200) throw bad('Please invite at most 200 people at a time.')
+    const members = await membersOf(team.id)
+    const fresh = list.filter((e) => !members.some((m) => m.email === e))
+    const seats = await seatCount(team)
+    if (members.length + fresh.length > seats) {
+      throw bad(`You have ${Math.max(0, seats - members.length)} free ${seats - members.length === 1 ? 'seat' : 'seats'} and tried to invite ${fresh.length} new ${fresh.length === 1 ? 'person' : 'people'}. Withdraw a waiting invite or add more seats.`)
+    }
+    if (fresh.length) {
+      const { error } = await db().from('team_members').insert(fresh.map((email) => ({ team_id: team.id, email, status: 'invited' })))
+      if (error) throw error
+      const base = siteUrl(req)
+      const inviter = user.user_metadata?.name || ''
+      await Promise.all(fresh.map((e) => inviteEmail(e, team, inviter, base)))
+    }
+    return done({ invited: fresh.length, already: list.length - fresh.length })
+  }
+
+  if (body.action === 'remove') {
+    const { data: m } = await db().from('team_members').select('*').eq('id', Number(body.memberId)).eq('team_id', team.id).maybeSingle()
+    if (!m) throw bad('That person is not in your team.', 404)
+    if (m.status === 'left') throw bad('That person no longer has access.')
+    // A waiting invite can be withdrawn and its seat used for someone else. Once someone has joined,
+    // the seat is used for good (Raad, 5 Dec 2026): removing them ends their access, not the seat.
+    const { error } = m.status === 'invited'
+      ? await db().from('team_members').delete().eq('id', m.id)
+      : await db().from('team_members').update({ status: 'left' }).eq('id', m.id)
+    if (error) throw error
+    return done({ removed: m.status })
+  }
+
+  if (body.action === 'resend') {
+    const { data: m } = await db().from('team_members').select('*').eq('id', Number(body.memberId)).eq('team_id', team.id).eq('status', 'invited').maybeSingle()
+    if (!m) throw bad('That invite was not found.', 404)
+    await inviteEmail(m.email, team, user.user_metadata?.name || '', siteUrl(req))
+    return done()
+  }
+
+  if (body.action === 'rename') {
+    const name = String(body.name || '').trim().replace(/\s+/g, ' ').slice(0, 80)
+    if (name.length < 2) throw bad('Type the team name.')
+    const { error } = await db().from('teams').update({ name }).eq('id', team.id)
+    if (error) throw error
+    return done()
+  }
+
+  if (body.action === 'newLink') {
+    const { error } = await db().from('teams').update({ invite_code: newInviteCode() }).eq('id', team.id)
+    if (error) throw error
+    return done()
+  }
+
+  throw bad('Unknown action.')
+}
+
+// ---- Purchases (called from the Stripe webhook) ----------------------------------------------
+
+// A paid team pack: creates the team on its first purchase (the buyer becomes its manager and takes
+// a seat), or adds seats to the buyer's team. Records the payment with the team and the seats.
+export async function teamPurchased({ userId, teamId, teamName, seats, row, extra }) {
+  let team = null
+  if (teamId) team = (await db().from('teams').select('*').eq('id', teamId).maybeSingle()).data
+  // Stripe can send the same event twice: if this payment is already recorded, use its team.
+  if (!team) {
+    const { data: prev } = await db().from('purchases').select('team_id').eq('stripe_session_id', row.stripe_session_id).maybeSingle()
+    if (prev?.team_id) team = (await db().from('teams').select('*').eq('id', prev.team_id).maybeSingle()).data
+  }
+  let created = false
+  if (!team) {
+    const { data, error } = await db().from('teams').insert({ name: String(teamName || 'My team').slice(0, 80), manager_id: userId, invite_code: newInviteCode() }).select().single()
+    if (error) throw error
+    team = data; created = true
+  }
+  const { error } = await db().from('purchases').upsert({ ...row, ...extra, product_id: TEAM_ID, team_id: team.id, seats }, { onConflict: 'stripe_session_id' })
+  if (error) throw error
+  if (created && userId) {
+    const { data: { user } } = await db().auth.admin.getUserById(userId)
+    if (user) await seatUser(team, user).catch((e) => console.warn('Manager not seated', e.message))
+  }
+  await notifyOwner(`New team purchase: ${team.name} (+${seats} seats)`, [`${team.name} bought ${seats} seats.`, `Amount: ${(row.amount / 100).toFixed(2)} ${String(row.currency).toUpperCase()}`, `Stripe session: ${row.stripe_session_id}`])
+  return team
+}

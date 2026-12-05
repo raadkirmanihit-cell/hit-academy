@@ -19,7 +19,7 @@ const features = [
   { icon: 'award', wide: true, title: 'Certificate of completion', text: 'Included with the complete course. To earn it, finish all seven modules, pass each module quiz and pass the three levels of the Arena, our live AI role-play practice where you negotiate with an AI counterpart who answers back. Your certificate carries your name and a unique ID.' },
 ]
 
-const GOOGLE_REVIEWS = 'https://www.google.com/search?hl=en-DE&q=human+interactions+translated+reviews&uds=AJ5uw1_a2D0D09lxm8gpKKOTUn4rroxomuMMUq4TL01afLYbLYTGJTCwJBttE7EAUtqS7M1aSAZ4IWT2caGTJcBh38e1ba0um6AOxqeTu4b8W2r0P9q6UHGeDKLbbuRvn9S7ldp_NcG85hie7zP-hXGc8cY_P-SxnaB0dr2xelUR4hKL7JWMFNp0PiQVPP-4U187VeE_iIJg&si=APenkKm7iecQ4G6P-TsbSMFKIQtv3EFIqRAFw-i8uEbk55Z-_4t2CVO9nnawaUR0K28fQryOQFqUeZ_9xiSZKejFYGP84ZpGz4SKlJgvDV0I7peLkJxuGNHUOidZ2hAyg1KNEpdOOcBFOZL33iNSSh4L_3wuPnI_RA%3D%3D'
+export const GOOGLE_REVIEWS = 'https://www.google.com/search?hl=en-DE&q=human+interactions+translated+reviews&uds=AJ5uw1_a2D0D09lxm8gpKKOTUn4rroxomuMMUq4TL01afLYbLYTGJTCwJBttE7EAUtqS7M1aSAZ4IWT2caGTJcBh38e1ba0um6AOxqeTu4b8W2r0P9q6UHGeDKLbbuRvn9S7ldp_NcG85hie7zP-hXGc8cY_P-SxnaB0dr2xelUR4hKL7JWMFNp0PiQVPP-4U187VeE_iIJg&si=APenkKm7iecQ4G6P-TsbSMFKIQtv3EFIqRAFw-i8uEbk55Z-_4t2CVO9nnawaUR0K28fQryOQFqUeZ_9xiSZKejFYGP84ZpGz4SKlJgvDV0I7peLkJxuGNHUOidZ2hAyg1KNEpdOOcBFOZL33iNSSh4L_3wuPnI_RA%3D%3D'
 
 export default function Landing() {
   const { course, modules, user, go, launch } = useApp()
@@ -42,7 +42,7 @@ export default function Landing() {
                 {!user && <span style={{ color: '#7fb2ff', fontWeight: 700, fontSize: '1.05rem' }}>Includes 10 HIT Mentor messages</span>}
               </div>
               {!user && <p style={{ margin: '0 0 1rem', fontSize: '1rem', lineHeight: 1.6, color: '#fff' }}>Sign up with your email, no card needed.</p>}
-              <div className="price-tag"><strong>{euro(bundle)}</strong><span className="muted" style={{ color: '#9aa5c6' }}>{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens) + certificate of completion once you finish both · or {euro(MODULE_PRICE)} per module</span></div>
+              <div className="price-tag"><strong>{euro(bundle)}</strong><span className="muted" style={{ color: '#9aa5c6' }}>{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens) + certificate of completion once you finish both · or {euro(MODULE_PRICE)} per module · prices include VAT</span></div>
               <div className="guarantee">
                 <span className="guarantee-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z" /><path d="M8.5 12.2l2.4 2.4 4.6-4.8" /></svg></span>
                 <span><strong>14-day money-back guarantee</strong>On every purchase. Not happy? Full refund, no questions asked.</span>
@@ -52,6 +52,14 @@ export default function Landing() {
           <div className="hero-video">
             {/* Course promo. Swap the file for Raad's own video once it's recorded. */}
             <video className="promo-video" src="video/promo.mp4" poster="video/promo-poster.jpg" autoPlay muted loop playsInline controls preload="metadata" aria-label="Course overview video, about one minute" />
+            <figure className="react-respond" aria-label="React or respond: an example">
+              <p className="rr-them"><span className="rr-who">They say</span>“That's way over our budget.”</p>
+              <div className="rr-pair">
+                <p className="rr-react"><span className="rr-tag">React</span><span className="rr-line">“OK, I can drop it by 20%.”</span></p>
+                <p className="rr-respond"><span className="rr-tag">Respond</span>“Help me understand what the budget has to cover.”</p>
+              </div>
+              <figcaption>One sentence decides who sets the terms. Learn the difference in the course, then practise it in the Arena until it's automatic.</figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -170,26 +178,33 @@ export default function Landing() {
       </section>
 
       <section className="section" style={{ paddingTop: 0 }}>
-        <div className="wrap trainer">
-          <img className="trainer-photo" src="img/brand/raad.webp" alt="Raad Kirmani, founder of Human Interactions Translated" loading="lazy" />
-          <div className="stack" style={{ gap: '.75rem' }}>
-            <span className="eyebrow">Your trainer</span>
-            <h2>Raad Kirmani</h2>
-            <p className="trainer-role">Founder of Human Interactions Translated · Negotiation and conflict resolution trainer</p>
-            <p className="muted">I train professionals to handle high-stakes conversations in live workshops and one-to-one coaching. HIT Academy brings those same methods online, so you can learn and practise them at your own pace.</p>
-            <ul className="creds">
-              <li><span className="cred-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></svg></span><span><strong>10+ years</strong>cross-cultural negotiation</span></li>
-              <li><span className="cred-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h7M8.5 9h5" /></svg></span><span><strong>Persuasion expert</strong>sales &amp; business development</span></li>
-              <li><span className="cred-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" /><path d="M18.5 4.5c1 .9 1.5 2.1 1.5 3.5s-.5 2.6-1.5 3.5M5.5 4.5C4.5 5.4 4 6.6 4 8s.5 2.6 1.5 3.5" /></svg></span><span><strong>Human behaviour</strong>specialist</span></li>
-              <li><span className="cred-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2 9l10-5 10 5-10 5-10-5z" /><path d="M6 11v5c1.7 1.4 3.7 2 6 2s4.3-.6 6-2v-5" /><path d="M22 9v5" /></svg></span><span><strong>Master's degree</strong>Management &amp; Psychology</span></li>
-            </ul>
-          </div>
-        </div>
+        <TrainerCard />
       </section>
 
       <footer className="wrap" style={{ paddingBlock: '2rem', borderTop: '1px solid var(--line)' }}>
-        <p className="small muted">© 2026 HIT Academy by Human Interactions Translated · Offenbach, Germany · All rights reserved · <LegalLinks /></p>
+        <p className="small muted">© 2026 HIT Academy by Human Interactions Translated · Offenbach, Germany · All rights reserved · <button type="button" className="linklike" onClick={() => go('teams')}>HIT Academy for Business</button> · <LegalLinks /></p>
       </footer>
     </>
+  )
+}
+
+// The trainer card, shared by the home page and the teams page.
+export function TrainerCard({ intro = 'I train professionals to handle high-stakes conversations in live workshops and one-to-one coaching. HIT Academy brings those same methods online, so you can learn and practise them at your own pace.' }) {
+  return (
+    <div className="wrap trainer">
+      <img className="trainer-photo" src="img/brand/raad.webp" alt="Raad Kirmani, founder of Human Interactions Translated" loading="lazy" />
+      <div className="stack" style={{ gap: '.75rem' }}>
+        <span className="eyebrow">Your trainer</span>
+        <h2>Raad Kirmani</h2>
+        <p className="trainer-role">Founder of Human Interactions Translated · Negotiation and conflict resolution trainer</p>
+        <p className="muted">{intro}</p>
+        <ul className="creds">
+          <li><span className="cred-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></svg></span><span><strong>10+ years</strong>cross-cultural negotiation</span></li>
+          <li><span className="cred-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h7M8.5 9h5" /></svg></span><span><strong>Persuasion expert</strong>sales &amp; business development</span></li>
+          <li><span className="cred-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" /><path d="M18.5 4.5c1 .9 1.5 2.1 1.5 3.5s-.5 2.6-1.5 3.5M5.5 4.5C4.5 5.4 4 6.6 4 8s.5 2.6 1.5 3.5" /></svg></span><span><strong>Human behaviour</strong>specialist</span></li>
+          <li><span className="cred-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2 9l10-5 10 5-10 5-10-5z" /><path d="M6 11v5c1.7 1.4 3.7 2 6 2s4.3-.6 6-2v-5" /><path d="M22 9v5" /></svg></span><span><strong>Master's degree</strong>Management &amp; Psychology</span></li>
+        </ul>
+      </div>
+    </div>
   )
 }

@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import TeamsAdmin from './AdminTeams.jsx'
 import { useApp } from '../App.jsx'
 import { backend } from '../platform/backend.js'
 import { flatSteps } from '../platform/progress.js'
@@ -48,7 +49,7 @@ export default function AdminPage() {
         <button className="btn btn-ghost btn-sm" onClick={() => { setData(null); load() }}>Refresh</button>
       </div>
       <div className="tabs" role="tablist">
-        {[['overview', 'Overview'], ['students', `Students (${data.students.length})`], ['payments', 'Payments & refunds'], ['coach', 'HIT Mentor'], ['feedback', 'HIT Mentor feedback'], ['practice', 'The Arena'], ['community', 'Community'], ['reviews', 'Reviews'], ['messages', `Messages${unread ? ` (${unread} new)` : ''}`]].map(([id, label]) => (
+        {[['overview', 'Overview'], ['students', `Students (${data.students.length})`], ['payments', 'Payments & refunds'], ['coach', 'HIT Mentor'], ['feedback', 'HIT Mentor feedback'], ['practice', 'The Arena'], ['teams', `Company teams${data.teams ? ` (${data.teams.length})` : ''}`], ['community', 'Community'], ['reviews', 'Reviews'], ['messages', `Messages${unread ? ` (${unread} new)` : ''}`]].map(([id, label]) => (
           <button key={id} className="tab" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -58,6 +59,7 @@ export default function AdminPage() {
       {tab === 'coach' && <CoachSubs data={data} />}
       {tab === 'feedback' && <CoachFeedback rows={data.coachFeedback} notify={notify} />}
       {tab === 'practice' && <Practice data={data} />}
+      {tab === 'teams' && <TeamsAdmin teams={data.teams ?? null} act={act} />}
       {tab === 'community' && <CommunityAdmin />}
       {tab === 'reviews' && <ReviewsAdmin notify={notify} />}
       {tab === 'messages' && <Messages data={data} act={act} />}

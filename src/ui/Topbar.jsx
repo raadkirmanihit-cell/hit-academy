@@ -40,7 +40,10 @@ export default function Topbar() {
             </span>
           </button>
           <div className="spacer" />
-          <button className="btn btn-ghost btn-sm nav-courses" onClick={showCourses}>Courses</button>
+          {view.name === 'teams'
+            ? <button className="btn btn-ghost btn-sm nav-courses nav-switch" onClick={() => go('landing')}><span className="hide-phone">For individuals</span><span className="phone-only">Individuals</span></button>
+            : <button className="btn btn-ghost btn-sm nav-courses nav-switch" onClick={() => go('teams')}><span className="hide-phone">For Business</span><span className="phone-only">Business</span></button>}
+          <button className={'btn btn-ghost btn-sm nav-courses' + (user ? '' : ' hide-phone')} onClick={showCourses}>Courses</button>
           {user && <button className="btn btn-ghost btn-sm nav-courses hide-phone" aria-current={view.name === 'community' ? 'page' : undefined} onClick={() => go('community')}>Community</button>}
           {stats && view.name !== 'dashboard' && (
             <button className={'btn btn-ghost btn-sm' + (user ? '' : ' hide-phone')} onClick={() => go('dashboard')}>
@@ -68,6 +71,7 @@ export default function Topbar() {
                   <button role="menuitem" onClick={() => { setOpen(false); go('account') }}>My name</button>
                   <button role="menuitem" onClick={() => { setOpen(false); go('progress') }}>My progress</button>
                   {paid && <button role="menuitem" onClick={() => { setOpen(false); go('certificate') }}>My certificate</button>}
+                  {(user.managesTeam || user.membership) && <button role="menuitem" onClick={() => { setOpen(false); go('team') }}>My team</button>}
                   <button role="menuitem" onClick={() => { setOpen(false); go('community') }}>Community</button>
                   {paid && <button role="menuitem" onClick={() => { setOpen(false); go('reviews') }}>Review the course</button>}
                   <button role="menuitem" onClick={() => { setOpen(false); go('contact') }}>Message Raad</button>

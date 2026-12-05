@@ -95,7 +95,7 @@ export function CoachPaywall({ compact }) {
         <li>Up to {COACH_MONTHLY} HIT Mentor messages a month (fair use)</li>
         <li>For HIT Mentor only: role-plays in the Arena use Arena tokens</li>
       </ul>
-      {LEGAL.smallBusiness && <p className="small muted">No VAT is charged: small business under § 19 UStG.</p>}
+      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes VAT.</p>}
       <label className="waiver">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I want HIT Mentor to start right away, before the 14-day withdrawal period ends. If I withdraw within those 14 days, I pay only for the days I had HIT Mentor.</span>
@@ -185,7 +185,7 @@ export function useArenaAccess() {
   return hasArena(user?.purchases)
 }
 
-// Unlock the Arena: on its own for €48, or with the complete course.
+// Unlock the Arena: on its own for €68, or with the complete course.
 export function ArenaUnlockCard({ compact }) {
   const { go, user, launch, purchase } = useApp()
   const [consent, setConsent] = useState(false)
@@ -207,7 +207,7 @@ export function ArenaUnlockCard({ compact }) {
         <li>Earn the three badges you need for your certificate of completion (together with all 7 modules)</li>
       </ul>
       {o.bundle && <p className="small muted">Or get the complete course for {euro(o.bundle.price)}: all 7 modules with the Arena included, everything you need for the certificate of completion. <button type="button" className="linklike" onClick={() => go('checkout', { choice: 'bundle' })}>See the complete course</button></p>}
-      {LEGAL.smallBusiness && <p className="small muted">No VAT is charged: small business under § 19 UStG.</p>}
+      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes VAT.</p>}
       <label className="waiver">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I want the Arena right away, before the 14-day withdrawal period ends. I understand that I lose my right of withdrawal once I start using it.</span>
@@ -303,7 +303,7 @@ export function TopUpCard({ onClose }) {
         <li>For the Arena only: HIT Mentor has its own messages</li>
         <li>No subscription: you pay once</li>
       </ul>
-      {LEGAL.smallBusiness && <p className="small muted">No VAT is charged: small business under § 19 UStG.</p>}
+      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes VAT.</p>}
       <label className="waiver">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I want the tokens right away, before the 14-day withdrawal period ends. I understand that I lose my right of withdrawal once I start using them.</span>

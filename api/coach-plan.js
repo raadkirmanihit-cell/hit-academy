@@ -38,9 +38,9 @@ export default async function handler(req, res) {
         mode: 'subscription',
         line_items: [priceId
           ? { price: priceId, quantity: 1 }
-          : { quantity: 1, price_data: { currency: 'eur', unit_amount: COACH_PRICE_CENTS, recurring: { interval: 'month' }, product_data: { name: 'HIT Mentor (monthly)' } } }],
+          : { quantity: 1, price_data: { currency: 'eur', unit_amount: COACH_PRICE_CENTS, tax_behavior: 'inclusive', recurring: { interval: 'month' }, product_data: { name: 'HIT Mentor (monthly)' } } }],
         // One Stripe customer per student (reused, so the portal shows everything in one place),
-        // carrying the § 19 UStG footer for the first invoice and every monthly renewal.
+        // carrying the invoice footer (if any) for the first invoice and every monthly renewal.
         customer: await stripeCustomerFor(stripe, user, sub?.stripe_customer_id),
         client_reference_id: user.id,
         metadata: { user_id: user.id, kind: 'coach', consent_at: consentAt },

@@ -2,21 +2,31 @@
 // so the price shown is always the price charged.
 //
 // - Module 1 is free for every account (no payment needed).
-// - Single modules 2 to 7: €48 each (€288 for all six).
-// - Complete course (all 7 modules): €240, or €144 at the launch price (first 100 buyers, or until
-//   LAUNCH_PRICE_UNTIL if that is set on the server). It includes a pack of Arena tokens
+// - Single modules 2 to 7: €68 each (€408 for all six).
+// - Complete course (all 7 modules): €340. No launch price (Raad, 4 December 2026): LAUNCH_ON is false.
+//   If it is ever switched on: LAUNCH_PRICE for the first LAUNCH_BUYERS buyers (or until LAUNCH_PRICE_UNTIL). It includes a pack of Arena tokens
 //   for AI role-plays (valid 12 months).
 // - Arena tokens (1 token = 1 AI reply in the Arena) and AI coach messages are separate and never mixed.
 // - Students who already bought single modules can upgrade to the complete course and pay only
-//   the difference: the package price minus €48 for each module they bought.
+//   the difference: the package price minus €68 for each module they bought.
 // All sums are done in cents, so prices never pick up rounding errors.
 
 export const CURRENCY = 'EUR'
+
+// VAT (Raad, 4 December 2026): VAT is charged on everything (no longer a small business under § 19 UStG).
+// Prices for individuals are final prices that include VAT. Team seat prices are shown plus VAT.
+// Stripe Tax works out the rate per country (and reverse charge for EU businesses with a VAT number)
+// once STRIPE_AUTOMATIC_TAX=true is set in Vercel.
+export const CHARGES_VAT = true
+export const VAT_RATE = 19 // German rate, used only to show a team's example total with VAT
+export const TEAM_PRICES_PLUS_VAT = true
+export const withVat = (amount) => Math.round(amount * (100 + VAT_RATE)) / 100
 export const BUNDLE_ID = 'hit-negotiation-selfpaced'
-export const BUNDLE_PRICE = 240
-export const LAUNCH_PRICE = 144
+export const BUNDLE_PRICE = 340 // Raad 2026-12-04: same per head as a team seat (here VAT included)
+export const LAUNCH_ON = false // Raad 2026-12-04: no launch price, everyone pays BUNDLE_PRICE
+export const LAUNCH_PRICE = 204
 export const LAUNCH_BUYERS = 100 // the launch price ends after this many (real) package sales
-export const MODULE_PRICE = 48
+export const MODULE_PRICE = 68 // Raad 2026-12-04 (six paid modules €408 vs €340 complete course)
 export const MODULE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']
 export const FREE_MODULES = ['m1']
 export const PAID_MODULES = MODULE_IDS.filter((m) => !FREE_MODULES.includes(m))
@@ -29,10 +39,33 @@ export const TOPUP_MESSAGES = 150
 // course, or bought separately for ARENA_PRICE. Either way it comes with ARENA_TOKENS tokens (valid 12 months).
 // Students who own all seven modules one by one also get it. Extra token packs are for Arena owners only.
 export const ARENA_ID = 'hit-arena'
-export const ARENA_PRICE = 48
+export const ARENA_PRICE = 68 // Raad 2026-12-04: same as a module
 export const ARENA_TOKENS = 150
 // HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).
 export const COACH_MONTHLY_PRICE = 21
+// Company teams (the company edition): the buyer picks the number of seats and pays per head.
+// Each seat = the complete course in the company edition, with the Arena and its tokens.
+// Per-head price (Raad, 4 December 2026): €340, less for bigger teams. The rate depends on the team's
+// total size after the purchase (seats already bought + new ones) and applies to every new seat:
+//   1 to 25 seats €340 · 26 to 50 €335 · 51 to 100 €330 · 101 to 200 €320 · more than 200 €300 (the most discount).
+export const TEAM_ID = 'hit-team'
+export const TEAM_CHECKOUT_ON = true
+export const TEAM_SEAT_PRICE = 340
+export const TEAM_TIERS = [ // { above: team size, off: € off per head }, biggest first
+  { above: 200, off: 40 },
+  { above: 100, off: 20 },
+  { above: 50, off: 10 },
+  { above: 25, off: 5 },
+]
+export const TEAM_MIN_SEATS = 2 // a first team purchase; adding seats later can be 1
+export const TEAM_MAX_ONLINE = 1000 // above this, by quote
+export const teamSeatPrice = (teamSize) => TEAM_SEAT_PRICE - (TEAM_TIERS.find((t) => teamSize > t.above)?.off || 0)
+// The price of `seats` new seats for a team that already has `existing` seats.
+export function teamPrice(seats, existing = 0) {
+  const n = Math.floor(Number(seats))
+  const perSeat = teamSeatPrice(existing + n)
+  return { seats: n, perSeat, total: n * perSeat, teamSize: existing + n }
+}
 export const BUNDLE_COACH_MONTHS = 3 // only for students who bought before 1 November 2026: the coach months they were given
 
 export const moduleProductId = (moduleId) => `hit-negotiation-${moduleId}`
@@ -73,6 +106,17 @@ export function offers(purchases, { launch = false } = {}) {
     ? { price: e(price), full, regular: BUNDLE_PRICE, launch, credit: e(credit), separately: e(separately), saving: e(separately - price) }
     : null
   return { bundle, modulePrice: MODULE_PRICE, owned, remaining, bought, arena, arenaCredit }
+}
+
+// The server's price for team seats. existing: seats the buyer's team already has (0 for a new team).
+export function teamQuote(seats, existing = 0) {
+  if (!TEAM_CHECKOUT_ON) return { error: 'Team seats are sold by invoice for now. Please send us a message and we\'ll set your team up.' }
+  const n = Math.floor(Number(seats))
+  const min = existing ? 1 : TEAM_MIN_SEATS
+  if (!Number.isFinite(n) || n < min) return { error: `Please choose at least ${min} seats.` }
+  if (existing + n > TEAM_MAX_ONLINE) return { error: `For teams of more than ${TEAM_MAX_ONLINE} people, please ask us for a quote.` }
+  const p = teamPrice(n, existing)
+  return { productId: TEAM_ID, cents: Math.round(p.total * 100), seats: n, perSeat: p.perSeat, name: `${n} ${n === 1 ? 'seat' : 'seats'} (€${p.perSeat} per person): HIT Academy for Business, Negotiation & Conflict Resolution` }
 }
 
 // The server's price for a checkout request: 'bundle', a module id like 'm3', or 'practice' (message top-up).

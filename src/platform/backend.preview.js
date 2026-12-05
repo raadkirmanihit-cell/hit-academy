@@ -1,7 +1,7 @@
 // PREVIEW backend: accounts, purchases and progress live in the learner's browser.
 // Nothing is sent anywhere and no payment is taken. Used when the Supabase settings are absent
 // (the claude.ai preview and local development).
-import { quote, CURRENCY } from '../content/pricing.js'
+import { quote, teamQuote, LAUNCH_ON, CURRENCY, BUNDLE_ID } from '../content/pricing.js'
 import { readJSON, writeJSON, remove } from './storage.js'
 import { TERMS_VERSION } from '../content/terms.js'
 import { previewForum } from './forum.preview.js'
@@ -11,10 +11,56 @@ const K = { session: 'hit.session', users: 'hit.users', progress: (id) => `hit.p
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const newId = () => 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 
-function current() {
+function stored() {
   const s = readJSON(K.session)
   if (!s) return null
   return readJSON(K.users, {})[s.email] ?? null
+}
+// The user with their company seat added (teams are kept in this browser, see previewTeams).
+function current() {
+  const u = stored()
+  if (!u) return null
+  previewTeams.claim(u)
+  const t = previewTeams.membership(u)
+  const own = (u.purchases || []).filter((p) => !p.team)
+  return { ...u, purchases: t?.seated ? [...own, { productId: BUNDLE_ID, status: 'paid', team: true }] : own, membership: t, managesTeam: !!previewTeams.managed(u), edition: t ? 'company' : 'standard' }
+}
+
+// Company teams in the preview: same rules as api/_team.js, kept in this browser.
+const TK = 'hit.teams'
+const code = () => Array.from({ length: 10 }, () => '23456789ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 31)]).join('')
+const previewTeams = {
+  all: () => readJSON(TK, []),
+  put(list) { writeJSON(TK, list) },
+  managed: (u) => previewTeams.all().find((t) => t.managerEmail === u.email) || null,
+  membership(u) {
+    for (const t of previewTeams.all()) {
+      const i = t.members.findIndex((m) => m.email === u.email && m.status === 'joined')
+      if (i >= 0) return { teamId: t.id, teamName: t.name, seated: i < t.seats, joinedAt: t.members[i].joinedAt }
+    }
+    return null
+  },
+  claim(u) {
+    if (previewTeams.membership(u)) return
+    const list = previewTeams.all()
+    const t = list.find((x) => x.members.some((m) => m.email === u.email && m.status === 'invited'))
+    if (!t) return
+    t.members = t.members.map((m) => (m.email === u.email ? { ...m, status: 'joined', joinedAt: new Date().toISOString(), name: u.name } : m))
+    previewTeams.put(list)
+  },
+  view(t) {
+    const users = readJSON(K.users, {})
+    return {
+      id: t.id, name: t.name, seats: t.seats, used: t.members.length, free: Math.max(0, t.seats - t.members.length), inviteCode: t.inviteCode, createdAt: t.createdAt,
+      members: t.members.map((m, i) => {
+        const u = users[m.email]
+        const prog = u ? readJSON(K.progress(u.id), null) : null
+        const mods = Object.values(prog?.modules || {})
+        return { ...m, name: u?.name || '', seated: i < t.seats, isManager: m.email === t.managerEmail, modulesCompleted: mods.filter((x) => x?.completedAt).length, quizzesPassed: mods.filter((x) => x?.quiz?.passed).length, certificate: null, lastActive: null }
+      }),
+    }
+  },
+  status(u) { const t = previewTeams.managed(u); return { ready: true, membership: previewTeams.membership(u), team: t ? previewTeams.view(t) : null } },
 }
 function save(user) {
   const users = readJSON(K.users, {})
@@ -34,7 +80,7 @@ export const previewBackend = {
     // Preview mode never stores passwords.
     const user = save({ id: newId(), name: name.trim(), email, createdAt: new Date().toISOString(), purchases: [], ...(acceptTerms ? { termsVersion: TERMS_VERSION, termsAcceptedAt: new Date().toISOString() } : {}) })
     writeJSON(K.session, { email })
-    return user
+    return current()
   },
   async signIn({ email }) {
     await wait(250)
@@ -42,7 +88,7 @@ export const previewBackend = {
     const user = readJSON(K.users, {})[email]
     if (!user) throw new Error('No account found for this email in this browser. Create one first.')
     writeJSON(K.session, { email })
-    return user
+    return current()
   },
   async signOut() { remove(K.session) },
   takeAuthError() { return null },
@@ -56,26 +102,83 @@ export const previewBackend = {
   async resendConfirmation() { await wait(400) },
   async setNewPassword() { await wait(300) },
   async refreshUser() { return current() },
+  // Company teams, kept in this browser. 'demo' sets up a 5-seat team with you as manager, to try the pages.
+  async team() { await wait(120); return previewTeams.status(stored()) },
+  async teamAction(action, p = {}) {
+    await wait(200)
+    const u = stored()
+    const list = previewTeams.all()
+    const fail = (m) => { throw new Error(m) }
+    if (action === 'demo') {
+      if (previewTeams.managed(u) || previewTeams.membership(u)) fail('You already have a team in this preview.')
+      list.push({ id: 't_' + Date.now().toString(36), name: String(p.name || 'Demo company').trim(), managerEmail: u.email, seats: 5, inviteCode: code(), createdAt: new Date().toISOString(), members: [{ id: Date.now(), email: u.email, status: 'joined', invitedAt: new Date().toISOString(), joinedAt: new Date().toISOString() }] })
+    } else if (action === 'join') {
+      const t = list.find((x) => x.inviteCode === String(p.code || '').toUpperCase()) || fail('This invite link is not valid any more. Please ask your team manager for a new one.')
+      const back = t.members.find((m) => m.email === u.email && m.status === 'left')
+      if (back) { back.status = 'joined' } else if (!t.members.some((m) => m.email === u.email)) {
+        if (t.members.length >= t.seats) fail('All seats in this team are taken. Please ask your team manager to add seats.')
+        t.members.push({ id: Date.now(), email: u.email, status: 'joined', invitedAt: new Date().toISOString(), joinedAt: new Date().toISOString() })
+      }
+    } else if (action === 'leave') {
+      for (const t of list) for (const m of t.members) if (m.email === u.email && m.status === 'joined') m.status = 'left' // the seat stays used
+    } else {
+      const t = list.find((x) => x.managerEmail === u.email) || fail('Only the team manager can do this.')
+      if (action === 'invite') {
+        const emails = [...new Set(String(p.emails || '').split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))]
+        if (!emails.length) fail('Type at least one email address.')
+        const bad = emails.filter((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
+        if (bad.length) fail(`Please check ${bad.length === 1 ? 'this address' : 'these addresses'}: ${bad.join(', ')}`)
+        const fresh = emails.filter((e) => !t.members.some((m) => m.email === e))
+        if (t.members.length + fresh.length > t.seats) fail(`You have ${t.seats - t.members.length} free seats and tried to invite ${fresh.length} new people. Withdraw a waiting invite or add more seats.`)
+        fresh.forEach((email, i) => t.members.push({ id: Date.now() + i, email, status: 'invited', invitedAt: new Date().toISOString(), joinedAt: null }))
+        previewTeams.put(list)
+        return { ok: true, invited: fresh.length, already: emails.length - fresh.length, ...previewTeams.status(u) }
+      } else if (action === 'remove') {
+        const m = t.members.find((x) => x.id === p.memberId)
+        if (m?.status === 'invited') t.members = t.members.filter((x) => x !== m)
+        else if (m) m.status = 'left' // the seat stays used
+      }
+      else if (action === 'rename') t.name = String(p.name || '').trim() || t.name
+      else if (action === 'newLink') t.inviteCode = code()
+    }
+    previewTeams.put(list)
+    return { ok: true, ...previewTeams.status(u) }
+  },
   async updateName(name, callName = '') {
     name = name.trim().replace(/\s+/g, ' ')
     if (name.length < 2) throw new Error('Enter your full name.')
-    return save({ ...current(), name, callName: callName.trim().replace(/\s+/g, ' ') })
+    save({ ...stored(), name, callName: callName.trim().replace(/\s+/g, ' ') })
+    return current()
   },
   async acceptTerms(user) {
-    return save({ ...current(), termsVersion: TERMS_VERSION, termsAcceptedAt: new Date().toISOString() })
+    save({ ...stored(), termsVersion: TERMS_VERSION, termsAcceptedAt: new Date().toISOString() })
+    return current()
   },
   hasAccess(user, productId) {
     return !!user?.purchases?.some((p) => p.productId === productId && p.status === 'paid')
   },
-  async startCheckout(user, choice) {
+  async startCheckout(user, choice, opts = {}) {
     await wait(900)
+    if (choice === 'team') {
+      // Company seats in the preview: no payment, the team simply gets the seats.
+      const u = stored()
+      const list = previewTeams.all()
+      const mine = list.find((t) => t.managerEmail === u.email)
+      const q = teamQuote(opts.seats, mine ? mine.seats : 0)
+      if (q.error) throw new Error(q.error)
+      if (mine) mine.seats += q.seats
+      else list.push({ id: 't_' + Date.now().toString(36), name: String(opts.teamName || '').trim() || 'My team', managerEmail: u.email, seats: q.seats, inviteCode: code(), createdAt: new Date().toISOString(), members: previewTeams.membership(u) ? [] : [{ id: Date.now(), email: u.email, status: 'joined', invitedAt: new Date().toISOString(), joinedAt: new Date().toISOString() }] })
+      previewTeams.put(list)
+      return current()
+    }
     const q = quote(choice, user.purchases)
     if (q.error) throw new Error(q.error)
     const purchase = {
       id: 'demo_' + Date.now().toString(36), productId: q.productId, amount: q.cents / 100,
       currency: CURRENCY, status: 'paid', paidAt: new Date().toISOString(), mode: 'preview',
     }
-    return save({ ...user, purchases: [...(user.purchases || []), purchase] })
+    save({ ...stored(), purchases: [...(stored().purchases || []), purchase] })
+    return current()
   },
   async loadProgress(userId) { return readJSON(K.progress(userId), null) },
   async saveProgress(userId, data) { writeJSON(K.progress(userId), data) },
@@ -90,6 +193,7 @@ export const previewBackend = {
   async adminData() { return { students: [], payments: [], messages: [], messagesReady: true } },
   async adminAction() { await wait(300); return { ok: true } },
   async sendMessage() { await wait(500); return { ok: true } },
+  async requestQuote() { await wait(600); return { ok: true } }, // the live site emails Raad
   // Community forum, kept in this browser (members = anyone who bought something in the preview).
   async forum(params) { await wait(150); return previewForum.read(current(), params) },
   async forumAction(action, payload) { await wait(200); return previewForum.act(current(), action, payload) },
@@ -118,7 +222,7 @@ export const previewBackend = {
     return { ok: true }
   },
   // The preview has no payments: the coach is simply open.
-  async launchStatus() { return { launch: true, left: 100, until: null } },
+  async launchStatus() { return LAUNCH_ON ? { launch: true, left: 100, until: null } : { launch: false } },
   async coachPlan() { return { paid: true, subscribed: true, preview: true, left: Infinity } },
   async subscribeCoach() { await wait(300); return { alreadySubscribed: true } },
   async coachPortal() { await wait(300) },

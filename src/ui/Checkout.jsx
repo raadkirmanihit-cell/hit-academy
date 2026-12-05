@@ -7,7 +7,7 @@ import { LEGAL } from '../content/terms.js'
 import { offers, MODULE_PRICE, CURRENCY, BUNDLE_PRACTICE_MESSAGES, euro } from '../content/pricing.js'
 
 
-// Buy the complete course (€240, or €144 at launch, less €48 for each module already bought) or a single module (€48).
+// Buy the complete course (€340, less €68 for each module already bought) or a single module (€68).
 // Module 1 is free for everyone.
 // `choice`: the module the student tried to open, or 'bundle'.
 export default function Checkout({ choice }) {
@@ -80,7 +80,7 @@ export default function Checkout({ choice }) {
           <div>
             <div className="order-line"><span>{bundle ? course.title : title(mod)}<br /><span className="small muted">{bundle ? (o.bundle.credit ? 'Complete course, upgrade' : 'Complete course, all 7 modules') : course.title}</span></span><span className="tnum">{euro(total)}</span></div>
             <div className="order-line" style={{ borderBottom: 0, fontWeight: 700 }}><span>Total</span><span className="tnum">{euro(total)}</span></div>
-            {LEGAL.smallBusiness && <p className="small muted">No VAT is charged: small business under § 19 UStG.</p>}
+            {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The total includes VAT.</p>}
           </div>
           {isLive
             ? <p className="small muted">You'll pay securely on Stripe's payment page. Your receipt and invoice are sent by email.</p>

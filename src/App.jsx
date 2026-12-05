@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { course } from './content/course.js'
 import { modules as bundled } from 'virtual:course-modules'
+import { overlays } from 'virtual:company-overlays'
+import { applyOverlay } from './content/company/apply.js'
 import { backend, isLive } from './platform/backend.js'
 import { emptyProgress, update } from './platform/progress.js'
 import Topbar from './ui/Topbar.jsx'
@@ -17,6 +19,7 @@ import { CoachLauncher, PracticeStudio } from './coach/Coach.jsx'
 import { refreshCoachPlan } from './coach/plan.jsx'
 import { forgetLastChat } from './coach/store.js'
 import AdminPage from './ui/Admin.jsx'
+import { TeamPage, JoinTeam, TeamsSales, takeJoinCode } from './ui/Team.jsx'
 import ContactPage from './ui/Contact.jsx'
 import Community from './ui/Community.jsx'
 import ReviewsPage from './ui/Reviews.jsx'
@@ -30,7 +33,7 @@ import { fromHash, writeHash } from './platform/route.js'
 const ownedOf = (u) => ownedModules(u?.purchases)
 const hasAny = (u) => ownedOf(u).size > 0
 // After a Stripe payment: is the thing they just bought unlocked yet?
-const unlocked = (u, item) => (item === 'arena' ? hasArena(u?.purchases) : item && item !== 'bundle' ? ownedOf(u).has(item) : ownedOf(u).size === 7)
+const unlocked = (u, item) => (item === 'team' ? !!u?.managesTeam : item === 'arena' ? hasArena(u?.purchases) : item && item !== 'bundle' ? ownedOf(u).has(item) : ownedOf(u).size === 7)
 
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
@@ -42,8 +45,18 @@ export default function App() {
   const owned = useMemo(() => ownedOf(user), [user])
   // Course content. On the live site the website carries Module 1 and an outline of the others; the
   // lessons of each module the student owns are loaded from the server (api/content.js).
-  const [loadedModules, setLoadedModules] = useState({})
-  const modules = useMemo(() => ({ ...bundled, ...loadedModules }), [loadedModules])
+  const [loadedAll, setLoadedAll] = useState({}) // { [edition]: { [moduleId]: module } }
+  // The company edition (workplace examples instead of salary ones) for members of a company team.
+  // Raad (admin) can switch between the two editions on the admin board to check them.
+  const [editionView, setEditionView] = useState(null)
+  const edition = editionView || user?.edition || 'standard'
+  const loadedModules = useMemo(() => loadedAll[edition] || {}, [loadedAll, edition])
+  const modules = useMemo(() => {
+    const base = edition === 'company'
+      ? Object.fromEntries(Object.entries(bundled).map(([id, m]) => [id, m.outline ? m : applyOverlay(m, overlays[id])]))
+      : bundled
+    return { ...base, ...loadedModules }
+  }, [loadedModules, edition])
   const [contentError, setContentError] = useState(false)
   const paid = owned.size > 0
   const [view, setView] = useState({ name: 'landing' })
@@ -95,7 +108,9 @@ export default function App() {
     lastSaved.current = JSON.stringify(start)
     setProgress(start)
     loaded.current = true
-    go(hasAny(u) ? 'dashboard' : 'checkout', welcome ? { welcome: true } : {}, { replace: true })
+    const joinCode = takeJoinCode() // they came from a team invite link and had to sign in first
+    if (joinCode) go('join', { code: joinCode }, { replace: true })
+    else go(hasAny(u) ? 'dashboard' : 'checkout', welcome ? { welcome: true } : {}, { replace: true })
     if (isLive) backend.isAdmin().then(setAdmin, () => setAdmin(false))
     if (isLive) practiceHistory().then((d) => setPracticeLive(d.attempts || []), () => setPracticeLive([]))
   }, [go])
@@ -106,7 +121,8 @@ export default function App() {
     ;(async () => {
       const params = new URLSearchParams(window.location.search)
       // The screen the address points to (after a refresh or from a shared link), read before sign-in touches the URL.
-      const startView = fromHash(window.location.hash)
+      // academy…/teams (the company sales page) is served by the same app.
+      const startView = /^\/teams\/?$/.test(window.location.pathname) && !window.location.hash.startsWith('#/') ? { name: 'teams' } : fromHash(window.location.hash)
       const checkout = params.get('checkout')
       const item = params.get('item') // what they just paid for: 'bundle' or a module id
       const coach = params.get('coach') // back from the HIT Mentor subscription checkout or Stripe's subscription page
@@ -142,6 +158,7 @@ export default function App() {
       }
       if (u) await enter(u, { welcome: checkout === 'success' && unlocked(u, item) })
       if (u && checkout === 'success' && item === 'arena' && unlocked(u, item)) { await refreshCoachPlan(); go('practice', {}, { replace: true }) }
+      else if (u && checkout === 'success' && item === 'team' && unlocked(u, item)) { go('team', {}, { replace: true }); notify('Payment received. Your seats are ready: invite your team.', 6000) }
       else if (u && checkout === 'success' && item && item !== 'bundle' && unlocked(u, item)) go('module', { moduleId: item }, { replace: true })
       if (LEGAL_PAGES[params.get('page')]) go('legal', { page: params.get('page') }, { replace: true })
       else if (startView && startView.name !== 'landing' && !checkout && !coach) {
@@ -193,13 +210,17 @@ export default function App() {
     if (!want.length) return
     let on = true
     setContentError(false)
-    backend.loadModules(want).then((got) => { if (on) setLoadedModules((m) => ({ ...m, ...got })) }, () => { if (on) setContentError(true) })
+    const ed = edition
+    backend.loadModules(want, editionView || undefined).then((got) => { if (on) setLoadedAll((all) => ({ ...all, [ed]: { ...(all[ed] || {}), ...got } })) }, () => { if (on) setContentError(true) })
     return () => { on = false }
-  }, [user, owned]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user, owned, edition]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const practice = isLive ? practiceLive : (progress.practice || [])
   const api = useMemo(() => ({
     course, modules, user, paid, owned, launch, progress, view, go, notify, authorMode, setAuthorMode, admin, isLive, practice,
+    edition, editionView, setEditionView,
+    // Reloads the signed-in user (after joining or leaving a company team, the course unlocks or locks).
+    async refreshUser() { const u = await backend.refreshUser(); setUser(u); return u },
     // A scored role-play: { scenario_id, level, overall, passed, skills, created_at }.
     recordPractice(a) {
       if (isLive) setPracticeLive((l) => [...l, a])
@@ -234,7 +255,8 @@ export default function App() {
     async purchase(choice, opts) {
       const u = await backend.startCheckout(user, choice, opts)
       setUser(u)
-      if (choice === 'arena') { await refreshCoachPlan(); go('practice') } else if (choice !== 'bundle') go('module', { moduleId: choice }); else go('dashboard', { welcome: true })
+      if (choice === 'team') go('team')
+      else if (choice === 'arena') { await refreshCoachPlan(); go('practice') } else if (choice !== 'bundle') go('module', { moduleId: choice }); else go('dashboard', { welcome: true })
     },
     async resetProgress() {
       if (user) await backend.resetProgress(user.id)
@@ -278,7 +300,7 @@ export default function App() {
     completeModule(moduleId) {
       setProgress((p) => update(p, moduleId, (ms) => { if (!ms.completedAt) ms.completedAt = new Date().toISOString() }))
     },
-  }), [modules, user, paid, owned, launch, progress, view, go, notify, authorMode, admin, enter, practice])
+  }), [modules, user, paid, owned, launch, progress, view, go, notify, authorMode, admin, enter, practice, edition, editionView])
 
   if (!booted) return <div className="boot" aria-busy="true"><span className="boot-dot" /></div>
 
@@ -287,7 +309,10 @@ export default function App() {
   else if (view.name === 'verify') screen = <VerifyCertificate key={view.certId} id={view.certId} />
   else if (view.name === 'newpass') screen = <AuthScreen mode="newpass" />
   else if (user && user.termsVersion !== TERMS_VERSION) screen = <AcceptTerms />
+  else if (view.name === 'teams') screen = <TeamsSales />
+  else if (view.name === 'join') screen = <JoinTeam key={view.code} code={view.code} />
   else if (!user && !['landing', 'signup', 'signin', 'reset'].includes(view.name)) screen = <Landing />
+  else if (view.name === 'team' && user) screen = <TeamPage />
   else if (view.name === 'contact' && user) screen = <ContactPage />
   else if (view.name === 'community' && user) screen = <Community key={view.threadId || 'list'} threadId={view.threadId} />
   else if (user && !paid && !['checkout', 'landing'].includes(view.name)) screen = <Checkout />
