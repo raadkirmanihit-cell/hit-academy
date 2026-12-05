@@ -310,7 +310,7 @@ export function TeamsSales() {
         <div className="wrap corp-hero-grid">
           <div className="stack" style={{ gap: '1.3rem' }}>
             <span className="corp-badge"><Icon.briefcase width="16" height="16" /> HIT Academy · Corporate Teams</span>
-            <h1>Negotiation and conflict skills <span className="corp-mark">for your whole organisation</span></h1>
+            <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your whole organisation</span></h1>
             <p className="lede">Give your people a proven way to handle the conversations that cost money when they go wrong: moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues. A company edition built around the work they actually do.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
