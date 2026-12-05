@@ -1,3 +1,4 @@
+import { GOOGLE_REVIEWS_LIST } from '../content/google-reviews.js'
 import { CertificateSample } from './Certificate.jsx'
 import { MODULE_PRICE, euro, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, ARENA_PRICE } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
@@ -20,6 +21,15 @@ const features = [
 ]
 
 export const GOOGLE_REVIEWS = 'https://www.google.com/search?hl=en-DE&q=human+interactions+translated+reviews&uds=AJ5uw1_a2D0D09lxm8gpKKOTUn4rroxomuMMUq4TL01afLYbLYTGJTCwJBttE7EAUtqS7M1aSAZ4IWT2caGTJcBh38e1ba0um6AOxqeTu4b8W2r0P9q6UHGeDKLbbuRvn9S7ldp_NcG85hie7zP-hXGc8cY_P-SxnaB0dr2xelUR4hKL7JWMFNp0PiQVPP-4U187VeE_iIJg&si=APenkKm7iecQ4G6P-TsbSMFKIQtv3EFIqRAFw-i8uEbk55Z-_4t2CVO9nnawaUR0K28fQryOQFqUeZ_9xiSZKejFYGP84ZpGz4SKlJgvDV0I7peLkJxuGNHUOidZ2hAyg1KNEpdOOcBFOZL33iNSSh4L_3wuPnI_RA%3D%3D'
+
+// Under the home page video: four highlights and one short Google review (verbatim, from the list).
+const HERO_QUOTE = GOOGLE_REVIEWS_LIST.find((r) => r.name === 'Jay V.')
+const HERO_HIGHLIGHTS = [
+  ['layers', '7 self-paced modules', 'Lessons, activities and quizzes you can fit around work'],
+  ['target', 'The Arena', 'Live AI role-plays with a scored report on every attempt'],
+  ['chat', 'HIT Mentor', 'An AI coach that helps you prepare for your real conversations'],
+  ['award', 'Certificate of completion', 'Earned once you finish the modules and the Arena'],
+]
 
 export default function Landing() {
   const { course, modules, user, go, launch } = useApp()
@@ -52,6 +62,19 @@ export default function Landing() {
           <div className="hero-video">
             {/* Course promo. Swap the file for Raad's own video once it's recorded. */}
             <video className="promo-video" src="video/promo.mp4" poster="video/promo-poster.jpg" autoPlay muted loop playsInline controls preload="metadata" aria-label="Course overview video, about one minute" />
+            <ul className="hero-highlights" aria-label="What the course includes">
+              {HERO_HIGHLIGHTS.map(([icon, title, text]) => {
+                const I = Icon[icon]
+                return <li key={title}><span className="hh-icon" aria-hidden="true"><I width="20" height="20" /></span><span><strong>{title}</strong>{text}</span></li>
+              })}
+            </ul>
+            {HERO_QUOTE && (
+              <figure className="hero-quote">
+                <span className="stars" aria-hidden="true">★★★★★</span>
+                <blockquote>“{HERO_QUOTE.text}”</blockquote>
+                <figcaption>{HERO_QUOTE.name}, Google review</figcaption>
+              </figure>
+            )}
           </div>
         </div>
       </section>
