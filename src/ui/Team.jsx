@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { backend, isLive } from '../platform/backend.js'
 import { course } from '../content/course.js'
+import { Icon } from './icons.jsx'
+import { ReviewCarousel } from './ReviewCarousel.jsx'
+import { GOOGLE_REVIEWS, TrainerCard } from './Landing.jsx'
+import { HitLetter } from './HitMethod.jsx'
+import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
+import { pitch } from '../content/module-pitch.js'
 import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro } from '../content/pricing.js'
 
 // Company teams (the company edition). Server side: api/_team.js.
@@ -295,64 +301,179 @@ export function TeamsSales() {
   const { user, go, notify, refreshUser } = useApp()
   const [demoBusy, setDemoBusy] = useState(false)
   const mail = `mailto:${CONTACT}?subject=${encodeURIComponent('Team training: Negotiation & Conflict Resolution')}&body=${encodeURIComponent('Company:\nNumber of people:\nPreferred start date:\n')}`
+  const toSeats = () => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })
+  const lowest = TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off))
   return (
     <div className="teams-sales">
-      <section className="teams-hero">
-        <div className="wrap stack">
-          <span className="eyebrow">For companies</span>
-          <h1>Negotiation and conflict skills for your whole team</h1>
-          <p className="lede">The same self-paced course our individual learners take, in a company edition built around the conversations your people have at work: deadlines, budgets, suppliers, clients and colleagues.</p>
-          <div className="row">
-            <button className="btn btn-primary" onClick={() => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })}>Choose your seats</button>
-            <a className="btn btn-on-navy" href={mail}>Ask for a quote</a>
-            {user && <button className="btn btn-on-navy" onClick={() => go('contact')}>Message Raad</button>}
+      <section className="hero">
+        <div className="wrap hero-grid hero-grid-video">
+          <div className="stack" style={{ gap: '1.4rem' }}>
+            <span className="eyebrow">HIT Academy for teams · by Human Interactions Translated</span>
+            <a className="hero-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
+            <h1>Negotiation and conflict skills <em>for your whole team</em></h1>
+            <p className="lede">Give your people a proven way to handle the conversations that cost money when they go wrong: moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues. Self-paced, practical, and built around the work they actually do.</p>
+            <div className="row" style={{ gap: '1rem', flexWrap: 'wrap' }}>
+              <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
+              <a className="btn btn-on-navy" href={mail}>Ask for a quote</a>
+              {user && <button className="btn btn-on-navy" onClick={() => go('contact')}>Message Raad</button>}
+            </div>
+            <div className="price-tag"><strong>{euro(TEAM_SEAT_PRICE)}</strong><span className="muted" style={{ color: '#9aa5c6' }}>per person{TEAM_PRICES_PLUS_VAT ? ' plus VAT' : ''} · down to {euro(lowest)} for bigger teams · the complete course, the Arena and a certificate of completion for every seat</span></div>
+            <div className="guarantee">
+              <span className="guarantee-icon" aria-hidden="true"><Icon.shield width="26" height="26" /></span>
+              <span><strong>Private by design</strong>Managers see who joined and how far each person got. Nobody, including us, reads anyone's HIT Mentor or Arena conversations.</span>
+            </div>
+          </div>
+          <div className="hero-video">
+            <video className="promo-video" src="video/promo.mp4" poster="video/promo-poster.jpg" autoPlay muted loop playsInline controls preload="metadata" aria-label="Course overview video, about one minute" />
           </div>
         </div>
       </section>
 
-      <div className="wrap stack teams-body">
-        <div className="cards-3">
-          <div className="card teams-point"><h3>Workplace examples throughout</h3><p className="muted">No salary negotiations. Your team practises moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues.</p></div>
-          <div className="card teams-point"><h3>Practice, not just theory</h3><p className="muted">Seven modules with activities and quizzes, plus the Arena: live AI role-plays with a scored report. Each person finishes with a certificate of completion.</p></div>
-          <div className="card teams-point"><h3>Private by design</h3><p className="muted">As a manager you see who has joined and how far each person got. Nobody, including us, reads anyone's HIT Mentor or Arena conversations.</p></div>
+      <section className="section">
+        <div className="wrap stack" style={{ gap: '1.5rem' }}>
+          <div className="stack" style={{ gap: '.5rem', maxWidth: '62ch' }}>
+            <span className="eyebrow">Why teams choose it</span>
+            <h2>Training that sticks, without taking people out of work</h2>
+            <p className="muted" style={{ margin: 0 }}>The same method Raad teaches in live workshops, in a company edition your people can fit around their calendar.</p>
+          </div>
+          <div className="feature-grid">
+            {TEAM_FEATURES.map((f) => { const I = Icon[f.icon]; return (
+              <div className="feature" key={f.title}><I /><h4>{f.title}</h4><p className="muted small">{f.text}</p></div>
+            ) })}
+          </div>
         </div>
+      </section>
 
-        <h2>How it works</h2>
-        <ol className="teams-steps">
-          <li><strong>Choose your seats.</strong> Pick the number of people, pay online, and get your invoice by email. One seat per person. Bigger teams pay less per person.</li>
-          <li><strong>Invite your team.</strong> You get a manager page where you type in work emails, or share one invite link.</li>
-          <li><strong>They learn at their own pace.</strong> Each person signs up with their work email and the company edition unlocks straight away.</li>
-          <li><strong>Follow progress, not conversations.</strong> See modules finished, quizzes passed and certificates. Free a seat when someone leaves and give it to someone new.</li>
-        </ol>
-
-        <div className="card teams-included stack">
-          <h2>Every seat includes</h2>
-          <ul>
-            <li>All seven modules of {course.displayName}, company edition</li>
-            <li>The Arena with 150 AI role-play replies (valid 12 months)</li>
-            <li>Graded quizzes and a certificate of completion</li>
-            <li>The members' community</li>
-          </ul>
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap teams-manager">
+          <div className="stack" style={{ gap: '.9rem', alignContent: 'start' }}>
+            <span className="eyebrow">How it works</span>
+            <h2>Simple to set up, simple to run</h2>
+            <ol className="teams-flow">
+              {TEAM_STEPS.map((st, k) => (
+                <li key={st.title}><span className="num">{String(k + 1).padStart(2, '0')}</span><div><h4>{st.title}</h4><p className="muted small">{st.text}</p></div></li>
+              ))}
+            </ol>
+          </div>
+          <ManagerMock />
         </div>
+      </section>
 
-        <div className="card teams-included stack" id="buy-seats">
-          <span className="eyebrow">Choose your seats</span>
-          <h2>Pick your team size and see the price</h2>
-          <SeatPicker />
-          <p className="small muted">Prefer to pay by bank transfer, or have questions first? <a href={mail}>Ask for a quote</a> or email {CONTACT}.</p>
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap stack" style={{ gap: '1.5rem' }}>
+          <span className="eyebrow">What our clients have to say</span>
+          <ReviewCarousel />
+          <a className="google-link" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer">
+            <span className="stars" aria-hidden="true">★★★★★</span> Read our reviews on Google <Icon.arrowR />
+          </a>
+          <p className="small muted review-note">Shortened excerpts from Google reviews.</p>
         </div>
+      </section>
 
-        {!isLive && user && (
-          <div className="card teams-included stack">
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap stack" style={{ gap: '1.5rem' }}>
+          <div className="stack" style={{ gap: '.5rem', maxWidth: '62ch' }}>
+            <span className="eyebrow">What your team learns</span>
+            <h2>Seven modules, one complete method</h2>
+            <p className="muted" style={{ margin: 0 }}>{METHOD.name}: Hold. Inquire. Translate. Every module trains one part of it, with workplace examples in place of salary talks.</p>
+          </div>
+          <ol className="syllabus" style={{ padding: 0, margin: 0 }}>
+            {course.modules.map((m) => (
+              <li key={m.id}>
+                <span className="num">{String(m.number).padStart(2, '0')}</span>
+                <div><h4>{m.title}{MODULE_LETTERS[m.id] && <span className="hit-skill-letters">{MODULE_LETTERS[m.id].lead.map((l) => <HitLetter key={l} l={l} size="s" />)}</span>}</h4><p className="muted small syl-sub">{m.subtitle}</p>{pitch[m.id]?.about && <p className="syl-hook">{pitch[m.id].about.hook}</p>}</div>
+              </li>
+            ))}
+            <li>
+              <span className="num"><Icon.chat width="20" height="20" /></span>
+              <div><h4>The Arena: live AI role-play practice</h4><p className="muted small syl-sub">Included with every seat</p><p className="syl-hook">Each person negotiates live with an AI counterpart, by typing or speaking, and gets a score on five skills. Workplace scenarios such as a contract renewal with a tough procurement manager.</p></div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }} id="buy-seats">
+        <div className="wrap">
+          <div className="card teams-buy stack">
+            <span className="eyebrow">Choose your seats</span>
+            <h2>Pick your team size and see the price</h2>
+            <p className="muted" style={{ margin: 0 }}>One seat per person. The bigger the team, the lower the price for every seat.</p>
+            <SeatPicker />
+            <p className="small muted">Prefer to pay by bank transfer, or have questions first? <a href={mail}>Ask for a quote</a> or email {CONTACT}.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap stack" style={{ gap: '1rem' }}>
+          <span className="eyebrow">Questions managers ask</span>
+          <div className="teams-faq">
+            {TEAM_FAQ.map((q) => <details key={q.q} className="card"><summary>{q.q}</summary><p className="muted">{q.a}</p></details>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <TrainerCard intro="I train teams to handle high-stakes conversations in live workshops and one-to-one coaching. The company edition brings the same method to your whole team, with practice built around the conversations they have at work." />
+      </section>
+
+      {!isLive && user && (
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="wrap"><div className="card teams-buy stack">
             <span className="eyebrow">Preview only</span>
             <p className="muted">Try the manager page in this preview: it sets up a 5-seat demo team with you as manager. Nothing is sent or charged.</p>
             <div><button className="btn" disabled={demoBusy} onClick={async () => {
               setDemoBusy(true)
               try { await backend.teamAction('demo', { name: 'Demo company' }); await refreshUser(); go('team') } catch (e) { notify(e.message) } finally { setDemoBusy(false) }
             }}>Try the manager page</button></div>
-          </div>
-        )}
-      </div>
+          </div></div>
+        </section>
+      )}
+
     </div>
+  )
+}
+
+const TEAM_FEATURES = [
+  { icon: 'briefcase', title: 'Workplace examples throughout', text: 'No salary talks. Your team practises moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues.' },
+  { icon: 'chat', title: 'Practice, not just theory', text: 'Branching role-plays in every module, plus the Arena: live AI role-plays with a scored report on five skills.' },
+  { icon: 'shield', title: 'Private by design', text: 'People practise honestly because nobody reads their conversations. Managers see progress only.' },
+  { icon: 'chart', title: 'Progress at a glance', text: 'See who has joined, modules finished, quizzes passed and certificates earned, all on one page.' },
+  { icon: 'clock', title: 'About 15 hours, at their own pace', text: 'Roughly 100 minutes per module. Progress saves automatically, on a laptop at work or a phone on the train.' },
+  { icon: 'users', title: 'Seats that move with your team', text: 'Free a seat when someone leaves and give it to someone new. Add seats any time; bigger teams pay less per person.' },
+]
+
+const TEAM_STEPS = [
+  { title: 'Choose your seats', text: 'Pick the number of people and pay online. Your invoice arrives by email.' },
+  { title: 'Invite your team', text: 'Type in work email addresses, or share one invite link on your intranet or team chat.' },
+  { title: 'They learn at their own pace', text: 'Each person signs up with their work email and the company edition unlocks straight away.' },
+  { title: 'Follow progress, not conversations', text: 'See modules finished, quizzes passed and certificates. Reassign seats as your team changes.' },
+]
+
+const TEAM_FAQ = [
+  { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
+  { q: 'What happens when someone leaves?', a: 'Free their seat on your manager page and invite someone else. Their own account and progress stay theirs.' },
+  { q: 'How does the price work?', a: `${euro(TEAM_SEAT_PRICE)} per person for teams of up to 25, then less for every seat as the team grows, down to ${euro(TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off)))} above 200 people.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
+  { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Ask for a quote and we set your team up by hand. For more than ${TEAM_MAX_ONLINE} people we always quote.` },
+  { q: 'Can I take a seat myself?', a: 'Yes. As the buyer you become the team manager, and you can use one of the seats to take the course alongside your team.' },
+]
+
+// A picture of the manager page with made-up example people, so buyers can see what they get.
+function ManagerMock() {
+  const rows = [['Alex', 7, true], ['Priya', 5, false], ['Sam', 3, false], ['Jordan', 1, false]]
+  return (
+    <figure className="manager-mock" aria-label="Example of the manager page">
+      <div className="mm-head"><strong>Your team</strong><span className="mm-stats"><span><b>4/10</b> seats used</span><span><b>1</b> finished</span></span></div>
+      {rows.map(([n, done, cert]) => (
+        <div className="mm-row" key={n}>
+          <span className="mm-avatar" aria-hidden="true">{n[0]}</span>
+          <span className="mm-name">{n}</span>
+          <span className="mm-bar"><span style={{ width: `${(done / 7) * 100}%` }} /></span>
+          <span className="mm-num">{done} of 7</span>
+          {cert ? <span className="pill good">Certificate</span> : <span className="mm-gap" />}
+        </div>
+      ))}
+      <figcaption className="small">Example of the manager page. Progress only: conversations stay private.</figcaption>
+    </figure>
   )
 }

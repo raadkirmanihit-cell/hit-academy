@@ -2133,3 +2133,37 @@ table.data.seat-bands { min-width: 0; }
 .seat-bands tr.on td { background: #fff3e6; font-weight: 700; }
 .add-seats summary { cursor: pointer; font-weight: 700; color: var(--navy); }
 .add-seats[open] summary { margin-bottom: .8rem; }
+
+/* Teams sales page (styled like the home page) */
+.teams-manager { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+.teams-flow { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.teams-flow li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); }
+.teams-flow .num { font: 700 1.4rem/1 var(--f-display); color: var(--orange-ink); margin-top: .15rem; }
+.teams-flow h4 { margin: 0 0 .2rem; }
+.teams-flow p { margin: 0; }
+.manager-mock { margin: 0; background: var(--navy); color: #fff; border-radius: var(--r-l); padding: 1.4rem; display: grid; gap: .55rem; box-shadow: 0 18px 40px rgba(11, 26, 68, .18); }
+.mm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding-bottom: .5rem; border-bottom: 1px solid rgba(255, 255, 255, .15); }
+.mm-head strong { font: 700 1.15rem/1.2 var(--f-display); }
+.mm-stats { display: flex; gap: 1rem; font-size: .85rem; color: #c9d0e6; }
+.mm-stats b { color: var(--orange); font-size: 1rem; }
+.mm-row { display: grid; grid-template-columns: 2rem 4.5rem 1fr 3.6rem 6.2rem; gap: .7rem; align-items: center; padding: .5rem .6rem; background: rgba(255, 255, 255, .06); border-radius: var(--r-s, 8px); font-size: .9rem; }
+.mm-avatar { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--orange); color: var(--navy); font-weight: 700; }
+.mm-bar { height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.mm-bar > span { display: block; height: 100%; background: var(--orange); }
+.mm-num { color: #c9d0e6; font-variant-numeric: tabular-nums; }
+.manager-mock .pill { justify-self: start; }
+.manager-mock figcaption { color: #9aa5c6; margin-top: .3rem; }
+.teams-buy { padding: clamp(1.25rem, 3vw, 2rem); border-color: var(--orange); }
+.teams-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.teams-faq details { padding: 1rem 1.2rem; }
+.teams-faq summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+.teams-faq details p { margin: .6rem 0 0; }
+@media (max-width: 860px) {
+  .teams-manager, .teams-faq { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .teams-flow li { grid-template-columns: 2.2rem 1fr; }
+  .mm-row { grid-template-columns: 2rem minmax(0, 1fr) 3.4rem; }
+  .mm-row .mm-bar { grid-column: 2 / 4; grid-row: 2; }
+  .mm-row .pill, .mm-row .mm-gap { display: none; }
+}
