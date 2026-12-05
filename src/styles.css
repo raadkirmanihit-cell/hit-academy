@@ -2269,16 +2269,16 @@ table.data.seat-bands { min-width: 0; }
 @media (max-width: 640px) { .phone-only { display: inline; } }
 @media (max-width: 360px) { .topbar .nav-switch { padding: 0 .3rem; font-size: .8rem; } .brand-name { font-size: .78rem; } }
 
-/* Home hero: video sits level with the headline instead of centred low (Raad 2026-12-05) */
-@media (min-width: 981px) { .hero-grid-video { align-items: start; } .hero-grid-video .hero-video { margin-top: var(--hero-video-top, 5.9rem); } }
-.hero-highlights { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
-.hero-highlights li { display: flex; gap: .8rem; align-items: flex-start; padding: 1rem 1.05rem; border-radius: var(--r-m, 14px); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); color: #c9d0e6; font-size: .9rem; line-height: 1.45; }
-.hero-highlights strong { display: block; color: #fff; font-size: 1rem; margin-bottom: .15rem; }
-.hh-icon { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(247,134,27,.16); color: var(--orange); }
-@media (max-width: 480px) { .hero-highlights { grid-template-columns: minmax(0, 1fr); } }
-.hero-quote { margin: .8rem 0 0; padding: 1.1rem 1.3rem; border-radius: var(--r-m, 14px); border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); }
-.hero-quote .stars { color: var(--orange); letter-spacing: .1em; font-size: .9rem; }
-.hero-quote blockquote { margin: .35rem 0 .45rem; color: #fff; font-size: 1rem; line-height: 1.5; }
-.hero-quote figcaption { color: #9aa5c6; font-size: .82rem; }
-/* Phones and tablets: keep the hero short; the same points appear further down the page. */
-@media (max-width: 980px) { .hero-highlights, .hero-quote { display: none; } }
+/* Home hero: video plus the react/respond example, centred beside the text (Raad 2026-12-05) */
+@media (min-width: 981px) { .hero-grid-video { align-items: center; } }
+.react-respond { margin: 3.2rem 0 0; display: grid; gap: 1.6rem; }
+.rr-them { margin: 0; color: #fff; font-family: var(--f-display); font-size: 1.7rem; font-weight: 700; line-height: 1.25; display: grid; gap: .5rem; }
+.rr-who, .rr-tag { font-family: var(--mono, ui-monospace, monospace); font-size: .7rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: #9aa5c6; }
+.rr-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.rr-pair p { margin: 0; display: grid; gap: .55rem; align-content: start; font-size: 1.1rem; line-height: 1.45; padding: 1.1rem 1.2rem; border-radius: 14px; }
+.rr-react { color: #7d88a8; border: 1px dashed rgba(255,255,255,.16); }
+.rr-react .rr-line { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.35); }
+.rr-respond { color: #fff; border: 1px solid var(--orange); background: rgba(247,134,27,.08); }
+.rr-respond .rr-tag { color: var(--orange); }
+.react-respond figcaption { color: #9aa5c6; font-size: .92rem; line-height: 1.5; }
+@media (max-width: 980px) { .react-respond { display: none; } }
