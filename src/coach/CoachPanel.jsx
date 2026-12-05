@@ -9,10 +9,11 @@ import { lessonsAsText } from './lessons.js'
 import { say, stripCase, profileText } from './mentorInput.js'
 import { SAFETY_TOKEN } from './safety.js'
 import { useVoice } from './voice.js'
-import { MicTestButton } from '../activities/MicCheck.jsx'
+import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
+import { isEcho } from './echo.js'
 import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from './plan.jsx'
 import { loadChats, saveChat, deleteChat, loadProfile, saveProfile, newId, lastChat, rememberChat } from './store.js'
-import { useMentor, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, MicNote, ClearButton, PlayButton, Unavailable, suggestionsFor } from './Coach.jsx'
+import { useMentor, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, MicNote, HandsFreeToggle, ClearButton, PlayButton, Unavailable, suggestionsFor } from './Coach.jsx'
 import { PrepSheet } from './PrepSheet.jsx'
 import { CoachGuide } from './Guide.jsx'
 import { Icon } from '../ui/icons.jsx'
@@ -232,6 +233,56 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
   const voiceOn = useRef(false); voiceOn.current = voice.voiceOn
   const chatsRef = useRef(chats); chatsRef.current = chats
 
+  // Hands-free (Raad, 2026-12-05): like a phone call, as in the Arena. After HIT Mentor's reply has been
+  // read aloud (questions included), the microphone opens; the learner's words are sent after a 4-second
+  // pause. Each spoken message counts as one HIT Mentor message, like a typed one.
+  const [handsFree, setHandsFree] = useState(false)
+  const [quiet, setQuiet] = useState(0) // seconds left before a paused spoken message is sent
+  const [hint, setHint] = useState('')
+  const hf = useRef(false); hf.current = handsFree
+  const busyRef = useRef(''); busyRef.current = busy
+  const chatRef = useRef(null)
+  const [micGate, micCheck] = useMicGate()
+  const lastReply = () => [...(chatRef.current?.messages || [])].reverse().find((m) => m.role === 'assistant')?.content || ''
+  function listenNext(keepHint = false) {
+    if (!hf.current || busyRef.current || chatRef.current?.ended || !voice.canListen) return
+    if (!keepHint) setHint('')
+    setQuiet(0)
+    voice.listen(setDraft, (t) => latest.current.heard(t), () => setHint('I didn\'t catch that. Tap Hands-free to turn it on again, or type.'),
+      { nothingMs: 60000, onQuiet: setQuiet, context: lastReply().slice(-700), onStart: () => setHint('') })
+  }
+  // A spoken message: sent straight away in hands-free, else put in the box to check first. The other
+  // side's own words coming back through the microphone (an echo) are never sent.
+  function heard(t) {
+    voice.setVoiceOn(true); voiceOn.current = true
+    if (isEcho(t, lastReply())) {
+      setDraft('')
+      setHint('That sounded like the reply being read aloud coming back through your microphone, so it wasn\'t sent. Please say it again.')
+      if (hf.current) setTimeout(() => latest.current.listenNext(true), 50)
+      return
+    }
+    if (hf.current) return latest.current.ask(t)
+    setDraft(t); setTimeout(() => inputRef.current?.focus(), 0)
+  }
+  function toggleHandsFree() {
+    if (hf.current) return stopHandsFree()
+    micGate(() => {
+      setHandsFree(true); hf.current = true; setHint('')
+      voice.setVoiceOn(true); voiceOn.current = true
+      if (!busyRef.current && !voice.listening && !voice.speaking) listenNext()
+    })
+  }
+  // Stops hands-free (the switch, or the microphone while it listens). Nothing is sent: anything already
+  // said is written into the box.
+  function stopHandsFree() {
+    if (!hf.current) return
+    setHandsFree(false); hf.current = false; setQuiet(0); setHint('')
+    voice.stopSpeaking()
+    if (voice.listening) voice.endTurn()
+  }
+  // Closing the panel, or opening another chat (openChat, newChat), ends hands-free.
+  useEffect(() => { if (hidden) stopHandsFree() }, [hidden]) // eslint-disable-line react-hooks/exhaustive-deps
+
   function blank(extra = {}) { const now = new Date().toISOString(); return { id: newId(), title: '', kind: 'coach', messages: [], prep: null, createdAt: now, updatedAt: now, ...extra } }
 
   useEffect(() => {
@@ -252,6 +303,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
   useEffect(() => { if (user && loaded) rememberChat(user.id, activeId) }, [user?.id, loaded, activeId])
 
   const chat = chats.find((c) => c.id === activeId) || fresh
+  chatRef.current = chat
   const parent = chat.kind === 'rehearsal' ? chats.find((c) => c.id === chat.parentId) : null
 
   // Scrolling: never follow the reply as it streams, so the learner can read from the top.
@@ -296,12 +348,12 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
     backend.coachFeedback?.({ rating, reason, version: COACH_VERSION, messages: upTo }).catch(() => {})
   }
 
-  function openChat(id) { setActiveId(id); setScreen('chat'); setErr(''); scrollMode.current = 'end'; setScrollTick((n) => n + 1) }
+  function openChat(id) { stopHandsFree(); setActiveId(id); setScreen('chat'); setErr(''); scrollMode.current = 'end'; setScrollTick((n) => n + 1) }
   // "Try it with HIT Mentor" on a move card: start the learner's attempt in the input box.
   function tryMove(name) { setDraft(`Let me try ${name}: `); setTimeout(() => { const el = inputRef.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length) } }, 0) }
   // "Explain it for my situation" on a pattern card: HIT Mentor explains it with this chat's details (one message).
   function explainMove(name) { if (!busy) ask(`Explain ${name} in my situation: how do I spot it, and what do I do when I hear it?`) }
-  function newChat() { ctl.current?.abort(); setFresh(blank()); setActiveId(null); setScreen('chat'); setErr(''); setDraft('') }
+  function newChat() { stopHandsFree(); ctl.current?.abort(); setFresh(blank()); setActiveId(null); setScreen('chat'); setErr(''); setDraft('') }
   async function removeChat(id) {
     setConfirmDel(null)
     setChats((list) => list.filter((c) => c.id !== id))
@@ -359,15 +411,23 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
         const ended = cur.kind === 'rehearsal' && text.includes('[END]')
         const reply = text.replace('[END]', '').trim()
         cur = store({ ...cur, ...(ended ? { ended: true } : {}), messages: [...cur.messages, { role: 'assistant', content: reply, at: new Date().toISOString() }] })
-        if (voiceOn.current) voice.speak(lessonsAsText(stripCase(splitQuestions(reply).text), modules))
+        if (hf.current) {
+          // Hands-free: the questions are read too (they are only shown as cards otherwise), then the microphone opens.
+          const parts = cur.kind === 'rehearsal' ? { text: reply, qs: [] } : splitQuestions(stripCase(reply))
+          const out = cur.kind === 'rehearsal' ? reply : [lessonsAsText(parts.text, modules), ...parts.qs.map((x) => x.q)].join(' ')
+          if (ended) stopHandsFree()
+          voice.speak(out, () => setTimeout(() => latest.current.listenNext(), 0))
+        } else if (voiceOn.current) voice.speak(lessonsAsText(stripCase(splitQuestions(reply).text), modules))
         if (cur.kind !== 'rehearsal') learn(caseOf(reply)?.learned)
       }
       // The reply is complete: show it from its start (with the learner's message just above it),
       // unless the learner already scrolled while it was being written: pulling them back would make the chat jump.
       if (!userScrolled.current) { scrollMode.current = 'start'; setScrollTick((n) => n + 1) }
     }
-    setBusy(''); setLive('')
+    setBusy(''); busyRef.current = ''; setLive('')
+    if (hf.current && !text) setHint('That message did not go through. Tap the microphone in the box, or type.')
   }
+  const latest = useRef({}); latest.current = { ask, heard, listenNext }
 
   // "Rehearse it now": a new chat in which the coach plays the other side.
   async function rehearse(from) {
@@ -537,7 +597,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
             <span className="eyebrow">{isLive ? 'Premium' : 'Premium · prototype'}</span>
             <h3>HIT Mentor</h3>
           </div>
-          <button className="btn btn-sm" onClick={() => { voice.stopSpeaking(); onClose() }} aria-label="Close HIT Mentor">Close</button>
+          <button className="btn btn-sm" onClick={() => { stopHandsFree(); voice.stopSpeaking(); onClose() }} aria-label="Close HIT Mentor">Close</button>
         </div>
         <div className="coach-tools">
           {sample && !showPaywall && <>
@@ -557,17 +617,25 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
         <div className="coach-main">
           <div className="coach-body" ref={bodyRef}>{body}</div>
           {sample && !showPaywall && <PlanNote />}
+          {canType && handsFree && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + 'Listening… speak now. Your message is sent after a 4-second pause, or tap Send now. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? (rehearsing ? 'The other side is speaking…' : 'HIT Mentor is speaking…') : busy ? 'Thinking…' : hint || 'Hands-free is on.'}</p>}
+          {canType && !handsFree && hint && <p className="small muted" role="status">{hint}</p>}
           {canType && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); ask(draft) }}>
               <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : rehearsing ? 'Your reply to the other side…' : 'Ask about a negotiation or a conflict…'}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(draft) } }} aria-label={rehearsing ? 'Your reply' : 'Your question'} />
               {!busy && (draft || voice.listening || voice.transcribing) && <ClearButton listening={voice.listening || voice.transcribing} onClick={() => { voice.cancelListen(); setDraft('') }} />}
-              <MicButton voice={voice} disabled={!!busy} onText={setDraft} onFinal={(t) => { voice.setVoiceOn(true); voiceOn.current = true; setDraft(t); setTimeout(() => inputRef.current?.focus(), 0) }} />
+              <MicButton voice={voice} disabled={!!busy} onText={setDraft} onFinal={heard}
+                {...(handsFree ? { onStop: stopHandsFree, stopLabel: 'Stop hands-free' } : {})} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
+                : handsFree && voice.listening ? <button type="button" className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>
                 : <button className="btn btn-primary btn-sm" disabled={!draft.trim()}>Send</button>}
             </form>
           )}
-          {canType && voice.canListen && <p className="coach-fine">Speaking instead of typing? <MicTestButton className="linklike" label="Test your microphone first" /></p>}
+          {canType && voice.canListen && <div className="coach-fine coach-hands-free">
+            {voice.canSpeak && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} title="Talk it through like a phone call: HIT Mentor's reply is read aloud, then the microphone opens and your message is sent when you stop talking. Each message counts as one HIT Mentor message." />}
+            <span>Speaking instead of typing? <MicTestButton className="linklike" label="Test your microphone first" /></span>
+          </div>}
+          {micCheck}
           <p className="coach-fine">HIT Mentor is based on the course modules. Your chats are saved to your account; delete any of them under Chats. Educational guidance, not legal, financial or psychological advice.</p>
         </div>
       </div>

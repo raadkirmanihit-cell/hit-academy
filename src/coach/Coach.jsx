@@ -669,10 +669,9 @@ export function Spar({ scenarioId, compact }) {
   )
 }
 
-function HandsFreeToggle({ on, onClick }) {
+export function HandsFreeToggle({ on, onClick, title = 'Talk it through like a phone call: the microphone opens after each reply and sends your turn when you stop talking.' }) {
   return (
-    <button type="button" className={'btn btn-sm voice-toggle' + (on ? ' on' : '')} aria-pressed={on} onClick={onClick}
-      title="Talk it through like a phone call: the microphone opens after each reply and sends your turn when you stop talking.">
+    <button type="button" className={'btn btn-sm voice-toggle' + (on ? ' on' : '')} aria-pressed={on} onClick={onClick} title={title}>
       <MicIcon /> {on ? 'Stop hands-free' : 'Hands-free'}
     </button>
   )
