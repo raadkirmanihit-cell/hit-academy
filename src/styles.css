@@ -2304,3 +2304,8 @@ table.data.seat-bands { min-width: 0; }
 .menu-pop .menu-theme button { padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 999px; }
 .menu-pop .menu-theme button[aria-checked="true"] { border-color: var(--orange); }
 @media (max-width: 640px) { .menu-theme.phone-only { display: block; } }
+/* Password requirements under the password field (sign-up, new password) */
+.pass-rules { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1rem; font-size: .82rem; color: var(--muted); }
+.pass-rules li span[aria-hidden] { display: inline-block; width: 1.1em; font-weight: 700; }
+.pass-rules li.ok { color: var(--good); }
+@media (max-width: 420px) { .pass-rules { grid-template-columns: minmax(0, 1fr); } }
