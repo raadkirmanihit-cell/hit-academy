@@ -444,6 +444,7 @@ table.data tr:last-child td { border-bottom: 0; }
   .topbar-inner { gap: .75rem; }
   .topbar .spacer { display: none; }
   .hide-phone { display: none; }
+
   .topbar .row { flex-wrap: nowrap; gap: .4rem; flex: 0 0 auto; }
   .topbar .btn-sm { padding: 0 .8rem; white-space: nowrap; flex: 0 0 auto; }
 }
@@ -2261,3 +2262,9 @@ table.data.seat-bands { min-width: 0; }
 .quote-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 @media (max-width: 640px) { .quote-grid { grid-template-columns: minmax(0, 1fr); } }
 #quote, #buy-seats { scroll-margin-top: 80px; }
+
+/* Top bar switch between HIT Academy and HIT Academy for Business */
+.phone-only { display: none; }
+.topbar .nav-switch { font-weight: 700; color: var(--orange-ink); }
+@media (max-width: 640px) { .phone-only { display: inline; } }
+@media (max-width: 360px) { .topbar .nav-switch { padding: 0 .3rem; font-size: .8rem; } .brand-name { font-size: .78rem; } }
