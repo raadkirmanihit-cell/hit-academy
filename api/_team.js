@@ -9,7 +9,7 @@
 //
 //   GET                         -> { ready, team, membership } the signed-in user's team (joins a waiting invite)
 //   POST { action: 'invite', emails }       manager: invite colleagues by email
-//   POST { action: 'remove', memberId }     manager: free a seat
+//   POST { action: 'remove', memberId }     manager: withdraw an invite (seat free again) or end a member's access (seat stays used)
 //   POST { action: 'rename', name }         manager: change the team name
 //   POST { action: 'newLink' }              manager: a new invite link (the old one stops working)
 //   POST { action: 'join', code }           anyone signed in: take a seat with an invite link
@@ -138,7 +138,7 @@ export async function seatUser(team, user, { viaInvite = null } = {}) {
   if (other) return 'already'
   const members = await membersOf(team.id)
   const mine = viaInvite || members.find((m) => m.email === email)
-  if (!mine && members.length >= (await seatCount(team))) throw bad('All seats in this team are taken. Please ask your team manager to free one or add seats.', 409)
+  if (!mine && members.length >= (await seatCount(team))) throw bad('All seats in this team are taken. Please ask your team manager to add seats.', 409)
   const now = new Date().toISOString()
   if (mine) {
     const { error } = await db().from('team_members').update({ user_id: user.id, status: 'joined', joined_at: now, email }).eq('id', mine.id)
@@ -217,7 +217,8 @@ async function act(req, res, user, body) {
   if (body.action === 'leave') {
     const seat = await teamSeat(user.id)
     if (!seat) throw bad('You are not in a company team.')
-    const { error } = await db().from('team_members').delete().eq('id', seat.member.id)
+    // No reuse (Raad, 5 Dec 2026): once someone has joined, their seat stays used even after they leave.
+    const { error } = await db().from('team_members').update({ status: 'left' }).eq('id', seat.member.id)
     if (error) throw error
     return done()
   }
@@ -234,7 +235,7 @@ async function act(req, res, user, body) {
     const fresh = list.filter((e) => !members.some((m) => m.email === e))
     const seats = await seatCount(team)
     if (members.length + fresh.length > seats) {
-      throw bad(`You have ${Math.max(0, seats - members.length)} free ${seats - members.length === 1 ? 'seat' : 'seats'} and tried to invite ${fresh.length} new ${fresh.length === 1 ? 'person' : 'people'}. Free some seats or add more.`)
+      throw bad(`You have ${Math.max(0, seats - members.length)} free ${seats - members.length === 1 ? 'seat' : 'seats'} and tried to invite ${fresh.length} new ${fresh.length === 1 ? 'person' : 'people'}. Withdraw a waiting invite or add more seats.`)
     }
     if (fresh.length) {
       const { error } = await db().from('team_members').insert(fresh.map((email) => ({ team_id: team.id, email, status: 'invited' })))
@@ -249,9 +250,14 @@ async function act(req, res, user, body) {
   if (body.action === 'remove') {
     const { data: m } = await db().from('team_members').select('*').eq('id', Number(body.memberId)).eq('team_id', team.id).maybeSingle()
     if (!m) throw bad('That person is not in your team.', 404)
-    const { error } = await db().from('team_members').delete().eq('id', m.id)
+    if (m.status === 'left') throw bad('That person no longer has access.')
+    // A waiting invite can be withdrawn and its seat used for someone else. Once someone has joined,
+    // the seat is used for good (Raad, 5 Dec 2026): removing them ends their access, not the seat.
+    const { error } = m.status === 'invited'
+      ? await db().from('team_members').delete().eq('id', m.id)
+      : await db().from('team_members').update({ status: 'left' }).eq('id', m.id)
     if (error) throw error
-    return done()
+    return done({ removed: m.status })
   }
 
   if (body.action === 'resend') {

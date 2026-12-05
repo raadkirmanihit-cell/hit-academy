@@ -93,7 +93,7 @@ function TeamRow({ t, act }) {
             <tbody>{t.members.map((m) => (
               <tr key={m.id}>
                 <td><strong>{m.name || m.email}</strong>{m.name && <div className="small muted">{m.email}</div>}</td>
-                <td>{!m.seated ? 'No seat' : m.status === 'joined' ? `Joined ${day(m.joinedAt)}` : `Invited ${day(m.invitedAt)}`}</td>
+                <td>{m.status === 'left' ? 'Left (seat used)' : !m.seated ? 'No seat' : m.status === 'joined' ? `Joined ${day(m.joinedAt)}` : `Invited ${day(m.invitedAt)}`}</td>
                 <td className="tnum">{m.status === 'joined' ? m.modulesCompleted || 0 : '–'}</td>
                 <td className="tnum">{m.status === 'joined' ? m.quizzesPassed || 0 : '–'}</td>
                 <td>{m.certificate ? day(m.certificate) : '–'}</td>

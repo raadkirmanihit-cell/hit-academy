@@ -23,7 +23,7 @@ create table if not exists public.team_members (
   team_id uuid not null references public.teams on delete cascade,
   email text not null,
   user_id uuid references auth.users on delete cascade,
-  status text not null default 'invited' check (status in ('invited', 'joined')),
+  status text not null default 'invited' check (status in ('invited', 'joined', 'left')) -- left: access ended, the seat stays used (no reuse),
   invited_at timestamptz not null default now(),
   joined_at timestamptz,
   unique (team_id, email)

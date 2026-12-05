@@ -114,12 +114,13 @@ export const previewBackend = {
       list.push({ id: 't_' + Date.now().toString(36), name: String(p.name || 'Demo company').trim(), managerEmail: u.email, seats: 5, inviteCode: code(), createdAt: new Date().toISOString(), members: [{ id: Date.now(), email: u.email, status: 'joined', invitedAt: new Date().toISOString(), joinedAt: new Date().toISOString() }] })
     } else if (action === 'join') {
       const t = list.find((x) => x.inviteCode === String(p.code || '').toUpperCase()) || fail('This invite link is not valid any more. Please ask your team manager for a new one.')
-      if (!t.members.some((m) => m.email === u.email)) {
-        if (t.members.length >= t.seats) fail('All seats in this team are taken. Please ask your team manager to free one or add seats.')
+      const back = t.members.find((m) => m.email === u.email && m.status === 'left')
+      if (back) { back.status = 'joined' } else if (!t.members.some((m) => m.email === u.email)) {
+        if (t.members.length >= t.seats) fail('All seats in this team are taken. Please ask your team manager to add seats.')
         t.members.push({ id: Date.now(), email: u.email, status: 'joined', invitedAt: new Date().toISOString(), joinedAt: new Date().toISOString() })
       }
     } else if (action === 'leave') {
-      for (const t of list) t.members = t.members.filter((m) => m.email !== u.email)
+      for (const t of list) for (const m of t.members) if (m.email === u.email && m.status === 'joined') m.status = 'left' // the seat stays used
     } else {
       const t = list.find((x) => x.managerEmail === u.email) || fail('Only the team manager can do this.')
       if (action === 'invite') {
@@ -128,11 +129,15 @@ export const previewBackend = {
         const bad = emails.filter((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
         if (bad.length) fail(`Please check ${bad.length === 1 ? 'this address' : 'these addresses'}: ${bad.join(', ')}`)
         const fresh = emails.filter((e) => !t.members.some((m) => m.email === e))
-        if (t.members.length + fresh.length > t.seats) fail(`You have ${t.seats - t.members.length} free seats and tried to invite ${fresh.length} new people. Free some seats or add more.`)
+        if (t.members.length + fresh.length > t.seats) fail(`You have ${t.seats - t.members.length} free seats and tried to invite ${fresh.length} new people. Withdraw a waiting invite or add more seats.`)
         fresh.forEach((email, i) => t.members.push({ id: Date.now() + i, email, status: 'invited', invitedAt: new Date().toISOString(), joinedAt: null }))
         previewTeams.put(list)
         return { ok: true, invited: fresh.length, already: emails.length - fresh.length, ...previewTeams.status(u) }
-      } else if (action === 'remove') t.members = t.members.filter((m) => m.id !== p.memberId)
+      } else if (action === 'remove') {
+        const m = t.members.find((x) => x.id === p.memberId)
+        if (m?.status === 'invited') t.members = t.members.filter((x) => x !== m)
+        else if (m) m.status = 'left' // the seat stays used
+      }
       else if (action === 'rename') t.name = String(p.name || '').trim() || t.name
       else if (action === 'newLink') t.inviteCode = code()
     }

@@ -142,15 +142,15 @@ function ManagerView({ team, onChange, notify, go }) {
                 {team.members.map((m) => (
                   <tr key={m.id}>
                     <td><strong>{m.name || m.email}</strong>{m.name && <div className="small muted">{m.email}</div>}{m.isManager && <div className="small muted">Team manager</div>}</td>
-                    <td>{!m.seated ? <span className="pill">No seat</span> : m.status === 'joined' ? <span className="pill good">Joined {day(m.joinedAt)}</span> : <span className="pill orange">Invited {day(m.invitedAt)}</span>}</td>
-                    <td className="tnum">{m.status === 'joined' ? <><span className="team-bar"><span style={{ width: `${Math.round(((m.modulesCompleted || 0) / MODULES) * 100)}%` }} /></span> {m.modulesCompleted || 0} of {MODULES}</> : '–'}</td>
-                    <td className="tnum">{m.status === 'joined' ? `${m.quizzesPassed || 0} of ${MODULES}` : '–'}</td>
+                    <td>{m.status === 'left' ? <span className="pill">No access · seat used</span> : !m.seated ? <span className="pill">No seat</span> : m.status === 'joined' ? <span className="pill good">Joined {day(m.joinedAt)}</span> : <span className="pill orange">Invited {day(m.invitedAt)}</span>}</td>
+                    <td className="tnum">{m.status !== 'invited' ? <><span className="team-bar"><span style={{ width: `${Math.round(((m.modulesCompleted || 0) / MODULES) * 100)}%` }} /></span> {m.modulesCompleted || 0} of {MODULES}</> : '–'}</td>
+                    <td className="tnum">{m.status !== 'invited' ? `${m.quizzesPassed || 0} of ${MODULES}` : '–'}</td>
                     <td>{m.certificate ? <span className="pill good">{day(m.certificate)}</span> : '–'}</td>
                     <td className="team-actions">
                       {m.status === 'invited' && <button className="btn btn-sm btn-ghost" disabled={busy === 'resend' + m.id} onClick={() => act('resend' + m.id, 'resend', { memberId: m.id }, () => notify(`Invite sent again to ${m.email}.`))}>Resend</button>}
-                      {confirmRemove === m.id
-                        ? <><button className="btn btn-sm btn-dark" disabled={busy === 'rm' + m.id} onClick={() => act('rm' + m.id, 'remove', { memberId: m.id }, () => { setConfirmRemove(null); notify('Seat freed.') })}>Free seat</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirmRemove(null)}>Keep</button></>
-                        : <button className="btn btn-sm btn-ghost" onClick={() => setConfirmRemove(m.id)}>Free seat</button>}
+                      {m.status === 'left' ? null : confirmRemove === m.id
+                        ? <>{m.status === 'joined' && <span className="small muted">The seat stays used. </span>}<button className="btn btn-sm btn-dark" disabled={busy === 'rm' + m.id} onClick={() => act('rm' + m.id, 'remove', { memberId: m.id }, () => { setConfirmRemove(null); notify(m.status === 'invited' ? 'Invite withdrawn. The seat is free again.' : 'Access removed. The seat stays used.') })}>{m.status === 'invited' ? 'Withdraw invite' : 'Remove access'}</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirmRemove(null)}>Keep</button></>
+                        : <button className="btn btn-sm btn-ghost" onClick={() => setConfirmRemove(m.id)}>{m.status === 'invited' ? 'Withdraw invite' : 'Remove access'}</button>}
                     </td>
                   </tr>
                 ))}
@@ -158,7 +158,7 @@ function ManagerView({ team, onChange, notify, go }) {
             </table>
           </div>
         )}
-        <p className="small muted">Freeing a seat removes that person's access to the course through your company. Their own account and progress stay theirs, and you can give the seat to someone else.</p>
+        <p className="small muted">A seat is used for good once someone joins. You can withdraw an invite that nobody has accepted yet and use that seat for someone else. Removing someone who has joined ends their access through your company, but their seat stays used. Their own account and progress stay theirs.</p>
       </div>
     </>
   )
@@ -178,10 +178,10 @@ function MemberCard({ membership, manages, onLeft }) {
       {err && <p className="error" role="alert">{err}</p>}
       <div className="row">
         {sure
-          ? <><span className="small">{manages ? 'This frees your own seat. You stay the team manager.' : 'You lose the course access that comes with your seat.'}</span>
+          ? <><span className="small">{manages ? 'You lose your own course access and your seat stays used. You stay the team manager.' : 'You lose the course access that comes with your seat.'}</span>
             <button className="btn btn-sm btn-dark" disabled={busy} onClick={async () => { setBusy(true); setErr(''); try { onLeft(await backend.teamAction('leave')) } catch (e) { setErr(e.message) } finally { setBusy(false); setSure(false) } }}>Leave the team</button>
             <button className="btn btn-sm btn-ghost" onClick={() => setSure(false)}>Stay</button></>
-          : <button className="btn btn-sm btn-ghost" onClick={() => setSure(true)}>{manages ? 'Free my own seat' : 'Leave the team'}</button>}
+          : <button className="btn btn-sm btn-ghost" onClick={() => setSure(true)}>{manages ? 'Give up my own seat' : 'Leave the team'}</button>}
       </div>
     </div>
   )
@@ -440,19 +440,19 @@ const TEAM_FEATURES = [
   { icon: 'shield', title: 'Private by design', text: 'People practise honestly because nobody reads their conversations. Managers see progress only.' },
   { icon: 'chart', title: 'Progress at a glance', text: 'See who has joined, modules finished, quizzes passed and certificates earned, all on one page.' },
   { icon: 'clock', title: 'About 15 hours, at their own pace', text: 'Roughly 100 minutes per module. Progress saves automatically, on a laptop at work or a phone on the train.' },
-  { icon: 'users', title: 'Seats that move with your team', text: 'Free a seat when someone leaves and give it to someone new. Add seats any time; bigger teams pay less per person.' },
+  { icon: 'users', title: 'Add seats as you grow', text: 'Start with the people who need it most and add seats any time from your manager page. Bigger teams pay less per person.' },
 ]
 
 const TEAM_STEPS = [
   { title: 'Choose your seats', text: 'Pick the number of people and pay online. Your invoice arrives by email.' },
   { title: 'Invite your team', text: 'Type in work email addresses, or share one invite link on your intranet or team chat.' },
   { title: 'They learn at their own pace', text: 'Each person signs up with their work email and the company edition unlocks straight away.' },
-  { title: 'Follow progress, not conversations', text: 'See modules finished, quizzes passed and certificates. Reassign seats as your team changes.' },
+  { title: 'Follow progress, not conversations', text: 'See modules finished, quizzes passed and certificates, and add seats as your team grows.' },
 ]
 
 const TEAM_FAQ = [
   { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
-  { q: 'What happens when someone leaves?', a: 'Free their seat on your manager page and invite someone else. Their own account and progress stay theirs.' },
+  { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
   { q: 'How does the price work?', a: `${euro(TEAM_SEAT_PRICE)} per person for teams of up to 25, then less for every seat as the team grows, down to ${euro(TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off)))} above 200 people.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
   { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Ask for a quote and we set your team up by hand. For more than ${TEAM_MAX_ONLINE} people we always quote.` },
   { q: 'Can I take a seat myself?', a: 'Yes. As the buyer you become the team manager, and you can use one of the seats to take the course alongside your team.' },
