@@ -13,6 +13,7 @@ import { scenarioById } from '../src/coach/scenarios.js'
 import { numberLedger } from '../src/coach/ledger.js'
 import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/knowledge.js'
 import { computeScore, SKILLS, LEVELS } from '../src/coach/scoring.js'
+import { fillerRate, fillerBand } from '../src/activities/speechMetrics.js'
 import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { modules } from '../src/content/index.js'
 import { transcribeHandler, speechHandler } from './_transcribe.js'
@@ -37,7 +38,7 @@ function voiceOf(v) {
   return {
     wpm: Number.isInteger(v.wpm) && v.wpm > 0 && v.wpm < 600 ? v.wpm : null,
     up: count(v.up), down: count(v.down), level: count(v.level), pauses: count(v.pauses),
-    strategic: count(v.strategic), hesitant: count(v.hesitant), hedges: count(v.hedges), fillers: count(v.fillers), long: count(v.long),
+    strategic: count(v.strategic), hesitant: count(v.hesitant), hedges: count(v.hedges), fillers: count(v.fillers), long: count(v.long), wc: count(v.wc),
     hedgeWords: Array.isArray(v.hedgeWords) ? v.hedgeWords.filter((w) => typeof w === 'string').map((w) => w.slice(0, 20)).slice(0, 6) : [],
   }
 }
@@ -49,13 +50,19 @@ function deliveryOf(turns) {
   const rt = responseTime(turns)
   const timing = rt ? `\nRESPONSE TIME (seconds from the moment the learner could answer to the learner starting to answer, per reply${rt.spoken ? `; spoken answers: ${rt.spoken.waits.join(', ')} (typical ${rt.spoken.median} s, slow over ${LIMITS.voice[0]} s)` : ''}${rt.typed ? `; typed answers, after reading time: ${rt.typed.waits.join(', ')} (typical ${rt.typed.median} s, slow over ${LIMITS.text[0]} s)` : ''}). ${rt.deduction ? `This is slow for a live conversation, so the system lowers the empathy score by ${rt.deduction} after your scoring: do not lower it yourself for this, but say in the empathy reason that answers came slowly and how to keep composure while thinking (a short acknowledgement or a calibrated question buys time).` : 'This is a natural pace for a live conversation; do not mention it unless it helps.'}` : ''
   if (!spoken.length) return timing.trim()
+  // Filler words per 100 spoken words, with the agreed bands (FILLER_BANDS in speechMetrics.js).
+  const measured = spoken.filter((t) => t.delivery.voice)
+  const fl = measured.reduce((a, t) => a + (t.delivery.voice.fillers || 0), 0)
+  const wc = measured.reduce((a, t) => a + String(t.content).split(/\s+/).filter(Boolean).length, 0)
+  const rate = fillerRate(fl, wc)
+  const fillerLine = measured.length && wc ? `\nFILLER WORDS OVERALL: ${fl} in ${wc} spoken words = ${rate} per 100 words, which is "${fillerBand(rate)}" (up to 3 per 100 words is natural, 4 to 6 is noticeable, 7 or more is a lot). At a key moment (the turn stating a number, an anchor, a limit or a no), 2 or more fillers in that turn count as frequent.` : ''
   return spoken.map((t, i) => {
     const words = String(t.content).split(/\s+/).filter(Boolean).length
     const wpm = Math.round(words / (t.delivery.secs / 60))
     const v = t.delivery.voice
     const more = v ? ` Sentence endings: ${v.down} falling, ${v.level} level, ${v.up} rising. Pauses: ${v.strategic} strategic (after a complete point), ${v.hesitant} hesitant, ${v.long} long silences (2.5 s or more). Fillers and sounds (um, uh, erm, hmm, aah): ${v.fillers}. Hedges and fillers together: ${v.hedges}${v.hedgeWords?.length ? ` (${v.hedgeWords.join(', ')})` : ''}.` : ''
     return `Spoken turn ${i + 1}: ${words} words in ${t.delivery.secs.toFixed(1)} s (about ${wpm} words a minute).${more}`
-  }).join('\n') + '\nA calm, clear pace is roughly 120–160 words a minute; much faster can sound rushed or anxious. Falling endings on a position sound sure; rising ones can sound like asking permission (fine on a real question). A pause after a complete point lets it land; hedges soften a position.' + timing
+  }).join('\n') + '\nA calm, clear pace is roughly 120–160 words a minute; much faster can sound rushed or anxious. Falling endings on a position sound sure; rising ones can sound like asking permission (fine on a real question). A pause after a complete point lets it land; hedges soften a position.' + fillerLine + timing
 }
 
 // How quickly the learner answered. A short pause to think is fine; habitually taking long to start costs

@@ -242,7 +242,7 @@ export const DELIVERY_RUBRIC = `DELIVERY (a separate rating of how the learner s
 - Pace: about 120 to 160 words a minute is calm and clear; much faster sounds rushed or anxious, much slower can sound unsure.
 - Pauses: a pause after a complete point (strategic) lets it land and is good; hesitant pauses (after a rising note, or breaking a thought in half) and long silences of 2.5 s or more in the middle of a turn weaken it.
 - Tone and endings, judged in context: falling endings when stating a position, a number, a limit or a no sound sure, and rising endings there sound like asking permission; a rise on a real question (a question mark in the transcript) is right, and a flat, level voice throughout sounds disengaged. Compare each turn's endings with what that turn says.
-- Fillers and sounds (um, uh, erm, hmm, aah): a few are natural; frequent ones reduce credibility and the overall impression.
+- Fillers and sounds (um, uh, erm, hmm, aah), using the FILLER WORDS OVERALL band: "natural" (up to 3 per 100 words) costs nothing; "noticeable" (4 to 6) holds delivery back by up to one point; "a lot" (7 or more) reduces credibility and the overall impression, so delivery is at most 3. Say the rate in the reason.
 1 = rushed or halting, rising or flat on positions, many fillers. 3 = mostly clear, with some slips under pressure. 5 = steady pace, strategic pauses, firm endings on positions and fitting rises on questions, few or no fillers.
 Give "delivery" a score only when the measurements cover at least two spoken turns; otherwise its score is null.`
 
