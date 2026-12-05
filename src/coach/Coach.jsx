@@ -19,6 +19,7 @@ import { scenariosFor, scenarioById, baseScenarioId } from './scenarios.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
 import { hasStyleProfile } from '../content/style-profile.js'
 import { useVoice, SPEEDS } from './voice.js'
+import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary } from './scoring.js'
@@ -69,15 +70,26 @@ export function VoiceToggle({ voice, voiceLabel }) {
 const readingSecs = (line) => (String(line || '').match(/\S+/g) || []).length / 4
 // Hands-free waits this long for the learner to start speaking before it stops listening.
 const HANDS_FREE_WAIT_MS = 60000
+// The first spoken turn in a browser starts with the microphone test (see activities/MicCheck.jsx).
 export function MicButton({ voice, onText, onFinal, disabled, measure = false, context }) {
+  const [gate, micCheck] = useMicGate()
   if (!voice.canListen) return (
     <button type="button" className="btn btn-sm mic-btn off" disabled={disabled} aria-label="How to speak instead of typing" onClick={() => voice.dictationTip()}><MicIcon /></button>
   )
+  const go = () => voice.listen(onText, onFinal, undefined, { measure, context: typeof context === 'function' ? context() : context })
   return (
-    <button type="button" className={'btn btn-sm mic-btn' + (voice.listening ? ' listening' : '')} disabled={disabled || voice.transcribing}
-      aria-label={voice.listening ? 'Stop listening' : 'Speak instead of typing'} aria-pressed={voice.listening}
-      onClick={() => voice.listen(onText, onFinal, undefined, { measure, context: typeof context === 'function' ? context() : context })}><MicIcon /></button>
+    <>
+      <button type="button" className={'btn btn-sm mic-btn' + (voice.listening ? ' listening' : '')} disabled={disabled || voice.transcribing}
+        aria-label={voice.listening ? 'Stop listening' : 'Speak instead of typing'} aria-pressed={voice.listening}
+        onClick={() => (voice.listening ? go() : gate(go))}><MicIcon /></button>
+      {micCheck}
+    </>
   )
+}
+// A voice note with the microphone test next to it (shown when a spoken turn did not come through).
+export function MicNote({ voice }) {
+  if (!voice.micNote) return null
+  return <p className="small muted">{voice.micNote} {voice.canListen && <MicTestButton className="linklike small" label="Test your microphone" />}</p>
 }
 // Empties the reply box, or drops a spoken turn that is still being heard ("Start over").
 export function ClearButton({ listening, onClick }) {
@@ -455,8 +467,13 @@ export function Spar({ scenarioId, compact }) {
     readyAt.current = 0 // coming back after a break: the first answer isn't timed
   }
 
+  const [micGate, micCheck] = useMicGate()
   function toggleHandsFree() {
-    const on = !handsFree
+    if (!handsFree) return micGate(switchHandsFree)
+    switchHandsFree()
+  }
+  function switchHandsFree() {
+    const on = !hf.current
     setHandsFree(on); hf.current = on
     if (on) { voice.setVoiceOn(true); voiceOn.current = true; if (turns && !ended && !busy && !voice.listening) listenNext() }
     else voice.stopSpeaking()
@@ -552,6 +569,7 @@ export function Spar({ scenarioId, compact }) {
   const canHandsFree = voice.canListen && voice.canSpeak
   return (
     <div className={'activity spar' + (compact ? ' compact' : '')}>
+      {micCheck}
       <span className="eyebrow" style={{ color: 'var(--orange-ink)' }}>Live sparring partner · AI role-play{isLive ? '' : ' (premium prototype)'} · {sc.level}</span>
       <h4>{sc.title}</h4>
       <div className="spar-brief">
@@ -580,6 +598,7 @@ export function Spar({ scenarioId, compact }) {
           <button className="btn btn-primary" onClick={start}>Start the negotiation</button>
           <VoiceToggle voice={voice} />
           {canHandsFree && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} />}
+          {voice.canListen && <MicTestButton />}
         </div>
       ) : (
         <>
@@ -590,7 +609,7 @@ export function Spar({ scenarioId, compact }) {
           </div>
           {reporting && <ReportProgress />}
           {err && <p className="small coach-err" role="alert">{err}</p>}
-          {voice.micNote && <p className="small muted">{voice.micNote}</p>}
+          <MicNote voice={voice} />
           {handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? 'Listening… speak now. Your turn is sent after a 4-second pause, or tap the microphone to send it straight away. Said something by mistake? Tap Start over.' : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!ended && (
@@ -617,6 +636,7 @@ export function Spar({ scenarioId, compact }) {
             <button className="btn" onClick={start} disabled={busy || reporting}>Start again</button>
             <VoiceToggle voice={voice} />
             {canHandsFree && !ended && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} />}
+            {voice.canListen && !ended && <MicTestButton />}
             {learnerTurns < 2 && !report && <span className="small muted">Feedback unlocks after two of your replies.</span>}
           </div>
           {report && <Report r={report} sc={sc} score={score} turns={turns} />}

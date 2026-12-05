@@ -9,9 +9,10 @@ import { lessonsAsText } from './lessons.js'
 import { say, stripCase, profileText } from './mentorInput.js'
 import { SAFETY_TOKEN } from './safety.js'
 import { useVoice } from './voice.js'
+import { MicTestButton } from '../activities/MicCheck.jsx'
 import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from './plan.jsx'
 import { loadChats, saveChat, deleteChat, loadProfile, saveProfile, newId, lastChat, rememberChat } from './store.js'
-import { useMentor, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, ClearButton, PlayButton, Unavailable, suggestionsFor } from './Coach.jsx'
+import { useMentor, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, MicNote, ClearButton, PlayButton, Unavailable, suggestionsFor } from './Coach.jsx'
 import { PrepSheet } from './PrepSheet.jsx'
 import { CoachGuide } from './Guide.jsx'
 import { Icon } from '../ui/icons.jsx'
@@ -523,7 +524,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
           </div>
         )}
         {err && <p className="small coach-err" role="alert">{err}</p>}
-        {voice.micNote && <p className="small muted">{voice.micNote}</p>}
+        <MicNote voice={voice} />
       </>
     )
 
@@ -566,6 +567,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
                 : <button className="btn btn-primary btn-sm" disabled={!draft.trim()}>Send</button>}
             </form>
           )}
+          {canType && voice.canListen && <p className="coach-fine">Speaking instead of typing? <MicTestButton className="linklike" label="Test your microphone first" /></p>}
           <p className="coach-fine">HIT Mentor is based on the course modules. Your chats are saved to your account; delete any of them under Chats. Educational guidance, not legal, financial or psychological advice.</p>
         </div>
       </div>

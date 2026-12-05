@@ -1,5 +1,6 @@
 // Delivery measurements for "say it out loud" practice, all computed in the browser.
 // Nothing is uploaded: the recording and the measurements stay on the learner's device.
+import { micConstraints, getMicPrefs } from './micAnalysis.js'
 const FRAME_MS = 30
 
 // Joins the browser recogniser's results into one text. Rebuilt from the start each time, because
@@ -25,7 +26,30 @@ export function joinResults(results) {
 
 // Raw voice: the browser's voice clean-up can flatten pitch. Where the voice isn't measured (phones), clean
 // gives the speech service a clearer recording: background noise and echo from the speaker are removed.
-export const openMic = (clean = false) => navigator.mediaDevices.getUserMedia({ audio: clean ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+// The microphone the learner chose in the microphone check, and its noise setting, are used when set
+// (see micAnalysis.js). If the chosen settings can't be met, the browser's default microphone is opened.
+export async function openMic(clean = false) {
+  try { return await navigator.mediaDevices.getUserMedia({ audio: micConstraints(clean) }) } catch (e) {
+    if (e?.name === 'NotAllowedError' || e?.name === 'SecurityError') throw e
+    return navigator.mediaDevices.getUserMedia({ audio: clean ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+  }
+}
+
+// The sound path: microphone -> level boost (from the microphone check, for quiet microphones) -> analyser.
+// With a boost, the recording is made from the boosted sound, so the speech service hears it too.
+export function micInput(ctx, stream, gain = getMicPrefs().gain) {
+  const src = ctx.createMediaStreamSource(stream)
+  const an = ctx.createAnalyser()
+  an.fftSize = 2048
+  let out = stream
+  if (gain > 1 && ctx.state === 'running' && ctx.createMediaStreamDestination) {
+    const g = ctx.createGain(); g.gain.value = gain
+    src.connect(g); g.connect(an)
+    const dest = ctx.createMediaStreamDestination(); g.connect(dest)
+    out = dest.stream
+  } else src.connect(an)
+  return { an, recordStream: out }
+}
 
 const pairOf = ([pitch, g]) => ({ pitch, g })
 
@@ -35,10 +59,8 @@ export async function startCapture({ onLevel, onWords, recognise = true, bits, s
   const stream = given || await openMic()
   const AC = window.AudioContext || window.webkitAudioContext
   const ctx = new AC()
-  const src = ctx.createMediaStreamSource(stream)
-  const an = ctx.createAnalyser()
-  an.fftSize = 2048
-  src.connect(an)
+  if (ctx.state === 'suspended') await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 300))])
+  const { an, recordStream } = micInput(ctx, stream)
   const buf = new Float32Array(an.fftSize)
   const frames = []
   const t0 = performance.now()
@@ -53,7 +75,7 @@ export async function startCapture({ onLevel, onWords, recognise = true, bits, s
 
   let rec = null, chunks = []
   try {
-    rec = new MediaRecorder(stream, bits ? { audioBitsPerSecond: bits } : undefined)
+    rec = new MediaRecorder(recordStream, bits ? { audioBitsPerSecond: bits } : undefined)
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
     rec.start()
   } catch { rec = null }

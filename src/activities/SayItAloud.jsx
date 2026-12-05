@@ -4,7 +4,8 @@ import { moduleState } from '../platform/progress.js'
 import { useMentor, noteError, errorText } from '../coach/Coach.jsx'
 import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from '../coach/plan.jsx'
 import { startCapture, analyse, readings, wordTimes } from './speechMetrics.js'
-import { speakable } from '../coach/voice.js'
+import { speakable, sttReady, transcribeClip } from '../coach/voice.js'
+import { MicTestButton, useMicGate } from './MicCheck.jsx'
 
 const MAX_SEC = 45
 const VERDICT = { 'Assertive': 'var(--b-assertive)', 'Mostly assertive': 'var(--b-assertive)', 'Passive': 'var(--b-passive)', 'Aggressive': 'var(--b-aggressive)', 'Manipulative': 'var(--b-manipulative)' }
@@ -39,6 +40,11 @@ export default function SayItAloud({ b, module }) {
   const sample = mentor // truthy when HIT Mentor can answer here
   const { locked } = useCoachPlan()
   const canRecord = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window.MediaRecorder !== 'undefined'
+  const [gate, micCheck] = useMicGate()
+  // On the course website the recording is written down by our speech service (far more accurate than the
+  // browser's own recognition, and it works in Firefox too). It counts towards the daily voice time only.
+  const [service, setService] = useState(false)
+  useEffect(() => { let on = true; sttReady().then((ok) => on && setService(ok)).catch(() => {}); return () => { on = false } }, [])
 
   useEffect(() => () => { clearInterval(tick.current); cap.current?.stop().catch(() => {}) }, [])
   useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl) }, [audioUrl])
@@ -46,7 +52,7 @@ export default function SayItAloud({ b, module }) {
   async function record() {
     setErr(''); setFb(null); setText(''); setMetrics(null); setFrames(null); setAudioUrl(null)
     try {
-      cap.current = await startCapture({ onLevel: setLevel, onWords: setText })
+      cap.current = await startCapture({ onLevel: setLevel, onWords: setText, bits: 48000 })
     } catch {
       setErr('The microphone could not be opened. Please allow microphone access in your browser, or type your line below instead.')
       return
@@ -66,12 +72,16 @@ export default function SayItAloud({ b, module }) {
     if (!c) return
     setPhase('working'); setLevel(0)
     const r = await c.stop()
-    const t = r.transcript || ''
+    let t = r.transcript || ''
+    if (service && r.blob && r.frames?.some((f) => f.rms > 0.01)) {
+      const w = await transcribeClip(r.blob, `${b.situation} ${b.task}`)
+      if (!w.code && w.text) t = w.text
+    }
     setText((old) => t || old)
     setFrames(r.frames)
     if (r.blob) setAudioUrl(URL.createObjectURL(r.blob))
     const m = analyse(r.frames, t)
-    if (!m.ok) { setErr('We couldn\'t hear enough speech. Check that the right microphone is selected and try again, a little closer.'); setPhase(saved?.metrics ? 'done' : 'idle'); return }
+    if (!m.ok) { setErr('We couldn\'t hear enough speech. Try again a little closer to the microphone, or run the microphone test below to find out why.'); setPhase(saved?.metrics ? 'done' : 'idle'); return }
     setMetrics(m); setPhase('done')
     saveActivity(module.id, b.id, { transcript: t, metrics: strip(m), done: true, at: new Date().toISOString() })
   }
@@ -141,14 +151,16 @@ export default function SayItAloud({ b, module }) {
           </>
         ) : (
           <>
-            <button className="rec-btn" onClick={record} disabled={!canRecord || phase === 'working'} aria-label={phase === 'done' ? 'Record again' : 'Start recording'}><span className="rec-dot" /></button>
+            <button className="rec-btn" onClick={() => gate(record)} disabled={!canRecord || phase === 'working'} aria-label={phase === 'done' ? 'Record again' : 'Start recording'}><span className="rec-dot" /></button>
             <div className="stack" style={{ gap: '.25rem', flex: 1 }}>
               <strong>{phase === 'working' ? 'Measuring your delivery…' : phase === 'done' ? 'Record again' : 'Press to record your answer'}</strong>
-              <span className="small muted">{canRecord ? 'Your recording stays on this device. It is not uploaded or saved.' : 'Recording isn\'t available in this browser. Type your line below instead.'}</span>
+              <span className="small muted">{!canRecord ? 'Recording isn\'t available in this browser. Type your line below instead.' : service ? 'Your words are written down by our speech service. The recording is not saved.' : 'Your recording stays on this device. It is not uploaded or saved.'}</span>
             </div>
           </>
         )}
       </div>
+      {canRecord && phase !== 'recording' && <p className="small muted" style={{ margin: 0 }}>Words not coming out right? <MicTestButton className="linklike small" label="Test your microphone" /></p>}
+      {micCheck}
       {err && <p className="small coach-err" role="alert">{err}</p>}
 
       {metrics && (
