@@ -7,12 +7,31 @@ import ThemeSwitch, { ThemeChoice } from './ThemeSwitch.jsx'
 export default function Topbar() {
   const { course, modules, user, paid, progress, go, signOut, resetProgress, authorMode, setAuthorMode, view, admin, isLive, practice, notify } = useApp()
   const [open, setOpen] = useState(false)
+  const [settings, setSettings] = useState(false)
   const ref = useRef()
+  const popRef = useRef()
   useEffect(() => {
     const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false) }
     document.addEventListener('pointerdown', close)
-    return () => document.removeEventListener('pointerdown', close)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc) }
   }, [])
+  // While the account menu is open: the page behind stays still, the HIT Mentor button steps
+  // aside, and the menu never runs past the bottom of the screen (it scrolls on its own instead).
+  useEffect(() => {
+    if (!open) { setSettings(false); return }
+    const root = document.documentElement
+    root.classList.add('menu-open')
+    const fit = () => {
+      const el = popRef.current
+      if (el) el.style.maxHeight = `${Math.max(200, window.innerHeight - el.getBoundingClientRect().top - 12)}px`
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => { root.classList.remove('menu-open'); window.removeEventListener('resize', fit) }
+  }, [open])
+  const pick = (name) => { setOpen(false); go(name) }
   const stats = paid ? courseStats(course, modules, progress, practice) : null
   // Jump to the "HIT Academy courses" section on the home page, from any screen.
   const showCourses = () => {
@@ -64,27 +83,42 @@ export default function Topbar() {
                 <span className="avatar">{initials}</span>
               </button>
               {open && (
-                <div className="menu-pop" role="menu">
-                  <div style={{ padding: '.5rem .75rem' }}>
+                <div className="menu-pop" role="menu" ref={popRef}>
+                  <div className="menu-who">
                     <strong>{user.name}</strong>
                     <div className="small muted">{user.email}</div>
                   </div>
-                  {paid && <button role="menuitem" onClick={() => { setOpen(false); go('dashboard') }}>My dashboard</button>}
-                  <button role="menuitem" onClick={() => { setOpen(false); go('account') }}>My name</button>
-                  <button role="menuitem" onClick={() => { setOpen(false); go('progress') }}>My progress</button>
-                  {paid && <button role="menuitem" onClick={() => { setOpen(false); go('certificate') }}>My certificate</button>}
-                  {(user.managesTeam || user.membership) && <button role="menuitem" onClick={() => { setOpen(false); go('team') }}>My team</button>}
-                  <button role="menuitem" onClick={() => { setOpen(false); go('community') }}>Community</button>
-                  {paid && <button role="menuitem" onClick={() => { setOpen(false); go('reviews') }}>Review the course</button>}
-                  <button role="menuitem" onClick={() => { setOpen(false); go('contact') }}>Message us</button>
-                  {admin && <button role="menuitem" onClick={() => { setOpen(false); go('admin') }}>Control board (admin)</button>}
-                  <div className="menu-theme phone-only"><ThemeChoice /></div>
-                  <button role="menuitem" onClick={() => setAuthorMode(!authorMode)}>
-                    {authorMode ? 'Hide' : 'Highlight'} content added beyond the module
-                  </button>
-                  {paid && <button role="menuitem" onClick={() => { setOpen(false); resetProgress() }}>Reset my progress</button>}
-                  <button role="menuitem" onClick={() => { setOpen(false); signOut() }}>Sign out</button>
-                  <button role="menuitem" onClick={() => { setOpen(false); requestDeletion(user, notify) }}>Delete my account</button>
+                  <div className="menu-group">
+                    {paid && <button role="menuitem" onClick={() => pick('dashboard')}>My dashboard</button>}
+                    <button role="menuitem" onClick={() => pick('progress')}>My progress</button>
+                    {paid && <button role="menuitem" onClick={() => pick('certificate')}>My certificate</button>}
+                    {(user.managesTeam || user.membership) && <button role="menuitem" onClick={() => pick('team')}>My team</button>}
+                    <button role="menuitem" onClick={() => pick('community')}>Community</button>
+                  </div>
+                  <div className="menu-group">
+                    {paid && <button role="menuitem" onClick={() => pick('reviews')}>Review the course</button>}
+                    <button role="menuitem" onClick={() => pick('contact')}>Message us</button>
+                    {admin && <button role="menuitem" onClick={() => pick('admin')}>Control board (admin)</button>}
+                  </div>
+                  <div className="menu-group">
+                    <button role="menuitem" className="menu-toggle" aria-expanded={settings} onClick={() => setSettings((v) => !v)}>
+                      <span>Settings</span><span className="menu-caret" aria-hidden="true">{settings ? '▴' : '▾'}</span>
+                    </button>
+                    {settings && (
+                      <div className="menu-sub">
+                        <button role="menuitem" onClick={() => pick('account')}>My name</button>
+                        <div className="menu-theme phone-only"><ThemeChoice /></div>
+                        <button role="menuitem" onClick={() => setAuthorMode(!authorMode)}>
+                          {authorMode ? 'Hide' : 'Highlight'} content added beyond the module
+                        </button>
+                        {paid && <button role="menuitem" onClick={() => { setOpen(false); resetProgress() }}>Reset my progress</button>}
+                        <button role="menuitem" onClick={() => { setOpen(false); requestDeletion(user, notify) }}>Delete my account</button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="menu-group">
+                    <button role="menuitem" onClick={() => { setOpen(false); signOut() }}>Sign out</button>
+                  </div>
                 </div>
               )}
             </div>

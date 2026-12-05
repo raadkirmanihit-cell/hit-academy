@@ -129,6 +129,16 @@ button { font: inherit; color: inherit; }
 .menu-pop { position: absolute; right: 0; top: calc(100% + 8px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); box-shadow: var(--shadow); padding: .4rem; min-width: 220px; display: grid; }
 .menu-pop button { text-align: left; background: none; border: 0; padding: .6rem .75rem; border-radius: var(--r-s); cursor: pointer; }
 .menu-pop button:hover { background: var(--surface-2); }
+/* Account menu: never taller than the screen, scrolls on its own without moving the page. */
+.menu-pop { max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; z-index: 70; width: min(290px, calc(100vw - 24px)); }
+.menu-who { padding: .5rem .75rem; overflow-wrap: anywhere; }
+.menu-group { display: grid; border-top: 1px solid var(--line); padding-top: .25rem; margin-top: .25rem; }
+.menu-pop .menu-toggle { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.menu-caret { color: var(--ink-2); font-size: .8rem; }
+.menu-sub { display: grid; padding-left: .5rem; }
+.menu-sub .menu-theme { border-bottom: 0; margin-bottom: 0; }
+html.menu-open { overflow: hidden; scrollbar-gutter: stable; }
+html.menu-open .coach-fab { display: none; }
 
 /* landing */
 .hero { background: var(--navy); color: var(--on-navy); overflow: hidden; }
