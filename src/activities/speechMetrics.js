@@ -385,8 +385,18 @@ export function voiceSummary(m) {
   return {
     wpm: m.wpm, up: m.up, down: m.down, level: m.level, pauses: m.pauses, strategic: m.strategic, hesitant: m.hesitant,
     hedges: m.hedges.reduce((a, h) => a + h.n, 0), hedgeWords: m.hedges.map((h) => h.word).slice(0, 6),
+    // Fillers and sounds only (a subset of the hedges), and silences of 2.5 s or more inside the turn.
+    fillers: m.hedges.filter((h) => FILLERS.includes(h.word)).reduce((a, h) => a + h.n, 0), wc: m.words,
+    long: (m.pauseList || []).filter((x) => x.len >= 2.5).length,
   }
 }
+export const FILLERS = ['um', 'uh', 'erm', 'er', 'hmm', 'aah']
+// How many fillers is "a lot" (Raad, 2026-12-05), counted per 100 spoken words so long and short answers
+// compare fairly: up to 3 is natural, 4 to 6 is noticeable, 7 or more is a lot. At a key moment (the turn
+// that states a number, a limit or a no), 2 or more fillers already sound unsure.
+export const FILLER_BANDS = [{ max: 3, label: 'natural' }, { max: 6, label: 'noticeable' }, { max: Infinity, label: 'a lot' }]
+export const fillerRate = (fillers, words) => (words > 0 ? Math.round(fillers / words * 1000) / 10 : 0)
+export const fillerBand = (rate) => FILLER_BANDS.find((b) => rate <= b.max).label
 
 // Several spoken turns combined into one set of measurements that readings() can describe.
 export function combineVoice(list) {
@@ -402,6 +412,7 @@ export function combineVoice(list) {
     pauses: sum('pauses'), strategic: sum('strategic'), hesitant: sum('hesitant'),
     endings: [...Array(sum('down')).fill('down'), ...Array(sum('level')).fill('level'), ...Array(sum('up')).fill('up')],
     words: 1, hedges: sum('hedges') ? [...words].map(([word, n]) => ({ word, n })) : [],
+    ...(v.some((x) => x.wc) ? { fillers: sum('fillers'), wc: sum('wc') } : {}),
   }
 }
 
@@ -429,10 +440,18 @@ export function readings(m) {
   else if (down) r.push({ k: 'Sentence endings', v, tone: 'good', t: 'Downward endings sound sure of your position.' })
   else r.push({ k: 'Sentence endings', v, tone: 'neutral', t: 'Your endings stayed level: calm, but not yet firm. Let the pitch drop slightly on your key point.' })
 
+  if (m.wc) {
+    const rate = fillerRate(m.fillers, m.wc), band = fillerBand(rate)
+    r.push({ k: 'Filler words', v: `${m.fillers} in ${m.wc} words (${rate} per 100)`, tone: band === 'natural' ? 'good' : 'warn',
+      t: band === 'natural' ? 'Natural: a few um and uh sounds are normal in speech.' : band === 'noticeable' ? 'Noticeable (4 to 6 per 100 words). Replace them with a short silent pause.' : 'A lot (7 or more per 100 words): they cost credibility. Pause in silence instead, above all before a number or a no.' })
+  }
+  // With fillers shown on their own, this reading covers the other hedges ("just", "maybe", "sort of").
+  if (m.wc) m = { ...m, hedges: m.hedges.filter((h) => !FILLERS.includes(h.word)) }
+  const hl = m.wc ? 'Hedges' : 'Hedges and fillers'
   const n = m.hedges.reduce((a, h) => a + h.n, 0)
-  if (!m.words) r.push({ k: 'Hedges and fillers', v: 'Not measured', tone: 'neutral', t: 'Add the words you said to check for hedges.' })
-  else if (n >= 2) r.push({ k: 'Hedges and fillers', v: `${n}: ${m.hedges.map((h) => `"${h.word}"`).join(', ')}`, tone: 'warn', t: 'Hedges soften your position and sound passive. Cut them.' })
-  else if (n === 1) r.push({ k: 'Hedges and fillers', v: `1: "${m.hedges[0].word}"`, tone: 'warn', t: 'Almost clean. Cut that one hedge and your position sounds firmer.' })
-  else r.push({ k: 'Hedges and fillers', v: 'None', tone: 'good', t: 'Clean, direct wording.' })
+  if (!m.words) r.push({ k: hl, v: 'Not measured', tone: 'neutral', t: 'Add the words you said to check for hedges.' })
+  else if (n >= 2) r.push({ k: hl, v: `${n}: ${m.hedges.map((h) => `"${h.word}"`).join(', ')}`, tone: 'warn', t: 'Hedges weaken numbers, limits and noes.' })
+  else if (n === 1) r.push({ k: hl, v: `1: "${m.hedges[0].word}"`, tone: 'warn', t: 'Hedges weaken numbers, limits and noes.' })
+  else r.push({ k: hl, v: 'None', tone: 'good', t: 'Clean, direct wording.' })
   return r
 }

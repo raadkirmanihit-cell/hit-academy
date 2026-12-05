@@ -831,12 +831,25 @@ function ResponseTime({ rt }) {
   )
 }
 
-function VoiceReport({ turns }) {
+// delivery: the Delivery rating (1 to 5) from the report: pace, pauses, tone and endings, fillers. It is
+// separate from the five skills and does not change the overall score or the pass.
+function VoiceReport({ turns, delivery }) {
   const v = combineVoice(turns.filter((t) => t.role === 'user').map((t) => t.delivery?.voice))
   if (!v) return null
   return (
     <div className="stack" style={{ gap: '.5rem' }}>
       <h5>How you sounded ({v.turns} spoken {v.turns === 1 ? 'reply' : 'replies'})</h5>
+      {delivery?.score && (
+        <div className="skill-bar delivery-rating">
+          <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem' }}>
+            <strong>Delivery</strong><strong>{delivery.score}/5</strong>
+          </div>
+          <div className="bar" aria-hidden="true"><span style={{ width: `${delivery.score * 20}%` }} className={delivery.score <= 2 ? 'low' : ''} /></div>
+          {delivery.reason && <p className="small">{delivery.reason}</p>}
+          {delivery.tip && <p className="small"><strong>Next time:</strong> {delivery.tip}</p>}
+          <p className="small muted">Pace, pauses, tone and endings, and filler words. A separate rating: it does not change your score or the pass.</p>
+        </div>
+      )}
       <div className="metric-grid">
         {readings(v).map((x) => (
           <div key={x.k} className={'metric ' + x.tone}>
@@ -922,7 +935,7 @@ function Report({ r, sc, score, turns = [] }) {
           <NextLetter skills={skills} />
         </div>
       )}
-      <VoiceReport turns={turns} />
+      <VoiceReport turns={turns} delivery={r.delivery} />
       <ResponseTime rt={r.responseTime} />
       {list(r.flags).length > 0 && <p className="small report-flags"><strong>Noted:</strong> {list(r.flags).join(' ')}</p>}
       {list(r.tactics).length > 0 && (
@@ -1057,6 +1070,7 @@ export function PracticeStudio() {
                     <li>Ask questions, listen, and use what the course teaches.</li>
                     <li>Say your full point in one message.</li>
                     <li>Answer at the pace of a real conversation. A short pause to think is fine (hands-free waits for 4 seconds of silence before sending), but if you usually take more than 8 seconds to start a spoken answer (counted from when the other side's voice finishes), or more than 16 seconds to start typing (after time to read their line), your composure score drops.</li>
+                    <li>Speaking your answers? Your report also rates your delivery: pace, pauses, tone and endings, and filler words (um, uh, hmm). Fillers say little in passing, but many of them while you give a number, a limit or a no make you sound unsure and can cost a point on leverage. The delivery rating itself does not change your score or the pass.</li>
                   </ul>
                 </div>
                 <div className="donts">
