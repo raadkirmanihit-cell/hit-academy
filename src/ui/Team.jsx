@@ -382,7 +382,7 @@ export function TeamsSales() {
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
               <button className="btn btn-dark" onClick={toQuote}>Ask for a quote</button>
-              {user && <button className="btn btn-ghost" onClick={() => go('contact')}>Message Raad</button>}
+              {user && <button className="btn btn-ghost" onClick={() => go('contact')}>Message us</button>}
             </div>
             <ul className="corp-chips">
               <li><span className="stars" aria-hidden="true">★★★★★</span> <a href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer">5.0 · 25 Google reviews</a></li>

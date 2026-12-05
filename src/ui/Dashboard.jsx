@@ -160,9 +160,9 @@ export default function Dashboard() {
           <span style={{ color: 'var(--orange)' }}><Icon.chat width="40" height="40" /></span>
           <div>
             <h4>Questions along the way?</h4>
-            <p className="small muted">Send Raad a message about the course or a negotiation you're preparing. He replies by email.</p>
+            <p className="small muted">Send us a message about the course or a negotiation you're preparing. We reply by email.</p>
           </div>
-          <button className="btn" onClick={() => go('contact')}>Message Raad</button>
+          <button className="btn" onClick={() => go('contact')}>Message us</button>
         </div>
 
         <ReviewPanel embedded />

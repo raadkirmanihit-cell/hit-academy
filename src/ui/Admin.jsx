@@ -415,7 +415,7 @@ function Practice({ data }) {
 
 function Messages({ data, act }) {
   if (!data.messagesReady) return <div className="notice">Messages switch on after the database update is run in Supabase.</div>
-  if (!data.messages.length) return <p className="muted">No messages yet. Students can write to you from the "Message Raad" item in their account menu.</p>
+  if (!data.messages.length) return <p className="muted">No messages yet. Students can write to you from the "Message us" item in their account menu.</p>
   return (
     <div className="stack" style={{ gap: '.8rem' }}>
       {data.messages.map((m) => (
