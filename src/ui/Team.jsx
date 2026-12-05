@@ -443,7 +443,7 @@ export function TeamsSales() {
 
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap stack" style={{ gap: '1rem' }}>
-          <span className="eyebrow">FAQs</span>
+          <span className="eyebrow">Frequently Asked Questions</span>
           <div className="teams-faq">
             {TEAM_FAQ.map((q) => <details key={q.q} className="card"><summary>{q.q}</summary><p className="muted">{q.a}</p></details>)}
           </div>
