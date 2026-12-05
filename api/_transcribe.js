@@ -101,8 +101,8 @@ export function contextTerms(context) {
   }
   return [...found]
 }
-// verbatim (The Arena, "Say it out loud"): every filler and hesitation sound is kept, because delivery is
-// part of what is assessed. HIT Mentor questions are written down cleanly.
+// verbatim (The Arena, HIT Mentor, "Say it out loud"): every filler and hesitation sound is kept, because delivery is
+// part of what is assessed (Raad, 2026-12-05: HIT Mentor too). Only the microphone test is written down cleanly.
 const VERBATIM = 'Write a strict verbatim transcript, word for word: keep every filler word and hesitation sound ' +
   '(um, uh, erm, er, hmm, mm, aah), false starts, repeated words and unfinished sentences exactly where they are spoken. ' +
   'Never tidy up, shorten or correct the speech. Write a drawn-out "aaa" sound as "aah" and a thinking "mmm" as "hmm". '

@@ -110,7 +110,7 @@ function Diagnosis({ qs, active, onSend, onSkip, voice }) {
                 value={typed[i]} placeholder={voice?.listening ? 'Listening… speak now' : voice?.transcribing ? 'Writing down what you said…' : x.opts.length ? 'In your own words, typed or spoken…' : 'Tell it in your own words, typed or spoken. A few sentences is plenty.'}
                 onChange={(e) => { const v = e.target.value; setTyped((t) => t.map((w, j) => (j === i ? v : w))) }}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && ready) { e.preventDefault(); send() } }} />
-              {voice && <MicButton voice={voice} context={x.q}
+              {voice && <MicButton voice={voice} context={x.q} verbatim
                 onText={() => {}} // the spoken words are added once written down, after anything already typed
                 onFinal={(v) => setTyped((t) => t.map((w, j) => (j === i ? [w, v].filter(Boolean).join(' ').trim() : w)))} />}
             </div>
@@ -249,7 +249,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
     if (!keepHint) setHint('')
     setQuiet(0)
     voice.listen(setDraft, (t) => latest.current.heard(t), () => setHint('I didn\'t catch that. Tap Hands-free to turn it on again, or type.'),
-      { nothingMs: 60000, onQuiet: setQuiet, context: lastReply().slice(-700), onStart: () => setHint('') })
+      { nothingMs: 60000, onQuiet: setQuiet, context: lastReply().slice(-700), onStart: () => setHint(''), verbatim: true })
   }
   // A spoken message: sent straight away in hands-free, else put in the box to check first. The other
   // side's own words coming back through the microphone (an echo) are never sent.
@@ -624,7 +624,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
               <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : rehearsing ? 'Your reply to the other side…' : 'Ask about a negotiation or a conflict…'}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(draft) } }} aria-label={rehearsing ? 'Your reply' : 'Your question'} />
               {!busy && (draft || voice.listening || voice.transcribing) && <ClearButton listening={voice.listening || voice.transcribing} onClick={() => { voice.cancelListen(); setDraft('') }} />}
-              <MicButton voice={voice} disabled={!!busy} onText={setDraft} onFinal={heard}
+              <MicButton voice={voice} disabled={!!busy} onText={setDraft} onFinal={heard} verbatim
                 {...(handsFree ? { onStop: stopHandsFree, stopLabel: 'Stop hands-free' } : {})} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
                 : handsFree && voice.listening ? <button type="button" className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>
