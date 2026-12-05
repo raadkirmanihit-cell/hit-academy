@@ -65,24 +65,33 @@ const canRecord = () => typeof navigator !== 'undefined' && !!navigator.mediaDev
 
 // Is our speech service set up (live site, OPENAI_API_KEY present)? Asked once per page load.
 let sttCheck = null
-function sttReady() {
+export function sttReady() {
   if (!isLive || !canRecord()) return Promise.resolve(false)
   sttCheck ||= fetch('/api/practice?stt=1').then((r) => (r.ok ? r.json() : {})).then((d) => !!d.enabled).catch(() => false)
   return sttCheck
 }
 
 async function transcribe(blob, context) {
-  const token = await backend.getToken()
-  if (!token) return ''
-  const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob) })
-  const r = await fetch('/api/practice?stt=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: blob.type, context: String(context || '').slice(-700) }) })
-  if (!r.ok) {
-    // No voice access, or today's voice limit reached: the device's own recognition takes over.
-    const code = r.status === 403 || r.status === 429 ? (await r.json().catch(() => ({}))).code : ''
-    if (code === 'voice_access' || code === 'voice_limit') sttOff = code
-    return ''
-  }
-  return String((await r.json()).text || '').trim()
+  const r = await transcribeClip(blob, context)
+  // No voice access, or today's voice limit reached: the device's own recognition takes over.
+  if (r.code === 'voice_access' || r.code === 'voice_limit') sttOff = r.code
+  return r.text
+}
+// One recording written down by our speech service: { text, code } (code: '' when it worked, else
+// 'voice_access', 'voice_limit', 'signed_out' or 'error'). Also used by the microphone check and by
+// "Say it out loud". Counts towards the daily voice time only, never messages or Arena tokens.
+export async function transcribeClip(blob, context = '') {
+  try {
+    const token = await backend.getToken()
+    if (!token) return { text: '', code: 'signed_out' }
+    const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob) })
+    const r = await fetch('/api/practice?stt=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: blob.type, context: String(context || '').slice(-700) }) })
+    if (!r.ok) {
+      const code = r.status === 403 || r.status === 429 ? (await r.json().catch(() => ({}))).code : ''
+      return { text: '', code: code === 'voice_access' || code === 'voice_limit' ? code : 'error' }
+    }
+    return { text: String((await r.json()).text || '').trim(), code: '' }
+  } catch { return { text: '', code: 'error' } }
 }
 let sttOff = '' // set when the speech service said no for this page visit
 
@@ -157,6 +166,22 @@ export function useVoice({ alt = false, natural = null } = {}) {
   function closeMic() { const m = mic.current; mic.current = null; m?.then((st) => st.getTracks().forEach((t) => t.stop())).catch(() => {}) }
   function closeMicLater() { clearTimeout(micIdle.current); micIdle.current = setTimeout(closeMic, MIC_IDLE_MS) }
   const cap = useRef(null) // the voice-measurement recording of the current turn
+
+  // A new microphone or setting chosen in the microphone check: the warm microphone is reopened with it.
+  useEffect(() => {
+    const changed = () => { clearTimeout(micIdle.current); closeMic() }
+    window.addEventListener('hit-mic-prefs', changed)
+    return () => window.removeEventListener('hit-mic-prefs', changed)
+  }, [])
+  // Turns in a row where nothing usable was heard: after two, the microphone check is suggested.
+  const misses = useRef(0)
+  // (Hands-free waits a long time for the learner to start: silence there is not a microphone fault.)
+  const missed = (waitMs = NOTHING_MS) => {
+    if (waitMs > NOTHING_MS) return
+    misses.current++
+    if (misses.current >= 2) setMicNote('Your last two spoken turns did not come through. Run the microphone test to find out why, or type instead.')
+  }
+  const heardOk = () => { if (misses.current >= 2) setMicNote(''); misses.current = 0 }
 
   useEffect(() => {
     const s = synth()
@@ -363,7 +388,8 @@ export function useVoice({ alt = false, natural = null } = {}) {
       if (cap.current === capture) cap.current = null
       const rec2 = c ? await c.stop().catch(() => null) : null
       const text = finalText.trim()
-      if (!text) return onNothing?.()
+      if (!text) { missed(nothingMs); return onNothing?.() }
+      heardOk()
       // The first result arrives about half a second after speech starts.
       const secs = first ? Math.max(0.5, (last - first) / 1000 + 0.5) : 0
       let voice = null
@@ -420,7 +446,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       if (!c) return
       if (cap.current === c) cap.current = null
       const heard = !!first && speechMs >= 250
-      if (!heard) { c.stop().catch(() => {}); return onNothing?.() }
+      if (!heard) { c.stop().catch(() => {}); missed(nothingMs); return onNothing?.() }
       setTranscribing(true); onText('')
       let r = null, text = ''
       try {
@@ -439,7 +465,8 @@ export function useVoice({ alt = false, natural = null } = {}) {
           : 'The accurate speech service comes with the Arena or HIT Mentor, so your device\'s own speech recognition is used. If a turn didn\'t come through, tap the microphone and say it again.')
       }
       if (!text) text = (r?.transcript || '').trim() // service unreachable: the browser's own words
-      if (!text) return onNothing?.()
+      if (!text) { missed(nothingMs); return onNothing?.() }
+      heardOk()
       const secs = Math.max(0.5, (last - first) / 1000)
       let voice = null
       try { voice = measure && r ? voiceSummary(analyse(r.frames, text)) : null } catch { voice = null }

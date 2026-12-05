@@ -89,7 +89,7 @@ export function CoachGuide({ onStart }) {
       <details>
         <summary>Using your voice</summary>
         <ul className="coach-guide-list">
-          <li>Tap the microphone to speak instead of typing. Your words appear in the box first, so you can correct them before you send.</li>
+          <li>Tap the microphone to speak instead of typing. Your words appear in the box first, so you can correct them before you send. The first time, a short microphone test checks that your words will come through clearly; you can run it again any time from "Test your microphone first" under the box.</li>
           <li>Turn the voice on to hear HIT Mentor's replies, choose a male or female voice and the speed. In a rehearsal, the voice plays the other side.</li>
           <li>Rehearsing out loud is the closest thing to the real conversation. Notice where you rush or hesitate.</li>
         </ul>
