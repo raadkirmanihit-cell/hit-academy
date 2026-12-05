@@ -450,8 +450,8 @@ export function readings(m) {
   const hl = m.wc ? 'Hedges' : 'Hedges and fillers'
   const n = m.hedges.reduce((a, h) => a + h.n, 0)
   if (!m.words) r.push({ k: hl, v: 'Not measured', tone: 'neutral', t: 'Add the words you said to check for hedges.' })
-  else if (n >= 2) r.push({ k: hl, v: `${n}: ${m.hedges.map((h) => `"${h.word}"`).join(', ')}`, tone: 'warn', t: 'Hedges soften your position and sound passive. Cut them.' })
-  else if (n === 1) r.push({ k: hl, v: `1: "${m.hedges[0].word}"`, tone: 'warn', t: 'Almost clean. Cut that one hedge and your position sounds firmer.' })
+  else if (n >= 2) r.push({ k: hl, v: `${n}: ${m.hedges.map((h) => `"${h.word}"`).join(', ')}`, tone: 'warn', t: 'Hedges weaken numbers, limits and noes.' })
+  else if (n === 1) r.push({ k: hl, v: `1: "${m.hedges[0].word}"`, tone: 'warn', t: 'Hedges weaken numbers, limits and noes.' })
   else r.push({ k: hl, v: 'None', tone: 'good', t: 'Clean, direct wording.' })
   return r
 }
