@@ -58,7 +58,7 @@ export default function Dashboard() {
         {(user.managesTeam || user.membership) && (
           <div className="card dash-team">
             <div className="stack" style={{ gap: '.25rem' }}>
-              <span className="eyebrow">{user.managesTeam ? 'Team manager' : 'Company edition'}</span>
+              <span className="eyebrow">{user.managesTeam ? 'HIT Academy for Business · Team manager' : 'HIT Academy for Business'}</span>
               <strong>{user.managesTeam ? 'Invite colleagues and follow your team\'s progress' : `You're learning with ${user.membership.teamName}`}</strong>
             </div>
             <button className="btn btn-sm" onClick={() => go('team')}>{user.managesTeam ? 'Open my team' : 'My team'}</button>

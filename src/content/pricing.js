@@ -116,7 +116,7 @@ export function teamQuote(seats, existing = 0) {
   if (!Number.isFinite(n) || n < min) return { error: `Please choose at least ${min} seats.` }
   if (existing + n > TEAM_MAX_ONLINE) return { error: `For teams of more than ${TEAM_MAX_ONLINE} people, please ask us for a quote.` }
   const p = teamPrice(n, existing)
-  return { productId: TEAM_ID, cents: Math.round(p.total * 100), seats: n, perSeat: p.perSeat, name: `${n} ${n === 1 ? 'seat' : 'seats'} (€${p.perSeat} per person): Negotiation & Conflict Resolution, company edition` }
+  return { productId: TEAM_ID, cents: Math.round(p.total * 100), seats: n, perSeat: p.perSeat, name: `${n} ${n === 1 ? 'seat' : 'seats'} (€${p.perSeat} per person): HIT Academy for Business, Negotiation & Conflict Resolution` }
 }
 
 // The server's price for a checkout request: 'bundle', a module id like 'm3', or 'practice' (message top-up).

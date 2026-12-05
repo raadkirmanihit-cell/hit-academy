@@ -1,7 +1,7 @@
 // A signed-in student sends Raad a message. It is saved for the control board and emailed to Raad.
 // POST { action: 'signup' }: called once after a student registers, so Raad gets an email about the
 // new sign-up (it lives here because the Vercel Hobby plan allows only 12 server functions).
-// POST { action: 'quote', ... }: the Corporate Teams quote form (#/teams). No sign-in needed; it only
+// POST { action: 'quote', ... }: the HIT Academy for Business quote form (#/teams). No sign-in needed; it only
 // ever emails Raad (never the address typed in the form), so it can't be used to send mail to others.
 import { requireUser, db, readJson, notifyOwner, fail } from './_lib.js'
 
@@ -37,8 +37,8 @@ async function quoteRequest(req, body, res) {
   if (!q.name || !q.company) return res.status(400).json({ error: 'Please fill in your name and company.' })
   if (!EMAIL_RE.test(q.email)) return res.status(400).json({ error: 'Please enter a valid work email.' })
   if (!/^\d{1,6}$/.test(q.people) || Number(q.people) < 1) return res.status(400).json({ error: 'Please enter how many people need access.' })
-  const sent = await notifyOwner(`Quote request: ${q.company}, ${q.people} people`, [
-    'A new quote request from the Corporate Teams page.', '',
+  const sent = await notifyOwner(`HIT Academy for Business quote request: ${q.company}, ${q.people} people`, [
+    'A new quote request from the HIT Academy for Business page.', '',
     `Name: ${q.name}`, `Work email: ${q.email}`, `Company: ${q.company}`, q.role && `Role: ${q.role}`,
     q.country && `Country: ${q.country}`, `Number of people: ${q.people}`, q.start && `Preferred start: ${q.start}`,
     q.payment && `Payment preference: ${q.payment}`, '', q.message ? `Message:\n${q.message}` : '(no message)', '',

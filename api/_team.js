@@ -174,7 +174,7 @@ async function status(user) {
 function inviteEmail(to, team, inviter, base) {
   return sendEmail(to, `${inviter || 'Your manager'} invited you to the ${course.title} course`, [
     'Hello,', '',
-    `${inviter || 'Your manager'} has given you a seat on the ${course.title} course from Human Interactions Translated, as part of the ${team.name} team.`, '',
+    `${inviter || 'Your manager'} has given you a seat on the ${course.title} course from HIT Academy for Business by Human Interactions Translated, as part of the ${team.name} team.`, '',
     'Seven self-paced modules, quizzes, AI role-plays in the Arena and a certificate of completion.', '',
     `To start, create your account with this email address (${to}), or sign in with Google using it: ${base}/#/signup`,
     'Your seat is waiting and the course unlocks as soon as you sign in.', '',

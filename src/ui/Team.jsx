@@ -57,7 +57,7 @@ export function TeamPage() {
           <span className="eyebrow">Company team</span>
           <h2>You're not in a company team</h2>
           <p className="muted">If your company gave you a seat, open the invite link from your email, or sign in with the email address the invite was sent to ({user.email}).</p>
-          <div className="row"><button className="btn" onClick={() => go('teams')}>Corporate Teams</button></div>
+          <div className="row"><button className="btn" onClick={() => go('teams')}>HIT Academy for Business</button></div>
         </div>
       )}
     </div>
@@ -94,7 +94,7 @@ function ManagerView({ team, onChange, notify, go }) {
           ) : (
             <h1>{team.name} <button className="btn btn-sm btn-ghost" onClick={() => setRenaming(true)}>Rename</button></h1>
           )}
-          <p className="muted">Company edition of {course.displayName}: workplace examples and role-plays throughout.</p>
+          <p className="muted">HIT Academy for Business edition of {course.displayName}: workplace examples and role-plays throughout.</p>
         </div>
         <div className="team-stats">
           <div><strong className="tnum">{team.used}/{team.seats}</strong><span className="small muted">seats used</span></div>
@@ -376,7 +376,7 @@ export function TeamsSales() {
       <section className="corp-hero">
         <div className="wrap corp-hero-grid">
           <div className="stack" style={{ gap: '1.3rem' }}>
-            <span className="corp-badge"><Icon.briefcase width="16" height="16" /> HIT Academy · Corporate Teams</span>
+            <span className="corp-badge"><Icon.briefcase width="16" height="16" /> HIT Academy for Business</span>
             <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your whole organisation</span></h1>
             <p className="lede">Give your people a proven way to handle the conversations that cost money when they go wrong: moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues. A company edition built around the work they actually do.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
@@ -502,7 +502,7 @@ export function TeamsSales() {
       <section className="section" style={{ paddingTop: 0 }} id="buy-seats">
         <div className="wrap">
           <div className="card teams-buy stack">
-            <span className="eyebrow">Corporate Teams pricing</span>
+            <span className="eyebrow">HIT Academy for Business pricing</span>
             <h2>Pick your team size and see the price</h2>
             <p className="muted" style={{ margin: 0 }}>One seat per person. The bigger the team, the lower the price for every seat.</p>
             <SeatPicker />
