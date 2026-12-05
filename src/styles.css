@@ -2268,3 +2268,6 @@ table.data.seat-bands { min-width: 0; }
 .topbar .nav-switch { font-weight: 700; color: var(--orange-ink); }
 @media (max-width: 640px) { .phone-only { display: inline; } }
 @media (max-width: 360px) { .topbar .nav-switch { padding: 0 .3rem; font-size: .8rem; } .brand-name { font-size: .78rem; } }
+
+/* Home hero: video sits level with the headline instead of centred low (Raad 2026-12-05) */
+@media (min-width: 981px) { .hero-grid-video { align-items: start; } .hero-grid-video .hero-video { margin-top: var(--hero-video-top, 5.9rem); } }
