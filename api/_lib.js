@@ -96,10 +96,10 @@ export function fail(res, err) {
   res.status(status).json({ error: status >= 500 ? 'Something went wrong on our side. Please try again.' : err.message })
 }
 
-// Sends an email through Resend, if it is set up. Never blocks the main action.
+// Sends an email through Resend, if it is set up. Never blocks the main action. Returns true when sent.
 export async function sendEmail(to, subject, lines, { replyTo } = {}) {
   const key = process.env.RESEND_API_KEY
-  if (!key || !to) return
+  if (!key || !to) return false
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -113,7 +113,8 @@ export async function sendEmail(to, subject, lines, { replyTo } = {}) {
       }),
     })
     if (!r.ok) console.error('Email failed', r.status, await r.text())
-  } catch (e) { console.error('Email failed', e) }
+    return r.ok
+  } catch (e) { console.error('Email failed', e); return false }
 }
 
 // Sends an email to Raad (NOTIFY_EMAIL).

@@ -1,6 +1,8 @@
 // A signed-in student sends Raad a message. It is saved for the control board and emailed to Raad.
 // POST { action: 'signup' }: called once after a student registers, so Raad gets an email about the
 // new sign-up (it lives here because the Vercel Hobby plan allows only 12 server functions).
+// POST { action: 'quote', ... }: the Corporate Teams quote form (#/teams). No sign-in needed; it only
+// ever emails Raad (never the address typed in the form), so it can't be used to send mail to others.
 import { requireUser, db, readJson, notifyOwner, fail } from './_lib.js'
 
 async function announceSignup(user, res) {
@@ -15,11 +17,45 @@ async function announceSignup(user, res) {
   res.status(200).json({ ok: true })
 }
 
+const clean = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n)
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const recentQuotes = new Map() // ip -> timestamps (per server instance; a light flood guard)
+
+async function quoteRequest(req, body, res) {
+  // Bots fill the hidden "website" field or send the form instantly; pretend it worked.
+  if (body.website || (Number(body.elapsed) > 0 && Number(body.elapsed) < 3000)) return res.status(200).json({ ok: true })
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown'
+  const now = Date.now()
+  const times = (recentQuotes.get(ip) || []).filter((t) => now - t < 3600e3)
+  if (times.length >= 5) return res.status(429).json({ error: 'Too many requests. Please email us directly.' })
+  const q = {
+    name: clean(body.name, 120), email: clean(body.email, 200), company: clean(body.company, 160),
+    role: clean(body.role, 120), people: clean(body.people, 20), start: clean(body.start, 80),
+    payment: clean(body.payment, 60), country: clean(body.country, 80),
+    message: String(body.message ?? '').trim().slice(0, 3000),
+  }
+  if (!q.name || !q.company) return res.status(400).json({ error: 'Please fill in your name and company.' })
+  if (!EMAIL_RE.test(q.email)) return res.status(400).json({ error: 'Please enter a valid work email.' })
+  if (!/^\d{1,6}$/.test(q.people) || Number(q.people) < 1) return res.status(400).json({ error: 'Please enter how many people need access.' })
+  const sent = await notifyOwner(`Quote request: ${q.company}, ${q.people} people`, [
+    'A new quote request from the Corporate Teams page.', '',
+    `Name: ${q.name}`, `Work email: ${q.email}`, `Company: ${q.company}`, q.role && `Role: ${q.role}`,
+    q.country && `Country: ${q.country}`, `Number of people: ${q.people}`, q.start && `Preferred start: ${q.start}`,
+    q.payment && `Payment preference: ${q.payment}`, '', q.message ? `Message:\n${q.message}` : '(no message)', '',
+    'Reply to this email to answer them directly.',
+  ].filter((l) => l !== '' ? Boolean(l) : true), { replyTo: q.email })
+  if (!sent) return res.status(503).json({ error: 'We couldn\'t send your request just now. Please email info@humaninteractionstranslated.com.' })
+  recentQuotes.set(ip, [...times, now])
+  res.status(200).json({ ok: true })
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' })
   try {
+    const peek = await readJson(req)
+    if (peek.action === 'quote') return await quoteRequest(req, peek, res)
     const user = await requireUser(req)
-    const body = await readJson(req)
+    const body = peek
     if (body.action === 'signup') return await announceSignup(user, res)
     const text = String(body.body || '').trim().slice(0, 5000)
     const subject = String(body.subject || '').trim().slice(0, 200)

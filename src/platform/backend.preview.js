@@ -193,6 +193,7 @@ export const previewBackend = {
   async adminData() { return { students: [], payments: [], messages: [], messagesReady: true } },
   async adminAction() { await wait(300); return { ok: true } },
   async sendMessage() { await wait(500); return { ok: true } },
+  async requestQuote() { await wait(600); return { ok: true } }, // the live site emails Raad
   // Community forum, kept in this browser (members = anyone who bought something in the preview).
   async forum(params) { await wait(150); return previewForum.read(current(), params) },
   async forumAction(action, payload) { await wait(200); return previewForum.act(current(), action, payload) },

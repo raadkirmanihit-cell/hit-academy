@@ -7,6 +7,7 @@ import { CertificateSample } from './Certificate.jsx'
 import { ReviewCarousel } from './ReviewCarousel.jsx'
 import { GOOGLE_REVIEWS, TrainerCard } from './Landing.jsx'
 import { HitLetter } from './HitMethod.jsx'
+import { TermsLink } from './Terms.jsx'
 import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
 import { pitch } from '../content/module-pitch.js'
 import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro } from '../content/pricing.js'
@@ -296,13 +297,79 @@ export function JoinTeam({ code }) {
   )
 }
 
+// ---- The quote form (emails Raad through /api/message, no sign-in needed) -----------------------
+
+const QUOTE_EMPTY = { name: '', email: '', company: '', role: '', people: '', country: '', start: '', payment: '', message: '', website: '' }
+const optional = <span className="muted" style={{ fontWeight: 400 }}>(optional)</span>
+
+function QuoteForm() {
+  const { user } = useApp()
+  const [form, setForm] = useState(() => ({ ...QUOTE_EMPTY, name: user?.name || '', email: user?.email || '' }))
+  const [opened] = useState(() => Date.now())
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [done, setDone] = useState(false)
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  async function submit(e) {
+    e.preventDefault()
+    setErr(''); setBusy(true)
+    try {
+      await backend.requestQuote({ ...form, elapsed: Date.now() - opened })
+      setDone(true)
+    } catch (e2) { setErr(e2.message) } finally { setBusy(false) }
+  }
+
+  if (done) {
+    return (
+      <div className="card quote-card stack" role="status">
+        <span className="eyebrow">Request a quote</span>
+        <h2>Thank you, your request is on its way</h2>
+        <p className="muted" style={{ margin: 0 }}>Raad will reply to {form.email} within two working days with a quote for {form.people} {Number(form.people) === 1 ? 'person' : 'people'} at {form.company}.</p>
+      </div>
+    )
+  }
+
+  return (
+    <form className="card quote-card stack" onSubmit={submit}>
+      <span className="eyebrow">Request a quote</span>
+      <h2>Tell us about your team</h2>
+      <p className="muted" style={{ margin: 0 }}>For payment by invoice or bank transfer, teams of more than {TEAM_MAX_ONLINE.toLocaleString('en-GB')} people, or any questions before you buy. Raad replies personally within two working days.</p>
+      <div className="quote-grid">
+        <div className="field"><label htmlFor="q-name">Your name</label><input id="q-name" value={form.name} maxLength={120} onChange={set('name')} autoComplete="name" required /></div>
+        <div className="field"><label htmlFor="q-email">Work email</label><input id="q-email" type="email" value={form.email} maxLength={200} onChange={set('email')} autoComplete="email" required /></div>
+        <div className="field"><label htmlFor="q-company">Company</label><input id="q-company" value={form.company} maxLength={160} onChange={set('company')} autoComplete="organization" required /></div>
+        <div className="field"><label htmlFor="q-role">Your role {optional}</label><input id="q-role" value={form.role} maxLength={120} onChange={set('role')} placeholder="For example HR, L&D or team lead" autoComplete="organization-title" /></div>
+        <div className="field"><label htmlFor="q-people">Number of people</label><input id="q-people" type="number" inputMode="numeric" min="1" max="100000" value={form.people} onChange={set('people')} required /></div>
+        <div className="field"><label htmlFor="q-country">Country {optional}</label><input id="q-country" value={form.country} maxLength={80} onChange={set('country')} autoComplete="country-name" /></div>
+        <div className="field"><label htmlFor="q-start">Preferred start {optional}</label><input id="q-start" value={form.start} maxLength={80} onChange={set('start')} placeholder="For example February 2027" /></div>
+        <div className="field"><label htmlFor="q-pay">How would you like to pay?</label>
+          <select id="q-pay" value={form.payment} onChange={set('payment')}>
+            <option value="">No preference</option>
+            <option>Invoice and bank transfer</option>
+            <option>Card or online payment</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+      </div>
+      <div className="field"><label htmlFor="q-msg">Anything else? {optional}</label><textarea id="q-msg" value={form.message} maxLength={3000} onChange={set('message')} placeholder="Goals for the training, purchase order needs, questions" /></div>
+      <div className="quote-hp" aria-hidden="true"><label htmlFor="q-web">Website</label><input id="q-web" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></div>
+      {err && <p className="error" role="alert" style={{ margin: 0 }}>{err}</p>}
+      <div className="row" style={{ gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
+        <button className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : 'Send my request'}</button>
+        <span className="small muted">We only use these details to reply to you. <TermsLink page="privacy">Privacy policy</TermsLink></span>
+      </div>
+    </form>
+  )
+}
+
 // ---- The sales page for companies -------------------------------------------------------------
 
 export function TeamsSales() {
   const { user, go, notify, refreshUser } = useApp()
   const [demoBusy, setDemoBusy] = useState(false)
-  const mail = `mailto:${CONTACT}?subject=${encodeURIComponent('Team training: Negotiation & Conflict Resolution')}&body=${encodeURIComponent('Company:\nNumber of people:\nPreferred start date:\n')}`
   const toSeats = () => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })
+  const toQuote = () => document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' })
   const lowest = TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off))
   return (
     <div className="teams-sales">
@@ -314,7 +381,7 @@ export function TeamsSales() {
             <p className="lede">Give your people a proven way to handle the conversations that cost money when they go wrong: moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues. A company edition built around the work they actually do.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
-              <a className="btn btn-dark" href={mail}>Ask for a quote</a>
+              <button className="btn btn-dark" onClick={toQuote}>Ask for a quote</button>
               {user && <button className="btn btn-ghost" onClick={() => go('contact')}>Message Raad</button>}
             </div>
             <ul className="corp-chips">
@@ -439,8 +506,14 @@ export function TeamsSales() {
             <h2>Pick your team size and see the price</h2>
             <p className="muted" style={{ margin: 0 }}>One seat per person. The bigger the team, the lower the price for every seat.</p>
             <SeatPicker />
-            <p className="small muted">Prefer to pay by bank transfer, or have questions first? <a href={mail}>Ask for a quote</a> or email {CONTACT}.</p>
+            <p className="small muted">Prefer to pay by bank transfer, or have questions first? <button className="linklike" onClick={toQuote}>Ask for a quote</button> or email {CONTACT}.</p>
           </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }} id="quote">
+        <div className="wrap">
+          <QuoteForm />
         </div>
       </section>
 

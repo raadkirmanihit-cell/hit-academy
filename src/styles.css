@@ -2253,3 +2253,11 @@ table.data.seat-bands { min-width: 0; }
 .am-next { margin: 0; display: flex; gap: .45rem; align-items: flex-start; font-size: .82rem; color: var(--ink-2); }
 .am-next svg { flex: none; color: var(--orange-ink); margin-top: .1rem; }
 @media (max-width: 560px) { .arena-mock { transform: none; } }
+
+/* Corporate Teams quote form */
+.quote-card { padding: clamp(1.25rem, 3vw, 2rem); gap: 1rem; }
+.quote-card h2 { margin: 0; }
+.quote-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.2rem; }
+.quote-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 640px) { .quote-grid { grid-template-columns: minmax(0, 1fr); } }
+#quote, #buy-seats { scroll-margin-top: 80px; }

@@ -270,6 +270,7 @@ export const liveBackend = {
   async adminData() { return api('/api/admin-students') },
   async adminAction(action, payload = {}) { return api('/api/admin-action', { action, ...payload }) },
   async sendMessage({ subject, body }) { return api('/api/message', { subject, body }) },
+  async requestQuote(form) { return api('/api/message', { action: 'quote', ...form }) }, // Corporate Teams quote form, no sign-in needed
   // Community forum: { thread } reads one conversation, { category } a list, { admin: true } the moderation view.
   async forum({ thread, category, admin } = {}) {
     const q = admin ? '?admin=1' : thread ? `?thread=${encodeURIComponent(thread)}` : category ? `?category=${encodeURIComponent(category)}` : ''
