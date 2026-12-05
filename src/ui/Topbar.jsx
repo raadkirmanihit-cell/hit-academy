@@ -76,7 +76,7 @@ export default function Topbar() {
                   {(user.managesTeam || user.membership) && <button role="menuitem" onClick={() => { setOpen(false); go('team') }}>My team</button>}
                   <button role="menuitem" onClick={() => { setOpen(false); go('community') }}>Community</button>
                   {paid && <button role="menuitem" onClick={() => { setOpen(false); go('reviews') }}>Review the course</button>}
-                  <button role="menuitem" onClick={() => { setOpen(false); go('contact') }}>Message Raad</button>
+                  <button role="menuitem" onClick={() => { setOpen(false); go('contact') }}>Message us</button>
                   {admin && <button role="menuitem" onClick={() => { setOpen(false); go('admin') }}>Control board (admin)</button>}
                   <div className="menu-theme phone-only"><ThemeChoice /></div>
                   <button role="menuitem" onClick={() => setAuthorMode(!authorMode)}>

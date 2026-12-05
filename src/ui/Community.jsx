@@ -186,7 +186,7 @@ function Setup({ me, act, onDone, onCancel, edit = false }) {
 }
 
 function Blocked({ me }) {
-  return <div className="notice">You can read the community, but you can no longer post.{me.blockedReason ? ` Reason: ${me.blockedReason}.` : ''} If you think this is a mistake, use "Message Raad" in your account menu.</div>
+  return <div className="notice">You can read the community, but you can no longer post.{me.blockedReason ? ` Reason: ${me.blockedReason}.` : ''} If you think this is a mistake, use "Message us" in your account menu.</div>
 }
 
 function ThreadList({ data, act, reload, form }) {
@@ -382,7 +382,7 @@ function Post({ post, me, thread, act, reload }) {
       {post.status === 'removed' && (
         <div className="notice cm-removed">
           <b>{post.mine ? 'A moderator removed your post.' : 'Removed by a moderator.'}</b> Other members can no longer see it. Reason: {post.removedReason}.{post.removedNote ? ` ${post.removedNote}` : ''}
-          {post.mine && ' If you think this is wrong, use "Message Raad" in your account menu.'}
+          {post.mine && ' If you think this is wrong, use "Message us" in your account menu.'}
         </div>
       )}
       {mode === 'edit' ? (
