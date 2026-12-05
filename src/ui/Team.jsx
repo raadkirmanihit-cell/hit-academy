@@ -3,6 +3,7 @@ import { useApp } from '../App.jsx'
 import { backend, isLive } from '../platform/backend.js'
 import { course } from '../content/course.js'
 import { Icon } from './icons.jsx'
+import { CertificateSample } from './Certificate.jsx'
 import { ReviewCarousel } from './ReviewCarousel.jsx'
 import { GOOGLE_REVIEWS, TrainerCard } from './Landing.jsx'
 import { HitLetter } from './HitMethod.jsx'
@@ -406,6 +407,24 @@ export function TeamsSales() {
               <h4>The Arena: live AI role-plays</h4>
               <p className="small">Workplace scenarios such as a contract renewal with a tough procurement manager, scored on five skills.</p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <div className="corp-cert">
+            <div className="stack" style={{ gap: '.8rem', alignContent: 'center' }}>
+              <span className="eyebrow">Certificate of completion</span>
+              <h2>A certificate for everyone who finishes</h2>
+              <p className="muted" style={{ margin: 0 }}>Each person earns it by finishing all seven modules, passing each module quiz and passing one Arena role-play at each of the three levels. It carries their name and a unique ID, and you see on your manager page who has earned it.</p>
+              <ul className="corp-cert-points">
+                <li><Icon.check width="18" height="18" /> 7 modules and 7 quizzes passed</li>
+                <li><Icon.check width="18" height="18" /> Arena role-plays passed at Beginner, Intermediate and Advanced</li>
+                <li><Icon.check width="18" height="18" /> Name and unique certificate ID</li>
+              </ul>
+            </div>
+            <CertificateSample course={course} />
           </div>
         </div>
       </section>

@@ -2227,3 +2227,9 @@ table.data.seat-bands { min-width: 0; }
   .corp-modules { grid-template-columns: minmax(0, 1fr); }
   .corp-figures strong { font-size: 1.6rem; }
 }
+.corp-cert { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 2.5rem; align-items: center; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: var(--r-l); padding: clamp(1.25rem, 3vw, 2.2rem); }
+.corp-cert h2 { margin: 0; }
+.corp-cert-points { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+.corp-cert-points li { display: flex; gap: .5rem; align-items: flex-start; color: var(--ink-2); }
+.corp-cert-points svg { flex: none; color: var(--orange-ink); margin-top: .15rem; }
+@media (max-width: 860px) { .corp-cert { grid-template-columns: minmax(0, 1fr); } }
