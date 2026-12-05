@@ -11,15 +11,15 @@ const COPY = {
   signup: { eyebrow: 'Free account · no card needed', title: 'Create your free account', sub: 'Start Module 1 for free right away. Your progress and certificate are tied to this account.', button: 'Create account and start' },
   signin: { eyebrow: 'Welcome back', title: 'Sign in', sub: 'Pick up exactly where you left off.', button: 'Sign in' },
   reset: { eyebrow: 'Forgot your password?', title: 'Reset your password', sub: 'Enter your email and we\'ll send you a link to choose a new password.', button: 'Send reset link' },
-  newpass: { eyebrow: 'Almost done', title: 'Choose a new password', sub: 'Use at least 8 characters, with letters, numbers and a special character.', button: 'Save new password' },
+  newpass: { eyebrow: 'Almost done', title: 'Choose a new password', sub: 'Use at least 8 characters, including a letter, a number and a symbol.', button: 'Save new password' },
 }
 
 // Password rules for new passwords (sign-up and choosing a new one). Raad 2026-12-05.
 const PASSWORD_RULES = [
   ['At least 8 characters', (p) => p.length >= 8],
-  ['Letters', (p) => /\p{L}/u.test(p)],
-  ['Numbers', (p) => /\d/.test(p)],
-  ['A special character (! ? # @)', (p) => /[^\p{L}\d\s]/u.test(p)],
+  ['One letter', (p) => /\p{L}/u.test(p)],
+  ['One number', (p) => /\d/.test(p)],
+  ['One symbol, like ! ? # @', (p) => /[^\p{L}\d\s]/u.test(p)],
 ]
 export const passwordOk = (p) => PASSWORD_RULES.every(([, test]) => test(p))
 
@@ -61,7 +61,7 @@ export default function AuthScreen({ mode }) {
     if (isUp && form.name.trim().length < 2) return setErr('Enter your full name. It appears on your certificate.')
     if (needsEmail && !/^\S+@\S+\.\S+$/.test(form.email)) return setErr('Enter a valid email address.')
     if (needsPassword && mode === 'signin' && !form.password) return setErr('Enter your password.')
-    if (needsRules && !passwordOk(form.password)) return setErr('Your password needs at least 8 characters, with letters, numbers and a special character.')
+    if (needsRules && !passwordOk(form.password)) return setErr('Your password needs at least 8 characters, including a letter, a number and a symbol (like ! ? # @).')
     if (isUp && !terms) return setErr('Please tick the box to accept the Terms and Conditions.')
     setBusy(true)
     try {
