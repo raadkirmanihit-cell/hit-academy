@@ -1,5 +1,5 @@
 // The student's AI plan, in two separate allowances that are never mixed:
-// - coach messages: the free taster, included months, or the €21/month subscription (coach only);
+// - coach messages: the free taster, included months, or the €28/month subscription (coach only);
 // - Arena tokens: free starter, course pack and extra packs, each valid 12 months (Arena only).
 // One shared copy for the whole page, so the coach panel, the Arena and the dashboard agree.
 import { useEffect, useState } from 'react'

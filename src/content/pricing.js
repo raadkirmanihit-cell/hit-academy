@@ -3,7 +3,7 @@
 //
 // - Module 1 is free for every account (no payment needed).
 // - Single modules 2 to 7: €68 each (€408 for all six).
-// - Complete course (all 7 modules): €340. No launch price (Raad, 4 December 2026): LAUNCH_ON is false.
+// - Complete course (all 7 modules): €396 including taxes (Raad, 5 December 2026). No launch price (Raad, 4 December 2026): LAUNCH_ON is false.
 //   If it is ever switched on: LAUNCH_PRICE for the first LAUNCH_BUYERS buyers (or until LAUNCH_PRICE_UNTIL). It includes a pack of Arena tokens
 //   for AI role-plays (valid 12 months).
 // - Arena tokens (1 token = 1 AI reply in the Arena) and AI coach messages are separate and never mixed.
@@ -25,11 +25,11 @@ export const VAT_RATE = 19 // German rate, used only to show a team's example to
 export const TEAM_PRICES_PLUS_VAT = true
 export const withVat = (amount) => Math.round(amount * (100 + VAT_RATE)) / 100
 export const BUNDLE_ID = 'hit-negotiation-selfpaced'
-export const BUNDLE_PRICE = 340 // Raad 2026-12-04: same per head as a team seat (here VAT included)
+export const BUNDLE_PRICE = 396 // Raad 2026-12-05: final price including taxes (team seat: €340 plus VAT)
 export const LAUNCH_ON = false // Raad 2026-12-04: no launch price, everyone pays BUNDLE_PRICE
 export const LAUNCH_PRICE = 204
 export const LAUNCH_BUYERS = 100 // the launch price ends after this many (real) package sales
-export const MODULE_PRICE = 68 // Raad 2026-12-04 (six paid modules €408 vs €340 complete course)
+export const MODULE_PRICE = 68 // Raad 2026-12-05, including taxes (six paid modules €408 vs €396 complete course)
 export const MODULE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']
 export const FREE_MODULES = ['m1']
 export const PAID_MODULES = MODULE_IDS.filter((m) => !FREE_MODULES.includes(m))
@@ -45,7 +45,7 @@ export const ARENA_ID = 'hit-arena'
 export const ARENA_PRICE = 68 // Raad 2026-12-04: same as a module
 export const ARENA_TOKENS = 150
 // HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).
-export const COACH_MONTHLY_PRICE = 21
+export const COACH_MONTHLY_PRICE = 28 // Raad 2026-12-05, including taxes
 // Company teams (the company edition): the buyer picks the number of seats and pays per head.
 // Each seat = the complete course in the company edition, with the Arena and its tokens.
 // Per-head price (Raad, 4 December 2026): €340, less for bigger teams. The rate depends on the team's
