@@ -174,7 +174,7 @@ export default function Landing() {
       </section>
 
       <footer className="wrap" style={{ paddingBlock: '2rem', borderTop: '1px solid var(--line)' }}>
-        <p className="small muted">© 2026 HIT Academy by Human Interactions Translated · Offenbach, Germany · All rights reserved · <button type="button" className="linklike" onClick={() => go('teams')}>For teams</button> · <LegalLinks /></p>
+        <p className="small muted">© 2026 HIT Academy by Human Interactions Translated · Offenbach, Germany · All rights reserved · <button type="button" className="linklike" onClick={() => go('teams')}>Corporate Teams</button> · <LegalLinks /></p>
       </footer>
     </>
   )
