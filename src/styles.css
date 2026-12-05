@@ -2333,3 +2333,8 @@ table.data.seat-bands { min-width: 0; }
 .mic-check-settings select { width: 100%; }
 .mic-test-btn { gap: .35rem; white-space: nowrap; }
 .linklike.mic-test-btn svg { display: none; }
+
+/* HIT Mentor hands-free: switch next to the microphone test link, status line above the input */
+.coach-hands-free { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.coach-hands-free .voice-toggle { font-size: .78rem; }
+.coach-main > .hands-free-status, .coach-main > p.small.muted[role="status"] { margin: 0 1rem .4rem; }
