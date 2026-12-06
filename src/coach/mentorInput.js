@@ -24,6 +24,12 @@ export const JSON_ONLY = '\n\nReply with the JSON object only, no other text.'
 const MAX_MESSAGE = 40_000 // characters in one message (a long plan with its case file stays well under this)
 const MAX_MESSAGES = 60 // messages in one chat or rehearsal
 const MAX_FIELD = 2_000 // where, history
+// What the AI gets in one call (rules + chat), measured as the server measures it (api/coach.js MAX_CHARS).
+// A long chat is shortened from the oldest end to fit, instead of being refused (Raad, 2026-12-06).
+export const MAX_PROMPT = 120_000
+const SAFETY_MARGIN = 6_000
+const OLD_REPLY = 1_500 // older Mentor replies keep their opening, the newest two stay whole
+export const SHORTENED_NOTE = '\n\nNOTE: This chat is long, so its oldest messages were shortened or left out to fit. Rely on the latest case file and the messages you can see. If you need a detail you can no longer see, ask for it briefly instead of guessing.'
 
 export const say = (m) => m.role === 'user' || m.role === 'assistant' // what the model sees
 // The coach ends each reply with its hidden case file (<case>{…}</case>). It is never shown.
@@ -34,6 +40,30 @@ export function forModel(messages) {
   const list = messages.filter(say)
   const last = list.map((m) => m.role).lastIndexOf('assistant')
   return list.map((m, i) => (m.role === 'assistant' && i !== last ? { role: m.role, content: stripCase(m.content) } : { role: m.role, content: m.content }))
+}
+
+// Keeps the newest messages whole and shortens or drops the oldest ones until the chat fits the budget.
+// Returns { list, shortened }. The learner's latest message is always kept whole.
+export function fitChat(list, budget) {
+  const size = (m) => JSON.stringify(m).length + 1
+  const out = list.map((m) => ({ ...m }))
+  let total = out.reduce((a, m) => a + size(m), 0)
+  if (total <= budget) return { list: out, shortened: false }
+  // 1. Shorten older Mentor replies (all but the newest two), oldest first.
+  const assistants = out.map((m, i) => (m.role === 'assistant' ? i : -1)).filter((i) => i >= 0)
+  for (const i of assistants.slice(0, -2)) {
+    if (total <= budget) break
+    const m = out[i]
+    if (m.content.length <= OLD_REPLY) continue
+    const before = size(m)
+    m.content = m.content.slice(0, OLD_REPLY).replace(/\s+\S*$/, '') + ' (shortened)'
+    total += size(m) - before
+  }
+  // 2. Still too long: drop the oldest messages, never the latest one.
+  while (total > budget && out.length > 1) total -= size(out.shift())
+  // 3. A single huge message: cut it to what is left.
+  if (total > budget) out[0].content = out[0].content.slice(-Math.max(1_000, budget - 200))
+  return { list: out, shortened: true }
 }
 
 export function chatText(messages) {
@@ -80,7 +110,9 @@ export function buildMentorInput(kind, data = {}, { modules, kb, owned }) {
     const prevQ = users.slice(0, -1).slice(-3).join(' ')
     const found = retrieve(kb, q + ' ' + q + ' ' + prevQ, { moduleId: ident(data.moduleId), stepId: ident(data.stepId) })
     const rules = COACH_RULES({ where: field(data.where), library: kb.library, lessons: lessonList(modules, owned), excerpts: formatExcerpts(found), insights: insightLibrary(), profile: profileText(data.profile), history: field(data.history) })
-    return { messages: [{ role: 'user', content: rules }, ...forModel(messages).slice(-16)] }
+    const room = MAX_PROMPT - SAFETY_MARGIN - JSON.stringify({ role: 'user', content: rules + SHORTENED_NOTE }).length
+    const { list, shortened } = fitChat(forModel(messages).slice(-16), Math.max(8_000, room))
+    return { messages: [{ role: 'user', content: shortened ? rules + SHORTENED_NOTE : rules }, ...list] }
   }
   if (kind === 'rehearse') {
     const rules = { role: 'user', content: REHEARSE_RULES(chatText(cleanMessages(data.parent)), profileText(data.profile)) }

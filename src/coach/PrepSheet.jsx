@@ -19,6 +19,7 @@ function rows(s) {
     ['What matters to them', arr(s.theirInterests)],
     ['What really matters to me', arr(s.myInterests)],
     ['What I can trade', arr(s.tradeables)],
+    ['My proposals', arr(s.proposals)],
     ['My opening line', txt(s.opening)],
     ['Lines to use', arr(s.keyLines)],
     ['Questions to ask', arr(s.questions)],

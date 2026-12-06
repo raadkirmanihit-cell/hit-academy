@@ -97,6 +97,20 @@ export function CoachGuide({ onStart }) {
       </details>
 
       <details>
+        <summary>Salary and job offers</summary>
+        <ul className="coach-guide-list">
+          <li><strong>Your numbers, your decision.</strong> HIT Mentor helps with the structure and the strategy. It asks what figures you want and builds the plan around them, but the figures are always yours to decide.</li>
+          <li><strong>Expect more questions.</strong> It asks about the currency (and gross or net, per year or per month), how you feel about an offer, how you think the other side sees you, and whether you have other applications running.</li>
+          <li><strong>Flexible or final?</strong> Before you counter an offer, HIT Mentor helps you find out whether the figure has room to move or is their final number. Pushing on a clear final offer can cost you the offer.</li>
+          <li><strong>The whole package.</strong> Base salary is one part. Think about a 13th month salary, annual bonus, signing bonus, holiday, time off, home office, a company car, pension, training budget, an earlier pay review and your start date.</li>
+          <li><strong>Two or three proposals.</strong> Instead of one number, HIT Mentor helps you offer two or three packages of similar value to you, so they choose between your options rather than cutting one figure down.</li>
+          <li><strong>Build your case from the interviews.</strong> Note what you learn in every round: gaps in their team, targets, changes, how big the role really is. These make your strongest reasons. HIT Mentor helps you turn them into a written counter-proposal, together with the market range you found.</li>
+          <li><strong>Keep another option open.</strong> Send at least one other application before your interviews start. It keeps you calmer and lets you say truthfully that you are considering another role.</li>
+          <li><strong>Tell it what happened.</strong> When they reply with a figure, share it and how you feel about it. HIT Mentor asks a question or two, then gives you the next move.</li>
+        </ul>
+      </details>
+
+      <details>
         <summary>In a hurry?</summary>
         <p className="small">Tap <strong>Skip the questions</strong> and HIT Mentor gives you advice straight away with what it knows, and tells you what it assumed. The plan will be less specific, so add a detail afterwards if something is off. For a quick question like "What is a BATNA?", just ask: you get a direct answer.</p>
       </details>
@@ -107,6 +121,7 @@ export function CoachGuide({ onStart }) {
           <li>Each message you send uses one HIT Mentor message. So does each turn in a rehearsal, the debrief, and a new prep sheet.</li>
           <li>Every account can try HIT Mentor with a few free messages. With the subscription (€{COACH_PRICE} a month, cancel any time) you get up to {COACH_MONTHLY} messages a month.</li>
           <li>To make them go further, put several details in one message and answer both questions together.</li>
+          <li>Long chats keep working. Once a chat gets very long, HIT Mentor works from a shortened version of the oldest messages and keeps going.</li>
           <li>If a reply is cut off, the message is given back and your question goes back into the box, so you can send it again.</li>
           <li>Role-plays in the Arena are separate and use Arena tokens, not HIT Mentor messages.</li>
         </ul>
