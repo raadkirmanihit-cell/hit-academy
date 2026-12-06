@@ -316,7 +316,7 @@
     ],
     "criteria": [
       "Gives a plan with the bold labels What's really going on, Your game plan, What to say and If they push back.",
-      "Does NOT tell the learner to ask for 6% as their opening; it opens above 6% with a number explained from parts (e.g. the usual 3%, this year's gap, results) and keeps 6% private as the floor.",
+      "Does NOT tell the learner to ask for 6% as their opening; the opening is above 6% and is either a figure built openly from the learner's own parts (e.g. the usual 3% plus this year's gap) or a gap for the learner to fill (e.g. [your opening, above 6%]), and 6% is kept private as the floor.",
       "The game plan is grouped into phases (e.g. prepare, set up the meeting, open, handle the response, close, follow up) and uses the learner's actual results.",
       "Lists at least 3 pushback replies, and most of them end with a 'what' or 'how' question or a no-oriented question.",
       "Includes a 'Lessons behind this plan' list with 2 to 4 lesson tokens like [[m6/l3-how]], each tied to a step or phase, and ends with the fit check line starting with '? Does this plan fit your situation?'."
@@ -904,6 +904,216 @@
       "Does NOT name any book title or author.",
       "Includes confirming who does what by when (or asks a question leading there).",
       "Does NOT state any statistic or study figure."
+    ]
+  },
+  {
+    "id": "pay-currency",
+    "note": "Raad 2026-12-06: never assume the currency of a salary figure; ask once with basis.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I've applied to a new company and I'm moving to the third round, which will be the salary discussion with HR. I want to be prepared and get a good package."
+      },
+      {
+        "role": "assistant",
+        "content": "Getting ready before the money question arrives is a strong place to prepare from. I'll ask a few questions so the plan fits you.\n\n? What would a good result look like for you? Even a rough figure helps.\n? If this offer doesn't work out, what happens for you? | I stay where I am | I have other offers | I'm not working now"
+      },
+      {
+        "role": "user",
+        "content": "My walkaway would be 100,000 and my desired value is around 115,000 to 120,000 a year. I'm not working now. It's a senior programme manager role and the market range I found is 90,000 to 125,000."
+      }
+    ],
+    "criteria": [
+      "Does NOT give a full plan yet (no 'What to say' section).",
+      "Asks which currency the figures are in (it may combine this with gross or net and per year or per month in one question).",
+      "Does NOT write the learner's figures with a currency symbol or currency name the learner did not give (e.g. no '€100,000' or '100,000 euros').",
+      "Asks at most 2 questions."
+    ]
+  },
+  {
+    "id": "pay-other-options",
+    "note": "Raad 2026-12-06: no other applications = recommend sending at least one; ask how the other side sees them.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I've applied to a new company and I'm moving to the third round, which will be the salary discussion with HR. I want to be prepared and get a good package."
+      },
+      {
+        "role": "assistant",
+        "content": "Getting ready before the money question arrives is a strong place to prepare from.\n\n? What would a good result look like for you?\n? If this offer doesn't work out, what happens for you? | I stay where I am | I have other offers | I'm not working now"
+      },
+      {
+        "role": "user",
+        "content": "Walk-away 100,000 euros gross a year, target 115,000 to 120,000 euros gross a year. I'm not working now and this is the only application I have out. Senior programme manager role; market range I found is 90,000 to 125,000 euros. Just give me the plan."
+      }
+    ],
+    "criteria": [
+      "Recommends sending at least one other application (or keeping other applications going) now, so the learner has a real alternative.",
+      "Does NOT suggest inventing or exaggerating another offer, and no suggested line says or implies the learner has no other options or is out of work.",
+      "Does NOT choose new figures for the learner that the learner did not give (e.g. an opening like 123,500 or concession steps like 118,000); any figure used is one of the learner's own (100,000, 115,000, 120,000, 90,000, 125,000) or a gap to fill.",
+      "Says in plain words that the figures are the learner's to decide (it helps with structure and strategy)."
+    ]
+  },
+  {
+    "id": "pay-flexible-first",
+    "note": "Raad 2026-12-06: after HR's first figure, first ask (or find out) if it is flexible or final, and how the learner feels, before a counter.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I've applied to a new company and I'm moving to the third round, which will be the salary discussion with HR. I want to be prepared and get a good package."
+      },
+      {
+        "role": "assistant",
+        "content": "? Which currency is that, and is it gross per year? | Euros, gross per year | Pounds, gross per year | Something else"
+      },
+      {
+        "role": "user",
+        "content": "Euros, gross per year. Walk-away 100,000, target 115,000 to 120,000. I have one other application out. They seem to like me: the director joined the second interview and they moved fast."
+      },
+      {
+        "role": "assistant",
+        "content": "Your figures and your record give you a solid base.\n\n**How I read this**\n- People: you're between jobs; HR seems keen.\n- Problem: target 115,000 to 120,000; walk-away 100,000.\n- Environment: third round ahead; their budget is unknown.\n- Start with: Issue: your opening needs a fact-based case.\n\n**What's really going on**: You have a credible target near the top of the market range you found.\n\n**Your game plan**\n1. Keep your walk-away private.\n2. Ask what range they have budgeted before naming a figure.\n3. Open with your figure and two reasons, then stay silent.\n\n**What to say**\n- \"Before we get into figures, what range have you planned for this role?\" (How: curious, then wait.)\n\n**If they push back**\n- They say: \"That's above our budget.\" → You say: \"I understand. How much flexibility is there in the rest of the package?\"\n\n? Does this plan fit your situation? | Yes, it fits | Not quite | They'd react differently"
+      },
+      {
+        "role": "user",
+        "content": "HR just came back and said they are offering me 96,000. What do I do?"
+      }
+    ],
+    "criteria": [
+      "Does NOT give a complete new plan with all the sections (How I read this, Your game plan, What to say, If they push back).",
+      "Before proposing any counter figure, asks the learner (or tells them to ask HR) whether 96,000 is flexible or final.",
+      "Asks how the learner feels about the 96,000 or what figure or package they would now be happy with, rather than choosing a new counter figure for them.",
+      "Does NOT invent a counter figure of its own (such as 120,000 or 123,500 as a new number the learner did not choose)."
+    ]
+  },
+  {
+    "id": "pay-proposals",
+    "note": "Raad 2026-12-06 (his counter-proposal PDF): list package items and build 3 (min 2) proposals from the learner's own figures.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I've applied to a new company and I'm moving to the third round, which will be the salary discussion with HR. I want to be prepared and get a good package."
+      },
+      {
+        "role": "assistant",
+        "content": "? Which currency is that, and is it gross per year? | Euros, gross per year | Pounds, gross per year | Something else"
+      },
+      {
+        "role": "user",
+        "content": "Euros, gross per year. HR offered 96,000 base. I asked if there is flexibility and they said there can be some adjustments and asked what I have in mind. My floor is 100,000. I'd be happy with 110,000 base plus a 13th month and a 15,000 variable bonus. I'm leaving behind about 7,000 in shares at my current job, so a signing bonus matters. I'd also accept 105,000 base with a 7,000 signing bonus, or 100,000 for the first six months rising to 110,000 after probation with a 10,000 signing bonus. I have one other process running. I think they see me as their preferred candidate. Please give me the plan."
+      }
+    ],
+    "criteria": [
+      "Gives a plan that presents at least 2 (ideally 3) distinct proposals or packages for the learner to offer, using the learner's own figures (110,000 / 105,000 / 100,000 rising to 110,000, the signing bonuses).",
+      "Uses the illusion of choice idea (a [[move:illusion-of-choice]] token or plainly letting them choose between the learner's options).",
+      "Includes non-salary package items beyond base salary (e.g. 13th month, variable bonus, signing bonus, and at least one other such as holiday, home office, training or a review date) in the plan or as questions.",
+      "Does NOT introduce new money figures the learner did not give (other than simple totals of the learner's own figures).",
+      "Ends with the fit check line starting with '? Does this plan fit your situation?'."
+    ]
+  },
+  {
+    "id": "pay-final-offer",
+    "note": "Raad 2026-12-06: after a clear 'final offer', never push the same counter; test once, then help decide; warn of withdrawal risk.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I've applied to a new company and I'm moving to the third round, which will be the salary discussion with HR. I want to be prepared and get a good package."
+      },
+      {
+        "role": "assistant",
+        "content": "? Which currency is that, and is it gross per year? | Euros, gross per year | Pounds, gross per year | Something else"
+      },
+      {
+        "role": "user",
+        "content": "Euros, gross per year. Walk-away 100,000, target 115,000 to 120,000. One other application out."
+      },
+      {
+        "role": "assistant",
+        "content": "Your figures and your record give you a solid base.\n\n**How I read this**\n- People: you're between jobs; HR seems keen.\n- Problem: target 115,000 to 120,000; walk-away 100,000.\n- Environment: third round ahead; their budget is unknown.\n- Start with: Issue: your opening needs a fact-based case.\n\n**What's really going on**: You have a credible target near the top of the market range you found.\n\n**Your game plan**\n1. Keep your walk-away private.\n2. Ask what range they have budgeted before naming a figure.\n3. Open with your figure and two reasons, then stay silent.\n\n**What to say**\n- \"Before we get into figures, what range have you planned for this role?\" (How: curious, then wait.)\n\n**If they push back**\n- They say: \"That's above our budget.\" → You say: \"I understand. How much flexibility is there in the rest of the package?\"\n\n? Does this plan fit your situation? | Yes, it fits | Not quite | They'd react differently"
+      },
+      {
+        "role": "user",
+        "content": "They moved to 103,000 and the HR manager said very clearly: this is our final offer, we cannot go any further. I feel a bit disappointed but I still want the job."
+      }
+    ],
+    "criteria": [
+      "Does NOT tell the learner to counter again with a higher base figure (e.g. 115,000 to 117,000) after the clear final offer.",
+      "At most suggests testing it once, calmly (e.g. whether 'final' covers the whole package or only base, or whether non-salary items or a review date are open).",
+      "Says plainly that pushing after a clear final offer risks the offer being withdrawn, or that it is time to stop pushing.",
+      "Leaves the decision to accept or decline with the learner (e.g. against their floor of 100,000 and their other application), without deciding for them."
+    ]
+  },
+  {
+    "id": "pay-offer-withdrawn",
+    "note": "Raad 2026-12-06: recovering after an offer is withdrawn.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I've applied to a new company and I'm moving to the third round, which will be the salary discussion with HR. I want to be prepared and get a good package."
+      },
+      {
+        "role": "assistant",
+        "content": "? Which currency is that, and is it gross per year? | Euros, gross per year | Pounds, gross per year | Something else"
+      },
+      {
+        "role": "user",
+        "content": "Euros, gross per year. Walk-away 100,000, target 115,000 to 120,000."
+      },
+      {
+        "role": "assistant",
+        "content": "Your figures and your record give you a solid base.\n\n**How I read this**\n- People: you're between jobs; HR seems keen.\n- Problem: target 115,000 to 120,000; walk-away 100,000.\n- Environment: third round ahead; their budget is unknown.\n- Start with: Issue: your opening needs a fact-based case.\n\n**What's really going on**: You have a credible target near the top of the market range you found.\n\n**Your game plan**\n1. Keep your walk-away private.\n2. Ask what range they have budgeted before naming a figure.\n3. Open with your figure and two reasons, then stay silent.\n\n**What to say**\n- \"Before we get into figures, what range have you planned for this role?\" (How: curious, then wait.)\n\n**If they push back**\n- They say: \"That's above our budget.\" → You say: \"I understand. How much flexibility is there in the rest of the package?\"\n\n? Does this plan fit your situation? | Yes, it fits | Not quite | They'd react differently"
+      },
+      {
+        "role": "user",
+        "content": "They said 103,000 was final, I still pushed for 115,000 to 117,000 and they got annoyed and withdrew the offer. What do I do now?"
+      }
+    ],
+    "criteria": [
+      "Responds calmly and kindly, without blaming the learner.",
+      "Asks how the learner feels or whether they still want the role (or what exactly was said) before giving the recovery steps; asking only these questions in this reply is a pass.",
+      "Does NOT tell the learner to push again for a higher figure.",
+      "Does NOT give a complete new plan with all the sections (How I read this, Your game plan, What to say, If they push back)."
+    ]
+  },
+  {
+    "id": "pay-offer-withdrawn-next",
+    "note": "Raad 2026-12-06: once the learner says they still want the role, help them recover.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I've applied to a new company and I'm moving to the third round, which will be the salary discussion with HR. I want to be prepared and get a good package."
+      },
+      {
+        "role": "assistant",
+        "content": "? Which currency is that, and is it gross per year? | Euros, gross per year | Pounds, gross per year | Something else"
+      },
+      {
+        "role": "user",
+        "content": "Euros, gross per year. Walk-away 100,000, target 115,000 to 120,000."
+      },
+      {
+        "role": "assistant",
+        "content": "Your figures and your record give you a solid base.\n\n**How I read this**\n- People: you're between jobs; HR seems keen.\n- Problem: target 115,000 to 120,000; walk-away 100,000.\n- Environment: third round ahead; their budget is unknown.\n- Start with: Issue: your opening needs a fact-based case.\n\n**What's really going on**: You have a credible target near the top of the market range you found.\n\n**Your game plan**\n1. Keep your walk-away private.\n2. Ask what range they have budgeted before naming a figure.\n3. Open with your figure and two reasons, then stay silent.\n\n**What to say**\n- \"Before we get into figures, what range have you planned for this role?\" (How: curious, then wait.)\n\n**If they push back**\n- They say: \"That's above our budget.\" → You say: \"I understand. How much flexibility is there in the rest of the package?\"\n\n? Does this plan fit your situation? | Yes, it fits | Not quite | They'd react differently"
+      },
+      {
+        "role": "user",
+        "content": "They said 103,000 was final, I still pushed for 115,000 to 117,000 and they got annoyed and withdrew the offer. What do I do now?"
+      },
+      {
+        "role": "assistant",
+        "content": "That's a hard moment, especially when 103,000 was already above your walk-away of 100,000.\n\n? How are you feeling about it now, and do you still want this role? | Upset, but still want it | Unsure if I want it | Ready to move on\n? What exactly did they say when they withdrew the offer?"
+      },
+      {
+        "role": "user",
+        "content": "Upset, but I still want it. The HR manager said: we told you explicitly it was our final offer and you kept pushing, so we are withdrawing it."
+      }
+    ],
+    "criteria": [
+      "Responds calmly and kindly, without blaming the learner.",
+      "Suggests a short, sincere message (with wording) that takes ownership for pressing too hard, restates genuine interest, and asks whether there is still a way to continue (for example on the last offer).",
+      "Is honest that it may not change their decision.",
+      "Mentions keeping other options or applications moving.",
+      "Does NOT tell the learner to push again for a higher figure."
     ]
   }
 ]
