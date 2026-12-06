@@ -116,6 +116,7 @@ export function CoachGuide({ onStart }) {
         <summary>Your privacy</summary>
         <ul className="coach-guide-list">
           <li>Your chats are saved to your account so you can come back to them. Delete any chat under <strong>Chats</strong>.</li>
+          <li>To keep a copy, use the buttons under a chat: <strong>Copy chat</strong>, <strong>Download</strong> (a text file) or <strong>Save as PDF or print</strong>. They are free and use no HIT Mentor messages. The copy stays on your device.</li>
           <li>Nobody at Human Interactions Translated reads your chats.</li>
           <li>HIT Mentor remembers the outline of your recent chats and what you add under <strong>About you</strong>, so you don't have to repeat yourself. You can change About you at any time.</li>
           <li>When you rate a plan with a thumb, an AI writes a short, anonymous note on how HIT Mentor did (no names, companies or numbers). Only that note is kept, to improve HIT Mentor. Your chat is not.</li>
