@@ -16,6 +16,7 @@ import { loadChats, saveChat, deleteChat, loadProfile, saveProfile, newId, lastC
 import { useMentor, noteError, errorText, Rich, MovesContext, VoiceToggle, MicButton, MicNote, HandsFreeToggle, ClearButton, PlayButton, Unavailable, suggestionsFor } from './Coach.jsx'
 import { PrepSheet } from './PrepSheet.jsx'
 import { CoachGuide } from './Guide.jsx'
+import { ChatExport } from './ChatExport.jsx'
 import { Icon } from '../ui/icons.jsx'
 
 // HIT Mentor's natural voice (live site, when the voice service is set up).
@@ -584,6 +585,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
           </div>
         )}
         {err && <p className="small coach-err" role="alert">{err}</p>}
+        {!busy && learnerTurns > 0 && <ChatExport chat={chat} modules={modules} user={user} />}
         <MicNote voice={voice} />
       </>
     )
@@ -636,7 +638,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
             <span>Speaking instead of typing? <MicTestButton className="linklike" label="Test your microphone first" /></span>
           </div>}
           {micCheck}
-          <p className="coach-fine">HIT Mentor is based on the course modules. Your chats are saved to your account; delete any of them under Chats. Educational guidance, not legal, financial or psychological advice.</p>
+          <p className="coach-fine">HIT Mentor is based on the course modules. Your chats are saved to your account; copy or download one from the buttons under it, or delete it under Chats. Educational guidance, not legal, financial or psychological advice.</p>
         </div>
       </div>
     </aside>

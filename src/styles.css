@@ -1145,6 +1145,9 @@ html.coach-open-full, html.coach-open-full body { overflow: hidden; }
 .coach-next-menu span { color: var(--muted); font-size: .76rem; }
 .coach-qs-done { margin: 0; padding-left: 1.1rem; font-weight: 600; }
 .coach-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; padding-top: .3rem; }
+.coach-export { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .4rem; padding-top: .6rem; border-top: 1px dashed var(--line); }
+.coach-export .btn { min-height: 30px; font-size: .8rem; gap: .3rem; }
+@media (max-width: 640px) { .coach-export > .small.muted { flex-basis: 100%; } }
 .coach-label { font-weight: 700; margin-top: .3rem !important; }
 .coach-msg ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .25rem; }
 .coach-msg.counterpart { background: var(--surface); border: 1px solid var(--line); }
