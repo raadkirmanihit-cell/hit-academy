@@ -1012,6 +1012,47 @@
     ]
   },
   {
+    "id": "pay-interview-insights",
+    "note": "Raad 2026-12-06 (his Key Account Manager proposal): the strongest reasons come from what the interviews revealed; ask for them before the plan.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I got a job offer as Key Account Manager. Salary was never discussed in the interviews. I want to send a counter-proposal: I'm aiming for 115,000 euros gross a year base plus a 15% bonus, my floor is 105,000. The market range I found on salary sites is 110,000 to 120,000. I have one other process running. Can you help me build the reasons?"
+      }
+    ],
+    "criteria": [
+      "Does NOT give the full plan or a finished counter-proposal yet.",
+      "Asks what the learner learned in the interviews about the role or the company (e.g. gaps in support, targets, changes, scope), to build the reasons from.",
+      "Does NOT invent facts about the company or the role.",
+      "Asks at most 2 questions."
+    ]
+  },
+  {
+    "id": "pay-written-proposal",
+    "note": "Raad 2026-12-06 (his Key Account Manager proposal): written counter-proposal structure, reasons from interview insights, options that ease the budget.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I got a job offer as Key Account Manager. Salary was never discussed in the interviews. I want to send a written counter-proposal: 115,000 euros gross a year base plus a 15% bonus, floor 105,000. Market range from salary sites: 110,000 to 120,000 euros. One other process running. They see me as a strong fit, the director said so."
+      },
+      {
+        "role": "assistant",
+        "content": "Raising pay in writing makes sense when it never came up in the interviews.\n\n? What did you learn in the interviews about the role that goes beyond a standard key account role? For example gaps in support, targets, or changes.\n? Besides 115,000 plus 15%, which other packages would you accept? | A staged base | More bonus, less base | Only option one"
+      },
+      {
+        "role": "user",
+        "content": "They have no marketing team, so I'd generate my own leads. No finance team for cost calculations, so I'd do those too. Every deal needs at least 25% EBIT, so many opportunities get rejected and I need a bigger pipeline. And the territory changed from the Nordics to Germany, so fluent German negotiation is needed. Other packages: 110,000 for the first six months then 115,000, with an 18% bonus; or 110,000 with a 20% bonus. Please help me write it."
+      }
+    ],
+    "criteria": [
+      "Gives a written counter-proposal (or a clear draft structure) that opens with thanks and enthusiasm and closes warmly, asking for their feedback.",
+      "Builds the qualitative reasons from the interview points the learner gave (no marketing team, no finance team, the 25% EBIT hurdle, the German territory), each linked to extra scope or effort in the role.",
+      "Includes the quantitative reasons from the learner's market range (110,000 to 120,000) and its source, without inventing company figures.",
+      "Presents the learner's three packages with the learner's own figures, and says how at least one of them eases the other side's budget (e.g. more variable pay or a staged base).",
+      "Includes a note that the reasoning is about fair value and does not reduce the learner's wish to join, or similar reassurance."
+    ]
+  },
+  {
     "id": "pay-final-offer",
     "note": "Raad 2026-12-06: after a clear 'final offer', never push the same counter; test once, then help decide; warn of withdrawal risk.",
     "turns": [

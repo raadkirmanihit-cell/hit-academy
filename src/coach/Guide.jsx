@@ -104,6 +104,7 @@ export function CoachGuide({ onStart }) {
           <li><strong>Flexible or final?</strong> Before you counter an offer, HIT Mentor helps you find out whether the figure has room to move or is their final number. Pushing on a clear final offer can cost you the offer.</li>
           <li><strong>The whole package.</strong> Base salary is one part. Think about a 13th month salary, annual bonus, signing bonus, holiday, time off, home office, a company car, pension, training budget, an earlier pay review and your start date.</li>
           <li><strong>Two or three proposals.</strong> Instead of one number, HIT Mentor helps you offer two or three packages of similar value to you, so they choose between your options rather than cutting one figure down.</li>
+          <li><strong>Build your case from the interviews.</strong> Note what you learn in every round: gaps in their team, targets, changes, how big the role really is. These make your strongest reasons. HIT Mentor helps you turn them into a written counter-proposal, together with the market range you found.</li>
           <li><strong>Keep another option open.</strong> Send at least one other application before your interviews start. It keeps you calmer and lets you say truthfully that you are considering another role.</li>
           <li><strong>Tell it what happened.</strong> When they reply with a figure, share it and how you feel about it. HIT Mentor asks a question or two, then gives you the next move.</li>
         </ul>
