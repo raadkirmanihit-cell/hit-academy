@@ -4,7 +4,7 @@
 // Subscribers have a monthly fair-use cap, and everyone has a daily limit.
 import Anthropic from '@anthropic-ai/sdk'
 import { env, requireUser, readJson, fail, chargeCoach, refundCoach, coursePurchases } from './_lib.js'
-import { MENTOR_KINDS, buildMentorInput } from '../src/coach/mentorInput.js'
+import { MENTOR_KINDS, buildMentorInput, MAX_PROMPT } from '../src/coach/mentorInput.js'
 import { buildChunks, library } from '../src/coach/knowledge.js'
 import { modules } from '../src/content/index.js'
 import { ownedModules } from '../src/content/pricing.js'
@@ -17,7 +17,8 @@ let kb = null
 const knowledge = () => (kb ||= { ...buildChunks(modules), library: library(modules) })
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
-const MAX_CHARS = 120_000
+// Long HIT Mentor chats are shortened to fit this before they get here (fitChat in mentorInput.js).
+const MAX_CHARS = MAX_PROMPT
 // Room for the model's (hidden) thinking plus a full plan. Thinking counts towards this cap, so the
 // old 4,000 often ran out halfway through a long plan. Only tokens actually written are paid for.
 const MAX_TOKENS = 16_000
