@@ -9,7 +9,7 @@ import QRCode from 'qrcode'
 export const W = 1600, H = 1131
 const NAVY = '#0b1a44', ORANGE = '#f7861b', INK = '#1b2547', MUTED = '#5d6888', PAPER = '#fbfaf6', ORANGE_INK = '#a94f00'
 // Where the seal sits, in canvas pixels (also used to place the animated seal over the canvas).
-export const SEAL = { x: 1360, y: 950, r: 110 }
+export const SEAL = { x: 1395, y: 970, r: 110 }
 
 // What the holder learned: one line per module, in the course's own words.
 export const COMPETENCIES = [
@@ -231,8 +231,8 @@ export function drawSeal(ctx, cx, cy, r, { id, logo }) {
   ctx.save()
   // ribbon tails: navy with an orange stripe, notched ends
   for (const s of [-1, 1]) {
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(s * 0.32)
-    const w = r * 0.42, top = r * 0.35, bot = r * 1.55
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(s * 0.5)
+    const w = r * 0.42, top = r * 0.35, bot = r * 1.3
     ctx.fillStyle = NAVY
     ctx.beginPath(); ctx.moveTo(-w / 2, top); ctx.lineTo(w / 2, top); ctx.lineTo(w / 2, bot); ctx.lineTo(0, bot - w * 0.38); ctx.lineTo(-w / 2, bot); ctx.closePath(); ctx.fill()
     ctx.fillStyle = ORANGE; ctx.fillRect(-w * 0.12, top, w * 0.24, bot - top - w * 0.3)
