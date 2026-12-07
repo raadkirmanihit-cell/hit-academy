@@ -14,6 +14,7 @@ export const cultureLesson = {
       id: 'l5-why', title: 'Why yes, no and silence get misread across cultures',
       blocks: [
         { t: 'lead', text: 'Everything in this module, the yes, the no and the pause, carries a different meaning in different cultures. A polite "we will look at it" can be a firm no. A long silence can be respect, not rejection.' },
+        { t: 'img', src: img('culture-misread'), alt: 'Illustration: one colleague says "Yes, yes!", "A little difficult..." or nothing at all, while the colleague across the table wonders: a deal, or a polite no?', ratio: '1600/700' },
         { t: 'p', text: 'Most cross-cultural clashes are not about the deal itself. They are about **style**: how directly people say what they mean, whether trust comes from the work or from the relationship, and what silence is for. When styles differ, each side tends to read the other\'s behaviour as a message about intent, and gets it wrong.' },
         { t: 'table', head: ['What you notice', 'The easy misreading', 'A possible style reason'], rows: [
           ['A warm "yes, yes" that never turns into action', 'They agreed, so the deal is done', 'A yes that means "I hear you", said to keep the conversation pleasant'],
@@ -38,14 +39,14 @@ export const cultureLesson = {
     {
       id: 'l5-styles', title: 'Three broad communication styles',
       blocks: [
-        { t: 'p', text: 'The British cross-cultural trainer Richard Lewis grouped communication into three broad styles. Most people mix all three and lean towards one. Use them to **describe behaviour you can see**, not to put people in boxes. The next three pages give each style a full profile, so you can recognise it quickly.' },
+        { t: 'p', text: 'The British cross-cultural trainer Richard Lewis grouped communication into three broad styles. Most people mix all three and lean towards one. Use them to **describe behaviour you can see**, not to put people in boxes. To make them easy to remember, we give each one a short nickname: **The Organiser**, **The Socialiser** and **The Harmoniser**. The next three pages give each style a full profile, so you can recognise it quickly.' },
         { t: 'cards', imgRatio: '3/2', items: [
-          { img: img('style-linear'), eyebrow: 'Task first', title: 'Linear-active', color: 'var(--navy-2)', text: 'Organised planners who take one thing at a time, keep to facts and agendas, and say plainly what they mean.' },
-          { img: img('style-multi'), eyebrow: 'People first', title: 'Multi-active', color: 'var(--orange)', text: 'Lively, talkative and relationship-driven people who juggle several things at once and show their feelings openly.' },
-          { img: img('style-reactive'), eyebrow: 'Listen first', title: 'Reactive', color: 'var(--b-assertive)', text: 'Courteous, attentive listeners who protect harmony, think before they speak and respond to your proposal rather than opening.' },
+          { img: img('style-linear'), eyebrow: 'Task first', title: 'Linear-active (The Organiser)', color: 'var(--navy-2)', text: 'Organised planners who take one thing at a time, keep to facts and agendas, and say plainly what they mean.' },
+          { img: img('style-multi'), eyebrow: 'People first', title: 'Multi-active (The Socialiser)', color: 'var(--orange)', text: 'Lively, talkative and relationship-driven people who juggle several things at once and show their feelings openly.' },
+          { img: img('style-reactive'), eyebrow: 'Listen first', title: 'Reactive (The Harmoniser)', color: 'var(--b-assertive)', text: 'Courteous, attentive listeners who protect harmony, think before they speak and respond to your proposal rather than opening.' },
         ] },
         { t: 'h', text: 'Quick spotter: the three styles side by side' },
-        { t: 'table', head: ['What to watch', 'Linear-active', 'Multi-active', 'Reactive'], rows: [
+        { t: 'table', head: ['What to watch', 'Linear-active (The Organiser)', 'Multi-active (The Socialiser)', 'Reactive (The Harmoniser)'], rows: [
           ['Talking and listening', 'Talks and listens in turns', 'Talks most of the time', 'Listens most of the time'],
           ['Interrupting', 'Rarely interrupts', 'Interrupts often, out of interest', 'Never interrupts'],
           ['Agenda and plans', 'Detailed plan, one step at a time', 'Broad outline, several things at once', 'Big picture first, details later'],
@@ -66,9 +67,9 @@ export const cultureLesson = {
       ],
     },
     {
-      id: 'l5-linear', title: 'Style 1: Linear-active (task first)',
+      id: 'l5-linear', title: 'Style 1: Linear-active (The Organiser)',
       blocks: [
-        { t: 'person', img: img('style-linear'), ratio: '3/2', alt: 'Illustration: a presenter pointing at an agenda with ticked items, a clock on the wall and a tidy desk', eyebrow: 'Style 1 · Task first', name: 'Linear-active', text: 'Structured, task-focused planners who like to get things done in order. They build arguments on logic and evidence, follow the agreed process, and expect what is said to be meant and what is agreed to be done.' },
+        { t: 'person', img: img('style-linear'), ratio: '3/2', alt: 'Illustration: a presenter pointing at an agenda with ticked items, a clock on the wall and a tidy desk', eyebrow: 'Style 1 · Task first', name: 'Linear-active (The Organiser)', text: 'Structured, task-focused planners who like to get things done in order. They build arguments on logic and evidence, follow the agreed process, and expect what is said to be meant and what is agreed to be done.' },
         { t: 'cols2', items: [
           { title: 'How to spot them', list: [
             'Talks and listens in turns, and rarely interrupts',
@@ -104,16 +105,16 @@ export const cultureLesson = {
           ], listTitle: 'Translate' },
         ] },
         qc('qc-culture-linear', 'In your first meeting, a counterpart hands out an agenda, keeps the small talk to a minute and asks for your figures. Which style do these behaviours point to?', [
-          { t: 'Multi-active: they are just warming up before the real conversation.', fb: 'A multi-active counterpart would usually spend longer on the relationship before any figures.' },
-          { t: 'Linear-active: task first, one step at a time, facts before feelings.', correct: true, fb: 'Right. Three matching behaviours: an agenda, short small talk and a request for data. Bring numbers and a clear answer.' },
-          { t: 'Reactive: they are waiting for you to make the first proposal.', fb: 'Reactive counterparts tend to listen and respond. Driving the agenda like this points elsewhere.' },
+          { t: 'Multi-active (The Socialiser): they are just warming up before the real conversation.', fb: 'A multi-active counterpart would usually spend longer on the relationship before any figures.' },
+          { t: 'Linear-active (The Organiser): task first, one step at a time, facts before feelings.', correct: true, fb: 'Right. Three matching behaviours: an agenda, short small talk and a request for data. Bring numbers and a clear answer.' },
+          { t: 'Reactive (The Harmoniser): they are waiting for you to make the first proposal.', fb: 'Reactive counterparts tend to listen and respond. Driving the agenda like this points elsewhere.' },
         ]),
       ],
     },
     {
-      id: 'l5-multi', title: 'Style 2: Multi-active (people first)',
+      id: 'l5-multi', title: 'Style 2: Multi-active (The Socialiser)',
       blocks: [
-        { t: 'person', img: img('style-multi'), ratio: '3/2', alt: 'Illustration: two lively people at a café table, arms raised, surrounded by speech bubbles and a ringing phone', eyebrow: 'Style 2 · People first', name: 'Multi-active', text: 'Warm, expressive and talkative people for whom relationships and feelings come first. They juggle several things at once, adapt plans as they go, and trust the person before the paperwork.' },
+        { t: 'person', img: img('style-multi'), ratio: '3/2', alt: 'Illustration: two lively people at a café table, arms raised, surrounded by speech bubbles and a ringing phone', eyebrow: 'Style 2 · People first', name: 'Multi-active (The Socialiser)', text: 'Warm, expressive and talkative people for whom relationships and feelings come first. They juggle several things at once, adapt plans as they go, and trust the person before the paperwork.' },
         { t: 'cols2', items: [
           { title: 'How to spot them', list: [
             'Talks a lot, with energy and feeling',
@@ -156,9 +157,9 @@ export const cultureLesson = {
       ],
     },
     {
-      id: 'l5-reactive', title: 'Style 3: Reactive (listen first)',
+      id: 'l5-reactive', title: 'Style 3: Reactive (The Harmoniser)',
       blocks: [
-        { t: 'person', img: img('style-reactive'), ratio: '3/2', alt: 'Illustration: one person talks while the other listens quietly, hand at chin, with a thinking bubble', eyebrow: 'Style 3 · Listen first', name: 'Reactive', text: 'Courteous, attentive listeners who rarely start the discussion. They listen first, think carefully, and respond to your proposal. Harmony and saving face, theirs and yours, matter more than winning a point.' },
+        { t: 'person', img: img('style-reactive'), ratio: '3/2', alt: 'Illustration: one person talks while the other listens quietly, hand at chin, with a thinking bubble', eyebrow: 'Style 3 · Listen first', name: 'Reactive (The Harmoniser)', text: 'Courteous, attentive listeners who rarely start the discussion. They listen first, think carefully, and respond to your proposal. Harmony and saving face, theirs and yours, matter more than winning a point.' },
         { t: 'cols2', items: [
           { title: 'How to spot them', list: [
             'Listens far more than they talk',
@@ -201,6 +202,32 @@ export const cultureLesson = {
       ],
     },
     {
+      id: 'l5-deadline', title: 'One request, three styles: the Friday deadline',
+      blocks: [
+        { t: 'p', text: 'Here is one everyday work situation, seen through all three styles. You lead a project and need a report from three colleagues in other teams. You ask each of them the same question: **"Can you have your part ready by Friday?"**' },
+        { t: 'p', text: 'For all three of them, the honest answer is the same: Friday is not realistic, and next Wednesday is. Notice how differently that one answer sounds.' },
+        { t: 'img', src: img('deadline-ask'), alt: 'Illustration: a project lead holding a folder asks "By Friday?" next to a calendar with Friday circled. Three colleagues answer: one says "No. Wed.", one throws both arms up with a heart and an exclamation mark, and one stays quiet with a thought bubble of dots.', ratio: '3/2', caption: 'Same question, same real answer, three very different replies.' },
+        { t: 'person', img: img('deadline-linear'), ratio: '3/2', alt: 'Illustration: a colleague points at a calendar where Friday is crossed out and next Wednesday circled, beside a progress bar showing 60 per cent done', eyebrow: 'Linear-active (The Organiser)', name: 'Sam says it straight', text: 'Sam answers at once, gives the reasons and offers a partial solution. The no is about the work, not about you.', quote: 'No, Friday will not work. We are about 60 per cent done and testing takes two days. Next Wednesday is realistic. I can send you the first two sections on Friday if that helps.' },
+        { t: 'person', img: img('deadline-multi'), ratio: '3/2', alt: 'Illustration: a lively colleague with both arms raised, speech bubbles saying "Of course!" and a heart, a buzzing phone and a calendar with a question mark on Friday', eyebrow: 'Multi-active (The Socialiser)', name: 'Charlie says yes with feeling', text: 'Charlie wants to help you and shows it. The yes is real enthusiasm, but it is not yet a plan. The actual answer tends to arrive later, often on Thursday.', quote: 'Friday! This week is crazy, you would not believe what happened with the client on Monday... But for you, of course, we will make it happen! Call me on Thursday and we will see where we are.' },
+        { t: 'person', img: img('deadline-reactive'), ratio: '3/2', alt: 'Illustration: a seated colleague, hand at chin, says "A little difficult..." beside a calendar with Friday faintly circled and a sign reading "a long pause"', eyebrow: 'Reactive (The Harmoniser)', name: 'Morgan goes quiet', text: 'Morgan listens to the end, pauses for a long moment, and answers softly so that neither of you loses face. Then the conversation moves on to something else.', quote: 'Friday... I understand this is very important for you. We will do our best. It could be a little difficult.' },
+        { t: 'h', text: 'What each reply really means, and how to respond' },
+        { t: 'table', head: ['', 'Sam (The Organiser)', 'Charlie (The Socialiser)', 'Morgan (The Harmoniser)'], rows: [
+          ['What you heard', 'A plain no, with a new date', 'A warm "of course"', 'A pause, then "a little difficult"'],
+          ['What it really means', 'Not Friday. Wednesday, and Sam means it.', '"I want to help you." Not yet a commitment to Friday.', 'A polite no. Friday will not happen.'],
+          ['The easy misreading', 'Sam is unhelpful or rude', 'Charlie has agreed to Friday', 'Morgan will try, so Friday is still likely'],
+          ['Hold', 'Don\'t take the bluntness personally', 'Enjoy the warmth, but don\'t plan on it yet', 'Hold the pause; don\'t rush to fill it'],
+          ['Inquire', '"What would make Wednesday safe?"', '"What will you have by Friday, and what needs until next week?"', 'One to one: "Would it be unrealistic to have it all by Friday?"'],
+          ['Translate', 'Thank Sam for the clarity and confirm the dates in writing', 'Keep the energy, then pin down who sends what, by when', 'Offer options, such as two sections on Friday and the rest on Wednesday'],
+        ], caption: 'The words were "no", "of course" and "difficult". The real answer was the same each time.' },
+        { t: 'callout', tone: 'key', title: 'Same answer, three packages', text: 'If you had planned on the **words** alone, you would have expected two of the three parts on Friday and received none of them. The style changes the packaging of a yes or a no, not its content. That is why you test every yes with a specific question (Lesson 2) and make "no" safe to say (Lesson 3).' },
+        qc('qc-culture-deadline', 'After the three replies, which plan for your project is safest?', [
+          { t: 'Plan on Friday from Charlie and Morgan, and Wednesday from Sam only.', fb: 'That plans on the words. Charlie\'s "of course" and Morgan\'s "difficult" both still need testing.' },
+          { t: 'Report Sam to their manager, because the other two were much more helpful.', fb: 'Sam was the only one who gave you a reliable date. Direct is not the same as unhelpful.' },
+          { t: 'Test Charlie\'s and Morgan\'s replies with a specific question first.', correct: true, fb: 'Right. Sam\'s answer is already clear. The other two need a calm, specific question before any date goes into your plan.' },
+        ]),
+      ],
+    },
+    {
       id: 'l5-spot', title: 'Practice: spot the style',
       blocks: [
         { t: 'activity',
@@ -209,9 +236,9 @@ export const cultureLesson = {
           title: 'Spot the style',
           prompt: 'Nine behaviours you might notice in a negotiation. Sort each one into the style it points to. On a phone, tap a card and then tap a box.',
           buckets: [
-            { id: 'linear', label: 'Linear-active', hint: 'Task first', color: 'var(--navy-2)' },
-            { id: 'multi', label: 'Multi-active', hint: 'People first', color: 'var(--orange)' },
-            { id: 'reactive', label: 'Reactive', hint: 'Listen first', color: 'var(--b-assertive)' },
+            { id: 'linear', label: 'Linear-active (The Organiser)', hint: 'Task first', color: 'var(--navy-2)' },
+            { id: 'multi', label: 'Multi-active (The Socialiser)', hint: 'People first', color: 'var(--orange)' },
+            { id: 'reactive', label: 'Reactive (The Harmoniser)', hint: 'Listen first', color: 'var(--b-assertive)' },
           ],
           items: [
             { id: 's1', text: 'Asks you to send the agenda and the figures before the meeting', answer: 'linear', why: 'Preparation, structure and data first: task first.' },

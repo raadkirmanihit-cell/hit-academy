@@ -69,9 +69,9 @@ export const STYLE_POINTS = {
   reactive: { communicating: 4, feedback: 3.5, persuading: 2, leading: 3.5, deciding: 1, trusting: 3.5, disagreeing: 4, scheduling: 1.5 },
 }
 export const STYLE_NAMES = {
-  linear: { name: 'Linear-active', tag: 'task first' },
-  multi: { name: 'Multi-active', tag: 'people first' },
-  reactive: { name: 'Reactive', tag: 'listen first' },
+  linear: { name: 'Linear-active (The Organiser)', tag: 'task first' },
+  multi: { name: 'Multi-active (The Socialiser)', tag: 'people first' },
+  reactive: { name: 'Reactive (The Harmoniser)', tag: 'listen first' },
 }
 
 // answers: { questionId: 0 (just like A) to 4 (just like B) } -> positions { scaleKey: 0 to 4 }, the average of
