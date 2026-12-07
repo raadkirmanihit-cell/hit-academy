@@ -306,11 +306,11 @@ export async function drawCertificate(canvas, opts) {
   ctx.fillText('YOUR SEAL IS', SEAL.x, SEAL.y - 6); ctx.fillText('RELEASED WHEN', SEAL.x, SEAL.y + 14); ctx.fillText('YOU PASS', SEAL.x, SEAL.y + 34)
   // small repeated watermark across the page
   ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.42)
-  ctx.fillStyle = 'rgba(192,58,43,.09)'; ctx.font = '700 26px "DM Mono", monospace'; ctx.textAlign = 'center'
+  ctx.fillStyle = 'rgba(11,26,68,.08)'; ctx.font = '700 26px "DM Mono", monospace'; ctx.textAlign = 'center'
   for (let y = -900; y <= 900; y += 92) ctx.fillText(Array(8).fill(state === 'sample' ? 'SAMPLE' : 'NOT YET RELEASED').join('      '), (y / 92) % 2 ? 120 : 0, y)
   // big watermark
-  ctx.fillStyle = 'rgba(192,58,43,.2)'; ctx.font = '800 300px "Bricolage Grotesque Variable", sans-serif'
+  ctx.fillStyle = 'rgba(11,26,68,.22)'; ctx.font = '800 300px "Bricolage Grotesque Variable", sans-serif'
   ctx.fillText(watermark, 0, 100)
-  ctx.strokeStyle = 'rgba(192,58,43,.35)'; ctx.lineWidth = 3; ctx.strokeText(watermark, 0, 100)
+  ctx.strokeStyle = 'rgba(11,26,68,.4)'; ctx.lineWidth = 3; ctx.strokeText(watermark, 0, 100)
   ctx.restore()
 }
