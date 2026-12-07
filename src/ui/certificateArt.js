@@ -98,9 +98,10 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr }) {
 
   // H.I.T. Method band
   const by = 580, bh = 96, bx = 170, bw = W - 340
-  ctx.fillStyle = NAVY; roundRect(ctx, bx, by, bw, bh, 16); ctx.fill()
-  ctx.textAlign = 'left'; ctx.fillStyle = ORANGE; ctx.font = '500 15px "DM Mono", monospace'
-  ctx.fillText('TRAINED IN', bx + 30, by + 42); ctx.fillStyle = '#fff'; ctx.font = '700 22px "DM Sans Variable", sans-serif'; ctx.fillText('The H.I.T. Method', bx + 30, by + 68)
+  ctx.fillStyle = 'rgba(247,134,27,.06)'; roundRect(ctx, bx, by, bw, bh, 16); ctx.fill()
+  ctx.strokeStyle = 'rgba(247,134,27,.45)'; ctx.lineWidth = 1.5; roundRect(ctx, bx, by, bw, bh, 16); ctx.stroke()
+  ctx.textAlign = 'left'; ctx.fillStyle = ORANGE_INK; ctx.font = '500 15px "DM Mono", monospace'
+  ctx.fillText('TRAINED IN', bx + 30, by + 42); ctx.fillStyle = NAVY; ctx.font = '700 22px "DM Sans Variable", sans-serif'; ctx.fillText('The H.I.T. Method', bx + 30, by + 68)
   const parts = [
     ['H', 'Hold', 'Stay steady under pressure and give ground only by choice'],
     ['I', 'Inquire', 'Ask, label and listen until the real need is clear'],
@@ -108,10 +109,11 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr }) {
   ]
   parts.forEach(([l, w, s], i) => {
     const px = bx + 270 + i * 330
-    ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.arc(px + 20, by + bh / 2, 20, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = NAVY; ctx.font = '750 22px "Bricolage Grotesque Variable", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(l, px + 20, by + bh / 2 + 8)
-    ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '700 20px "DM Sans Variable", sans-serif'; ctx.fillText(w, px + 52, by + 30)
-    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = '400 15px "DM Sans Variable", sans-serif'
+    ctx.fillStyle = 'rgba(247,134,27,.3)'; ctx.fillRect(px - 18, by + 18, 1.5, bh - 36)
+    ctx.strokeStyle = ORANGE; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px + 20, by + bh / 2, 19, 0, Math.PI * 2); ctx.stroke()
+    ctx.fillStyle = ORANGE_INK; ctx.font = '750 22px "Bricolage Grotesque Variable", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(l, px + 20, by + bh / 2 + 8)
+    ctx.textAlign = 'left'; ctx.fillStyle = NAVY; ctx.font = '700 20px "DM Sans Variable", sans-serif'; ctx.fillText(w, px + 52, by + 30)
+    ctx.fillStyle = MUTED; ctx.font = '400 15px "DM Sans Variable", sans-serif'
     wrap(ctx, s, 255).forEach((line, j) => ctx.fillText(line, px + 52, by + 54 + j * 20))
   })
 
