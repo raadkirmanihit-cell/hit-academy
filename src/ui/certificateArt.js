@@ -93,7 +93,10 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr, accLogo })
   ctx.fillText(course.title, W / 2, 510)
   ctx.fillStyle = MUTED; ctx.font = '400 20px "DM Sans Variable", sans-serif'
   const levels = (course.certificate.practiceLevels || []).join(', ').replace(/, ([^,]*)$/, ' and $1')
-  ctx.fillText(`${course.modules.length} modules completed  ·  every graded module quiz passed (80% pass mark)${levels ? `  ·  live AI role-plays passed at ${levels} level` : ''}`, W / 2, 550)
+  const hours = course.certificate.hours ? `${course.certificate.hours} hours of training  ·  ` : ''
+  const facts = `${hours}${course.modules.length} modules  ·  every module quiz passed (80% pass mark)${levels ? `  ·  live AI role-plays passed at ${levels} level` : ''}`
+  fit(ctx, facts, W - 300, (sz) => `400 ${sz}px "DM Sans Variable", sans-serif`, 20, 15)
+  ctx.fillText(facts, W / 2, 550)
 
   // H.I.T. Method band
   const by = 580, bh = 96, bx = 170, bw = W - 340
