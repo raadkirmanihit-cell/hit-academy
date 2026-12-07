@@ -22,6 +22,13 @@ function loadLogo() {
   })
 }
 
+// The accreditation logo, only when the course config names one (see course.certificate.accreditation).
+function loadAcc(course) {
+  const src = course.certificate.accreditation?.logo
+  if (!src) return Promise.resolve(null)
+  return new Promise((resolve) => { const i = new Image(); i.onload = () => resolve(i.naturalWidth ? i : null); i.onerror = () => resolve(null); i.src = src })
+}
+
 const verifyUrlOf = (id) => `${window.location.origin}${window.location.pathname}#/verify/${id}`
 
 // The seal, drawn on its own canvas over the certificate so it can be "released" with an animation.
@@ -50,7 +57,7 @@ function SealOverlay({ id, date, animate }) {
 export function CertificateSample({ course }) {
   const ref = useRef()
   useEffect(() => {
-    loadLogo().then((logo) => drawCertificate(ref.current, { state: 'sample', watermark: 'SAMPLE', name: 'Your Name', course, date: '15 March 2027', id: 'HIT-SAMPLE1', logo }))
+    Promise.all([loadLogo(), loadAcc(course)]).then(([logo, accLogo]) => drawCertificate(ref.current, { accLogo, state: 'sample', watermark: 'SAMPLE', name: 'Your Name', course, date: '15 March 2027', id: 'HIT-SAMPLE1', logo }))
   }, [course])
   return <canvas ref={ref} className="cert-sample" aria-label="Sample certificate of completion" />
 }
@@ -83,14 +90,14 @@ export default function CertificatePage() {
   useEffect(() => {
     setReady(false)
     let on = true
-    loadLogo().then((logo) => drawCertificate(ref.current, { state: released ? 'released' : 'preview', withSeal: false, name: user.name, course, date, id, verifyUrl: verifyUrlOf(id), logo })).then(() => on && setReady(true))
+    Promise.all([loadLogo(), loadAcc(course)]).then(([logo, accLogo]) => drawCertificate(ref.current, { accLogo, state: released ? 'released' : 'preview', withSeal: false, name: user.name, course, date, id, verifyUrl: verifyUrlOf(id), logo })).then(() => on && setReady(true))
     return () => { on = false }
   }, [user.name, released, date, id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The download always carries the seal, drawn at full size into the picture.
   async function download() {
     const c = document.createElement('canvas')
-    await drawCertificate(c, { state: 'released', name: user.name, course, date, id, verifyUrl: verifyUrlOf(id), logo: await loadLogo() })
+    await drawCertificate(c, { accLogo: await loadAcc(course), state: 'released', name: user.name, course, date, id, verifyUrl: verifyUrlOf(id), logo: await loadLogo() })
     c.toBlob(async (blob) => {
       if (!blob) return notify('Could not create the image. Try again.')
       const r = await saveFile(`HIT-certificate-${user.name.replace(/\s+/g, '-')}.png`, blob)
@@ -205,7 +212,7 @@ function IssuedCertificate({ r, date }) {
   const { course } = useApp()
   const ref = useRef()
   useEffect(() => {
-    loadLogo().then((logo) => drawCertificate(ref.current, { state: 'released', name: r.name, course: { ...course, title: r.course || course.title }, date, id: r.id, verifyUrl: verifyUrlOf(r.id), logo }))
+    Promise.all([loadLogo(), loadAcc(course)]).then(([logo, accLogo]) => drawCertificate(ref.current, { accLogo, state: 'released', name: r.name, course: { ...course, title: r.course || course.title }, date, id: r.id, verifyUrl: verifyUrlOf(r.id), logo }))
   }, [r.id, r.name, date]) // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="cert-frame cert-released"><div className="cert-stage"><canvas ref={ref} aria-label={`Certificate of completion for ${r.name}`} /></div></div>
 }

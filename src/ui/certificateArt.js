@@ -43,7 +43,7 @@ function fit(ctx, text, max, font, start, min) {
 }
 
 // Everything except the seal and the preview effects.
-function body(ctx, { name, course, date, id, logo, verifyUrl, showQr }) {
+function body(ctx, { name, course, date, id, logo, verifyUrl, showQr, accLogo }) {
   // navy edge, ivory card with a soft warm glow
   ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H)
   const card = ctx.createRadialGradient(W / 2, H * 0.42, 80, W / 2, H / 2, W * 0.7)
@@ -128,6 +128,22 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr }) {
     ctx.fillStyle = INK; ctx.font = '400 19px "DM Sans Variable", sans-serif'
     ctx.fillText(c, x + 24, y - 3)
   })
+
+  // accreditation badge (only when course.certificate.accreditation is set and its logo loaded)
+  const acc = course.certificate.accreditation
+  if (acc && accLogo) {
+    const ax = 190, ay = 950, ar = 62
+    ctx.save(); ctx.shadowColor = 'rgba(11,26,68,.25)'; ctx.shadowBlur = 14
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ax, ay, ar + 6, 0, Math.PI * 2); ctx.fill(); ctx.restore()
+    ctx.save(); ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.clip()
+    const k = Math.max((ar * 2) / accLogo.naturalWidth, (ar * 2) / accLogo.naturalHeight)
+    ctx.drawImage(accLogo, ax - accLogo.naturalWidth * k / 2, ay - accLogo.naturalHeight * k / 2, accLogo.naturalWidth * k, accLogo.naturalHeight * k)
+    ctx.restore()
+    ctx.textAlign = 'center'; ctx.fillStyle = '#fff'
+    if (acc.title) { ctx.font = '700 15px "DM Sans Variable", sans-serif'; ctx.fillText(acc.title, ax, ay + ar + 30) }
+    if (acc.detail) { ctx.font = '400 13px "DM Sans Variable", sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(acc.detail, ax, ay + ar + 49) }
+    ctx.textAlign = 'left'
+  }
 
   // signature, date, ID
   const sy = 950
