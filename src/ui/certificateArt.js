@@ -229,15 +229,6 @@ export function drawSeal(ctx, cx, cy, r, { id, logo }) {
   // Matte finish: flat antique gold, no sheen or highlights, fine engraved lines for depth.
   const GOLD = '#c9a25a', GOLD_DEEP = '#a9813e', GOLD_SOFT = '#dcc08a', LINE = 'rgba(92,64,20,.55)'
   ctx.save()
-  // ribbon tails: navy with an orange stripe, notched ends
-  for (const s of [-1, 1]) {
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(s * 0.5)
-    const w = r * 0.42, top = r * 0.35, bot = r * 1.3
-    ctx.fillStyle = NAVY
-    ctx.beginPath(); ctx.moveTo(-w / 2, top); ctx.lineTo(w / 2, top); ctx.lineTo(w / 2, bot); ctx.lineTo(0, bot - w * 0.38); ctx.lineTo(-w / 2, bot); ctx.closePath(); ctx.fill()
-    ctx.fillStyle = ORANGE; ctx.fillRect(-w * 0.12, top, w * 0.24, bot - top - w * 0.3)
-    ctx.restore()
-  }
   // scalloped rim, flat gold, very soft shadow
   ctx.shadowColor = 'rgba(11,26,68,.18)'; ctx.shadowBlur = r * 0.1; ctx.shadowOffsetY = r * 0.03
   const n = 36, rr = r * 0.94, bump = r * 0.085
