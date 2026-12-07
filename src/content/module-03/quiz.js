@@ -187,9 +187,9 @@ export const quiz = {
       id: 'q19', added: true,
       q: 'A counterpart listens without interrupting, pauses for a long time before answering, and responds to your proposal rather than opening with their own. Which style do these behaviours suggest?',
       options: [
-        { t: 'Reactive (listen first)', correct: true, fb: 'Correct. Listening fully, thinking before speaking and responding to your proposal point to a reactive style. Test your reading with a question.' },
-        { t: 'Linear-active (task first)', fb: 'Linear-active counterparts tend to drive the agenda and get to the facts quickly.' },
-        { t: 'Multi-active (people first)', fb: 'Multi-active counterparts tend to be talkative and expressive, not quiet listeners.' },
+        { t: 'Reactive (The Harmoniser)', correct: true, fb: 'Correct. Listening fully, thinking before speaking and responding to your proposal point to a reactive style. Test your reading with a question.' },
+        { t: 'Linear-active (The Organiser)', fb: 'Linear-active counterparts tend to drive the agenda and get to the facts quickly.' },
+        { t: 'Multi-active (The Connector)', fb: 'Multi-active counterparts tend to be talkative and expressive, not quiet listeners.' },
         { t: 'None: it simply means they are unhappy with you', fb: 'Silence can be careful thought or respect. Don\'t read it as rejection without testing it.' },
       ],
     },
