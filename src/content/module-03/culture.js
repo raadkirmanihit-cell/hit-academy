@@ -14,6 +14,7 @@ export const cultureLesson = {
       id: 'l5-why', title: 'Why yes, no and silence get misread across cultures',
       blocks: [
         { t: 'lead', text: 'Everything in this module, the yes, the no and the pause, carries a different meaning in different cultures. A polite "we will look at it" can be a firm no. A long silence can be respect, not rejection.' },
+        { t: 'img', src: img('culture-misread'), alt: 'Illustration: one colleague says "Yes, yes!", "A little difficult..." or nothing at all, while the colleague across the table wonders: a deal, or a polite no?', ratio: '1600/700' },
         { t: 'p', text: 'Most cross-cultural clashes are not about the deal itself. They are about **style**: how directly people say what they mean, whether trust comes from the work or from the relationship, and what silence is for. When styles differ, each side tends to read the other\'s behaviour as a message about intent, and gets it wrong.' },
         { t: 'table', head: ['What you notice', 'The easy misreading', 'A possible style reason'], rows: [
           ['A warm "yes, yes" that never turns into action', 'They agreed, so the deal is done', 'A yes that means "I hear you", said to keep the conversation pleasant'],
