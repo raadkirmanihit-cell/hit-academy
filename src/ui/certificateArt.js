@@ -9,7 +9,7 @@ import QRCode from 'qrcode'
 export const W = 1600, H = 1131
 const NAVY = '#0b1a44', ORANGE = '#f7861b', INK = '#1b2547', MUTED = '#5d6888', PAPER = '#fbfaf6', ORANGE_INK = '#a94f00'
 // Where the seal sits, in canvas pixels (also used to place the animated seal over the canvas).
-export const SEAL = { x: 1360, y: 950, r: 110 }
+export const SEAL = { x: 1395, y: 970, r: 110 }
 
 // What the holder learned: one line per module, in the course's own words.
 export const COMPETENCIES = [
@@ -29,12 +29,18 @@ export async function loadFonts() {
   } catch { /* fonts are optional */ }
 }
 
+// QR code on a soft ivory tile inside the navy corner: navy modules, orange centres in the three
+// corner squares. Dark-on-light keeps it readable by every phone camera.
 function qr(ctx, text, x, y, size) {
-  const q = QRCode.create(text, { errorCorrectionLevel: 'M' })
-  const n = q.modules.size, cell = size / (n + 2)
-  ctx.fillStyle = '#fff'; ctx.fillRect(x, y, size, size)
-  ctx.fillStyle = NAVY
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.modules.get(r, c)) ctx.fillRect(x + (c + 1) * cell, y + (r + 1) * cell, Math.ceil(cell), Math.ceil(cell))
+  const q = QRCode.create(text, { errorCorrectionLevel: 'Q' })
+  const n = q.modules.size, pad = 2, cell = size / (n + pad * 2)
+  ctx.fillStyle = '#fbf3e4'; roundRect(ctx, x, y, size, size, 10); ctx.fill()
+  const eye = (r, c) => [[0, 0], [0, n - 7], [n - 7, 0]].some(([r0, c0]) => r >= r0 + 2 && r <= r0 + 4 && c >= c0 + 2 && c <= c0 + 4)
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (!q.modules.get(r, c)) continue
+    ctx.fillStyle = eye(r, c) ? '#d9690a' : NAVY
+    ctx.fillRect(x + (c + pad) * cell, y + (r + pad) * cell, Math.ceil(cell), Math.ceil(cell))
+  }
 }
 
 function fit(ctx, text, max, font, start, min) {
@@ -55,20 +61,21 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr, accLogo })
   ctx.strokeStyle = 'rgba(247,134,27,.45)'; ctx.lineWidth = 1; ctx.strokeRect(56, 56, W - 112, H - 112)
 
   // header: logo and brand left, QR right
-  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(148, 140, 48, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 100, 92, 96, 96); ctx.restore() }
+  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(156, 146, 64, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 92, 82, 128, 128); ctx.restore() }
   ctx.textAlign = 'left'; ctx.fillStyle = NAVY; ctx.font = '600 21px "DM Mono", monospace'
-  ctx.fillText('HUMAN INTERACTIONS', 212, 130); ctx.fillText('TRANSLATED', 212, 156)
-  ctx.fillStyle = ORANGE_INK; ctx.font = '600 17px "DM Mono", monospace'; ctx.fillText('A C A D E M Y', 212, 184)
+  ctx.fillText('HUMAN INTERACTIONS', 238, 130); ctx.fillText('TRANSLATED', 238, 156)
+  ctx.fillStyle = ORANGE_INK; ctx.font = '600 17px "DM Mono", monospace'; ctx.fillText('A C A D E M Y', 238, 184)
 
-  const qx = W - 96 - 112, qy = 84
-  ctx.fillStyle = '#fff'; roundRect(ctx, qx - 10, qy - 10, 132, 158, 12); ctx.fill()
+  const qs = 112, qx = W - 66 - qs, qy = 70
+  ctx.textAlign = 'center'
   if (showQr && verifyUrl) {
-    qr(ctx, verifyUrl, qx, qy, 112)
-    ctx.textAlign = 'center'; ctx.fillStyle = NAVY; ctx.font = '500 12px "DM Mono", monospace'
-    ctx.fillText('SCAN TO VERIFY', qx + 56, qy + 134)
+    qr(ctx, verifyUrl, qx, qy, qs)
+    ctx.fillStyle = 'rgba(251,243,228,.85)'; ctx.font = '500 11px "DM Mono", monospace'
+    ctx.fillText('SCAN TO VERIFY', qx + qs / 2, qy + qs + 20)
   } else {
-    ctx.textAlign = 'center'; ctx.fillStyle = MUTED; ctx.font = '500 12px "DM Mono", monospace'
-    ctx.fillText('QR CODE', qx + 56, qy + 52); ctx.fillText('ON RELEASE', qx + 56, qy + 70)
+    ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(251,243,228,.5)'; ctx.lineWidth = 1.5; ctx.strokeRect(qx, qy, qs, qs); ctx.restore()
+    ctx.fillStyle = 'rgba(251,243,228,.75)'; ctx.font = '500 11px "DM Mono", monospace'
+    ctx.fillText('QR CODE', qx + qs / 2, qy + 48); ctx.fillText('ON RELEASE', qx + qs / 2, qy + 64)
   }
 
   // title block
@@ -219,19 +226,11 @@ function arcText(ctx, text, cx, cy, r, mid, inside = false) {
 // The seal: only ever drawn on a released certificate. cx, cy, r in the target canvas's pixels.
 // A gold medallion: scalloped rim, navy ring with lettering, the H.I.T. logo in the centre.
 export function drawSeal(ctx, cx, cy, r, { id, logo }) {
-  const GOLD_HI = '#ffe3a3', GOLD = '#f5b041', GOLD_LO = '#b8650d'
+  // Matte finish: flat antique gold, no sheen or highlights, fine engraved lines for depth.
+  const GOLD = '#c9a25a', GOLD_DEEP = '#a9813e', GOLD_SOFT = '#dcc08a', LINE = 'rgba(92,64,20,.55)'
   ctx.save()
-  // ribbon tails: navy with an orange stripe, notched ends
-  for (const s of [-1, 1]) {
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(s * 0.32)
-    const w = r * 0.42, top = r * 0.35, bot = r * 1.55
-    ctx.fillStyle = NAVY
-    ctx.beginPath(); ctx.moveTo(-w / 2, top); ctx.lineTo(w / 2, top); ctx.lineTo(w / 2, bot); ctx.lineTo(0, bot - w * 0.38); ctx.lineTo(-w / 2, bot); ctx.closePath(); ctx.fill()
-    ctx.fillStyle = ORANGE; ctx.fillRect(-w * 0.12, top, w * 0.24, bot - top - w * 0.3)
-    ctx.restore()
-  }
-  // scalloped gold rim with a soft shadow
-  ctx.shadowColor = 'rgba(11,26,68,.35)'; ctx.shadowBlur = r * 0.2; ctx.shadowOffsetY = r * 0.06
+  // scalloped rim, flat gold, very soft shadow
+  ctx.shadowColor = 'rgba(11,26,68,.18)'; ctx.shadowBlur = r * 0.1; ctx.shadowOffsetY = r * 0.03
   const n = 36, rr = r * 0.94, bump = r * 0.085
   ctx.beginPath()
   for (let i = 0; i < n; i++) {
@@ -241,43 +240,39 @@ export function drawSeal(ctx, cx, cy, r, { id, logo }) {
     ctx.quadraticCurveTo(pm[0], pm[1], p1[0], p1[1])
   }
   ctx.closePath()
-  ctx.fillStyle = metal(ctx, cx, cy, r, GOLD_HI, GOLD, GOLD_LO); ctx.fill()
+  ctx.fillStyle = GOLD; ctx.fill()
   ctx.shadowColor = 'transparent'
-  // thin bright inner edge
-  ctx.strokeStyle = 'rgba(255,240,200,.8)'; ctx.lineWidth = Math.max(1, r * 0.012)
-  ctx.beginPath(); ctx.arc(cx, cy, r * 0.88, 0, Math.PI * 2); ctx.stroke()
+  // engraved radial ticks around the rim (reeded edge, like a struck medal)
+  ctx.strokeStyle = 'rgba(92,64,20,.28)'; ctx.lineWidth = Math.max(1, r * 0.008)
+  for (let i = 0; i < 120; i++) {
+    const a = (i / 120) * Math.PI * 2
+    ctx.beginPath(); ctx.moveTo(cx + r * 0.865 * Math.cos(a), cy + r * 0.865 * Math.sin(a)); ctx.lineTo(cx + r * 0.94 * Math.cos(a), cy + r * 0.94 * Math.sin(a)); ctx.stroke()
+  }
+  // fine engraved line
+  ctx.strokeStyle = LINE; ctx.lineWidth = Math.max(1, r * 0.01)
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.86, 0, Math.PI * 2); ctx.stroke()
   // navy lettering ring
   ctx.fillStyle = NAVY; ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2); ctx.fill()
-  ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(1, r * 0.018)
+  ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(1, r * 0.012)
   ctx.beginPath(); ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2); ctx.stroke()
-  ctx.fillStyle = '#fff'; ctx.font = `600 ${Math.round(r * 0.11)}px "DM Sans Variable", sans-serif`
+  ctx.fillStyle = '#f4efe4'; ctx.font = `600 ${Math.round(r * 0.11)}px "DM Sans Variable", sans-serif`
   arcText(ctx, 'HUMAN INTERACTIONS TRANSLATED', cx, cy, r * 0.645, -Math.PI / 2)
-  ctx.fillStyle = GOLD_HI; ctx.font = `500 ${Math.round(r * 0.095)}px "DM Mono", monospace`
+  ctx.fillStyle = GOLD_SOFT; ctx.font = `500 ${Math.round(r * 0.095)}px "DM Mono", monospace`
   arcText(ctx, `VERIFIED  ${id}`, cx, cy, r * 0.725, Math.PI / 2, true)
   // small stars between the two texts
   for (const a of [Math.PI * 0.03, Math.PI * 0.97]) star(ctx, cx + r * 0.69 * Math.cos(a), cy + r * 0.69 * Math.sin(a), r * 0.045, GOLD)
-  // gold centre with the logo
-  ctx.fillStyle = metal(ctx, cx, cy, r * 0.52, GOLD_HI, GOLD, GOLD_LO); ctx.beginPath(); ctx.arc(cx, cy, r * 0.52, 0, Math.PI * 2); ctx.fill()
+  // flat gold centre with two fine engraved rings
+  ctx.fillStyle = GOLD; ctx.beginPath(); ctx.arc(cx, cy, r * 0.52, 0, Math.PI * 2); ctx.fill()
+  ctx.strokeStyle = GOLD_DEEP; ctx.lineWidth = Math.max(1, r * 0.012)
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.49, 0, Math.PI * 2); ctx.stroke()
   if (logo) {
-    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip()
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); ctx.fillStyle = '#fbf8f1'; ctx.fill(); ctx.clip()
     ctx.drawImage(logo, cx - r * 0.42, cy - r * 0.42, r * 0.84, r * 0.84); ctx.restore()
-    ctx.strokeStyle = 'rgba(184,101,13,.6)'; ctx.lineWidth = Math.max(1, r * 0.015); ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); ctx.stroke()
+    ctx.strokeStyle = LINE; ctx.lineWidth = Math.max(1, r * 0.01); ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); ctx.stroke()
   } else {
     ctx.textAlign = 'center'; ctx.fillStyle = NAVY; ctx.font = `750 ${Math.round(r * 0.26)}px "Bricolage Grotesque Variable", sans-serif`; ctx.fillText('H.I.T.', cx, cy + r * 0.09)
   }
   ctx.restore()
-}
-
-// Brushed-metal look: a conic sheen where the browser supports it, else a radial gradient.
-function metal(ctx, cx, cy, r, hi, mid, lo) {
-  if (ctx.createConicGradient) {
-    const g = ctx.createConicGradient(-Math.PI / 3, cx, cy)
-    ;[[0, hi], [0.12, mid], [0.3, lo], [0.45, mid], [0.55, hi], [0.7, mid], [0.85, lo], [1, hi]].forEach(([o, c]) => g.addColorStop(o, c))
-    return g
-  }
-  const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r)
-  g.addColorStop(0, hi); g.addColorStop(0.6, mid); g.addColorStop(1, lo)
-  return g
 }
 
 function star(ctx, x, y, r, colour) {
