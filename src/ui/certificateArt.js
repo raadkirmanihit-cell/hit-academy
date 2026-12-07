@@ -29,12 +29,18 @@ export async function loadFonts() {
   } catch { /* fonts are optional */ }
 }
 
+// QR code on a soft ivory tile inside the navy corner: navy modules, orange centres in the three
+// corner squares. Dark-on-light keeps it readable by every phone camera.
 function qr(ctx, text, x, y, size) {
-  const q = QRCode.create(text, { errorCorrectionLevel: 'M' })
-  const n = q.modules.size, cell = size / (n + 2)
-  ctx.fillStyle = '#fff'; ctx.fillRect(x, y, size, size)
-  ctx.fillStyle = NAVY
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.modules.get(r, c)) ctx.fillRect(x + (c + 1) * cell, y + (r + 1) * cell, Math.ceil(cell), Math.ceil(cell))
+  const q = QRCode.create(text, { errorCorrectionLevel: 'Q' })
+  const n = q.modules.size, pad = 2, cell = size / (n + pad * 2)
+  ctx.fillStyle = '#fbf3e4'; roundRect(ctx, x, y, size, size, 10); ctx.fill()
+  const eye = (r, c) => [[0, 0], [0, n - 7], [n - 7, 0]].some(([r0, c0]) => r >= r0 + 2 && r <= r0 + 4 && c >= c0 + 2 && c <= c0 + 4)
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (!q.modules.get(r, c)) continue
+    ctx.fillStyle = eye(r, c) ? '#d9690a' : NAVY
+    ctx.fillRect(x + (c + pad) * cell, y + (r + pad) * cell, Math.ceil(cell), Math.ceil(cell))
+  }
 }
 
 function fit(ctx, text, max, font, start, min) {
@@ -60,15 +66,16 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr, accLogo })
   ctx.fillText('HUMAN INTERACTIONS', 212, 130); ctx.fillText('TRANSLATED', 212, 156)
   ctx.fillStyle = ORANGE_INK; ctx.font = '600 17px "DM Mono", monospace'; ctx.fillText('A C A D E M Y', 212, 184)
 
-  const qx = W - 96 - 112, qy = 84
-  ctx.fillStyle = '#fff'; roundRect(ctx, qx - 10, qy - 10, 132, 158, 12); ctx.fill()
+  const qs = 112, qx = W - 76 - qs, qy = 70
+  ctx.textAlign = 'center'
   if (showQr && verifyUrl) {
-    qr(ctx, verifyUrl, qx, qy, 112)
-    ctx.textAlign = 'center'; ctx.fillStyle = NAVY; ctx.font = '500 12px "DM Mono", monospace'
-    ctx.fillText('SCAN TO VERIFY', qx + 56, qy + 134)
+    qr(ctx, verifyUrl, qx, qy, qs)
+    ctx.fillStyle = 'rgba(251,243,228,.85)'; ctx.font = '500 11px "DM Mono", monospace'
+    ctx.fillText('SCAN TO VERIFY', qx + qs / 2, qy + qs + 20)
   } else {
-    ctx.textAlign = 'center'; ctx.fillStyle = MUTED; ctx.font = '500 12px "DM Mono", monospace'
-    ctx.fillText('QR CODE', qx + 56, qy + 52); ctx.fillText('ON RELEASE', qx + 56, qy + 70)
+    ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(251,243,228,.5)'; ctx.lineWidth = 1.5; ctx.strokeRect(qx, qy, qs, qs); ctx.restore()
+    ctx.fillStyle = 'rgba(251,243,228,.75)'; ctx.font = '500 11px "DM Mono", monospace'
+    ctx.fillText('QR CODE', qx + qs / 2, qy + 48); ctx.fillText('ON RELEASE', qx + qs / 2, qy + 64)
   }
 
   // title block
