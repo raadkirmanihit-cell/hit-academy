@@ -66,7 +66,7 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr, accLogo })
   ctx.fillText('HUMAN INTERACTIONS', 212, 130); ctx.fillText('TRANSLATED', 212, 156)
   ctx.fillStyle = ORANGE_INK; ctx.font = '600 17px "DM Mono", monospace'; ctx.fillText('A C A D E M Y', 212, 184)
 
-  const qs = 112, qx = W - 76 - qs, qy = 70
+  const qs = 112, qx = W - 66 - qs, qy = 70
   ctx.textAlign = 'center'
   if (showQr && verifyUrl) {
     qr(ctx, verifyUrl, qx, qy, qs)
