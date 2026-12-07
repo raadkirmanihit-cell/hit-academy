@@ -61,10 +61,10 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr, accLogo })
   ctx.strokeStyle = 'rgba(247,134,27,.45)'; ctx.lineWidth = 1; ctx.strokeRect(56, 56, W - 112, H - 112)
 
   // header: logo and brand left, QR right
-  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(148, 140, 48, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 100, 92, 96, 96); ctx.restore() }
+  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(156, 146, 64, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 92, 82, 128, 128); ctx.restore() }
   ctx.textAlign = 'left'; ctx.fillStyle = NAVY; ctx.font = '600 21px "DM Mono", monospace'
-  ctx.fillText('HUMAN INTERACTIONS', 212, 130); ctx.fillText('TRANSLATED', 212, 156)
-  ctx.fillStyle = ORANGE_INK; ctx.font = '600 17px "DM Mono", monospace'; ctx.fillText('A C A D E M Y', 212, 184)
+  ctx.fillText('HUMAN INTERACTIONS', 238, 130); ctx.fillText('TRANSLATED', 238, 156)
+  ctx.fillStyle = ORANGE_INK; ctx.font = '600 17px "DM Mono", monospace'; ctx.fillText('A C A D E M Y', 238, 184)
 
   const qs = 112, qx = W - 66 - qs, qy = 70
   ctx.textAlign = 'center'
