@@ -2353,3 +2353,8 @@ table.data.seat-bands { min-width: 0; }
 .coach-main > .hands-free-status, .coach-main > p.small.muted[role="status"] { margin: 0 1rem .4rem; }
 .delivery-rating { padding: .6rem .8rem; border-radius: var(--r-m); background: var(--surface-2); }
 .delivery-rating .bar { background: var(--surface); }
+/* Narrow phones: keep "HIT Academy" from running under the first header button.
+   The name wraps onto two lines, and below 380px only the logo shows. */
+@media (max-width: 640px) { .brand { flex: 0 0 auto; } .brand > span { min-width: min-content; } .brand-name { width: min-content; } }
+@media (max-width: 420px) { .brand-name { font-size: .78rem; } .topbar .nav-courses { padding: 0 .35rem; font-size: .8rem; } .brand img { width: 28px; height: 28px; } }
+@media (max-width: 380px) { .brand > span { display: none; } }
