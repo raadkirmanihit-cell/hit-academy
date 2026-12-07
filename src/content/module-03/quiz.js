@@ -189,7 +189,7 @@ export const quiz = {
       options: [
         { t: 'Reactive (The Harmoniser)', correct: true, fb: 'Correct. Listening fully, thinking before speaking and responding to your proposal point to a reactive style. Test your reading with a question.' },
         { t: 'Linear-active (The Organiser)', fb: 'Linear-active counterparts tend to drive the agenda and get to the facts quickly.' },
-        { t: 'Multi-active (The Connector)', fb: 'Multi-active counterparts tend to be talkative and expressive, not quiet listeners.' },
+        { t: 'Multi-active (The Socialiser)', fb: 'Multi-active counterparts tend to be talkative and expressive, not quiet listeners.' },
         { t: 'None: it simply means they are unhappy with you', fb: 'Silence can be careful thought or respect. Don\'t read it as rejection without testing it.' },
       ],
     },

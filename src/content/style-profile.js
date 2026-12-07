@@ -70,7 +70,7 @@ export const STYLE_POINTS = {
 }
 export const STYLE_NAMES = {
   linear: { name: 'Linear-active (The Organiser)', tag: 'task first' },
-  multi: { name: 'Multi-active (The Connector)', tag: 'people first' },
+  multi: { name: 'Multi-active (The Socialiser)', tag: 'people first' },
   reactive: { name: 'Reactive (The Harmoniser)', tag: 'listen first' },
 }
 
