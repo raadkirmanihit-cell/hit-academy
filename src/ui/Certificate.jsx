@@ -28,13 +28,13 @@ const verifyUrlOf = (id) => `${window.location.origin}${window.location.pathname
 // It is only ever shown on a released certificate.
 function SealOverlay({ id, date, animate }) {
   const ref = useRef()
-  const box = { x: SEAL.x - SEAL.r * 1.3, y: SEAL.y - SEAL.r * 1.3, w: SEAL.r * 2.6, h: SEAL.r * 2.95 }
+  const box = { x: SEAL.x - SEAL.r * 1.4, y: SEAL.y - SEAL.r * 1.4, w: SEAL.r * 2.8, h: SEAL.r * 3.1 }
   useEffect(() => {
     const c = ref.current, scale = 2
     c.width = box.w * scale; c.height = box.h * scale
-    loadFonts().then(() => {
+    Promise.all([loadFonts(), loadLogo()]).then(([, logo]) => {
       const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height)
-      drawSeal(ctx, (SEAL.x - box.x) * scale, (SEAL.y - box.y) * scale, SEAL.r * scale, { id, date })
+      drawSeal(ctx, (SEAL.x - box.x) * scale, (SEAL.y - box.y) * scale, SEAL.r * scale, { id, date, logo })
     })
   }, [id, date]) // eslint-disable-line react-hooks/exhaustive-deps
   const style = { left: `${box.x / W * 100}%`, top: `${box.y / H * 100}%`, width: `${box.w / W * 100}%`, height: `${box.h / H * 100}%` }

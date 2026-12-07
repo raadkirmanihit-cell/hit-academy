@@ -1,18 +1,15 @@
 // Drawing of the certificate of completion (canvas, A4 landscape ratio).
 //
-// Built to be hard to copy or edit convincingly:
-//  - a guilloche rosette and border waves generated from the certificate ID, so every certificate's
-//    pattern is different (the public check page draws the same pattern for comparison);
-//  - microtext with the holder's name and ID running round the frame;
-//  - a QR code that opens the public check page for the ID;
-//  - the seal is only drawn on a released certificate. Previews are translucent, carry a large
-//    PREVIEW watermark and show an empty, dashed place for the seal.
+// Built to be hard to copy: a server-issued ID printed on the page and inside the seal, and a QR code
+// that opens the public check page, which redraws the genuine certificate for comparison.
+// The seal is only drawn on a released certificate. Previews are translucent, carry a large PREVIEW
+// watermark and show an empty place for the seal.
 import QRCode from 'qrcode'
 
 export const W = 1600, H = 1131
 const NAVY = '#0b1a44', ORANGE = '#f7861b', INK = '#1b2547', MUTED = '#5d6888', PAPER = '#fbfaf6', ORANGE_INK = '#a94f00'
 // Where the seal sits, in canvas pixels (also used to place the animated seal over the canvas).
-export const SEAL = { x: 1362, y: 948, r: 104 }
+export const SEAL = { x: 1360, y: 950, r: 110 }
 
 // What the holder learned: one line per module, in the course's own words.
 export const COMPETENCIES = [
@@ -25,64 +22,11 @@ export const COMPETENCIES = [
   'Recognise pressure tactics and answer objections with integrity',
 ]
 
-function seedOf(str) {
-  let h = 2166136261
-  for (const ch of String(str)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0 }
-  return h
-}
-function rng(seed) {
-  let s = seed || 1
-  return () => { s = (Math.imul(s ^ (s >>> 15), 2246822507) + 0x9e3779b9) >>> 0; s ^= s >>> 13; return (s >>> 0) / 4294967296 }
-}
-
 export async function loadFonts() {
   try {
     await Promise.all(['italic 400 40px "DM Sans Variable"', '400 30px "DM Sans Variable"', '700 30px "DM Sans Variable"', '750 60px "Bricolage Grotesque Variable"', '500 18px "DM Mono"', '400 12px "DM Mono"'].map((f) => document.fonts.load(f)))
     await document.fonts.ready
   } catch { /* fonts are optional */ }
-}
-
-// Rosette made of spirograph curves; the numbers come from the certificate ID.
-function rosette(ctx, cx, cy, R, rand, colour, alpha) {
-  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = colour; ctx.lineWidth = 1
-  const k = 5 + Math.floor(rand() * 7), lobes = 9 + Math.floor(rand() * 9), layers = 14
-  for (let l = 0; l < layers; l++) {
-    const r1 = R * (0.42 + 0.58 * l / layers), amp = R * (0.08 + rand() * 0.06), ph = rand() * Math.PI * 2
-    ctx.beginPath()
-    for (let i = 0; i <= 720; i++) {
-      const t = (i / 720) * Math.PI * 2
-      const r = r1 + amp * Math.sin(lobes * t + ph) + amp * 0.45 * Math.sin(k * t - ph)
-      const x = cx + r * Math.cos(t), y = cy + r * Math.sin(t)
-      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)
-    }
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
-// Interlaced sine waves in a band (top and bottom of the certificate).
-function waveBand(ctx, x0, x1, y, h, rand, colour, alpha) {
-  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = colour; ctx.lineWidth = 1
-  const f1 = 0.018 + rand() * 0.012, f2 = 0.004 + rand() * 0.004
-  for (let j = 0; j < 9; j++) {
-    const ph = j * 0.7 + rand() * 0.2
-    ctx.beginPath()
-    for (let x = x0; x <= x1; x += 3) {
-      const yy = y + (h / 2) * Math.sin(x * f1 + ph) * Math.cos(x * f2 + j * 0.3)
-      x === x0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy)
-    }
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
-function microtext(ctx, text, x0, x1, y) {
-  ctx.save(); ctx.font = '400 9px "DM Mono", monospace'; ctx.fillStyle = 'rgba(11,26,68,.55)'; ctx.textAlign = 'left'
-  const unit = text + '   ·   '
-  const w = ctx.measureText(unit).width
-  ctx.beginPath(); ctx.rect(x0, y - 10, x1 - x0, 14); ctx.clip()
-  for (let x = x0; x < x1; x += w) ctx.fillText(unit, x, y)
-  ctx.restore()
 }
 
 function qr(ctx, text, x, y, size) {
@@ -100,39 +44,28 @@ function fit(ctx, text, max, font, start, min) {
 
 // Everything except the seal and the preview effects.
 function body(ctx, { name, course, date, id, logo, verifyUrl, showQr }) {
-  const rand = rng(seedOf(id))
-  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H)
-  // frame: navy edge, orange hairline, thin inner rule
-  ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, 22); ctx.fillRect(0, H - 22, W, 22); ctx.fillRect(0, 0, 22, H); ctx.fillRect(W - 22, 0, 22, H)
-  ctx.strokeStyle = ORANGE; ctx.lineWidth = 3; ctx.strokeRect(34, 34, W - 68, H - 68)
-  ctx.strokeStyle = 'rgba(11,26,68,.25)'; ctx.lineWidth = 1; ctx.strokeRect(58, 58, W - 116, H - 116)
-  // ID-seeded security patterns
-  rosette(ctx, W / 2, 560, 430, rand, NAVY, 0.07)
-  rosette(ctx, W / 2, 560, 250, rand, ORANGE, 0.09)
-  waveBand(ctx, 70, W - 70, 80, 16, rand, NAVY, 0.22)
-  waveBand(ctx, 70, W - 70, H - 78, 12, rand, NAVY, 0.22)
-  const micro = `HIT ACADEMY CERTIFICATE ${id} ISSUED TO ${String(name).toUpperCase()}`
-  microtext(ctx, micro, 60, W - 60, 50)
-  microtext(ctx, micro, 60, W - 60, H - 41)
-  // corner marks
-  ctx.strokeStyle = ORANGE; ctx.lineWidth = 3
-  for (const [cx, cy, sx, sy] of [[58, 58, 1, 1], [W - 58, 58, -1, 1], [58, H - 58, 1, -1], [W - 58, H - 58, -1, -1]]) {
-    ctx.beginPath(); ctx.moveTo(cx, cy + 46 * sy); ctx.lineTo(cx, cy); ctx.lineTo(cx + 46 * sx, cy); ctx.stroke()
-  }
+  // navy edge, ivory card with a soft warm glow
+  ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H)
+  const card = ctx.createRadialGradient(W / 2, H * 0.42, 80, W / 2, H / 2, W * 0.7)
+  card.addColorStop(0, '#fffefb'); card.addColorStop(1, '#f6f1e6')
+  ctx.fillStyle = card; ctx.fillRect(24, 24, W - 48, H - 48)
+  corners(ctx)
+  // fine double frame in orange
+  ctx.strokeStyle = 'rgba(247,134,27,.9)'; ctx.lineWidth = 2.5; ctx.strokeRect(48, 48, W - 96, H - 96)
+  ctx.strokeStyle = 'rgba(247,134,27,.45)'; ctx.lineWidth = 1; ctx.strokeRect(56, 56, W - 112, H - 112)
 
   // header: logo and brand left, QR right
   if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(148, 158, 48, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 100, 110, 96, 96); ctx.restore() }
   ctx.textAlign = 'left'; ctx.fillStyle = NAVY; ctx.font = '600 21px "DM Mono", monospace'
   ctx.fillText('HUMAN INTERACTIONS', 212, 150); ctx.fillText('TRANSLATED', 212, 176)
-  ctx.fillStyle = ORANGE_INK; ctx.font = '500 15px "DM Mono", monospace'; ctx.fillText('ACADEMY  ·  OFFENBACH, GERMANY', 212, 200)
 
-  const qx = W - 100 - 112, qy = 104
+  const qx = W - 96 - 112, qy = 84
+  ctx.fillStyle = '#fff'; roundRect(ctx, qx - 10, qy - 10, 132, 158, 12); ctx.fill()
   if (showQr && verifyUrl) {
     qr(ctx, verifyUrl, qx, qy, 112)
-    ctx.textAlign = 'center'; ctx.fillStyle = MUTED; ctx.font = '500 13px "DM Mono", monospace'
-    ctx.fillText('SCAN TO VERIFY', qx + 56, qy + 132)
+    ctx.textAlign = 'center'; ctx.fillStyle = NAVY; ctx.font = '500 12px "DM Mono", monospace'
+    ctx.fillText('SCAN TO VERIFY', qx + 56, qy + 134)
   } else {
-    ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(11,26,68,.35)'; ctx.lineWidth = 2; ctx.strokeRect(qx, qy, 112, 112); ctx.restore()
     ctx.textAlign = 'center'; ctx.fillStyle = MUTED; ctx.font = '500 12px "DM Mono", monospace'
     ctx.fillText('QR CODE', qx + 56, qy + 52); ctx.fillText('ON RELEASE', qx + 56, qy + 70)
   }
@@ -140,11 +73,14 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr }) {
   // title block
   ctx.textAlign = 'center'
   ctx.fillStyle = ORANGE_INK; ctx.font = '500 20px "DM Mono", monospace'
-  ctx.fillText('C E R T I F I C A T E   O F', W / 2, 150)
-  ctx.fillStyle = NAVY; ctx.font = '750 84px "Bricolage Grotesque Variable", "DM Sans Variable", sans-serif'
-  ctx.fillText('Completion', W / 2, 232)
+  ctx.fillText('H I T   A C A D E M Y', W / 2, 158)
+  ctx.fillStyle = NAVY; ctx.font = '750 76px "Bricolage Grotesque Variable", "DM Sans Variable", sans-serif'
+  const t1 = 'Certificate of ', t2 = 'Completion'
+  const w1 = ctx.measureText(t1).width, w2 = ctx.measureText(t2).width
+  ctx.textAlign = 'left'; ctx.fillText(t1, W / 2 - (w1 + w2) / 2, 246)
+  ctx.fillStyle = ORANGE; ctx.fillText(t2, W / 2 - (w1 + w2) / 2 + w1, 246); ctx.textAlign = 'center'
   ctx.fillStyle = INK; ctx.font = 'italic 400 26px "DM Sans Variable", sans-serif'
-  ctx.fillText('This is to confirm that', W / 2, 300)
+  ctx.fillText('This is to confirm that', W / 2, 306)
   ctx.fillStyle = NAVY
   fit(ctx, name, W - 520, (s) => `750 ${s}px "Bricolage Grotesque Variable", "DM Sans Variable", sans-serif`, 82, 40)
   ctx.fillText(name, W / 2, 382)
@@ -161,26 +97,31 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr }) {
   ctx.fillText(`${course.modules.length} modules completed  ·  every graded module quiz passed (80% pass mark)${levels ? `  ·  live AI role-plays passed at ${levels} level` : ''}`, W / 2, 550)
 
   // H.I.T. Method band
-  const by = 584, bh = 70, bx = 190, bw = W - 380
-  ctx.fillStyle = NAVY; roundRect(ctx, bx, by, bw, bh, 14); ctx.fill()
+  const by = 580, bh = 96, bx = 170, bw = W - 340
+  ctx.fillStyle = NAVY; roundRect(ctx, bx, by, bw, bh, 16); ctx.fill()
   ctx.textAlign = 'left'; ctx.fillStyle = ORANGE; ctx.font = '500 15px "DM Mono", monospace'
-  ctx.fillText('TRAINED IN', bx + 30, by + 30); ctx.fillStyle = '#fff'; ctx.font = '700 22px "DM Sans Variable", sans-serif'; ctx.fillText('The H.I.T. Method', bx + 30, by + 54)
-  const parts = [['H', 'Hold', 'steady, within your limits'], ['I', 'Inquire', 'what they really mean and need'], ['T', 'Translate', 'into a real yes for both sides']]
+  ctx.fillText('TRAINED IN', bx + 30, by + 42); ctx.fillStyle = '#fff'; ctx.font = '700 22px "DM Sans Variable", sans-serif'; ctx.fillText('The H.I.T. Method', bx + 30, by + 68)
+  const parts = [
+    ['H', 'Hold', 'Stay steady under pressure and give ground only by choice'],
+    ['I', 'Inquire', 'Ask, label and listen until the real need is clear'],
+    ['T', 'Translate', 'Turn what both sides need into a deal both can say yes to'],
+  ]
   parts.forEach(([l, w, s], i) => {
-    const px = bx + 285 + i * 320
+    const px = bx + 270 + i * 330
     ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.arc(px + 20, by + bh / 2, 20, 0, Math.PI * 2); ctx.fill()
     ctx.fillStyle = NAVY; ctx.font = '750 22px "Bricolage Grotesque Variable", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(l, px + 20, by + bh / 2 + 8)
     ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '700 20px "DM Sans Variable", sans-serif'; ctx.fillText(w, px + 52, by + 30)
-    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '400 16px "DM Sans Variable", sans-serif'; ctx.fillText(s, px + 52, by + 53)
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = '400 15px "DM Sans Variable", sans-serif'
+    wrap(ctx, s, 255).forEach((line, j) => ctx.fillText(line, px + 52, by + 54 + j * 20))
   })
 
   // what the holder can do
   ctx.textAlign = 'center'; ctx.fillStyle = ORANGE_INK; ctx.font = '500 16px "DM Mono", monospace'
-  ctx.fillText('THE HOLDER HAS SHOWN THEY CAN', W / 2, 700)
+  ctx.fillText('THE HOLDER HAS SHOWN THEY CAN', W / 2, 714)
   ctx.textAlign = 'left'
   COMPETENCIES.forEach((c, i) => {
     const col = i < 4 ? 0 : 1, row = i < 4 ? i : i - 4
-    const x = col ? 838 : 190, y = 742 + row * 38
+    const x = col ? 838 : 190, y = 754 + row * 37
     ctx.fillStyle = ORANGE; ctx.fillRect(x, y - 13, 10, 10)
     ctx.fillStyle = INK; ctx.font = '400 19px "DM Sans Variable", sans-serif'
     ctx.fillText(c, x + 24, y - 3)
@@ -189,16 +130,52 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr }) {
   // signature, date, ID
   const sy = 950
   ctx.strokeStyle = 'rgba(11,26,68,.35)'; ctx.lineWidth = 2
-  ctx.beginPath(); ctx.moveTo(190, sy); ctx.lineTo(560, sy); ctx.stroke()
-  ctx.beginPath(); ctx.moveTo(660, sy); ctx.lineTo(980, sy); ctx.stroke()
-  ctx.fillStyle = NAVY; ctx.font = 'italic 400 40px "DM Sans Variable", sans-serif'; ctx.fillText(course.certificate.signatory, 196, sy - 14)
-  ctx.font = '700 22px "DM Sans Variable", sans-serif'; ctx.fillText(date, 666, sy - 16)
-  ctx.fillStyle = INK; ctx.font = '600 19px "DM Sans Variable", sans-serif'; ctx.fillText(course.certificate.signatory, 190, sy + 28)
-  ctx.fillText('Date of completion', 660, sy + 28)
-  ctx.fillStyle = MUTED; ctx.font = '400 17px "DM Sans Variable", sans-serif'; ctx.fillText(course.certificate.signatoryRole, 190, sy + 52)
-  ctx.font = '500 16px "DM Mono", monospace'; ctx.fillText(`ID ${id}`, 660, sy + 52)
+  ctx.beginPath(); ctx.moveTo(400, sy); ctx.lineTo(740, sy); ctx.stroke()
+  ctx.beginPath(); ctx.moveTo(830, sy); ctx.lineTo(1120, sy); ctx.stroke()
+  ctx.fillStyle = NAVY; ctx.font = 'italic 400 40px "DM Sans Variable", sans-serif'; ctx.fillText(course.certificate.signatory, 406, sy - 14)
+  ctx.font = '700 22px "DM Sans Variable", sans-serif'; ctx.fillText(date, 836, sy - 16)
+  ctx.fillStyle = INK; ctx.font = '600 19px "DM Sans Variable", sans-serif'; ctx.fillText(course.certificate.signatory, 400, sy + 28)
+  ctx.fillText('Date of completion', 830, sy + 28)
+  ctx.fillStyle = MUTED; ctx.font = '400 17px "DM Sans Variable", sans-serif'; ctx.fillText(course.certificate.signatoryRole, 400, sy + 52)
+  ctx.font = '500 16px "DM Mono", monospace'; ctx.fillText(`ID ${id}`, 830, sy + 52)
   ctx.fillStyle = ORANGE_INK; ctx.font = 'italic 400 19px "DM Sans Variable", sans-serif'; ctx.textAlign = 'center'
-  ctx.fillText('Turning high-stakes conversations into opportunities', W / 2 - 100, H - 100)
+  ctx.fillText('Turning high-stakes conversations into opportunities', W / 2 + 60, H - 92)
+}
+
+// Flowing navy and orange shapes in the top-right and bottom-left corners.
+function corners(ctx) {
+  const one = () => {
+    ctx.save()
+    ctx.beginPath(); ctx.rect(24, 24, W - 48, H - 48); ctx.clip()
+    ctx.translate(W - 24, 24)
+    // soft wide tint
+    ctx.fillStyle = 'rgba(11,26,68,.06)'
+    ctx.beginPath(); ctx.moveTo(-620, 0); ctx.bezierCurveTo(-470, 150, -250, 170, 0, 420); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill()
+    // navy body
+    const g = ctx.createLinearGradient(-500, 0, 0, 300)
+    g.addColorStop(0, '#1c3170'); g.addColorStop(1, NAVY)
+    ctx.fillStyle = g
+    ctx.beginPath(); ctx.moveTo(-470, 0); ctx.bezierCurveTo(-360, 95, -190, 110, 0, 300); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill()
+    // orange ribbon along its edge
+    const o = ctx.createLinearGradient(-560, 0, 0, 360)
+    o.addColorStop(0, 'rgba(247,134,27,0)'); o.addColorStop(0.25, ORANGE); o.addColorStop(1, '#ffb257')
+    ctx.strokeStyle = o; ctx.lineWidth = 7; ctx.lineCap = 'round'
+    ctx.beginPath(); ctx.moveTo(-540, 0); ctx.bezierCurveTo(-400, 125, -205, 140, 0, 360); ctx.stroke()
+    ctx.strokeStyle = 'rgba(247,134,27,.35)'; ctx.lineWidth = 2
+    ctx.beginPath(); ctx.moveTo(-600, 0); ctx.bezierCurveTo(-440, 150, -230, 165, 0, 405); ctx.stroke()
+    ctx.restore()
+  }
+  one()
+  ctx.save(); ctx.translate(W, H); ctx.rotate(Math.PI); one(); ctx.restore()
+}
+
+function wrap(ctx, text, max) {
+  const lines = []; let cur = ''
+  for (const word of text.split(' ')) {
+    const t = cur ? cur + ' ' + word : word
+    if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = word } else cur = t
+  }
+  return cur ? [...lines, cur] : lines
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -220,49 +197,73 @@ function arcText(ctx, text, cx, cy, r, mid, inside = false) {
 }
 
 // The seal: only ever drawn on a released certificate. cx, cy, r in the target canvas's pixels.
-export function drawSeal(ctx, cx, cy, r, { id, date }) {
-  const year = String(new Date(date).getFullYear() || '')
+// A gold medallion: scalloped rim, navy ring with lettering, the H.I.T. logo in the centre.
+export function drawSeal(ctx, cx, cy, r, { id, logo }) {
+  const GOLD_HI = '#ffe3a3', GOLD = '#f5b041', GOLD_LO = '#b8650d'
   ctx.save()
-  // ribbon tails
-  ctx.fillStyle = '#c8620a'
+  // ribbon tails: navy with an orange stripe, notched ends
   for (const s of [-1, 1]) {
-    ctx.beginPath(); ctx.moveTo(cx + s * r * 0.28, cy + r * 0.5); ctx.lineTo(cx + s * r * 0.62, cy + r * 1.42); ctx.lineTo(cx + s * r * 0.44, cy + r * 1.3); ctx.lineTo(cx + s * r * 0.32, cy + r * 1.48); ctx.lineTo(cx + s * r * 0.02, cy + r * 0.6); ctx.closePath(); ctx.fill()
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(s * 0.32)
+    const w = r * 0.42, top = r * 0.35, bot = r * 1.55
+    ctx.fillStyle = NAVY
+    ctx.beginPath(); ctx.moveTo(-w / 2, top); ctx.lineTo(w / 2, top); ctx.lineTo(w / 2, bot); ctx.lineTo(0, bot - w * 0.38); ctx.lineTo(-w / 2, bot); ctx.closePath(); ctx.fill()
+    ctx.fillStyle = ORANGE; ctx.fillRect(-w * 0.12, top, w * 0.24, bot - top - w * 0.3)
+    ctx.restore()
   }
-  ctx.shadowColor = 'rgba(11,26,68,.35)'; ctx.shadowBlur = r * 0.18; ctx.shadowOffsetY = r * 0.05
-  // serrated edge
-  const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r)
-  g.addColorStop(0, '#ffc06b'); g.addColorStop(0.55, ORANGE); g.addColorStop(1, '#c8620a')
-  ctx.fillStyle = g; ctx.beginPath()
-  const teeth = 44
-  for (let i = 0; i <= teeth * 2; i++) {
-    const a = (i / (teeth * 2)) * Math.PI * 2, rr = i % 2 ? r : r * 0.93
-    i ? ctx.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)) : ctx.moveTo(cx + rr, cy)
+  // scalloped gold rim with a soft shadow
+  ctx.shadowColor = 'rgba(11,26,68,.35)'; ctx.shadowBlur = r * 0.2; ctx.shadowOffsetY = r * 0.06
+  const n = 36, rr = r * 0.94, bump = r * 0.085
+  ctx.beginPath()
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2, am = (a0 + a1) / 2
+    const p0 = [cx + rr * Math.cos(a0), cy + rr * Math.sin(a0)], pm = [cx + (rr + bump * 2) * Math.cos(am), cy + (rr + bump * 2) * Math.sin(am)], p1 = [cx + rr * Math.cos(a1), cy + rr * Math.sin(a1)]
+    if (!i) ctx.moveTo(...p0)
+    ctx.quadraticCurveTo(pm[0], pm[1], p1[0], p1[1])
   }
-  ctx.fill(); ctx.shadowColor = 'transparent'
-  // navy ring with text
+  ctx.closePath()
+  ctx.fillStyle = metal(ctx, cx, cy, r, GOLD_HI, GOLD, GOLD_LO); ctx.fill()
+  ctx.shadowColor = 'transparent'
+  // thin bright inner edge
+  ctx.strokeStyle = 'rgba(255,240,200,.8)'; ctx.lineWidth = Math.max(1, r * 0.012)
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.88, 0, Math.PI * 2); ctx.stroke()
+  // navy lettering ring
   ctx.fillStyle = NAVY; ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2); ctx.fill()
-  ctx.strokeStyle = '#ffd59e'; ctx.lineWidth = Math.max(1, r * 0.015)
+  ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(1, r * 0.018)
   ctx.beginPath(); ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2); ctx.stroke()
-  ctx.beginPath(); ctx.arc(cx, cy, r * 0.56, 0, Math.PI * 2); ctx.stroke()
-  ctx.fillStyle = '#fff'; ctx.font = `600 ${Math.round(r * 0.12)}px "DM Mono", monospace`
-  arcText(ctx, 'HUMAN INTERACTIONS TRANSLATED', cx, cy, r * 0.65, -Math.PI / 2)
-  ctx.fillStyle = '#ffd59e'; ctx.font = `500 ${Math.round(r * 0.1)}px "DM Mono", monospace`
-  arcText(ctx, `${id}  ·  ${year}`, cx, cy, r * 0.72, Math.PI / 2, true)
-  // inner disc
-  const g2 = ctx.createRadialGradient(cx - r * 0.15, cy - r * 0.2, r * 0.05, cx, cy, r * 0.54)
-  g2.addColorStop(0, '#ffb357'); g2.addColorStop(1, ORANGE)
-  ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(cx, cy, r * 0.53, 0, Math.PI * 2); ctx.fill()
-  // fine guilloche in the inner disc
-  ctx.strokeStyle = 'rgba(11,26,68,.22)'; ctx.lineWidth = 1
-  for (let k = 0; k < 6; k++) {
-    ctx.beginPath()
-    for (let i = 0; i <= 240; i++) { const t = (i / 240) * Math.PI * 2, rr = r * (0.38 + 0.1 * Math.sin(12 * t + k)); i ? ctx.lineTo(cx + rr * Math.cos(t), cy + rr * Math.sin(t)) : ctx.moveTo(cx + rr * Math.cos(t), cy + rr * Math.sin(t)) }
-    ctx.stroke()
+  ctx.fillStyle = '#fff'; ctx.font = `600 ${Math.round(r * 0.11)}px "DM Sans Variable", sans-serif`
+  arcText(ctx, 'HUMAN INTERACTIONS TRANSLATED', cx, cy, r * 0.645, -Math.PI / 2)
+  ctx.fillStyle = GOLD_HI; ctx.font = `500 ${Math.round(r * 0.095)}px "DM Mono", monospace`
+  arcText(ctx, `VERIFIED  ${id}`, cx, cy, r * 0.725, Math.PI / 2, true)
+  // small stars between the two texts
+  for (const a of [Math.PI * 0.03, Math.PI * 0.97]) star(ctx, cx + r * 0.69 * Math.cos(a), cy + r * 0.69 * Math.sin(a), r * 0.045, GOLD)
+  // gold centre with the logo
+  ctx.fillStyle = metal(ctx, cx, cy, r * 0.52, GOLD_HI, GOLD, GOLD_LO); ctx.beginPath(); ctx.arc(cx, cy, r * 0.52, 0, Math.PI * 2); ctx.fill()
+  if (logo) {
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip()
+    ctx.drawImage(logo, cx - r * 0.42, cy - r * 0.42, r * 0.84, r * 0.84); ctx.restore()
+    ctx.strokeStyle = 'rgba(184,101,13,.6)'; ctx.lineWidth = Math.max(1, r * 0.015); ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); ctx.stroke()
+  } else {
+    ctx.textAlign = 'center'; ctx.fillStyle = NAVY; ctx.font = `750 ${Math.round(r * 0.26)}px "Bricolage Grotesque Variable", sans-serif`; ctx.fillText('H.I.T.', cx, cy + r * 0.09)
   }
-  ctx.textAlign = 'center'; ctx.fillStyle = NAVY
-  ctx.font = `750 ${Math.round(r * 0.3)}px "Bricolage Grotesque Variable", sans-serif`; ctx.fillText('H.I.T.', cx, cy + r * 0.04)
-  ctx.font = `600 ${Math.round(r * 0.095)}px "DM Mono", monospace`; ctx.fillText('VERIFIED', cx, cy + r * 0.22); ctx.fillText('COMPLETION', cx, cy + r * 0.34)
   ctx.restore()
+}
+
+// Brushed-metal look: a conic sheen where the browser supports it, else a radial gradient.
+function metal(ctx, cx, cy, r, hi, mid, lo) {
+  if (ctx.createConicGradient) {
+    const g = ctx.createConicGradient(-Math.PI / 3, cx, cy)
+    ;[[0, hi], [0.12, mid], [0.3, lo], [0.45, mid], [0.55, hi], [0.7, mid], [0.85, lo], [1, hi]].forEach(([o, c]) => g.addColorStop(o, c))
+    return g
+  }
+  const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r)
+  g.addColorStop(0, hi); g.addColorStop(0.6, mid); g.addColorStop(1, lo)
+  return g
+}
+
+function star(ctx, x, y, r, colour) {
+  ctx.fillStyle = colour; ctx.beginPath()
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)) }
+  ctx.closePath(); ctx.fill()
 }
 
 // Main entry. state: 'released' (seal drawn unless withSeal is false), 'preview' or 'sample'.
