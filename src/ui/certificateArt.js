@@ -226,7 +226,8 @@ function arcText(ctx, text, cx, cy, r, mid, inside = false) {
 // The seal: only ever drawn on a released certificate. cx, cy, r in the target canvas's pixels.
 // A gold medallion: scalloped rim, navy ring with lettering, the H.I.T. logo in the centre.
 export function drawSeal(ctx, cx, cy, r, { id, logo }) {
-  const GOLD_HI = '#ffe3a3', GOLD = '#f5b041', GOLD_LO = '#b8650d'
+  // Matte finish: flat antique gold, no sheen or highlights, fine engraved lines for depth.
+  const GOLD = '#c9a25a', GOLD_DEEP = '#a9813e', GOLD_SOFT = '#dcc08a', LINE = 'rgba(92,64,20,.55)'
   ctx.save()
   // ribbon tails: navy with an orange stripe, notched ends
   for (const s of [-1, 1]) {
@@ -237,8 +238,8 @@ export function drawSeal(ctx, cx, cy, r, { id, logo }) {
     ctx.fillStyle = ORANGE; ctx.fillRect(-w * 0.12, top, w * 0.24, bot - top - w * 0.3)
     ctx.restore()
   }
-  // scalloped gold rim with a soft shadow
-  ctx.shadowColor = 'rgba(11,26,68,.35)'; ctx.shadowBlur = r * 0.2; ctx.shadowOffsetY = r * 0.06
+  // scalloped rim, flat gold, very soft shadow
+  ctx.shadowColor = 'rgba(11,26,68,.18)'; ctx.shadowBlur = r * 0.1; ctx.shadowOffsetY = r * 0.03
   const n = 36, rr = r * 0.94, bump = r * 0.085
   ctx.beginPath()
   for (let i = 0; i < n; i++) {
@@ -248,43 +249,39 @@ export function drawSeal(ctx, cx, cy, r, { id, logo }) {
     ctx.quadraticCurveTo(pm[0], pm[1], p1[0], p1[1])
   }
   ctx.closePath()
-  ctx.fillStyle = metal(ctx, cx, cy, r, GOLD_HI, GOLD, GOLD_LO); ctx.fill()
+  ctx.fillStyle = GOLD; ctx.fill()
   ctx.shadowColor = 'transparent'
-  // thin bright inner edge
-  ctx.strokeStyle = 'rgba(255,240,200,.8)'; ctx.lineWidth = Math.max(1, r * 0.012)
-  ctx.beginPath(); ctx.arc(cx, cy, r * 0.88, 0, Math.PI * 2); ctx.stroke()
+  // engraved radial ticks around the rim (reeded edge, like a struck medal)
+  ctx.strokeStyle = 'rgba(92,64,20,.28)'; ctx.lineWidth = Math.max(1, r * 0.008)
+  for (let i = 0; i < 120; i++) {
+    const a = (i / 120) * Math.PI * 2
+    ctx.beginPath(); ctx.moveTo(cx + r * 0.865 * Math.cos(a), cy + r * 0.865 * Math.sin(a)); ctx.lineTo(cx + r * 0.94 * Math.cos(a), cy + r * 0.94 * Math.sin(a)); ctx.stroke()
+  }
+  // fine engraved line
+  ctx.strokeStyle = LINE; ctx.lineWidth = Math.max(1, r * 0.01)
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.86, 0, Math.PI * 2); ctx.stroke()
   // navy lettering ring
   ctx.fillStyle = NAVY; ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2); ctx.fill()
-  ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(1, r * 0.018)
+  ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(1, r * 0.012)
   ctx.beginPath(); ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2); ctx.stroke()
-  ctx.fillStyle = '#fff'; ctx.font = `600 ${Math.round(r * 0.11)}px "DM Sans Variable", sans-serif`
+  ctx.fillStyle = '#f4efe4'; ctx.font = `600 ${Math.round(r * 0.11)}px "DM Sans Variable", sans-serif`
   arcText(ctx, 'HUMAN INTERACTIONS TRANSLATED', cx, cy, r * 0.645, -Math.PI / 2)
-  ctx.fillStyle = GOLD_HI; ctx.font = `500 ${Math.round(r * 0.095)}px "DM Mono", monospace`
+  ctx.fillStyle = GOLD_SOFT; ctx.font = `500 ${Math.round(r * 0.095)}px "DM Mono", monospace`
   arcText(ctx, `VERIFIED  ${id}`, cx, cy, r * 0.725, Math.PI / 2, true)
   // small stars between the two texts
   for (const a of [Math.PI * 0.03, Math.PI * 0.97]) star(ctx, cx + r * 0.69 * Math.cos(a), cy + r * 0.69 * Math.sin(a), r * 0.045, GOLD)
-  // gold centre with the logo
-  ctx.fillStyle = metal(ctx, cx, cy, r * 0.52, GOLD_HI, GOLD, GOLD_LO); ctx.beginPath(); ctx.arc(cx, cy, r * 0.52, 0, Math.PI * 2); ctx.fill()
+  // flat gold centre with two fine engraved rings
+  ctx.fillStyle = GOLD; ctx.beginPath(); ctx.arc(cx, cy, r * 0.52, 0, Math.PI * 2); ctx.fill()
+  ctx.strokeStyle = GOLD_DEEP; ctx.lineWidth = Math.max(1, r * 0.012)
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.49, 0, Math.PI * 2); ctx.stroke()
   if (logo) {
-    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip()
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); ctx.fillStyle = '#fbf8f1'; ctx.fill(); ctx.clip()
     ctx.drawImage(logo, cx - r * 0.42, cy - r * 0.42, r * 0.84, r * 0.84); ctx.restore()
-    ctx.strokeStyle = 'rgba(184,101,13,.6)'; ctx.lineWidth = Math.max(1, r * 0.015); ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); ctx.stroke()
+    ctx.strokeStyle = LINE; ctx.lineWidth = Math.max(1, r * 0.01); ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); ctx.stroke()
   } else {
     ctx.textAlign = 'center'; ctx.fillStyle = NAVY; ctx.font = `750 ${Math.round(r * 0.26)}px "Bricolage Grotesque Variable", sans-serif`; ctx.fillText('H.I.T.', cx, cy + r * 0.09)
   }
   ctx.restore()
-}
-
-// Brushed-metal look: a conic sheen where the browser supports it, else a radial gradient.
-function metal(ctx, cx, cy, r, hi, mid, lo) {
-  if (ctx.createConicGradient) {
-    const g = ctx.createConicGradient(-Math.PI / 3, cx, cy)
-    ;[[0, hi], [0.12, mid], [0.3, lo], [0.45, mid], [0.55, hi], [0.7, mid], [0.85, lo], [1, hi]].forEach(([o, c]) => g.addColorStop(o, c))
-    return g
-  }
-  const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r)
-  g.addColorStop(0, hi); g.addColorStop(0.6, mid); g.addColorStop(1, lo)
-  return g
 }
 
 function star(ctx, x, y, r, colour) {
