@@ -8,8 +8,8 @@
 
 import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, CHARGES_VAT, TEAM_PRICES_PLUS_VAT, BUNDLE_PRICE, LAUNCH_PRICE, LAUNCH_ON, MODULE_PRICE, COACH_MONTHLY_PRICE } from './pricing.js'
 
-export const TERMS_VERSION = '2026-12-05'
-export const TERMS_UPDATED = '5 December 2026'
+export const TERMS_VERSION = '2026-12-07'
+export const TERMS_UPDATED = '7 December 2026'
 
 export const LEGAL = {
   name: 'Human Interactions Translated',
@@ -66,7 +66,13 @@ export const TERMS = [
     body: [
       'Every account has access to Module 1. After payment you also get online access to what you bought: all seven modules with the complete course, or the module you bought on its own, each with its worksheet and quiz. The certificate of completion requires all seven modules and the Arena (our live AI role-plays, see section 10): you earn it once you have completed every module, passed each module quiz and passed one Arena role-play at each of the three levels. The complete course includes everything you need for it.',
       '"Lifetime access" means access for as long as we offer the course online. If we ever stop offering it, we will tell you by email at least 3 months in advance, so that you can finish the course and download your worksheets and certificate.',
-      'The course is delivered online only. You need a current web browser and an internet connection. We aim to keep the platform available at all times, but there may be short interruptions for maintenance, updates or reasons outside our control.',
+      'The course is delivered online only. You need a current web browser and an internet connection.',
+      '**Availability.** We work to keep H.I.T. Academy available around the clock and to fix problems quickly. Like any online service, it cannot be available without interruption, and we do not promise a particular availability.',
+      '**Planned maintenance.** Where we can, we do planned maintenance at quiet times (usually between 22:00 and 06:00 German time). If we expect it to take longer than 30 minutes, we announce it on the platform or by email at least 24 hours before.',
+      '**Unplanned outages.** If the platform or a part of it stops working, we work to restore it as quickly as reasonably possible and show a notice on the platform where we can.',
+      '**Services from other providers.** HIT Mentor, the Arena, the voice features and the AI exercises inside the modules (such as the feedback in the "Say it out loud" exercises, and asking HIT Mentor to review your plan) rely on AI services from other providers (Anthropic and OpenAI). The platform also relies on hosting, account and payment providers (Vercel, Supabase and Stripe). If one of them has an outage, these features may be slow or unavailable for a while. The lessons, other activities, quizzes and worksheets do not depend on the AI services.',
+      '**Messages and tokens lost through an error.** If a technical error on our side uses a HIT Mentor message or an Arena token without giving you a proper reply, tell us and we will credit it back.',
+      'Your statutory rights for digital products (§§ 327 ff. BGB), including your rights if the course is not available as agreed for a longer time, are not affected.',
       'We may update, improve, reorganise or replace parts of the Course Materials from time to time, for example to add new research or examples. We will not remove the core content of what you paid for without offering you a fair alternative.',
     ],
   },
@@ -226,6 +232,16 @@ export const TERMS = [
       `If you are a merchant (Kaufmann), a legal entity under public law, or have no general place of jurisdiction in Germany, the exclusive place of jurisdiction is ${LEGAL.court}, Germany.`,
       'We are not willing or obliged to take part in dispute resolution proceedings before a consumer arbitration board. Please contact us directly with any complaint. We will do our best to solve it.',
       'If any part of these Terms is invalid, the rest remains valid. The statutory rules apply in place of the invalid part.',
+    ],
+  },
+  {
+    id: 'business',
+    title: '18. HIT Academy for Business: service level',
+    body: [
+      'This section applies only to companies and other businesses that buy team seats (HIT Academy for Business). It adds to the rest of these Terms. For individual students, section 4 applies.',
+      '**Availability target.** We aim for the platform to be available at least 99% of the time in each calendar month. This is a target, not a guarantee, and no compensation is due if it is not met. Planned maintenance is announced at least 48 hours before and, where we can, done outside 07:00 to 20:00 German time on working days. Announced maintenance, outages of the AI providers named in section 4, problems with your own network or devices, and events outside our reasonable control do not count against the target.',
+      `**Support.** Write to ${LEGAL.email}. We reply within 1 working day (Monday to Friday, excluding public holidays in Hesse). If the platform is not working for your team, we aim to reply within 4 working hours.`,
+      '**Liability.** Section 14 applies, with this addition: for slight negligence, our total liability in each contract year is limited to the fees you paid for your team seats in the 12 months before the event that caused the damage. This does not limit our liability for intent, gross negligence, or injury to life, body or health.',
     ],
   },
   {
