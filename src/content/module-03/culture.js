@@ -201,6 +201,32 @@ export const cultureLesson = {
       ],
     },
     {
+      id: 'l5-deadline', title: 'One request, three styles: the Friday deadline',
+      blocks: [
+        { t: 'p', text: 'Here is one everyday work situation, seen through all three styles. You lead a project and need a report from three colleagues in other teams. You ask each of them the same question: **"Can you have your part ready by Friday?"**' },
+        { t: 'p', text: 'For all three of them, the honest answer is the same: Friday is not realistic, and next Wednesday is. Notice how differently that one answer sounds.' },
+        { t: 'img', src: img('deadline-ask'), alt: 'Illustration: a project lead holding a folder asks "By Friday?" next to a calendar with Friday circled. Three colleagues answer: one says "No. Wed.", one throws both arms up with a heart and an exclamation mark, and one stays quiet with a thought bubble of dots.', ratio: '3/2', caption: 'Same question, same real answer, three very different replies.' },
+        { t: 'person', img: img('deadline-linear'), ratio: '3/2', alt: 'Illustration: a colleague points at a calendar where Friday is crossed out and next Wednesday circled, beside a progress bar showing 60 per cent done', eyebrow: 'Linear-active · Task first', name: 'Sam says it straight', text: 'Sam answers at once, gives the reasons and offers a partial solution. The no is about the work, not about you.', quote: 'No, Friday will not work. We are about 60 per cent done and testing takes two days. Next Wednesday is realistic. I can send you the first two sections on Friday if that helps.' },
+        { t: 'person', img: img('deadline-multi'), ratio: '3/2', alt: 'Illustration: a lively colleague with both arms raised, speech bubbles saying "Of course!" and a heart, a buzzing phone and a calendar with a question mark on Friday', eyebrow: 'Multi-active · People first', name: 'Charlie says yes with feeling', text: 'Charlie wants to help you and shows it. The yes is real enthusiasm, but it is not yet a plan. The actual answer tends to arrive later, often on Thursday.', quote: 'Friday! This week is crazy, you would not believe what happened with the client on Monday... But for you, of course, we will make it happen! Call me on Thursday and we will see where we are.' },
+        { t: 'person', img: img('deadline-reactive'), ratio: '3/2', alt: 'Illustration: a seated colleague, hand at chin, says "A little difficult..." beside a calendar with Friday faintly circled and a sign reading "a long pause"', eyebrow: 'Reactive · Listen first', name: 'Morgan goes quiet', text: 'Morgan listens to the end, pauses for a long moment, and answers softly so that neither of you loses face. Then the conversation moves on to something else.', quote: 'Friday... I understand this is very important for you. We will do our best. It could be a little difficult.' },
+        { t: 'h', text: 'What each reply really means, and how to respond' },
+        { t: 'table', head: ['', 'Sam (linear-active)', 'Charlie (multi-active)', 'Morgan (reactive)'], rows: [
+          ['What you heard', 'A plain no, with a new date', 'A warm "of course"', 'A pause, then "a little difficult"'],
+          ['What it really means', 'Not Friday. Wednesday, and Sam means it.', '"I want to help you." Not yet a commitment to Friday.', 'A polite no. Friday will not happen.'],
+          ['The easy misreading', 'Sam is unhelpful or rude', 'Charlie has agreed to Friday', 'Morgan will try, so Friday is still likely'],
+          ['Hold', 'Don\'t take the bluntness personally', 'Enjoy the warmth, but don\'t plan on it yet', 'Hold the pause; don\'t rush to fill it'],
+          ['Inquire', '"What would make Wednesday safe?"', '"What will you have by Friday, and what needs until next week?"', 'One to one: "Would it be unrealistic to have it all by Friday?"'],
+          ['Translate', 'Thank Sam for the clarity and confirm the dates in writing', 'Keep the energy, then pin down who sends what, by when', 'Offer options, such as two sections on Friday and the rest on Wednesday'],
+        ], caption: 'The words were "no", "of course" and "difficult". The real answer was the same each time.' },
+        { t: 'callout', tone: 'key', title: 'Same answer, three packages', text: 'If you had planned on the **words** alone, you would have expected two of the three parts on Friday and received none of them. The style changes the packaging of a yes or a no, not its content. That is why you test every yes with a specific question (Lesson 2) and make "no" safe to say (Lesson 3).' },
+        qc('qc-culture-deadline', 'After the three replies, which plan for your project is safest?', [
+          { t: 'Plan on Friday from Charlie and Morgan, and Wednesday from Sam only.', fb: 'That plans on the words. Charlie\'s "of course" and Morgan\'s "difficult" both still need testing.' },
+          { t: 'Report Sam to their manager, because the other two were much more helpful.', fb: 'Sam was the only one who gave you a reliable date. Direct is not the same as unhelpful.' },
+          { t: 'Test Charlie\'s and Morgan\'s replies with a specific question first.', correct: true, fb: 'Right. Sam\'s answer is already clear. The other two need a calm, specific question before any date goes into your plan.' },
+        ]),
+      ],
+    },
+    {
       id: 'l5-spot', title: 'Practice: spot the style',
       blocks: [
         { t: 'activity',
