@@ -5,9 +5,8 @@ import { useApp } from '../App.jsx'
 import { courseStats } from '../platform/progress.js'
 import { Icon } from './icons.jsx'
 import { saveFile } from '../platform/files.js'
+import { W, H, SEAL, drawCertificate, drawSeal, loadFonts } from './certificateArt.js'
 import { EvalChart, SelfEvalPending, afterAnswers, selfEvalOf } from './SelfEval.jsx'
-
-const W = 1600, H = 1131 // A4 landscape ratio
 
 function certId(user) {
   let h = 0
@@ -15,75 +14,50 @@ function certId(user) {
   return 'HIT-' + h.toString(36).toUpperCase().padStart(7, '0')
 }
 
-async function draw(canvas, { name, course, date, id, locked, logo, stamp = 'PREVIEW', verifyAt }) {
-  const ctx = canvas.getContext('2d')
-  canvas.width = W; canvas.height = H
-  try { await Promise.all(['italic 400 40px "DM Sans Variable"', '750 60px "Bricolage Grotesque Variable"', '500 18px "DM Mono"'].map((f) => document.fonts.load(f))); await document.fonts.ready } catch { /* fonts optional */ }
-  const navy = '#0b1a44', orange = '#f7861b', ink = '#1b2547', muted = '#5d6888'
-  ctx.fillStyle = '#fbfaf7'; ctx.fillRect(0, 0, W, H)
-  // navy side band with orange rule
-  ctx.fillStyle = navy; ctx.fillRect(0, 0, 360, H)
-  ctx.fillStyle = orange; ctx.fillRect(360, 0, 10, H)
-  // subtle grid motif (assertiveness × cooperation) on the band
-  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 2
-  for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(60 * i, 0); ctx.lineTo(60 * i, H); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, 190 * i); ctx.lineTo(360, 190 * i); ctx.stroke() }
-  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(180, 200, 105, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 80, 100, 200, 200); ctx.restore() }
-  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'
-  ctx.font = '600 22px "DM Mono", monospace'
-  ctx.fillText('HUMAN INTERACTIONS', 180, 380); ctx.fillText('TRANSLATED', 180, 410)
-  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = '400 20px "DM Sans Variable", sans-serif'
-  ctx.fillText('Offenbach, Germany', 180, 450)
+function loadLogo() {
+  return new Promise((resolve) => {
+    const logo = new Image()
+    logo.onload = () => resolve(logo.naturalWidth ? logo : null); logo.onerror = () => resolve(null)
+    logo.src = 'img/brand/logo.webp'
+  })
+}
 
-  const x = 470
-  ctx.textAlign = 'left'
-  ctx.fillStyle = muted; ctx.font = '500 24px "DM Mono", monospace'
-  ctx.fillText('CERTIFICATE OF COMPLETION', x, 190)
-  ctx.fillStyle = ink; ctx.font = '400 30px "DM Sans Variable", sans-serif'
-  ctx.fillText('This certifies that', x, 290)
-  ctx.fillStyle = navy
-  let size = 96
-  do { ctx.font = `750 ${size}px "Bricolage Grotesque Variable", "DM Sans Variable", sans-serif`; size -= 4 } while (ctx.measureText(name).width > W - x - 120 && size > 40)
-  ctx.fillText(name, x, 400)
-  ctx.fillStyle = orange; ctx.fillRect(x, 432, 140, 6)
-  ctx.fillStyle = ink; ctx.font = '400 30px "DM Sans Variable", sans-serif'
-  ctx.fillText('has successfully completed the self-paced course', x, 510)
-  ctx.fillStyle = navy; ctx.font = '700 48px "Bricolage Grotesque Variable", "DM Sans Variable", sans-serif'
-  ctx.fillText(course.title, x, 580)
-  ctx.fillStyle = muted; ctx.font = '400 24px "DM Sans Variable", sans-serif'
-  ctx.fillText('Behaviour and strategy · strategic empathy · reading the unspoken · principled progress', x, 630)
-  ctx.fillText('preparation · perception · handling objections', x, 664)
-  ctx.fillStyle = '#a94f00'; ctx.font = '600 24px "DM Sans Variable", sans-serif'
-  ctx.fillText('Trained in the H.I.T. Method: Hold · Inquire · Translate', x, 730)
+// The accreditation logo, only when the course config names one (see course.certificate.accreditation).
+function loadAcc(course) {
+  const src = course.certificate.accreditation?.logo
+  if (!src) return Promise.resolve(null)
+  return new Promise((resolve) => { const i = new Image(); i.onload = () => resolve(i.naturalWidth ? i : null); i.onerror = () => resolve(null); i.src = src })
+}
 
-  ctx.strokeStyle = '#c9cfdf'; ctx.lineWidth = 2
-  ctx.beginPath(); ctx.moveTo(x, 900); ctx.lineTo(x + 420, 900); ctx.stroke()
-  ctx.beginPath(); ctx.moveTo(x + 560, 900); ctx.lineTo(x + 900, 900); ctx.stroke()
-  ctx.fillStyle = navy; ctx.font = 'italic 400 40px "DM Sans Variable", sans-serif'
-  ctx.fillText(course.certificate.signatory, x, 880)
-  ctx.fillStyle = ink; ctx.font = '600 24px "DM Sans Variable", sans-serif'
-  ctx.fillText(course.certificate.signatory, x, 940)
-  ctx.fillText(date, x + 560, 880)
-  ctx.fillStyle = muted; ctx.font = '400 21px "DM Sans Variable", sans-serif'
-  ctx.fillText(course.certificate.signatoryRole, x, 972)
-  ctx.fillText('Date of completion', x + 560, 940)
-  ctx.font = '500 18px "DM Mono", monospace'
-  ctx.fillText(`Certificate ID ${id}${verifyAt ? `  ·  Verify at ${verifyAt}` : ''}`, x, 1060)
+const verifyUrlOf = (id) => `${window.location.origin}${window.location.pathname}#/verify/${id}`
 
-  if (locked) {
-    ctx.save(); ctx.translate(W / 2 + 180, H / 2); ctx.rotate(-0.35)
-    ctx.fillStyle = 'rgba(192,58,43,.16)'; ctx.font = '800 150px "Bricolage Grotesque Variable", sans-serif'; ctx.textAlign = 'center'
-    ctx.fillText(stamp, 0, 40); ctx.restore()
-  }
+// The seal, drawn on its own canvas over the certificate so it can be "released" with an animation.
+// It is only ever shown on a released certificate.
+function SealOverlay({ id, date, animate }) {
+  const ref = useRef()
+  const box = { x: SEAL.x - SEAL.r * 1.4, y: SEAL.y - SEAL.r * 1.4, w: SEAL.r * 2.8, h: SEAL.r * 3.1 }
+  useEffect(() => {
+    const c = ref.current, scale = 2
+    c.width = box.w * scale; c.height = box.h * scale
+    Promise.all([loadFonts(), loadLogo()]).then(([, logo]) => {
+      const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height)
+      drawSeal(ctx, (SEAL.x - box.x) * scale, (SEAL.y - box.y) * scale, SEAL.r * scale, { id, date, logo })
+    })
+  }, [id, date]) // eslint-disable-line react-hooks/exhaustive-deps
+  const style = { left: `${box.x / W * 100}%`, top: `${box.y / H * 100}%`, width: `${box.w / W * 100}%`, height: `${box.h / H * 100}%` }
+  return (
+    <div className={`cert-seal${animate ? ' cert-seal-drop' : ''}`} style={style} aria-hidden="true">
+      {animate && <span className="cert-seal-ring" />}
+      <canvas ref={ref} />
+    </div>
+  )
 }
 
 // Small sample certificate for the landing page.
 export function CertificateSample({ course }) {
   const ref = useRef()
   useEffect(() => {
-    const logo = new Image()
-    logo.src = 'img/brand/logo.webp'
-    const go = () => draw(ref.current, { name: 'Your Name', course, date: '15 March 2027', id: 'HIT-SAMPLE1', locked: true, stamp: 'SAMPLE', logo: logo.complete && logo.naturalWidth ? logo : null })
-    logo.onload = go; logo.onerror = go
+    Promise.all([loadLogo(), loadAcc(course)]).then(([logo, accLogo]) => drawCertificate(ref.current, { accLogo, state: 'sample', watermark: 'SAMPLE', name: 'Your Name', course, date: '15 March 2027', id: 'HIT-SAMPLE1', logo }))
   }, [course])
   return <canvas ref={ref} className="cert-sample" aria-label="Sample certificate of completion" />
 }
@@ -109,15 +83,22 @@ export default function CertificatePage() {
   const id = isLive ? server?.id || 'HIT-PENDING' : certId(user)
   const verifyAt = isLive && server?.id ? `${window.location.host}/#/verify/${server.id}` : ''
 
-  useEffect(() => {
-    const logo = new Image()
-    logo.src = 'img/brand/logo.webp'
-    const go2 = () => draw(ref.current, { name: user.name, course, date, id, verifyAt, locked: !stats.eligible, logo: logo.complete && logo.naturalWidth ? logo : null }).then(() => setReady(true))
-    logo.onload = go2; logo.onerror = go2
-  }, [user.name, stats.eligible, date, id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const released = !!stats.eligible && !checking
+  // The seal drops onto the certificate once per visit to this page (not for reduced motion).
+  const [animate] = useState(() => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
 
-  function download() {
-    ref.current.toBlob(async (blob) => {
+  useEffect(() => {
+    setReady(false)
+    let on = true
+    Promise.all([loadLogo(), loadAcc(course)]).then(([logo, accLogo]) => drawCertificate(ref.current, { accLogo, state: released ? 'released' : 'preview', withSeal: false, name: user.name, course, date, id, verifyUrl: verifyUrlOf(id), logo })).then(() => on && setReady(true))
+    return () => { on = false }
+  }, [user.name, released, date, id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The download always carries the seal, drawn at full size into the picture.
+  async function download() {
+    const c = document.createElement('canvas')
+    await drawCertificate(c, { accLogo: await loadAcc(course), state: 'released', name: user.name, course, date, id, verifyUrl: verifyUrlOf(id), logo: await loadLogo() })
+    c.toBlob(async (blob) => {
       if (!blob) return notify('Could not create the image. Try again.')
       const r = await saveFile(`HIT-certificate-${user.name.replace(/\s+/g, '-')}.png`, blob)
       if (r === 'failed') notify('The download did not start. Please try again.')
@@ -149,7 +130,13 @@ export default function CertificatePage() {
       )}
       {!stats.eligible && <div style={{ marginBottom: '1.25rem' }}><SelfEvalPending stats={stats} /></div>}
       <CertName />
-      <div className="cert-frame"><canvas ref={ref} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 8 }} aria-label={`Certificate of completion for ${user.name}`} /></div>
+      <div className={`cert-frame${released ? ' cert-released' : ' cert-preview'}`}>
+        <div className="cert-stage">
+          <canvas ref={ref} aria-label={released ? `Certificate of completion for ${user.name}` : 'Preview of your certificate. It is released when you pass.'} />
+          {released && ready && <SealOverlay id={id} date={date} animate={animate} />}
+        </div>
+        {!released && !checking && <p className="small muted cert-preview-note">This is a preview. Your certificate, its seal and its QR code are released when you have passed everything above.</p>}
+      </div>
       {stats.modulesOk && (() => {
         const se = selfEvalOf(progress), after = afterAnswers(progress)
         return (
@@ -195,7 +182,7 @@ export function VerifyCertificate({ id }) {
   }, [id])
   const date = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
-    <div className="wrap" style={{ maxWidth: 640, padding: '3rem 0' }}>
+    <div className="wrap stack" style={{ maxWidth: 980, padding: '3rem 0', gap: '1.5rem' }}>
       <div className="card stack" style={{ gap: '.8rem', padding: '1.75rem' }}>
         <span className="eyebrow">Certificate check</span>
         {!r ? <p className="muted">Checking certificate {id}…</p>
@@ -205,6 +192,7 @@ export function VerifyCertificate({ id }) {
               <h1 style={{ fontSize: '1.6rem' }}><Icon.check width="22" height="22" /> Valid certificate</h1>
               <p><strong>{r.name}</strong> completed the self-paced course <strong>{r.course}</strong> by Human Interactions Translated.</p>
               <p className="small muted">Certificate ID {r.id} · issued {date(r.issuedAt)}</p>
+              <p className="small">Below is the certificate as we issued it. Compare it with the copy you were given: the name, date, ID and the background pattern (unique to every certificate) should all match.</p>
             </>
           ) : (
             <>
@@ -214,6 +202,17 @@ export function VerifyCertificate({ id }) {
           )}
         <div className="row"><button className="btn btn-sm" onClick={() => go('landing')}>About the course</button></div>
       </div>
+      {r?.valid && <IssuedCertificate r={r} date={date(r.issuedAt)} />}
     </div>
   )
+}
+
+// The genuine certificate, redrawn from the server's record on the public check page.
+function IssuedCertificate({ r, date }) {
+  const { course } = useApp()
+  const ref = useRef()
+  useEffect(() => {
+    Promise.all([loadLogo(), loadAcc(course)]).then(([logo, accLogo]) => drawCertificate(ref.current, { accLogo, state: 'released', name: r.name, course: { ...course, title: r.course || course.title }, date, id: r.id, verifyUrl: verifyUrlOf(r.id), logo }))
+  }, [r.id, r.name, date]) // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="cert-frame cert-released"><div className="cert-stage"><canvas ref={ref} aria-label={`Certificate of completion for ${r.name}`} /></div></div>
 }
