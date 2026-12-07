@@ -55,9 +55,10 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr, accLogo })
   ctx.strokeStyle = 'rgba(247,134,27,.45)'; ctx.lineWidth = 1; ctx.strokeRect(56, 56, W - 112, H - 112)
 
   // header: logo and brand left, QR right
-  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(148, 158, 48, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 100, 110, 96, 96); ctx.restore() }
+  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(148, 140, 48, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 100, 92, 96, 96); ctx.restore() }
   ctx.textAlign = 'left'; ctx.fillStyle = NAVY; ctx.font = '600 21px "DM Mono", monospace'
-  ctx.fillText('HUMAN INTERACTIONS', 212, 150); ctx.fillText('TRANSLATED', 212, 176)
+  ctx.fillText('HUMAN INTERACTIONS', 212, 130); ctx.fillText('TRANSLATED', 212, 156)
+  ctx.fillStyle = ORANGE_INK; ctx.font = '600 17px "DM Mono", monospace'; ctx.fillText('A C A D E M Y', 212, 184)
 
   const qx = W - 96 - 112, qy = 84
   ctx.fillStyle = '#fff'; roundRect(ctx, qx - 10, qy - 10, 132, 158, 12); ctx.fill()
@@ -72,15 +73,13 @@ function body(ctx, { name, course, date, id, logo, verifyUrl, showQr, accLogo })
 
   // title block
   ctx.textAlign = 'center'
-  ctx.fillStyle = ORANGE_INK; ctx.font = '500 20px "DM Mono", monospace'
-  ctx.fillText('H I T   A C A D E M Y', W / 2, 158)
-  ctx.fillStyle = NAVY; ctx.font = '750 76px "Bricolage Grotesque Variable", "DM Sans Variable", sans-serif'
+  ctx.fillStyle = NAVY; ctx.font = '750 72px "Bricolage Grotesque Variable", "DM Sans Variable", sans-serif'
   const t1 = 'Certificate of ', t2 = 'Completion'
   const w1 = ctx.measureText(t1).width, w2 = ctx.measureText(t2).width
-  ctx.textAlign = 'left'; ctx.fillText(t1, W / 2 - (w1 + w2) / 2, 246)
-  ctx.fillStyle = ORANGE; ctx.fillText(t2, W / 2 - (w1 + w2) / 2 + w1, 246); ctx.textAlign = 'center'
+  ctx.textAlign = 'left'; ctx.fillText(t1, W / 2 - (w1 + w2) / 2, 250)
+  ctx.fillStyle = ORANGE; ctx.fillText(t2, W / 2 - (w1 + w2) / 2 + w1, 250); ctx.textAlign = 'center'
   ctx.fillStyle = INK; ctx.font = 'italic 400 26px "DM Sans Variable", sans-serif'
-  ctx.fillText('This is to confirm that', W / 2, 306)
+  ctx.fillText('This is to confirm that', W / 2, 310)
   ctx.fillStyle = NAVY
   fit(ctx, name, W - 520, (s) => `750 ${s}px "Bricolage Grotesque Variable", "DM Sans Variable", sans-serif`, 82, 40)
   ctx.fillText(name, W / 2, 382)
