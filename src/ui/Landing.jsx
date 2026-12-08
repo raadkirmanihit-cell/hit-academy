@@ -1,5 +1,5 @@
 import { CertificateSample } from './Certificate.jsx'
-import { MODULE_PRICE, euro, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, ARENA_PRICE } from '../content/pricing.js'
+import { MODULE_PRICE, money, amount, netLine, taxNote, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, ARENA_PRICE } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 import { LegalLinks } from './Terms.jsx'
 import { ThemeChoice } from './ThemeSwitch.jsx'
@@ -43,7 +43,7 @@ export default function Landing() {
                 {!user && <span style={{ color: '#7fb2ff', fontWeight: 700, fontSize: '1.05rem' }}>Includes 10 HIT Mentor messages</span>}
               </div>
               {!user && <p style={{ margin: '0 0 1rem', fontSize: '1rem', lineHeight: 1.6, color: '#fff' }}>Sign up with your email, no card needed.</p>}
-              <div className="price-tag"><strong>{euro(bundle)}</strong><span className="muted" style={{ color: '#9aa5c6' }}>{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens) + certificate of completion once you finish both · or {euro(MODULE_PRICE)} per module · prices include taxes</span></div>
+              <div className="price-tag"><strong>{amount(bundle)}</strong><span className="muted" style={{ color: '#9aa5c6' }}>{launch.launch ? <><s>{money(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens) + certificate of completion once you finish both · or {money(MODULE_PRICE)} per module<br /><span className="price-net">{netLine(bundle)}</span></span></div>
               <div className="guarantee">
                 <span className="guarantee-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z" /><path d="M8.5 12.2l2.4 2.4 4.6-4.8" /></svg></span>
                 <span><strong>14-day money-back guarantee</strong>On every purchase. Not happy? Full refund, no questions asked.</span>
@@ -79,7 +79,8 @@ export default function Landing() {
                 <span className="pill orange" style={{ justifySelf: 'start' }}>Now open</span>
                 <h3 style={{ margin: 0 }}>{course.title}</h3>
                 <p className="muted small" style={{ margin: 0 }}>Seven in-depth modules on behaviour, empathy, body language, preparation, perception and objections, plus the Arena, our live AI role-play practice. Finish the modules and pass the Arena to earn your certificate of completion.</p>
-                <p className="small" style={{ margin: 0 }}><strong>{euro(bundle)}</strong>{launch.launch ? <> <s className="muted">{euro(BUNDLE_PRICE)}</s> launch price</> : null} · or {euro(MODULE_PRICE)} per module · first module free · prices include taxes</p>
+                <p className="small" style={{ margin: 0 }}><strong>{money(bundle)}</strong>{launch.launch ? <> <s className="muted">{money(BUNDLE_PRICE)}</s> launch price</> : null} · or {money(MODULE_PRICE)} per module · first module free · {taxNote()}</p>
+                <p className="small muted" style={{ margin: 0 }}>{netLine(bundle)}</p>
                 <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
                   <button className="btn btn-primary btn-sm" onClick={cta}>{user ? 'Go to my course' : 'Start free'} <Icon.arrowR /></button>
                   <a className="btn btn-ghost btn-sm" href="#course-details" onClick={(e) => { e.preventDefault(); document.getElementById('course-details')?.scrollIntoView({ behavior: 'smooth' }) }}>See what's inside</a>
@@ -163,14 +164,14 @@ export default function Landing() {
               <li key={m.id}>
                 <span className="num">{String(m.number).padStart(2, '0')}</span>
                 <div><h4>{m.title}{MODULE_LETTERS[m.id] && <span className="hit-skill-letters">{MODULE_LETTERS[m.id].lead.map((l) => <HitLetter key={l} l={l} size="s" />)}</span>}</h4><p className="muted small syl-sub">{m.subtitle}</p>{pitch[m.id]?.about && <><p className="syl-hook">{pitch[m.id].about.hook}</p><ul className="syl-points">{pitch[m.id].about.points.map((pt) => <li key={pt}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>{pt}</span></li>)}</ul></>}</div>
-                <span className={'pill' + (modules[m.id] ? ' good' : '')}>{!modules[m.id] ? 'Coming soon' : FREE_MODULES.includes(m.id) ? 'Free' : `Included · or ${euro(MODULE_PRICE)} alone`}</span>
+                <span className={'pill' + (modules[m.id] ? ' good' : '')}>{!modules[m.id] ? 'Coming soon' : FREE_MODULES.includes(m.id) ? 'Free' : `Included · or ${money(MODULE_PRICE)} alone`}</span>
               </li>
             ))}
             {(course.certificate.practiceLevels || []).length > 0 && (
               <li>
                 <span className="num"><Icon.chat width="20" height="20" /></span>
                 <div><h4>The Arena: live AI role-play practice</h4><p className="muted small syl-sub">The final step before your certificate</p><p className="syl-hook">Negotiate live with an AI counterpart who answers back, by typing or speaking, then get a score on five skills. Pass one role-play at each level ({course.certificate.practiceLevels.join(', ')}) to complete the course and earn your certificate of completion.</p></div>
-                <span className="pill good">Included · or {euro(ARENA_PRICE)} alone</span>
+                <span className="pill good">Included · or {money(ARENA_PRICE)} alone</span>
               </li>
             )}
           </ol>

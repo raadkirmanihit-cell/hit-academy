@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { setVisitorCountry } from './content/tax.js'
 import { course } from './content/course.js'
 import { modules as bundled } from 'virtual:course-modules'
 import { overlays } from 'virtual:company-overlays'
@@ -128,7 +129,10 @@ export default function App() {
       const item = params.get('item') // what they just paid for: 'bundle' or a module id
       const coach = params.get('coach') // back from the HIT Mentor subscription checkout or Stripe's subscription page
       // Sign in first: links from confirmation and reset emails carry the login in the URL.
-      backend.launchStatus().then(setLaunch, () => {})
+      // Also brings the visitor's country, so prices show with that country's tax (src/content/tax.js).
+      // ?country=FR (any two letters) shows the prices as a visitor from there sees them: for checking only, Stripe still charges by billing address.
+      const tryCountry = params.get('country')
+      backend.launchStatus().then((l) => { const country = tryCountry || l?.country; setVisitorCountry(country); setLaunch({ ...l, country }) }, () => {})
       let u = await backend.init().catch(() => null)
       if (!u) forgetLastChat() // signed out (or the session ended): HIT Mentor opens a new chat at the next sign-in
       const authError = backend.takeAuthError?.()

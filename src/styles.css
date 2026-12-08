@@ -153,6 +153,7 @@ html.menu-open .coach-fab { display: none; }
 .hero-chip b { font-family: var(--f-display); }
 .price-tag { display: flex; align-items: baseline; gap: .5rem; }
 .price-tag strong { font: 750 2.2rem/1 var(--f-display); color: #fff; }
+.price-tag .price-net { display: inline-block; margin-top: .3rem; color: #c9d1ea; font-weight: 600; }
 .section { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
 .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .feature { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); padding: 1.25rem; display: grid; gap: .5rem; align-content: start; }

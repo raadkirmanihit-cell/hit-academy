@@ -2,7 +2,7 @@ import { useApp } from '../App.jsx'
 import { certificateChecklist, courseStats } from '../platform/progress.js'
 import { RANKS } from '../coach/scoring.js'
 import { useArenaAccess } from '../coach/plan.jsx'
-import { MODULE_PRICE, euro } from '../content/pricing.js'
+import { MODULE_PRICE, money } from '../content/pricing.js'
 import { Icon } from './icons.jsx'
 
 // The progress summary: everything the certificate of completion needs, done and still to do.
@@ -226,7 +226,7 @@ function ModuleBlock({ it, owned, openModule, go, first }) {
           </ul>
         </details>
       )}
-      {it.released && !has && <div><button className="btn btn-sm" onClick={() => go('checkout', { choice: it.id })}><Icon.lock width="12" height="12" /> Unlock · {euro(MODULE_PRICE)}</button></div>}
+      {it.released && !has && <div><button className="btn btn-sm" onClick={() => go('checkout', { choice: it.id })}><Icon.lock width="12" height="12" /> Unlock · {money(MODULE_PRICE)}</button></div>}
     </section>
   )
 }

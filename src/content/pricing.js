@@ -2,50 +2,56 @@
 // so the price shown is always the price charged.
 //
 // - Module 1 is free for every account (no payment needed).
-// - Single modules 2 to 7: €68 each (€408 for all six).
-// - Complete course (all 7 modules): €396 including taxes (Raad, 5 December 2026). No launch price (Raad, 4 December 2026): LAUNCH_ON is false.
+// - Single modules 2 to 7: €58 each plus tax (€348 for all six).
+// - Complete course (all 7 modules): €290 plus tax (Raad, 8 December 2026). No launch price (Raad, 4 December 2026): LAUNCH_ON is false.
 //   If it is ever switched on: LAUNCH_PRICE for the first LAUNCH_BUYERS buyers (or until LAUNCH_PRICE_UNTIL). It includes a pack of Arena tokens
 //   for AI role-plays (valid 12 months).
 // - Arena tokens (1 token = 1 AI reply in the Arena) and AI coach messages are separate and never mixed.
 // - Students who already bought single modules can upgrade to the complete course and pay only
-//   the difference: the package price minus €68 for each module they bought.
+//   the difference: the package price minus €58 for each module they bought.
+// Every price for individuals is NET (Raad, 8 December 2026): the visitor sees it with their country's tax,
+// see tax.js. Team seats are net too, shown "plus VAT" because they are sold to companies.
 // All sums are done in cents, so prices never pick up rounding errors.
+
+import { gross, visitorTax } from './tax.js'
 
 export const CURRENCY = 'EUR'
 
 // VAT (Raad, 4 December 2026): VAT is charged on everything (no longer a small business under § 19 UStG).
-// Prices for individuals are final prices "including taxes" (Raad, 5 December 2026: wording chosen because
-// buyers outside the EU may pay another tax, such as GST): Stripe works the tax out INSIDE the price
-// (tax_behavior 'inclusive' in api/checkout.js and api/coach-plan.js), so the buyer never pays more than shown.
+// Prices for individuals (Raad, 8 December 2026) are NET: Stripe adds the buyer's tax at checkout
+// (tax_behavior 'exclusive' in api/checkout.js and api/coach-plan.js), and the site shows EU visitors the final
+// price with their country's VAT (the law requires it), other visitors the net price plus any local taxes.
+// See tax.js. Before 8 December 2026 these were final prices including taxes (course €396, module €68).
 // Team seat prices are shown plus VAT (tax_behavior 'exclusive').
 // Stripe Tax works out the rate per country (and reverse charge for EU businesses with a VAT number)
-// once STRIPE_AUTOMATIC_TAX=true is set in Vercel.
+// once STRIPE_AUTOMATIC_TAX=true is set in Vercel. With net prices it MUST be on: without it nobody pays tax.
 export const CHARGES_VAT = true
+export const INDIVIDUAL_PRICES_NET = true
 export const VAT_RATE = 19 // German rate, used only to show a team's example total with VAT
 export const TEAM_PRICES_PLUS_VAT = true
 export const withVat = (amount) => Math.round(amount * (100 + VAT_RATE)) / 100
 export const BUNDLE_ID = 'hit-negotiation-selfpaced'
-export const BUNDLE_PRICE = 396 // Raad 2026-12-05: final price including taxes (team seat: €340 plus VAT)
+export const BUNDLE_PRICE = 290 // Raad 2026-12-08: net, plus the buyer's tax (was €396 including taxes)
 export const LAUNCH_ON = false // Raad 2026-12-04: no launch price, everyone pays BUNDLE_PRICE
 export const LAUNCH_PRICE = 204
 export const LAUNCH_BUYERS = 100 // the launch price ends after this many (real) package sales
-export const MODULE_PRICE = 68 // Raad 2026-12-05, including taxes (six paid modules €408 vs €396 complete course)
+export const MODULE_PRICE = 58 // Raad 2026-12-08: net (was €68 including taxes); six paid modules €348 vs €290 complete course
 export const MODULE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']
 export const FREE_MODULES = ['m1']
 export const PAID_MODULES = MODULE_IDS.filter((m) => !FREE_MODULES.includes(m))
 export const BUNDLE_PRACTICE_MESSAGES = 150 // Arena tokens included with the complete course (valid 12 months)
 // Extra Arena tokens anyone signed in can buy, as often as they like (each pack valid 12 months).
 export const TOPUP_ID = 'hit-practice-topup'
-export const TOPUP_PRICE = 12
+export const TOPUP_PRICE = 14 // Raad 2026-12-08: net (was €12 including taxes)
 export const TOPUP_MESSAGES = 150
 // The Arena (AI role-plays with a score) is a paid product of its own: included with the complete
 // course, or bought separately for ARENA_PRICE. Either way it comes with ARENA_TOKENS tokens (valid 12 months).
 // Students who own all seven modules one by one also get it. Extra token packs are for Arena owners only.
 export const ARENA_ID = 'hit-arena'
-export const ARENA_PRICE = 68 // Raad 2026-12-04: same as a module
+export const ARENA_PRICE = 58 // Raad 2026-12-08: same as a module, net (was €68 including taxes)
 export const ARENA_TOKENS = 150
 // HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).
-export const COACH_MONTHLY_PRICE = 28 // Raad 2026-12-05, including taxes
+export const COACH_MONTHLY_PRICE = 24 // Raad 2026-12-08: net per month (was €28 including taxes)
 // Company teams (the company edition): the buyer picks the number of seats and pays per head.
 // Each seat = the complete course in the company edition, with the Arena and its tokens.
 // Per-head price (Raad, 4 December 2026): €340, less for bigger teams. The rate depends on the team's
@@ -147,6 +153,27 @@ export function quote(choice, purchases, opts) {
   if (!PAID_MODULES.includes(choice)) return { error: 'Please choose a module or the complete course.' }
   if (o.owned.has(choice)) return { error: 'You already have this module.' }
   return { productId: moduleProductId(choice), cents: Math.round(MODULE_PRICE * 100), name: `Negotiation & Conflict Resolution: Module ${MODULE_IDS.indexOf(choice) + 1}` }
+}
+
+// What a visitor sees for a NET price for individuals: "€345.10" in the EU (with their VAT),
+// "€290 plus taxes" elsewhere. Use it for every individual price on the site (not for team seats).
+export function money(net, t = visitorTax()) {
+  if (!INDIVIDUAL_PRICES_NET) return euro(net)
+  return t.inclusive ? euro(gross(net, t)) : `${euro(net)} plus taxes`
+}
+// An amount inside a sentence ("less €69.02 for what you bought"): with the EU visitor's VAT, net elsewhere.
+export const amount = (net, t = visitorTax()) => euro(shownPrice(net, t))
+// The same as a number (euros) for sums: the final price in the EU, the net price elsewhere.
+export const shownPrice = (net, t = visitorTax()) => (INDIVIDUAL_PRICES_NET ? gross(net, t) : net)
+// The small print under a price: "€290 + 19% VAT (Germany)" or "€290 plus any local taxes, worked out at checkout".
+export function netLine(net, t = visitorTax()) {
+  if (!INDIVIDUAL_PRICES_NET) return ''
+  return t.inclusive ? `${euro(net)} + ${t.rate}% ${t.label} (${t.name})` : `${euro(net)} plus any local taxes, worked out at checkout`
+}
+// One line for a list of prices: "Prices include 19% VAT (Germany)." or "Prices are plus any local taxes, worked out at checkout."
+export function taxNote(t = visitorTax()) {
+  if (!INDIVIDUAL_PRICES_NET) return 'Prices include taxes.'
+  return t.inclusive ? `Prices include ${t.rate}% ${t.label} (${t.name}).` : 'Prices are plus any local taxes, worked out at checkout.'
 }
 
 // "€48", "€240": cents only when there are any.

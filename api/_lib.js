@@ -1,7 +1,7 @@
 // Shared helpers for the server functions in /api (files starting with _ are not routes).
 import { createClient } from '@supabase/supabase-js'
 import { teamSeat } from './_team.js'
-import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, LAUNCH_ON, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT } from '../src/content/pricing.js'
+import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, LAUNCH_ON, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT, INDIVIDUAL_PRICES_NET } from '../src/content/pricing.js'
 
 export const PRODUCT_ID = BUNDLE_ID // the complete course (all 7 modules); single modules are hit-negotiation-m1…m7
 
@@ -181,7 +181,7 @@ export async function requireAdmin(req) {
 
 // ---- AI coach subscription -------------------------------------------------
 
-export const COACH_PRICE_CENTS = COACH_MONTHLY_PRICE * 100 // €28 a month (used when STRIPE_COACH_PRICE_ID isn't set)
+export const COACH_PRICE_CENTS = COACH_MONTHLY_PRICE * 100 // €24 a month net, plus the buyer's tax (used when STRIPE_COACH_PRICE_ID isn't set)
 export const COACH_TASTER = Number(process.env.COACH_TASTER || 10) // free HIT Mentor messages for every account (coach only)
 export const ARENA_FREE_TOKENS = Number(process.env.ARENA_FREE_TOKENS || 0) // free Arena tokens for every account (off: the Arena is paid)
 export const COACH_MONTHLY_LIMIT = Number(process.env.COACH_MONTHLY_LIMIT || 300) // fair use per month
@@ -363,4 +363,10 @@ export async function refundCoach(user, { practice = false } = {}) {
     const { error: ue } = await db().from(table).update({ count: data.count - 1 }).eq('user_id', userId).eq('day', day).eq('count', data.count)
     if (ue) throw ue
   } catch (e) { console.error('refundCoach', e) }
+}
+
+// Net prices with Stripe Tax off would charge EU buyers less than the price the site shows (no VAT at all).
+// With a live Stripe key, refuse to take payment until STRIPE_AUTOMATIC_TAX=true; in test mode, allow it.
+export function taxMissing() {
+  return INDIVIDUAL_PRICES_NET && process.env.STRIPE_AUTOMATIC_TAX !== 'true' && String(process.env.STRIPE_SECRET_KEY || '').startsWith('sk_live')
 }
