@@ -11,6 +11,7 @@
 //   once a student buys a single module, they continue module by module and buy the Arena on its own.
 //   Students who bought only the Arena can still upgrade and pay the difference (€78 credit).
 // All sums are done in cents, so prices never pick up rounding errors.
+import { MAX_TOKENS_PER_ROLEPLAY } from '../coach/scoring.js'
 
 export const CURRENCY = 'EUR'
 
@@ -34,7 +35,11 @@ export const MODULE_PRICE = 62 // Raad 2026-12-08, including taxes (six paid mod
 export const MODULE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']
 export const FREE_MODULES = ['m1']
 export const PAID_MODULES = MODULE_IDS.filter((m) => !FREE_MODULES.includes(m))
-export const BUNDLE_PRACTICE_MESSAGES = 150 // Arena tokens included with the complete course (valid 12 months)
+// Arena tokens that come with the Arena (Raad, 8 December 2026): enough for ARENA_ROLEPLAYS complete role-plays even
+// at the 25-reply maximum (25 replies + 1 report each), 4 attempts for each of the three levels.
+export const ARENA_ROLEPLAYS = 12
+export const ARENA_TOKENS = ARENA_ROLEPLAYS * MAX_TOKENS_PER_ROLEPLAY // 312
+export const BUNDLE_PRACTICE_MESSAGES = ARENA_TOKENS // Arena tokens included with the complete course (valid 12 months)
 // Extra Arena tokens anyone signed in can buy, as often as they like (each pack valid 12 months).
 export const TOPUP_ID = 'hit-practice-topup'
 export const TOPUP_PRICE = 14 // Raad 2026-12-08, including taxes (was €12)
@@ -45,7 +50,6 @@ export const TOPUP_MESSAGES = 150
 // the complete course, a team seat or on its own). Extra token packs are for Arena owners only.
 export const ARENA_ID = 'hit-arena'
 export const ARENA_PRICE = 78 // Raad 2026-12-08, including taxes
-export const ARENA_TOKENS = 150
 // HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).
 export const COACH_MONTHLY_PRICE = 24 // Raad 2026-12-08, including taxes (was €28)
 // Company teams (the company edition): the buyer picks the number of seats and pays per head.

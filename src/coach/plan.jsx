@@ -204,7 +204,7 @@ export function ArenaUnlockCard({ compact }) {
       </div>
       <ul className="small">
         <li>Live role-plays with AI counterparts at three levels, scored on five skills</li>
-        <li>{ARENA_TOKENS} Arena tokens included, valid for 12 months: enough for at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays, about {rolePlaysAtTarget(ARENA_TOKENS)} if you close each within {TARGET_TURNS} exchanges</li>
+        <li>{ARENA_TOKENS} Arena tokens included, valid for 12 months: enough for at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays, {rolePlaysFor(ARENA_TOKENS) / 3} attempts at each level</li>
         <li>Earn the three badges you need for your certificate of completion (together with all 7 modules)</li>
       </ul>
       {o.bundle && <p className="small muted">Or get the complete course for {euro(o.bundle.price)}: all 7 modules with the Arena included, everything you need for the certificate of completion. <button type="button" className="linklike" onClick={() => go('checkout', { choice: 'bundle' })}>See the complete course</button></p>}
@@ -284,7 +284,7 @@ export function PracticeCounter({ onBuy }) {
   )
 }
 
-// Buy 150 more Arena tokens for €14 (one payment, no subscription, valid 12 months).
+// Buy TOPUP_MESSAGES more Arena tokens for TOPUP_PRICE (one payment, no subscription, valid 12 months).
 export function TopUpCard({ onClose }) {
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
