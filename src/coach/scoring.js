@@ -25,6 +25,25 @@ export const levelOpen = (level, passed) => LEVELS.slice(0, Math.max(0, LEVELS.i
 export const currentRank = (passed) => [...LEVELS].reverse().find((l) => passed.has(l) && levelOpen(l, passed)) || null
 // Learner turns needed before a role-play can pass (a real negotiation can't be shown in two or three lines).
 export const MIN_TURNS = { Beginner: 5, Intermediate: 6, Advanced: 7 }
+// Length limit (Raad, 8 December 2026). An exchange is one learner reply and the counterpart's answer.
+// Close within TARGET_TURNS exchanges; a warning shows at WARN_TURNS. After that come GRACE_TURNS extra
+// exchanges to conclude. Going into extra time at all costs OVERTIME_PENALTY points off the overall score,
+// or OVERTIME_PENALTY_AGREED when the role-play still ends in a proper agreement (a flat cost, not per
+// exchange). LIMIT_TURNS is the hard maximum: the counterpart closes the meeting on that exchange.
+export const TARGET_TURNS = 20
+export const WARN_TURNS = 18
+export const GRACE_TURNS = 5
+export const LIMIT_TURNS = TARGET_TURNS + GRACE_TURNS
+export const OVERTIME_PENALTY = 10
+export const OVERTIME_PENALTY_AGREED = 5
+// Most Arena tokens one role-play can use: one per learner reply plus one for the feedback report.
+export const MAX_TOKENS_PER_ROLEPLAY = LIMIT_TURNS + 1
+// Complete role-plays a number of tokens is always enough for, even when every one runs to the limit.
+export const rolePlaysFor = (tokens) => Math.floor(tokens / MAX_TOKENS_PER_ROLEPLAY)
+// Role-plays when each one closes within the target length.
+export const rolePlaysAtTarget = (tokens) => Math.floor(tokens / (TARGET_TURNS + 1))
+// Extra exchanges past the target.
+export const overtimeOf = (turns) => Math.max(0, Math.min(GRACE_TURNS, (Number(turns) || 0) - TARGET_TURNS))
 
 export function band(overall) {
   if (overall == null) return null
@@ -37,7 +56,7 @@ export function band(overall) {
 // skills: [{ id, score: 1-5 | null }] -> the overall score, its band and whether it passes.
 // turns and level set the minimum length; conduct 'abusive' (insults or swearing at the counterpart) never passes.
 // blocked says why a score that is high enough still didn't pass.
-export function computeScore(skills, { turns = Infinity, level, conduct } = {}) {
+export function computeScore(skills, { turns = Infinity, level, conduct, agreement = false } = {}) {
   const byId = new Map((Array.isArray(skills) ? skills : []).map((s) => [s?.id, s]))
   const scored = SKILLS.map((k) => {
     const n = Math.round(Number(byId.get(k.id)?.score))
@@ -45,11 +64,16 @@ export function computeScore(skills, { turns = Infinity, level, conduct } = {}) 
   }).filter((n) => n != null)
   if (scored.length < MIN_SKILLS) return { overall: null, label: null, passed: false, scoredCount: scored.length }
   // 1 on every skill is 0 and 5 on every skill is 100, so the score uses the whole range.
-  const overall = Math.round(((scored.reduce((a, n) => a + n, 0) / scored.length) - 1) * 25)
+  const raw = Math.round(((scored.reduce((a, n) => a + n, 0) / scored.length) - 1) * 25)
+  // Extra time costs a flat number of points, fewer when it still ends in an agreement; never below 0.
+  const extra = Number.isFinite(turns) ? overtimeOf(turns) : 0
+  const cost = extra ? (agreement ? OVERTIME_PENALTY_AGREED : OVERTIME_PENALTY) : 0
+  const overall = Math.max(0, raw - cost)
+  const overtime = extra ? { turns: extra, points: raw - overall, before: raw, agreement: !!agreement } : null
   const minTurns = MIN_TURNS[level] || 0
   const blocked = conduct === 'abusive' ? 'conduct' : turns < minTurns ? 'short' : null
   const passed = !blocked && overall >= PASS_SCORE && scored.every((n) => n >= PASS_MIN_SKILL)
-  return { overall, label: band(overall), passed, scoredCount: scored.length, blocked, minTurns }
+  return { overall, label: band(overall), passed, scoredCount: scored.length, blocked, minTurns, overtime }
 }
 
 // The rubric the AI scores against. Kept here so the guide and the prompt never drift apart.

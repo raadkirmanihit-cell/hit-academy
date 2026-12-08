@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { backend, isLive } from '../platform/backend.js'
 import { TermsLink } from '../ui/Terms.jsx'
 import { LEGAL } from '../content/terms.js'
+import { rolePlaysFor, rolePlaysAtTarget, TARGET_TURNS, MAX_TOKENS_PER_ROLEPLAY } from './scoring.js'
 import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, COACH_MONTHLY_PRICE, hasArena, offers } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 
@@ -203,7 +204,7 @@ export function ArenaUnlockCard({ compact }) {
       </div>
       <ul className="small">
         <li>Live role-plays with AI counterparts at three levels, scored on five skills</li>
-        <li>{ARENA_TOKENS} Arena tokens included (about 9 full role-plays), valid for 12 months</li>
+        <li>{ARENA_TOKENS} Arena tokens included, valid for 12 months: enough for at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays, about {rolePlaysAtTarget(ARENA_TOKENS)} if you close each within {TARGET_TURNS} exchanges</li>
         <li>Earn the three badges you need for your certificate of completion (together with all 7 modules)</li>
       </ul>
       {o.bundle && <p className="small muted">Or get the complete course for {euro(o.bundle.price)}: all 7 modules with the Arena included, everything you need for the certificate of completion. <button type="button" className="linklike" onClick={() => go('checkout', { choice: 'bundle' })}>See the complete course</button></p>}
@@ -247,7 +248,7 @@ export function ArenaTile({ onOpen, onBuy }) {
           <strong>{plural(plan.arenaLeft, 'token')} left</strong>
           <Meter left={plan.arenaLeft} total={plan.arenaTokens} tone="good" />
           <span className="small muted">{plan.arenaLeft > 0 && plan.arenaExpires ? (plan.arenaExpiresLeft < plan.arenaLeft ? `${plan.arenaExpiresLeft} run out on ${day(plan.arenaExpires)}` : `Valid until ${day(plan.arenaExpires)}`) : `${TOPUP_MESSAGES} tokens for €${TOPUP_PRICE}, valid for 12 months.`}</span>
-        </> : <span className="small muted">1 token = 1 AI reply. A full role-play with its report uses about 16.</span>}
+        </> : <span className="small muted">1 token = 1 AI reply. A role-play with its report uses at most {MAX_TOKENS_PER_ROLEPLAY}, so {ARENA_TOKENS} tokens are at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays.</span>}
       </div>
       <div className="tile-actions">
         <button className="btn btn-primary btn-sm" onClick={onOpen}>{access ? 'Enter the Arena' : 'Look inside'}</button>
@@ -298,7 +299,7 @@ export function TopUpCard({ onClose }) {
         <p className="coach-price"><strong className="tnum">€{TOPUP_PRICE}</strong> <span className="muted">one payment, including taxes</span></p>
       </div>
       <ul className="small">
-        <li>Enough for about 9 full role-plays with feedback reports</li>
+        <li>Enough for at least {rolePlaysFor(TOPUP_MESSAGES)} complete role-plays with feedback reports, about {rolePlaysAtTarget(TOPUP_MESSAGES)} if you close each within {TARGET_TURNS} exchanges</li>
         <li>Valid for 12 months from today, added to what you have left</li>
         <li>For the Arena only: HIT Mentor has its own messages</li>
         <li>No subscription: you pay once</li>
