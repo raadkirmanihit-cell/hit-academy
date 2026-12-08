@@ -42,7 +42,7 @@ export const TOPUP_MESSAGES = 150
 // course, or bought separately for ARENA_PRICE. Either way it comes with ARENA_TOKENS tokens (valid 12 months).
 // Students who own all seven modules one by one also get it. Extra token packs are for Arena owners only.
 export const ARENA_ID = 'hit-arena'
-export const ARENA_PRICE = 58 // Raad 2026-12-08: same as a module, including taxes (was €68)
+export const ARENA_PRICE = 68 // Raad 2026-12-08: stays €68 including taxes (modules are €58)
 export const ARENA_TOKENS = 150
 // HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).
 export const COACH_MONTHLY_PRICE = 24 // Raad 2026-12-08, including taxes (was €28)
