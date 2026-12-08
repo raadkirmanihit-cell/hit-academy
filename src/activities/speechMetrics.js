@@ -446,7 +446,7 @@ export function readings(m) {
       t: band === 'natural' ? 'Natural: a few um and uh sounds are normal in speech.' : band === 'noticeable' ? 'Noticeable (4 to 6 per 100 words). Replace them with a short silent pause.' : 'A lot (7 or more per 100 words): they cost credibility. Pause in silence instead, above all before a number or a no.' })
   }
   // Raad 2026-12-08: a fuller explanation of what hedges are and when they matter.
-  const HEDGE_TIP = 'Softeners like "maybe" or "I think" make numbers, limits and refusals sound negotiable. State those plainly.'
+  const HEDGE_TIP = 'Softeners like "maybe", "I think" or "just" make numbers, limits and refusals sound negotiable. State those plainly.'
   // With fillers shown on their own, this reading covers the other hedges ("just", "maybe", "sort of").
   if (m.wc) m = { ...m, hedges: m.hedges.filter((h) => !FILLERS.includes(h.word)) }
   const hl = m.wc ? 'Hedges' : 'Hedges and fillers'
