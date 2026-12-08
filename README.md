@@ -63,8 +63,8 @@ third element on a line is a coaching note.
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret key (server only) |
 | `STRIPE_SECRET_KEY` | Stripe secret key (`sk_live_…`, or `sk_test_…` for testing) |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret of the Stripe webhook pointing to `/api/stripe-webhook` (events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`) |
-| `STRIPE_PRICE_ID` | No longer used: every course price comes from `src/content/pricing.js` (single modules at €68 and upgrades are always priced by the app, see `src/content/pricing.js`) |
-| `STRIPE_COACH_PRICE_ID` | Optional: a monthly Stripe price for the HIT Mentor subscription instead of the built-in €28/month |
+| `STRIPE_PRICE_ID` | No longer used: every course price comes from `src/content/pricing.js` (single modules at €58 and upgrades are always priced by the app, see `src/content/pricing.js`) |
+| `STRIPE_COACH_PRICE_ID` | Optional: a monthly Stripe price for the HIT Mentor subscription instead of the built-in €24/month |
 | `STRIPE_AUTOMATIC_TAX` | `true` once Stripe Tax is set up (VAT is charged from 2026-12: `CHARGES_VAT` in `src/content/pricing.js`). Individual prices include taxes (Stripe works the tax out inside the price, tax_behavior inclusive); team seats are plus VAT, with VAT number collection for reverse charge |
 | `ANTHROPIC_API_KEY` | Claude API key for the AI coach |
 | `COACH_MODEL`, `COACH_DAILY_LIMIT` | Optional: coach model (default `claude-opus-5-5`) and messages per student per day (default 80) |
@@ -75,8 +75,8 @@ third element on a line is a coaching note.
 
 In Supabase, set Authentication → URL Configuration → Site URL to the website address.
 
-**Pricing** (`src/content/pricing.js`): Module 1 free for every account; modules 2 to 7 at €68; the complete
-course at €396 including taxes, no launch price (`LAUNCH_ON = false`; if switched on, `LAUNCH_PRICE_UNTIL` / `LAUNCH_PRICE=off` still work). The complete course includes 3 months of the AI coach.
+**Pricing** (`src/content/pricing.js`): Module 1 free for every account; modules 2 to 7 at €58; the complete
+course at €340 including taxes (one price in every country), no launch price (`LAUNCH_ON = false`; if switched on, `LAUNCH_PRICE_UNTIL` / `LAUNCH_PRICE=off` still work). The complete course includes 3 months of the AI coach.
 
 **AI coach subscription (€21/month, 300 messages a month).** Every account gets 10 free coach messages; then the
 included months or the subscription.

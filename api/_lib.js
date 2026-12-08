@@ -181,7 +181,7 @@ export async function requireAdmin(req) {
 
 // ---- AI coach subscription -------------------------------------------------
 
-export const COACH_PRICE_CENTS = COACH_MONTHLY_PRICE * 100 // €28 a month (used when STRIPE_COACH_PRICE_ID isn't set)
+export const COACH_PRICE_CENTS = COACH_MONTHLY_PRICE * 100 // €24 a month including taxes (used when STRIPE_COACH_PRICE_ID isn't set)
 export const COACH_TASTER = Number(process.env.COACH_TASTER || 10) // free HIT Mentor messages for every account (coach only)
 export const ARENA_FREE_TOKENS = Number(process.env.ARENA_FREE_TOKENS || 0) // free Arena tokens for every account (off: the Arena is paid)
 export const COACH_MONTHLY_LIMIT = Number(process.env.COACH_MONTHLY_LIMIT || 300) // fair use per month
