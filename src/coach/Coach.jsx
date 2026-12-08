@@ -18,7 +18,7 @@ import { SAFETY_TOKEN } from './safety.js'
 import { scenariosFor, scenarioById, baseScenarioId } from './scenarios.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
 import { hasStyleProfile } from '../content/style-profile.js'
-import { useVoice, SPEEDS } from './voice.js'
+import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL } from './voice.js'
 import { isEcho } from './echo.js'
 import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
@@ -631,7 +631,7 @@ export function Spar({ scenarioId, compact }) {
           {reporting && <ReportProgress />}
           {err && <p className="small coach-err" role="alert">{err}</p>}
           <MicNote voice={voice} />
-          {handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + 'Listening… speak now. Your turn is sent after a 4-second pause, or tap Send now. Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
+          {handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!ended && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft, spoken.current) }}>
@@ -1069,7 +1069,7 @@ export function PracticeStudio() {
                     <li>Treat it like a real meeting and stay in your role.</li>
                     <li>Ask questions, listen, and use what the course teaches.</li>
                     <li>Say your full point in one message.</li>
-                    <li>Answer at the pace of a real conversation. A short pause to think is fine (hands-free waits for 4 seconds of silence before sending), but if you usually take more than 8 seconds to start a spoken answer (counted from when the other side's voice finishes), or more than 16 seconds to start typing (after time to read their line), your composure score drops.</li>
+                    <li>Answer at the pace of a real conversation. A short pause to think is fine (hands-free waits for {PAUSE_MS / 1000} seconds of silence before sending), but if you usually take more than 8 seconds to start a spoken answer (counted from when the other side's voice finishes), or more than 16 seconds to start typing (after time to read their line), your composure score drops.</li>
                     <li>Speaking your answers? Your report also rates your delivery: pace, pauses, tone and endings, and filler words (um, uh, hmm). Fillers say little in passing, but many of them while you give a number, a limit or a no make you sound unsure and can cost a point on leverage. The delivery rating itself does not change your score or the pass.</li>
                   </ul>
                 </div>

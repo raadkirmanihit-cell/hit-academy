@@ -36,7 +36,8 @@ const micAllowedByPage = () => {
 }
 
 // How long the learner can pause before their spoken turn is sent, and how long to wait for them to start.
-export const PAUSE_MS = 4000
+export const PAUSE_MS = 2000 // silence that ends a spoken turn (Raad 2026-12-08: 4 s felt too long)
+export const PAUSE_LABEL = `${PAUSE_MS / 1000}-second`
 const NOTHING_MS = 25000
 // Splits text at sentence ends into parts of at most about 600 characters (short first part, so the
 // voice starts quickly).
@@ -417,7 +418,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     // Turn end by microphone level. The background noise is learnt from the quietest moments of the last
     // eight seconds (so a fan, traffic or a boosted microphone can't keep the turn open for ever), and only
     // sound that lasts at least 90 ms counts as speech (a click, a tap on the desk or a breath doesn't
-    // restart the 4-second pause).
+    // restart the pause).
     const onLevel = (lv) => {
       if (done) return
       const now = performance.now(); frames++
