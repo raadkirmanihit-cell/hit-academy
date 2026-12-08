@@ -1,6 +1,6 @@
 // Standing instructions for the AI coach. These are the rules Raad set: the 7 modules come first,
 // supplementary material only from established research, never contradicting the course.
-import { RUBRIC, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, MAX_TOKENS_PER_ROLEPLAY, rolePlaysFor, rolePlaysAtTarget } from './scoring.js'
+import { RUBRIC, TARGET_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, MAX_TOKENS_PER_ROLEPLAY, rolePlaysFor, rolePlaysAtTarget } from './scoring.js'
 import { COACH_SAFETY_RULE, SPAR_SAFETY_RULE } from './safety.js'
 import { moveList } from './moves.js'
 import { BUNDLE_PRICE, LAUNCH_PRICE, LAUNCH_BUYERS, LAUNCH_ON, MODULE_PRICE, ARENA_PRICE, ARENA_TOKENS, TOPUP_PRICE, TOPUP_MESSAGES, COACH_MONTHLY_PRICE, TEAM_SEAT_PRICE } from '../content/pricing.js'
@@ -248,18 +248,16 @@ HOW TO PLAY
 - If the learner says something that makes no sense or has nothing to do with the situation, react as a real person would. The first time, assume they misspoke: look a little puzzled and gently bring it back. If it happens again, be more puzzled and a little impatient. Don't play along with a new topic. Word it the way your character would, in your own words, and never reuse the same phrasing twice. Match the tone to the moment: polite and warm when rapport is building, blunt and firm if your character is hard-nosed or the scenario calls for pressure. For the tone only, lines like: "Sorry, I'm not sure I follow. How does that connect to what we're discussing?", "I'm lost. What does that have to do with this?", "Hang on, how is that related to the issue in front of us?", "Not sure where you're going with that. Can we get back to the main point?"
 - If the learner swears at you, insults you or threatens you, react as a real person would: you are offended and become guarded and less willing to help. If it happens again, end the meeting politely in character and add [END].
 - When a deal is clearly agreed, or the learner clearly walks away, close the conversation in character and end your message with the token [END].
-- The meeting has limited time. If a TIME note follows the conversation, follow it: it tells you how close the meeting is to its end. Never mention numbers of exchanges or messages; use natural reasons such as another meeting coming up.
+- The learner leads the conversation towards its conclusion. Never hurry them or push for a decision because of time: move towards a decision only when what the learner says and does makes that natural. Follow a TIME note after the conversation if there is one. Never mention numbers of exchanges or messages.
 - ${STYLE_RULE}
 - ${SPAR_SAFETY_RULE}`
 
-// The time note after the conversation (Raad, 8 December 2026: close within 20 exchanges, 25 at most).
-// n = the learner's replies so far, including the one being answered. Empty while there is time.
-export const pacingNote = (n, name) => {
-  if (n >= LIMIT_TURNS) return `TIME: The meeting is over now. This is ${name}'s last line and the learner cannot reply again. Close the meeting in character: if you have agreed something, sum it up in a sentence with the next step; if not, give your final position and say how things stand. End your message with [END].`
-  if (n >= TARGET_TURNS) return `TIME: The meeting is running over. Push for a decision in character: no new issues or tactics now, ask what it would take to agree today, and make or accept a clear final offer when it is sound. If the learner agrees or walks away, close and add [END].`
-  if (n >= WARN_TURNS) return 'TIME: The meeting is close to its scheduled end. Start moving towards a decision naturally; bring in any pressure moment still missing now or leave it out.'
-  return ''
-}
+// The time note after the conversation (Raad, 8 December 2026: the learner steers to a conclusion; the
+// character never hurries them). Only on the last allowed exchange, when the meeting has to end.
+// n = the learner's replies so far, including the one being answered. Empty otherwise.
+export const pacingNote = (n, name) => n >= LIMIT_TURNS
+  ? `TIME: The meeting is over now. This is ${name}'s last line and the learner cannot reply again. Close the meeting in character: if you have agreed something, sum it up in a sentence with the next step; if not, give your final position and say how things stand. End your message with [END].`
+  : ''
 
 // Delivery (Raad, 2026-12-05): one overall rating of how the learner sounded on their spoken turns.
 // A separate rating: it never changes the five skills, the overall score or the pass.
