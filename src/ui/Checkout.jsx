@@ -4,6 +4,7 @@ import { useApp } from '../App.jsx'
 import { Icon } from './icons.jsx'
 import { TermsLink } from './Terms.jsx'
 import { LEGAL } from '../content/terms.js'
+import { rolePlaysFor } from '../coach/scoring.js'
 import { offers, MODULE_PRICE, ARENA_PRICE, CURRENCY, BUNDLE_PRACTICE_MESSAGES, euro } from '../content/pricing.js'
 
 
@@ -51,7 +52,7 @@ export default function Checkout({ choice }) {
                   <strong>Complete course: all 7 modules</strong>
                   <span className="small muted">
                     {o.bundle.credit ? `You pay only the difference: ${euro(o.bundle.full)} less ${euro(o.bundle.credit)} for what you already bought. ` : ''}
-                    Save {euro(o.bundle.saving)} compared with buying the remaining modules{o.bundle.withArena ? ' and the Arena' : ''} one by one ({euro(o.bundle.separately)}). Includes the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, valid for a year), and the certificate of completion once you finish all 7 modules and pass the Arena.
+                    Save {euro(o.bundle.saving)} compared with buying the remaining modules{o.bundle.withArena ? ' and the Arena' : ''} one by one ({euro(o.bundle.separately)}). Includes the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, at least {rolePlaysFor(BUNDLE_PRACTICE_MESSAGES)} complete role-plays, valid for a year), and the certificate of completion once you finish all 7 modules and pass the Arena.
                   </span>
                   {o.bundle.launch && <span className="small" style={{ color: 'var(--orange-ink)', fontWeight: 600 }}>Launch price: {euro(o.bundle.full)} instead of {euro(o.bundle.regular)}{launch.left ? ` for the first 100 students (${launch.left} places left)` : ''}{launch.until ? `, until ${new Date(launch.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : ''}.</span>}
                 </span>

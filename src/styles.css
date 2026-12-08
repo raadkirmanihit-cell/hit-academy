@@ -1596,6 +1596,13 @@ p.pitch-identity.small { font-size: .95rem; margin-top: .35rem; display: flex; f
 .full-rules[open] summary { margin-bottom: .8rem; }
 .early-end { display: grid; gap: .6rem; padding: .8rem 1rem; border-radius: 12px; border: 1px solid var(--orange); background: color-mix(in srgb, var(--orange) 8%, transparent); }
 .early-end p { margin: 0; }
+/* Arena length limit: exchange counter, a reminder at 18 and the extra-time notice after 20. */
+.turn-meter { display: grid; gap: .3rem; margin: .2rem 0 .5rem; }
+.turn-meter > span { color: var(--ink-2); }
+.turn-meter p { margin: 0; padding: .45rem .75rem; border-radius: var(--r-m); }
+.turn-meter.warn p { background: var(--orange-soft); }
+.turn-meter.over p { background: var(--bad-soft); }
+.overtime-note { margin: .3rem 0 0; }
 
 .level-badge { position: relative; display: inline-grid; place-items: center; flex: none; }
 .level-badge:not(.earned) svg { opacity: .85; }
