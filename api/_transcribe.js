@@ -191,7 +191,7 @@ function instructionsFor(style, tone) {
     'Sound like a real person on a call, not a narrator or an audiobook: a lively, natural conversational pace (never slow or drawn out), varied intonation, short natural pauses only where a person would pause. Match the emotion of the words fully: ' +
     'warm when friendly, firm and assertive when holding a position, impatient, irritated or openly aggressive when the line is confrontational ' +
     '(raised energy, sharper and faster delivery). Stay believable, never cartoonish.' +
-    (tone ? ` In this line you are: ${tone}.` : '')
+    (tone ? ` Your mood in this line (an acting note only, never say these words): ${tone}.` : '')
 }
 
 export async function speechHandler(req, res) {
@@ -256,7 +256,8 @@ function wavHeader(bytes) {
 // The model is a conversation model: it is told to read the line aloud word for word, not to answer it.
 const READER = 'You are a voice actor reading one line of a role-play aloud. Read the line you are given exactly as written, ' +
   'word for word, in character, and then stop. Never answer it, comment on it, add words or leave words out. ' +
-  'Words between asterisks (*sighs*, *firmly*) are stage directions: never say them, let them shape how you sound. Speak British English.\n\n'
+  'Say only the words of the line. Add nothing before or after it: never describe actions, gestures or expressions ' +
+  '(such as smiling, sighing, leaning back), never narrate, never add sound effects. Speak British English.\n\n'
 
 // Reads one line; calls onAudio with each piece of PCM as it arrives. Resolves with the words actually spoken.
 export function realtimeSay({ key, voice, text, instructions, onAudio, timeoutMs = 30000 }) {
@@ -290,25 +291,53 @@ export function realtimeSay({ key, voice, text, instructions, onAudio, timeoutMs
   })
 }
 const words = (t) => String(t).toLowerCase().replace(/\*[^*]*\*/g, ' ').match(/[a-z0-9€£$]+/g) || []
+// How far what the voice said strays from the line: share of the line's words it left out, and the number of
+// words it added (a described gesture such as "smiles and leans back" shows up as added words).
+function drift(text, said) {
+  const want = words(text), got = words(said), w = new Set(want), g = new Set(got)
+  const missed = want.length ? want.filter((x) => !g.has(x)).length / want.length : 0
+  const added = got.filter((x) => !w.has(x) && x.length > 2).length
+  return { missed, added, bad: !!said && (added >= 2 || (want.length > 3 && missed > 0.3)) }
+}
 async function realtimeSpeech(res, { key, voice, text, instructions, stream }) {
-  const chunks = []; let bytes = 0, started = false
-  const onAudio = (b) => {
-    if (!stream) { chunks.push(b); bytes += b.length; return }
-    // Streamed straight into the player: the length isn't known yet, so the header says "as long as it runs".
-    if (!started) { started = true; res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }); res.write(wavHeader(0xffffffff)) }
-    res.write(b)
-  }
-  try {
-    const said = await realtimeSay({ key, voice, text, instructions, onAudio })
-    // Noted when the model drifted from the line, so a pattern shows up in the logs.
-    const want = words(text), got = new Set(words(said))
-    if (said && want.length > 3 && want.filter((w) => got.has(w)).length / want.length < 0.7) console.warn('voice drifted from the line', { want: want.length, said: said.slice(0, 160) })
-  } catch (e) {
-    console.error('realtime voice failed', e.message)
+  // Stage directions (*smiles*) are never sent to be read; an unclosed asterisk is dropped too.
+  text = text.replace(/\*[^*]*\*/g, ' ').replace(/\*/g, '').replace(/\s+/g, ' ').trim()
+  if (!text) return res.status(400).json({ error: 'Nothing to say.' })
+  if (stream) {
+    // The first sentence plays as it arrives, so it can't be checked first; it is only logged.
+    let started = false
+    const onAudio = (b) => {
+      // Streamed straight into the player: the length isn't known yet, so the header says "as long as it runs".
+      if (!started) { started = true; res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }); res.write(wavHeader(0xffffffff)) }
+      res.write(b)
+    }
+    try {
+      const said = await realtimeSay({ key, voice, text, instructions, onAudio })
+      const d = drift(text, said); if (d.bad) console.warn('voice drifted from the line (streamed)', { added: d.added, missed: d.missed, said: said.slice(0, 160) })
+    } catch (e) {
+      console.error('realtime voice failed', e.message)
+      if (!started) return res.status(502).json({ error: 'The voice service did not answer.' })
+    }
     if (!started) return res.status(502).json({ error: 'The voice service did not answer.' })
     return res.end()
   }
-  if (stream) { if (!started) return res.status(502).json({ error: 'The voice service did not answer.' }); return res.end() }
+  // Later sentences are made whole before they are sent, so they are checked against the line: if the voice
+  // added words (for example described a gesture) or skipped part of it, it is made once more and the
+  // closer take is used.
+  let best = null
+  for (let i = 0; i < 2; i++) {
+    const chunks = []
+    try {
+      const said = await realtimeSay({ key, voice, text, instructions, onAudio: (b) => chunks.push(b) })
+      const d = drift(text, said)
+      const take = { chunks, d, score: d.added + d.missed * 10 }
+      if (!best || take.score < best.score) best = take
+      if (!d.bad) break
+      console.warn('voice drifted from the line', { try: i + 1, added: d.added, missed: d.missed, said: said.slice(0, 160) })
+    } catch (e) { console.error('realtime voice failed', e.message) }
+  }
+  if (!best?.chunks.length) return res.status(502).json({ error: 'The voice service did not answer.' })
+  const audio = Buffer.concat(best.chunks)
   res.setHeader('Content-Type', 'audio/wav')
-  res.status(200).send(Buffer.concat([wavHeader(bytes), ...chunks]))
+  res.status(200).send(Buffer.concat([wavHeader(audio.length), audio]))
 }
