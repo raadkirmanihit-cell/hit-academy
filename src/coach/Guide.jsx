@@ -91,7 +91,7 @@ export function CoachGuide({ onStart }) {
         <ul className="coach-guide-list">
           <li>Tap the microphone to speak instead of typing. Your words appear in the box first, written down word for word (um and hmm included), so you can correct them before you send. The first time, a short microphone test checks that your words will come through clearly; you can run it again any time from "Test your microphone first" under the box.</li>
           <li>Turn the voice on to hear HIT Mentor's replies, choose a male or female voice and the speed. In a rehearsal, the voice plays the other side.</li>
-          <li>Hands-free (the switch under the box) works like a phone call: HIT Mentor's reply is read aloud, questions included, then the microphone opens by itself and your message is sent after a 4-second pause. Tap Send now to send sooner, or tap the microphone to stop hands-free (anything you said stays in the box, unsent). Each spoken message counts as one HIT Mentor message, like a typed one.</li>
+          <li>Hands-free (the switch under the box) works like a phone call: HIT Mentor's reply is read aloud, questions included, then the microphone opens by itself and your message is sent after a 2-second pause. Tap Send now to send sooner, or tap the microphone to stop hands-free (anything you said stays in the box, unsent). Each spoken message counts as one HIT Mentor message, like a typed one.</li>
           <li>Rehearsing out loud is the closest thing to the real conversation. Notice where you rush or hesitate.</li>
         </ul>
       </details>

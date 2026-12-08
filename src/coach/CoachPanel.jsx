@@ -8,7 +8,7 @@ import { readJSON, writeJSON } from '../platform/storage.js'
 import { lessonsAsText } from './lessons.js'
 import { say, stripCase, profileText } from './mentorInput.js'
 import { SAFETY_TOKEN } from './safety.js'
-import { useVoice } from './voice.js'
+import { useVoice, PAUSE_LABEL } from './voice.js'
 import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { isEcho } from './echo.js'
 import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from './plan.jsx'
@@ -235,7 +235,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
   const chatsRef = useRef(chats); chatsRef.current = chats
 
   // Hands-free (Raad, 2026-12-05): like a phone call, as in the Arena. After HIT Mentor's reply has been
-  // read aloud (questions included), the microphone opens; the learner's words are sent after a 4-second
+  // read aloud (questions included), the microphone opens; the learner's words are sent after a short
   // pause. Each spoken message counts as one HIT Mentor message, like a typed one.
   const [handsFree, setHandsFree] = useState(false)
   const [quiet, setQuiet] = useState(0) // seconds left before a paused spoken message is sent
@@ -619,7 +619,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
         <div className="coach-main">
           <div className="coach-body" ref={bodyRef}>{body}</div>
           {sample && !showPaywall && <PlanNote />}
-          {canType && handsFree && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + 'Listening… speak now. Your message is sent after a 4-second pause, or tap Send now. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? (rehearsing ? 'The other side is speaking…' : 'HIT Mentor is speaking…') : busy ? 'Thinking…' : hint || 'Hands-free is on.'}</p>}
+          {canType && handsFree && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your message is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? (rehearsing ? 'The other side is speaking…' : 'HIT Mentor is speaking…') : busy ? 'Thinking…' : hint || 'Hands-free is on.'}</p>}
           {canType && !handsFree && hint && <p className="small muted" role="status">{hint}</p>}
           {canType && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); ask(draft) }}>
