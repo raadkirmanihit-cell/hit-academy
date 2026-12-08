@@ -1608,13 +1608,10 @@ p.pitch-identity.small { font-size: .95rem; margin-top: .35rem; display: flex; f
 .tg-dot.report { background: var(--good); }
 .tg-legend { display: flex; flex-wrap: wrap; gap: .25rem .9rem; }
 .tg-legend span { display: inline-flex; align-items: center; gap: .3rem; }
-.tg-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-.tg-level { display: grid; justify-items: center; gap: .3rem; padding: .45rem .3rem; border-radius: 10px; background: var(--orange-soft); min-width: 0; }
-.tg-level > span { font-size: .78rem; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
-.tg-level .tg-plays { display: grid; grid-template-columns: repeat(2, 20px); }
-.tg-plays { display: flex; flex-wrap: wrap; gap: 3px; }
-.tg-play { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--navy); color: #fff; }
-.tg-play svg { width: 13px; height: 13px; }
+.tg-plays { display: grid; grid-template-columns: repeat(2, 20px); }
+.tg-plays { display: grid; grid-template-columns: repeat(12, minmax(0, 24px)); gap: 3px; }
+.tg-play { display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px; background: var(--navy); color: #fff; }
+.tg-play svg { width: 62%; height: 62%; }
 [data-theme="dark"] .tg-play { background: var(--orange); color: var(--navy); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tg-play { background: var(--orange); color: var(--navy); } }
 /* Arena length limit: exchange counter, a reminder at 18 and the extra-time notice after 20. */

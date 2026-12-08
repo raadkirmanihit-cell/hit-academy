@@ -204,7 +204,7 @@ export function ArenaUnlockCard({ compact }) {
       </div>
       <ul className="small">
         <li>Live role-plays with AI counterparts at three levels, scored on five skills</li>
-        <li>{ARENA_TOKENS} Arena tokens included, valid for 12 months: enough for at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays, at least {rolePlaysFor(ARENA_TOKENS) / 3} attempts at each level</li>
+        <li>{ARENA_TOKENS} Arena tokens included, valid for 12 months: enough for at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays, at any level you like</li>
         <li>Earn the three badges you need for your certificate of completion (together with all 7 modules)</li>
       </ul>
       {o.bundle && <p className="small muted">Or get the complete course for {euro(o.bundle.price)}: all 7 modules with the Arena included, everything you need for the certificate of completion. <button type="button" className="linklike" onClick={() => go('checkout', { choice: 'bundle' })}>See the complete course</button></p>}
@@ -279,7 +279,7 @@ export function PracticeCounter({ onBuy }) {
         <span className="practice-counter-n tnum">{left}</span>
         <span className="practice-counter-label">Arena token{left === 1 ? '' : 's'} left</span>
       </span>
-      <button type="button" className="practice-counter-buy" onClick={onBuy}>+ Buy tokens</button>
+      <button type="button" className="practice-counter-buy" onClick={onBuy}>+ Buy {TOPUP_MESSAGES} tokens · €{TOPUP_PRICE}</button>
     </div>
   )
 }
