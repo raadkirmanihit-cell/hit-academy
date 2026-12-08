@@ -2376,3 +2376,10 @@ table.data.seat-bands { min-width: 0; }
 @media (max-width: 640px) { .brand { flex: 0 0 auto; } .brand > span { min-width: min-content; } .brand-name { width: min-content; } }
 @media (max-width: 420px) { .brand-name { font-size: .78rem; } .topbar .nav-courses { padding: 0 .35rem; font-size: .8rem; } .brand img { width: 28px; height: 28px; } }
 @media (max-width: 380px) { .brand > span { display: none; } }
+/* Phones: the box takes the full width and the buttons (Clear, microphone, Send) sit in a row below it,
+   so Send is never pushed off the screen. */
+@media (max-width: 640px) {
+  .coach-input { flex-wrap: wrap; }
+  .coach-input textarea { flex: 1 1 100%; }
+  .coach-input textarea + * { margin-left: auto; }
+}

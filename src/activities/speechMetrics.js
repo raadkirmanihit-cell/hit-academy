@@ -416,8 +416,26 @@ export function combineVoice(list) {
   }
 }
 
+// One of the learner's own sentences with a hedge, and the same sentence said plainly (Raad 2026-12-08).
+// Only hedges that can simply be dropped are rewritten ("I was wondering", "sorry" would need new wording).
+const DROPPABLE = ['maybe', 'just', 'kind of', 'sort of', 'i guess', 'i mean', 'you know', 'actually', 'a little bit', 'hopefully', ...['um', 'uh', 'erm', 'er', 'hmm', 'aah']]
+const DROP_RE = new RegExp(`(^|[\\s,])(?:${DROPPABLE.map((h) => h.replace(/ /g, '\\s+')).join('|')})(?=[\\s,.!?]|$)(?!\\s+(?:about|now|in case|as|before|after|like)\\b),?`, 'gi')
+const PAREN_RE = new RegExp(`\\s*,\\s*(?:${DROPPABLE.map((h) => h.replace(/ /g, '\\s+')).join('|')})\\s*,\\s*`, 'gi') // "We, um, can" -> "We can"
+export function hedgeExample(texts) {
+  const sentences = (texts || []).flatMap((t) => String(t || '').replace(/\*[^*]*\*/g, ' ').match(/[^.!?]+[.!?]*/g) || [])
+    .map((x) => x.replace(/\s+/g, ' ').trim()).filter((x) => x.length >= 12 && x.length <= 140)
+  const fixed = sentences.map((said) => {
+    let plain = fillerForms(said).replace(PAREN_RE, ' ').replace(DROP_RE, '$1').replace(/\s+,/g, ',').replace(/,(\s*,)+/g, ',').replace(/^[\s,]+/, '').replace(/,\s*([.!?])/g, '$1').replace(/\s{2,}/g, ' ').trim()
+    plain = plain.charAt(0).toUpperCase() + plain.slice(1)
+    return { said, plain }
+  }).filter((x) => x.plain !== x.said && x.plain.split(' ').length >= 3)
+  // Prefer a sentence with a number, a limit or a no: that is where hedges cost the most.
+  return fixed.find((x) => /[0-9€£$%]|\b(no|not|can't|cannot|won't|limit|budget)\b/i.test(x.said)) || fixed[0] || null
+}
+
 // Plain-language reading of each measurement. Tone: 'good' | 'warn'.
-export function readings(m) {
+// texts: what the learner said, so the hedges reading can show one of their own sentences said plainly.
+export function readings(m, texts = []) {
   const r = []
   if (m.wpm == null) r.push({ k: 'Pace', v: 'Not measured', tone: 'neutral', t: 'Add the words you said in the box below to measure your pace.' })
   else if (m.wpm < 100) r.push({ k: 'Pace', v: `${m.wpm} words/min`, tone: 'warn', t: 'Slow. Calm is good, but this may sound unsure. Aim for about 120–160.' })
@@ -445,13 +463,17 @@ export function readings(m) {
     r.push({ k: 'Filler words', v: `${m.fillers} in ${m.wc} words (${rate} per 100)`, tone: band === 'natural' ? 'good' : 'warn',
       t: band === 'natural' ? 'Natural: a few um and uh sounds are normal in speech.' : band === 'noticeable' ? 'Noticeable (4 to 6 per 100 words). Replace them with a short silent pause.' : 'A lot (7 or more per 100 words): they cost credibility. Pause in silence instead, above all before a number or a no.' })
   }
+  // Raad 2026-12-08: a fuller explanation of what hedges are and when they matter.
+  const ex = hedgeExample(texts)
+  const HEDGE_TIP = 'Softeners like "maybe", "I think" or "just" make numbers, limits and refusals sound negotiable. State those plainly.' +
+    (ex ? ` You said: "${ex.said}" Plainer: "${ex.plain}"` : '')
   // With fillers shown on their own, this reading covers the other hedges ("just", "maybe", "sort of").
   if (m.wc) m = { ...m, hedges: m.hedges.filter((h) => !FILLERS.includes(h.word)) }
   const hl = m.wc ? 'Hedges' : 'Hedges and fillers'
   const n = m.hedges.reduce((a, h) => a + h.n, 0)
   if (!m.words) r.push({ k: hl, v: 'Not measured', tone: 'neutral', t: 'Add the words you said to check for hedges.' })
-  else if (n >= 2) r.push({ k: hl, v: `${n}: ${m.hedges.map((h) => `"${h.word}"`).join(', ')}`, tone: 'warn', t: 'Hedges weaken numbers, limits and noes.' })
-  else if (n === 1) r.push({ k: hl, v: `1: "${m.hedges[0].word}"`, tone: 'warn', t: 'Hedges weaken numbers, limits and noes.' })
+  else if (n >= 2) r.push({ k: hl, v: `${n}: ${m.hedges.map((h) => `"${h.word}"`).join(', ')}`, tone: 'warn', t: HEDGE_TIP })
+  else if (n === 1) r.push({ k: hl, v: `1: "${m.hedges[0].word}"`, tone: 'warn', t: HEDGE_TIP })
   else r.push({ k: hl, v: 'None', tone: 'good', t: 'Clean, direct wording.' })
   return r
 }

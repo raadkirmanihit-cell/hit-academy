@@ -125,7 +125,7 @@ export default function SayItAloud({ b, module }) {
     }
   }
 
-  const reads = metrics ? readings(metrics) : []
+  const reads = metrics ? readings(metrics, [text]) : []
   return (
     <section className="activity say-aloud">
       <div className="activity-head">
