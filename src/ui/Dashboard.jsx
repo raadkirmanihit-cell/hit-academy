@@ -3,7 +3,7 @@ import { useApp } from '../App.jsx'
 import { courseStats, flatSteps, moduleStats } from '../platform/progress.js'
 import { Icon } from './icons.jsx'
 import { CoachTile, ArenaTile, TopUpCard } from '../coach/plan.jsx'
-import { offers, MODULE_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, money, amount, taxNote, netLine } from '../content/pricing.js'
+import { offers, MODULE_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, euro } from '../content/pricing.js'
 import { useState } from 'react'
 import { pitch, moduleInside, previewBlock } from '../content/module-pitch.js'
 import { Blocks } from './Blocks.jsx'
@@ -89,12 +89,12 @@ export default function Dashboard() {
 
         <div className="stack">
           <CourseBanner course={course} stats={stats} owned={owned} />
-          <div className="modules-label"><span>Course modules</span>{o.remaining.length > 0 && <span className="small muted" style={{ order: 1, font: "400 .8rem/1 var(--f-body)", letterSpacing: 0, textTransform: "none" }}>{taxNote()}</span>}</div>
+          <div className="modules-label"><span>Course modules</span>{o.remaining.length > 0 && <span className="small muted" style={{ order: 1, font: "400 .8rem/1 var(--f-body)", letterSpacing: 0, textTransform: "none" }}>Prices include taxes</span>}</div>
           {o.bundle && (
             <div className="card upgrade-card">
               <div>
-                <strong>Unlock all 7 modules for {money(o.bundle.price)}{o.bundle.launch && !o.bundle.credit ? ` (launch price, normally ${amount(o.bundle.regular)})` : ''}</strong>
-                <p className="small muted">{netLine(o.bundle.price)}. {o.bundle.credit ? `You pay only the difference: ${amount(o.bundle.full)} less ${amount(o.bundle.credit)} for what you already bought. ` : ''}Save {amount(o.bundle.saving)} compared with buying them one by one. Includes the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, valid for a year), and the certificate of completion once you finish all 7 modules and pass the Arena's three levels.</p>
+                <strong>Unlock all 7 modules for {euro(o.bundle.price)}{o.bundle.launch && !o.bundle.credit ? ` (launch price, normally ${euro(o.bundle.regular)})` : ''}</strong>
+                <p className="small muted">{o.bundle.credit ? `You pay only the difference: ${euro(o.bundle.full)} less ${euro(o.bundle.credit)} for what you already bought. ` : ''}Prices include taxes. Save {euro(o.bundle.saving)} compared with buying them one by one. Includes the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, valid for a year), and the certificate of completion once you finish all 7 modules and pass the Arena's three levels.</p>
               </div>
               <button className="btn btn-primary btn-sm" onClick={() => go('checkout', { choice: 'bundle' })}>Unlock all</button>
             </div>
@@ -119,9 +119,9 @@ export default function Dashboard() {
                   {FREE_MODULES.includes(m.id) && !s?.done && o.remaining.length > 0 ? (
                     <button className="btn btn-sm btn-primary" onClick={() => openModule(m.id)}>Start free</button>
                   ) : mod && !owned.has(m.id) && pitch[m.id] ? (
-                    <span className="pill"><Icon.lock width="12" height="12" /> {money(MODULE_PRICE)}</span>
+                    <span className="pill"><Icon.lock width="12" height="12" /> {euro(MODULE_PRICE)}</span>
                   ) : mod && !owned.has(m.id) ? (
-                    <button className="btn btn-sm" onClick={() => go('checkout', { choice: m.id })}><Icon.lock width="12" height="12" /> Unlock · {money(MODULE_PRICE)}</button>
+                    <button className="btn btn-sm" onClick={() => go('checkout', { choice: m.id })}><Icon.lock width="12" height="12" /> Unlock · {euro(MODULE_PRICE)}</button>
                   ) : mod ? (
                     <button className="btn btn-sm" onClick={() => openModule(m.id)}>{s.complete ? 'Review' : s.done ? 'Continue' : 'Start'}</button>
                   ) : (
@@ -198,7 +198,7 @@ function ModulePitch({ mod, onUnlock }) {
         </div>
       </div>
       <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
-        <button className="btn btn-primary btn-sm" onClick={onUnlock}>Unlock Module {mod.number} · {money(MODULE_PRICE)}</button>
+        <button className="btn btn-primary btn-sm" onClick={onUnlock}>Unlock Module {mod.number} · {euro(MODULE_PRICE)}</button>
         {pv && <button className="btn btn-sm" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Close the preview' : `${pv.label} (free)`}</button>}
       </div>
       {pv && open && (
@@ -208,7 +208,7 @@ function ModulePitch({ mod, onUnlock }) {
           <Blocks blocks={[pv.block]} module={mod} step={pv.step} />
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
             <span className="small muted">Liked it? The whole module works like this.</span>
-            <button className="btn btn-primary btn-sm" onClick={onUnlock}>Unlock · {money(MODULE_PRICE)}</button>
+            <button className="btn btn-primary btn-sm" onClick={onUnlock}>Unlock · {euro(MODULE_PRICE)}</button>
           </div>
         </div>
       )}

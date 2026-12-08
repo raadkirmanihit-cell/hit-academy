@@ -1,17 +1,15 @@
 // The student's AI plan, in two separate allowances that are never mixed:
-// - coach messages: the free taster, included months, or the €24/month (net) subscription (coach only);
+// - coach messages: the free taster, included months, or the €28/month subscription (coach only);
 // - Arena tokens: free starter, course pack and extra packs, each valid 12 months (Arena only).
 // One shared copy for the whole page, so the coach panel, the Arena and the dashboard agree.
 import { useEffect, useState } from 'react'
 import { backend, isLive } from '../platform/backend.js'
 import { TermsLink } from '../ui/Terms.jsx'
 import { LEGAL } from '../content/terms.js'
-import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, COACH_MONTHLY_PRICE, hasArena, offers, money, netLine, INDIVIDUAL_PRICES_NET } from '../content/pricing.js'
+import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, COACH_MONTHLY_PRICE, hasArena, offers } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 
-export const COACH_PRICE = String(COACH_MONTHLY_PRICE) // € per month, net (Stripe adds the buyer's tax)
-// The monthly price as the visitor sees it: "€28.56" in Germany, "€24 plus taxes" outside the EU.
-export const coachPrice = () => money(COACH_MONTHLY_PRICE)
+export const COACH_PRICE = String(COACH_MONTHLY_PRICE) // € per month, shown on the page (Stripe holds the real price)
 export const COACH_MONTHLY = 300 // messages a month (fair use), must match COACH_MONTHLY_LIMIT on the server
 
 let state = { loading: true, plan: null }
@@ -70,7 +68,7 @@ export function PlanNote({ practice }) {
   const { plan } = useCoachPlan()
   if (!isLive || !plan || plan.preview) return null
   if (practice) return <p className="coach-plan-note small">{arenaNote(plan)}</p>
-  if (!plan.subscribed) return <p className="coach-plan-note small">{plan.left > 0 ? `${plan.left} free HIT Mentor message${plan.left === 1 ? '' : 's'} left.` : 'Your free HIT Mentor messages are used up.'} <button type="button" className="linklike" onClick={() => window.dispatchEvent(new Event('coach-subscribe'))}>Subscribe for {coachPrice()} a month</button></p>
+  if (!plan.subscribed) return <p className="coach-plan-note small">{plan.left > 0 ? `${plan.left} free HIT Mentor message${plan.left === 1 ? '' : 's'} left.` : 'Your free HIT Mentor messages are used up.'} <button type="button" className="linklike" onClick={() => window.dispatchEvent(new Event('coach-subscribe'))}>Subscribe for €{COACH_PRICE}/month</button></p>
   if (plan.included && plan.left > 30) return null
   if (plan.left <= 30) return <p className="coach-plan-note small">{plan.left} of this month's {plan.limit} HIT Mentor messages left.</p>
   return null
@@ -90,14 +88,14 @@ export function CoachPaywall({ compact }) {
       <h4>{included ? 'Keep HIT Mentor after your included months' : usedUp ? 'Keep going with HIT Mentor' : 'Unlock HIT Mentor'}</h4>
       {usedUp && <p className="small muted">{plan.included ? 'Your included HIT Mentor months have ended.' : 'You\'ve used your free HIT Mentor messages.'}</p>}
       {included && <p className="small muted">HIT Mentor is included until {day(plan.periodEnd)}. If you subscribe now, the first payment is taken on that day, not before.</p>}
-      <p className="coach-price"><strong className="tnum">{coachPrice()}</strong> <span className="muted">per month · cancel any time</span></p>
+      <p className="coach-price"><strong className="tnum">€{COACH_PRICE}</strong> <span className="muted">per month · cancel any time</span></p>
       <ul className="small">
         <li>Ask about any negotiation or conflict you're facing</li>
         <li>Talk through your real situations before they happen</li>
         <li>Up to {COACH_MONTHLY} HIT Mentor messages a month (fair use)</li>
         <li>For HIT Mentor only: role-plays in the Arena use Arena tokens</li>
       </ul>
-      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">{INDIVIDUAL_PRICES_NET ? `${netLine(COACH_MONTHLY_PRICE)}.` : 'The price includes taxes.'}</p>}
+      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes taxes.</p>}
       <label className="waiver">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I want HIT Mentor to start right away, before the 14-day withdrawal period ends. If I withdraw within those 14 days, I pay only for the days I had HIT Mentor.</span>
@@ -107,7 +105,7 @@ export function CoachPaywall({ compact }) {
       <button className="btn btn-primary" disabled={busy || !consent} onClick={async () => {
         setBusy(true); setErr('')
         try { await backend.subscribeCoach({ consent }); await refreshCoachPlan(); setBusy(false) } catch (x) { setErr(x.message); setBusy(false) }
-      }}>{busy ? 'Opening secure payment…' : `Subscribe for ${coachPrice()} a month`}</button>
+      }}>{busy ? 'Opening secure payment…' : `Subscribe for €${COACH_PRICE}/month`}</button>
     </div>
   )
 }
@@ -149,7 +147,7 @@ export function CoachTile() {
       ? `Cancelled: HIT Mentor stays on until ${day(plan.periodEnd)}. You won't be charged again.`
       : plan.status === 'past_due'
         ? 'Your last monthly payment didn\'t go through. Please update your card to keep HIT Mentor.'
-        : `${coachPrice()} a month · renews on ${plan.periodEnd ? day(plan.periodEnd) : 'your next billing date'}.`
+        : `€${COACH_PRICE}/month · renews on ${plan.periodEnd ? day(plan.periodEnd) : 'your next billing date'}.`
     actions = <>
       <button className="btn btn-primary btn-sm" onClick={ask}>Ask HIT Mentor</button>
       {plan.status === 'past_due' && <button className="btn btn-sm" disabled={busy} onClick={portal}>Update card</button>}
@@ -158,10 +156,10 @@ export function CoachTile() {
     </>
   } else {
     status = plan.left > 0 ? `${plural(plan.left, 'free message')} left` : plan.included ? 'Included months ended' : 'Free messages used up'
-    note = `Subscribe for ${coachPrice()} a month for up to ${COACH_MONTHLY} HIT Mentor messages. Cancel any time.`
+    note = `Subscribe for €${COACH_PRICE} a month for up to ${COACH_MONTHLY} HIT Mentor messages. Cancel any time.`
     actions = <>
       {plan.left > 0 && <button className="btn btn-sm" onClick={ask}>Ask HIT Mentor</button>}
-      <button className="btn btn-primary btn-sm" onClick={subscribe}>{coachPrice()} a month</button>
+      <button className="btn btn-primary btn-sm" onClick={subscribe}>€{COACH_PRICE}/month</button>
       {plan.hasCustomer && <button className="btn btn-sm btn-ghost" disabled={busy} onClick={portal}>Past invoices</button>}
     </>
   }
@@ -187,7 +185,7 @@ export function useArenaAccess() {
   return hasArena(user?.purchases)
 }
 
-// Unlock the Arena: on its own for €58 net, or with the complete course.
+// Unlock the Arena: on its own for €68, or with the complete course.
 export function ArenaUnlockCard({ compact }) {
   const { go, user, launch, purchase } = useApp()
   const [consent, setConsent] = useState(false)
@@ -201,15 +199,15 @@ export function ArenaUnlockCard({ compact }) {
           <span className="eyebrow">Unlock the Arena</span>
           <h4>Put your skills to the test with AI role-plays</h4>
         </div>
-        <p className="coach-price"><strong className="tnum">{money(ARENA_PRICE)}</strong> <span className="muted">one payment{INDIVIDUAL_PRICES_NET ? ` · ${netLine(ARENA_PRICE)}` : ', including taxes'}</span></p>
+        <p className="coach-price"><strong className="tnum">€{ARENA_PRICE}</strong> <span className="muted">one payment, including taxes</span></p>
       </div>
       <ul className="small">
         <li>Live role-plays with AI counterparts at three levels, scored on five skills</li>
         <li>{ARENA_TOKENS} Arena tokens included (about 9 full role-plays), valid for 12 months</li>
         <li>Earn the three badges you need for your certificate of completion (together with all 7 modules)</li>
       </ul>
-      {o.bundle && <p className="small muted">Or get the complete course for {money(o.bundle.price)}: all 7 modules with the Arena included, everything you need for the certificate of completion. <button type="button" className="linklike" onClick={() => go('checkout', { choice: 'bundle' })}>See the complete course</button></p>}
-      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">{INDIVIDUAL_PRICES_NET ? `${netLine(COACH_MONTHLY_PRICE)}.` : 'The price includes taxes.'}</p>}
+      {o.bundle && <p className="small muted">Or get the complete course for {euro(o.bundle.price)}: all 7 modules with the Arena included, everything you need for the certificate of completion. <button type="button" className="linklike" onClick={() => go('checkout', { choice: 'bundle' })}>See the complete course</button></p>}
+      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes taxes.</p>}
       <label className="waiver">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I want the Arena right away, before the 14-day withdrawal period ends. I understand that I lose my right of withdrawal once I start using it.</span>
@@ -220,12 +218,13 @@ export function ArenaUnlockCard({ compact }) {
         <button className="btn btn-primary" disabled={busy || !consent} onClick={async () => {
           setBusy(true); setErr('')
           try { await purchase('arena', { waiver: consent }); setBusy(false) } catch (x) { setErr(x.message); setBusy(false) }
-        }}>{busy ? 'Opening secure payment…' : `Unlock the Arena · ${money(ARENA_PRICE)}`}</button>
+        }}>{busy ? 'Opening secure payment…' : `Unlock the Arena · €${ARENA_PRICE}`}</button>
       </div>
     </div>
   )
 }
 
+const euro = (n) => `€${Number.isInteger(n) ? n : n.toFixed(2)}`
 
 // Dashboard tile: the Arena and its tokens.
 export function ArenaTile({ onOpen, onBuy }) {
@@ -242,17 +241,17 @@ export function ArenaTile({ onOpen, onBuy }) {
       <p className="small muted">Put your skills to the test in live AI role-plays, get scored and earn your badges.</p>
       <div className="tile-meter">
         {!access ? <>
-          <strong>{money(ARENA_PRICE)} · or included in the complete course</strong>
+          <strong>€{ARENA_PRICE} · or included in the complete course</strong>
           <span className="small muted">Including taxes. Comes with {ARENA_TOKENS} Arena tokens, valid for 12 months.</span>
         </> : live ? <>
           <strong>{plural(plan.arenaLeft, 'token')} left</strong>
           <Meter left={plan.arenaLeft} total={plan.arenaTokens} tone="good" />
-          <span className="small muted">{plan.arenaLeft > 0 && plan.arenaExpires ? (plan.arenaExpiresLeft < plan.arenaLeft ? `${plan.arenaExpiresLeft} run out on ${day(plan.arenaExpires)}` : `Valid until ${day(plan.arenaExpires)}`) : `${TOPUP_MESSAGES} tokens for ${money(TOPUP_PRICE)}, valid for 12 months.`}</span>
+          <span className="small muted">{plan.arenaLeft > 0 && plan.arenaExpires ? (plan.arenaExpiresLeft < plan.arenaLeft ? `${plan.arenaExpiresLeft} run out on ${day(plan.arenaExpires)}` : `Valid until ${day(plan.arenaExpires)}`) : `${TOPUP_MESSAGES} tokens for €${TOPUP_PRICE}, valid for 12 months.`}</span>
         </> : <span className="small muted">1 token = 1 AI reply. A full role-play with its report uses about 16.</span>}
       </div>
       <div className="tile-actions">
         <button className="btn btn-primary btn-sm" onClick={onOpen}>{access ? 'Enter the Arena' : 'Look inside'}</button>
-        {access ? isLive && <button className="btn btn-sm" onClick={onBuy}>Buy tokens</button> : <button className="btn btn-sm" onClick={onOpen}>Unlock · {money(ARENA_PRICE)}</button>}
+        {access ? isLive && <button className="btn btn-sm" onClick={onBuy}>Buy tokens</button> : <button className="btn btn-sm" onClick={onOpen}>Unlock · €{ARENA_PRICE}</button>}
       </div>
     </div>
   )
@@ -284,7 +283,7 @@ export function PracticeCounter({ onBuy }) {
   )
 }
 
-// Buy 150 more Arena tokens for €14 net (one payment, no subscription, valid 12 months).
+// Buy 150 more Arena tokens for €12 (one payment, no subscription, valid 12 months).
 export function TopUpCard({ onClose }) {
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -296,7 +295,7 @@ export function TopUpCard({ onClose }) {
           <span className="eyebrow">Arena tokens</span>
           <h4>{TOPUP_MESSAGES} more Arena tokens</h4>
         </div>
-        <p className="coach-price"><strong className="tnum">{money(TOPUP_PRICE)}</strong> <span className="muted">one payment{INDIVIDUAL_PRICES_NET ? ` · ${netLine(TOPUP_PRICE)}` : ', including taxes'}</span></p>
+        <p className="coach-price"><strong className="tnum">€{TOPUP_PRICE}</strong> <span className="muted">one payment, including taxes</span></p>
       </div>
       <ul className="small">
         <li>Enough for about 9 full role-plays with feedback reports</li>
@@ -304,7 +303,7 @@ export function TopUpCard({ onClose }) {
         <li>For the Arena only: HIT Mentor has its own messages</li>
         <li>No subscription: you pay once</li>
       </ul>
-      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">{INDIVIDUAL_PRICES_NET ? `${netLine(COACH_MONTHLY_PRICE)}.` : 'The price includes taxes.'}</p>}
+      {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes taxes.</p>}
       <label className="waiver">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I want the tokens right away, before the 14-day withdrawal period ends. I understand that I lose my right of withdrawal once I start using them.</span>
@@ -315,7 +314,7 @@ export function TopUpCard({ onClose }) {
         <button className="btn btn-primary" disabled={busy || !consent || !isLive} onClick={async () => {
           setBusy(true); setErr('')
           try { await backend.startCheckout(null, 'practice', { waiver: consent }) } catch (x) { setErr(x.message); setBusy(false) }
-        }}>{busy ? 'Opening secure payment…' : `Buy ${TOPUP_MESSAGES} tokens · ${money(TOPUP_PRICE)}`}</button>
+        }}>{busy ? 'Opening secure payment…' : `Buy ${TOPUP_MESSAGES} tokens · €${TOPUP_PRICE}`}</button>
         {onClose && <button className="btn btn-ghost" onClick={onClose}>Not now</button>}
       </div>
     </div>

@@ -2,7 +2,7 @@
 // Plain words for people who have never taken the course. Keep it in step with what HIT Mentor
 // really does (src/coach/prompts.js, CoachPanel.jsx). British English, no dashes as punctuation.
 import { useApp } from '../App.jsx'
-import { coachPrice, COACH_MONTHLY } from './plan.jsx'
+import { COACH_PRICE, COACH_MONTHLY } from './plan.jsx'
 
 const STEPS = [
   ['Tell your story', 'What happened, who is involved and what you want to come out of it. Typed or spoken.'],
@@ -119,7 +119,7 @@ export function CoachGuide({ onStart }) {
         <summary>Messages and your plan</summary>
         <ul className="coach-guide-list">
           <li>Each message you send uses one HIT Mentor message. So does each turn in a rehearsal, the debrief, and a new prep sheet.</li>
-          <li>Every account can try HIT Mentor with a few free messages. With the subscription ({coachPrice()} a month, cancel any time) you get up to {COACH_MONTHLY} messages a month.</li>
+          <li>Every account can try HIT Mentor with a few free messages. With the subscription (€{COACH_PRICE} a month, cancel any time) you get up to {COACH_MONTHLY} messages a month.</li>
           <li>To make them go further, put several details in one message and answer both questions together.</li>
           <li>Long chats keep working. Once a chat gets very long, HIT Mentor works from a shortened version of the oldest messages and keeps going.</li>
           <li>If a reply is cut off, the message is given back and your question goes back into the box, so you can send it again.</li>

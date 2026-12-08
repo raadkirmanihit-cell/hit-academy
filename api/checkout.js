@@ -1,21 +1,15 @@
 // GET: whether the launch price for the complete course is on (no sign-in needed).
 // POST: starts a Stripe Checkout payment for the signed-in student and returns the payment page URL.
-//   Also returns the visitor's country (from Vercel), so the site can show prices with that country's tax.
-//   body.choice: 'bundle' (all 7 modules: €290 net, less €58 per module already bought)
-//   a module id like 'm3' (€58 net), 'arena' (€58 net) or 'practice' (150 extra Arena tokens, €14 net). Module 1 is free.
-//   Prices for individuals are net: Stripe Tax adds the buyer's tax on top (see src/content/tax.js).
+//   body.choice: 'bundle' (all 7 modules: €396, less €68 per module already bought)
+//   a module id like 'm3' (€68), or 'practice' (150 extra Arena messages, €12). Module 1 is free.
 import Stripe from 'stripe'
-import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, invoiceData, launchStatus, coachAccess, taxMissing } from './_lib.js'
-import { quote, teamQuote, TEAM_PRICES_PLUS_VAT, INDIVIDUAL_PRICES_NET } from '../src/content/pricing.js'
+import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, invoiceData, launchStatus, coachAccess } from './_lib.js'
+import { quote, teamQuote, TEAM_PRICES_PLUS_VAT } from '../src/content/pricing.js'
 import { teamSeat, seatCount } from './_team.js'
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
-    try {
-      // The answer depends on the visitor, so no shared cache may keep it.
-      res.setHeader('Cache-Control', 'private, no-store')
-      return res.status(200).json({ ...(await launchStatus()), country: String(req.headers['x-vercel-ip-country'] || '').slice(0, 2) || null })
-    } catch (e) { return fail(res, e) }
+    try { return res.status(200).json(await launchStatus()) } catch (e) { return fail(res, e) }
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use GET or POST.' })
   try {
@@ -27,7 +21,6 @@ export default async function handler(req, res) {
     const q = quote(body.choice || 'bundle', purchases, { launch: launch.launch })
     if (q.error) return res.status(400).json({ error: q.error })
     if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Online payment isn\'t switched on yet. Please try again later.' })
-    if (taxMissing()) return res.status(503).json({ error: 'Online payment isn\'t switched on yet. Please try again later.' })
 
     const stripe = new Stripe(env('STRIPE_SECRET_KEY'))
     const base = siteUrl(req)
@@ -41,12 +34,12 @@ export default async function handler(req, res) {
       mode: 'payment',
       line_items: [priceId
         ? { price: priceId, quantity: 1 }
-        : { quantity: 1, price_data: { currency: 'eur', unit_amount: q.cents, tax_behavior: INDIVIDUAL_PRICES_NET ? 'exclusive' : 'inclusive', product_data: { name: q.name } } }],
+        : { quantity: 1, price_data: { currency: 'eur', unit_amount: q.cents, tax_behavior: 'inclusive', product_data: { name: q.name } } }],
       customer_email: user.email,
       client_reference_id: user.id,
       metadata: { user_id: user.id, product_id: q.productId, withdrawal_waiver: 'yes', waiver_at: new Date().toISOString() },
       payment_intent_data: { metadata: { user_id: user.id, product_id: q.productId } },
-      // Prices for individuals are net (tax_behavior exclusive): Stripe Tax adds the tax of the billing address.
+      // Prices for individuals include VAT (tax_behavior inclusive); Stripe Tax shows it on the invoice.
       invoice_creation: { enabled: true, invoice_data: invoiceData() },
       automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
       ...(process.env.STRIPE_AUTOMATIC_TAX === 'true' ? { billing_address_collection: 'required' } : {}),
@@ -94,4 +87,3 @@ async function teamCheckout(req, res, user, body) {
   })
   res.status(200).json({ url: session.url })
 }
-
