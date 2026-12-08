@@ -8,7 +8,7 @@ export const course = {
   author: 'Raad Kirmani',
   org: 'Human Interactions Translated',
   orgShort: 'H.I.T.',
-  // Prices live in pricing.js (€340 for all 7 modules, €58 per module).
+  // Prices live in pricing.js (€340 for all 7 modules, €62 per module).
   product: { id: 'hit-negotiation-selfpaced', name: 'Self-paced course, lifetime access', price: 204, currency: 'EUR' },
   certificate: {
     // 'all' = every module below must be complete (use this in production).

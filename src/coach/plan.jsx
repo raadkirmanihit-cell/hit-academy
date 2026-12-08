@@ -179,13 +179,13 @@ export function CoachTile() {
   )
 }
 
-// Whether the student owns the Arena (complete course, the Arena on its own, or all seven modules).
+// Whether the student owns the Arena (complete course or the Arena on its own).
 export function useArenaAccess() {
   const { user } = useApp()
   return hasArena(user?.purchases)
 }
 
-// Unlock the Arena: on its own for €68, or with the complete course.
+// Unlock the Arena: on its own for €78, or with the complete course.
 export function ArenaUnlockCard({ compact }) {
   const { go, user, launch, purchase } = useApp()
   const [consent, setConsent] = useState(false)

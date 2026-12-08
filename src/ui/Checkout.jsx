@@ -4,10 +4,10 @@ import { useApp } from '../App.jsx'
 import { Icon } from './icons.jsx'
 import { TermsLink } from './Terms.jsx'
 import { LEGAL } from '../content/terms.js'
-import { offers, MODULE_PRICE, CURRENCY, BUNDLE_PRACTICE_MESSAGES, euro } from '../content/pricing.js'
+import { offers, MODULE_PRICE, ARENA_PRICE, CURRENCY, BUNDLE_PRACTICE_MESSAGES, euro } from '../content/pricing.js'
 
 
-// Buy the complete course (€340 including taxes, less €58 for each module already bought) or a single module (€58).
+// Buy the complete course (€340 including taxes, only before any single module) or a single module (€62).
 // Module 1 is free for everyone.
 // `choice`: the module the student tried to open, or 'bundle'.
 export default function Checkout({ choice }) {
@@ -51,7 +51,7 @@ export default function Checkout({ choice }) {
                   <strong>Complete course: all 7 modules</strong>
                   <span className="small muted">
                     {o.bundle.credit ? `You pay only the difference: ${euro(o.bundle.full)} less ${euro(o.bundle.credit)} for what you already bought. ` : ''}
-                    Save {euro(o.bundle.saving)} compared with buying the remaining modules one by one ({euro(o.bundle.separately)}). Includes the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, valid for a year), and the certificate of completion once you finish all 7 modules and pass the Arena.
+                    Save {euro(o.bundle.saving)} compared with buying the remaining modules{o.bundle.withArena ? ' and the Arena' : ''} one by one ({euro(o.bundle.separately)}). Includes the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, valid for a year), and the certificate of completion once you finish all 7 modules and pass the Arena.
                   </span>
                   {o.bundle.launch && <span className="small" style={{ color: 'var(--orange-ink)', fontWeight: 600 }}>Launch price: {euro(o.bundle.full)} instead of {euro(o.bundle.regular)}{launch.left ? ` for the first 100 students (${launch.left} places left)` : ''}{launch.until ? `, until ${new Date(launch.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : ''}.</span>}
                 </span>
@@ -65,6 +65,7 @@ export default function Checkout({ choice }) {
                 <select value={mod} onChange={(e) => { setMod(e.target.value); setPick(e.target.value) }} aria-label="Which module" onClick={() => setPick(mod)}>
                   {o.remaining.map((id) => <option key={id} value={id}>{title(id)}</option>)}
                 </select>
+                {o.bundle && <span className="small" style={{ color: 'var(--orange-ink)', fontWeight: 600 }}>Good to know: after you buy a single module, the complete course price of {euro(o.bundle.price)} is no longer available, and the Arena is not included with single modules ({euro(ARENA_PRICE)} on its own).</span>}
               </span>
               <span className="buy-price tnum">{euro(MODULE_PRICE)}</span>
             </label>

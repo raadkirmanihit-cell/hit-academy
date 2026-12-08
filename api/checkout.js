@@ -1,7 +1,7 @@
 // GET: whether the launch price for the complete course is on (no sign-in needed).
 // POST: starts a Stripe Checkout payment for the signed-in student and returns the payment page URL.
-//   body.choice: 'bundle' (all 7 modules: €340, less €58 per module already bought)
-//   a module id like 'm3' (€58), or 'practice' (150 extra Arena messages, €14). Module 1 is free.
+//   body.choice: 'bundle' (all 7 modules + the Arena: €340, only before any single module is bought)
+//   a module id like 'm3' (€62), or 'practice' (150 extra Arena messages, €14). Module 1 is free.
 import Stripe from 'stripe'
 import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, invoiceData, launchStatus, coachAccess } from './_lib.js'
 import { quote, teamQuote, TEAM_PRICES_PLUS_VAT } from '../src/content/pricing.js'

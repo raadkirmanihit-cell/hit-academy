@@ -2,13 +2,14 @@
 // so the price shown is always the price charged.
 //
 // - Module 1 is free for every account (no payment needed).
-// - Single modules 2 to 7: €58 each (€348 for all six).
+// - Single modules 2 to 7: €62 each (€372 for all six).
 // - Complete course (all 7 modules): €340 including taxes (Raad, 8 December 2026: same number as a team seat, which is €340 plus VAT). No launch price (Raad, 4 December 2026): LAUNCH_ON is false.
 //   If it is ever switched on: LAUNCH_PRICE for the first LAUNCH_BUYERS buyers (or until LAUNCH_PRICE_UNTIL). It includes a pack of Arena tokens
 //   for AI role-plays (valid 12 months).
 // - Arena tokens (1 token = 1 AI reply in the Arena) and AI coach messages are separate and never mixed.
-// - Students who already bought single modules can upgrade to the complete course and pay only
-//   the difference: the package price minus €58 for each module they bought.
+// - The complete course price is for people who buy it before any single module (Raad, 8 December 2026):
+//   once a student buys a single module, they continue module by module and buy the Arena on its own.
+//   Students who bought only the Arena can still upgrade and pay the difference (€78 credit).
 // All sums are done in cents, so prices never pick up rounding errors.
 
 export const CURRENCY = 'EUR'
@@ -29,7 +30,7 @@ export const BUNDLE_PRICE = 340 // Raad 2026-12-08: final price including taxes,
 export const LAUNCH_ON = false // Raad 2026-12-04: no launch price, everyone pays BUNDLE_PRICE
 export const LAUNCH_PRICE = 204
 export const LAUNCH_BUYERS = 100 // the launch price ends after this many (real) package sales
-export const MODULE_PRICE = 58 // Raad 2026-12-08, including taxes (six paid modules €348 vs €340 complete course; was €68)
+export const MODULE_PRICE = 62 // Raad 2026-12-08, including taxes (six paid modules €372 + Arena €78 = €450 vs €340 complete course)
 export const MODULE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']
 export const FREE_MODULES = ['m1']
 export const PAID_MODULES = MODULE_IDS.filter((m) => !FREE_MODULES.includes(m))
@@ -40,9 +41,10 @@ export const TOPUP_PRICE = 14 // Raad 2026-12-08, including taxes (was €12)
 export const TOPUP_MESSAGES = 150
 // The Arena (AI role-plays with a score) is a paid product of its own: included with the complete
 // course, or bought separately for ARENA_PRICE. Either way it comes with ARENA_TOKENS tokens (valid 12 months).
-// Students who own all seven modules one by one also get it. Extra token packs are for Arena owners only.
+// Buying the modules one by one does NOT include the Arena (Raad, 8 December 2026: the Arena comes only with
+// the complete course, a team seat or on its own). Extra token packs are for Arena owners only.
 export const ARENA_ID = 'hit-arena'
-export const ARENA_PRICE = 68 // Raad 2026-12-08: stays €68 including taxes (modules are €58)
+export const ARENA_PRICE = 78 // Raad 2026-12-08, including taxes
 export const ARENA_TOKENS = 150
 // HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).
 export const COACH_MONTHLY_PRICE = 24 // Raad 2026-12-08, including taxes (was €28)
@@ -78,10 +80,10 @@ export const COURSE_PRODUCT_IDS = [BUNDLE_ID, ...PAID_MODULES.map(moduleProductI
 
 const paidOf = (purchases) => (purchases || []).filter((p) => p.status === 'paid')
 export const hasBundle = (purchases) => paidOf(purchases).some((p) => p.productId === BUNDLE_ID)
-// Whether the student may use the Arena: complete course, the Arena on its own, or all seven modules one by one.
+// Whether the student may use the Arena: the complete course or the Arena on its own.
 export function hasArena(purchases) {
   const ids = new Set(paidOf(purchases).map((p) => p.productId))
-  return ids.has(BUNDLE_ID) || ids.has(ARENA_ID) || PAID_MODULES.every((m) => ids.has(moduleProductId(m)))
+  return ids.has(BUNDLE_ID) || ids.has(ARENA_ID)
 }
 
 // purchases: [{ productId, status }] -> which modules the student may open (Module 1 always).
@@ -104,9 +106,11 @@ export function offers(purchases, { launch = false } = {}) {
   const full = launch ? LAUNCH_PRICE : BUNDLE_PRICE
   const credit = c(bought * MODULE_PRICE + arenaCredit)
   const price = c(full) - credit
-  const separately = remaining.length * c(MODULE_PRICE)
-  const bundle = remaining.length && price > 0 && price < separately
-    ? { price: e(price), full, regular: BUNDLE_PRICE, launch, credit: e(credit), separately: e(separately), saving: e(separately - price) }
+  // What the same would cost bought separately: the remaining modules, plus the Arena if they don't have it yet.
+  const separately = remaining.length * c(MODULE_PRICE) + (arena ? 0 : c(ARENA_PRICE))
+  // Buying a single module ends the complete course offer (Raad, 8 December 2026).
+  const bundle = !bought && remaining.length && price > 0 && price < separately
+    ? { price: e(price), full, regular: BUNDLE_PRICE, launch, credit: e(credit), separately: e(separately), saving: e(separately - price), withArena: !arena }
     : null
   return { bundle, modulePrice: MODULE_PRICE, owned, remaining, bought, arena, arenaCredit }
 }
@@ -127,7 +131,7 @@ export function quote(choice, purchases, opts) {
   const o = offers(purchases, opts)
   if (choice === 'bundle') {
     if (!o.remaining.length) return { error: 'You already have the complete course.' }
-    if (!o.bundle) return { error: o.remaining.length === 1 ? 'Only one module is left: unlock it on its own.' : 'The modules you own already cover the package price: unlock the remaining modules on their own.' }
+    if (!o.bundle) return { error: o.bought ? 'The complete course price is only for students who haven\'t bought single modules. Please unlock the remaining modules one by one.' : 'The complete course isn\'t available for your account. Please send us a message.' }
     return {
       productId: BUNDLE_ID,
       cents: Math.round(o.bundle.price * 100),
