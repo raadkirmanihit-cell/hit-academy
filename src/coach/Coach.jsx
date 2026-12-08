@@ -851,7 +851,7 @@ function VoiceReport({ turns, delivery }) {
         </div>
       )}
       <div className="metric-grid">
-        {readings(v).map((x) => (
+        {readings(v, turns.filter((t) => t.role === 'user' && t.delivery?.voice).map((t) => t.content)).map((x) => (
           <div key={x.k} className={'metric ' + x.tone}>
             <span className="small muted">{x.k}</span>
             <strong>{x.v}</strong>
