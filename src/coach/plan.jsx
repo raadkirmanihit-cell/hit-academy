@@ -279,7 +279,7 @@ export function PracticeCounter({ onBuy }) {
         <span className="practice-counter-n tnum">{left}</span>
         <span className="practice-counter-label">Arena token{left === 1 ? '' : 's'} left</span>
       </span>
-      <button type="button" className="practice-counter-buy" onClick={onBuy}>+ Buy {TOPUP_MESSAGES} tokens · €{TOPUP_PRICE}</button>
+      <button type="button" className="practice-counter-buy" onClick={onBuy}>+ Buy more tokens</button>
     </div>
   )
 }
@@ -299,7 +299,7 @@ export function TopUpCard({ onClose }) {
         <p className="coach-price"><strong className="tnum">€{TOPUP_PRICE}</strong> <span className="muted">one payment, including taxes</span></p>
       </div>
       <ul className="small">
-        <li>Enough for at least {rolePlaysFor(TOPUP_MESSAGES)} complete role-plays with feedback reports, about {rolePlaysAtTarget(TOPUP_MESSAGES)} if you close each within {TARGET_TURNS} exchanges</li>
+        <li>Enough for at least {rolePlaysFor(TOPUP_MESSAGES)} complete role-plays with feedback reports, about {rolePlaysAtTarget(TOPUP_MESSAGES)} if you close each within {TARGET_TURNS} messages</li>
         <li>Valid for 12 months from today, added to what you have left</li>
         <li>For the Arena only: HIT Mentor has its own messages</li>
         <li>No subscription: you pay once</li>
