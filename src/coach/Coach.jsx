@@ -23,7 +23,7 @@ import { isEcho } from './echo.js'
 import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, GRACE_PENALTY, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary } from './scoring.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary } from './scoring.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
 
 const MicIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
@@ -576,7 +576,7 @@ export function Spar({ scenarioId, compact }) {
         const transcript = turns.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
         const excerpts = formatExcerpts(retrieve(kb, sc.query + ' ' + transcript, {}, 12))
         r = await sample.json(FEEDBACK_PROMPT(sc, transcript, excerpts, kb.library), { cache: false, purpose: 'practice' })
-        s = { ...computeScore(r?.skills, { turns: turns.filter((t) => inPlay(t) && t.role === 'user').length, level: sc.level, conduct: r?.conduct }), level: sc.level, saved: true, at: new Date().toISOString() }
+        s = { ...computeScore(r?.skills, { turns: turns.filter((t) => inPlay(t) && t.role === 'user').length, level: sc.level, conduct: r?.conduct, agreement: r?.agreement === true }), level: sc.level, saved: true, at: new Date().toISOString() }
       }
       usedOnePractice()
       if (!r || typeof r !== 'object') { setErr('The feedback report could not be created. Please try again.'); return }
@@ -681,8 +681,8 @@ function TurnMeter({ n, ended }) {
   const left = TARGET_TURNS - n
   let note = null, tone = ''
   if (n >= LIMIT_TURNS) { tone = ' over'; note = <><strong>That was the last exchange.</strong> Ask for your feedback and score.</> }
-  else if (extra > 0) { tone = ' over'; note = <><strong>Extra time: {LIMIT_TURNS - n} of {GRACE_TURNS} {LIMIT_TURNS - n === 1 ? 'exchange' : 'exchanges'} left.</strong> Each extra exchange takes {GRACE_PENALTY} points off your score ({extra * GRACE_PENALTY} so far). Close the deal now: a proper agreement can still pass.</> }
-  else if (n === TARGET_TURNS) { tone = ' over'; note = <><strong>You've reached {TARGET_TURNS} exchanges.</strong> You have {GRACE_TURNS} extra exchanges to conclude, but each one takes {GRACE_PENALTY} points off your score. Wrap up now.</> }
+  else if (extra > 0) { tone = ' over'; note = <><strong>Extra time: {LIMIT_TURNS - n} of {GRACE_TURNS} {LIMIT_TURNS - n === 1 ? 'exchange' : 'exchanges'} left.</strong> Extra time costs {OVERTIME_PENALTY} points off your score, or only {OVERTIME_PENALTY_AGREED} if you still close with a proper agreement. Close the deal now.</> }
+  else if (n === TARGET_TURNS) { tone = ' over'; note = <><strong>You've reached {TARGET_TURNS} exchanges.</strong> If you go on, you have {GRACE_TURNS} extra exchanges to conclude, and extra time costs {OVERTIME_PENALTY} points off your score ({OVERTIME_PENALTY_AGREED} if you close with a proper agreement). Wrap up now.</> }
   else if (n >= WARN_TURNS) { tone = ' warn'; note = <><strong>{left} {left === 1 ? 'exchange' : 'exchanges'} left before {TARGET_TURNS}.</strong> Start steering towards an agreement or a clear next step.</> }
   if (ended && n < LIMIT_TURNS) note = null
   return (
@@ -935,7 +935,7 @@ function Report({ r, sc, score, turns = [] }) {
           <div>
             <h4>{score.label}{score.passed ? ' · Passed' : ' · Not passed yet'}</h4>
             <p className="small muted">{score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>
-            {score.overtime && <p className="small overtime-note">Includes {score.overtime.points} {score.overtime.points === 1 ? 'point' : 'points'} off for {score.overtime.turns} extra {score.overtime.turns === 1 ? 'exchange' : 'exchanges'} past {TARGET_TURNS} (score before: {score.overtime.before}).</p>}
+            {score.overtime && <p className="small overtime-note">Includes {score.overtime.points} {score.overtime.points === 1 ? 'point' : 'points'} off for extra time ({score.overtime.turns} {score.overtime.turns === 1 ? 'exchange' : 'exchanges'} past {TARGET_TURNS}{score.overtime.agreement ? ', reduced because you closed with an agreement' : ''}). Score before: {score.overtime.before}.</p>}
           </div>
         </div>
       ) : hasSkills && <p className="small muted">This role-play was too short for an overall score: at least {MIN_SKILLS} of the 5 skills need to come up. Play it a little longer next time.</p>}
@@ -1082,7 +1082,7 @@ export function PracticeStudio() {
             <ul className="small rules-how">
               <li><strong>Clear a level</strong> by passing one of its role-plays: score {PASS_SCORE} points or more out of 100, with no skill rated below {PASS_MIN_SKILL} out of 5. Retry as often as you like.</li>
               <li><strong>Advanced role-plays</strong> put you opposite a counterpart whose communication style differs from yours, based on your style quiz. Spot the style and adapt your delivery, not your position.</li>
-              <li><strong>Close within {TARGET_TURNS} exchanges.</strong> An exchange is one reply from you and one from the other side. Give the negotiation time to unfold (aim for 10 or more), and you'll get a reminder at {WARN_TURNS}. After {TARGET_TURNS} you have {GRACE_TURNS} extra exchanges to conclude, each costing {GRACE_PENALTY} points off your score, though a proper agreement can still pass. The meeting ends at {LIMIT_TURNS}.</li>
+              <li><strong>Close within {TARGET_TURNS} exchanges.</strong> An exchange is one reply from you and one from the other side. Give the negotiation time to unfold (aim for 10 or more), and you'll get a reminder at {WARN_TURNS}. After {TARGET_TURNS} you have {GRACE_TURNS} extra exchanges to conclude: extra time costs {OVERTIME_PENALTY} points off your score, or {OVERTIME_PENALTY_AGREED} if you still close with a proper agreement. The meeting ends at {LIMIT_TURNS}.</li>
               <li><strong>Arena tokens:</strong> each AI reply uses 1 token, and your feedback report uses 1, so a role-play uses at most {LIMIT_TURNS + 1} tokens.</li>
             </ul>
             <details className="full-rules">

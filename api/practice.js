@@ -282,6 +282,7 @@ async function score(req, res, user, body) {
     return { id, score: n >= 1 && n <= 5 && evidence ? n : null, evidence, reason: String(s.reason || '').slice(0, 400) }
   })
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
+  report.agreement = report.agreement === true
   // Delivery (Raad, 2026-12-05): a separate rating of how the learner sounded, shown in the report but
   // not part of the overall score or the pass (typed role-plays have no voice to rate). Only kept when at
   // least two spoken turns were measured.
@@ -303,7 +304,7 @@ async function score(req, res, user, body) {
       report.responseTime.deduction = before - emp.score
     }
   }
-  const result = computeScore(report.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: report.conduct })
+  const result = computeScore(report.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: report.conduct, agreement: report.agreement })
   const attempt = {
     user_id: user.id, session_id: session.id, scenario_id: sc.id, level: sc.level,
     overall: result.overall, passed: result.passed, skills: report.skills, report,
