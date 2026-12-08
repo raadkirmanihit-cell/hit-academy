@@ -7,7 +7,7 @@
 import { isEcho } from '../src/coach/echo.js'
 import Anthropic from '@anthropic-ai/sdk'
 import { randomUUID } from 'node:crypto'
-import { env, db, requireUser, readJson, fail, chargeCoach, isAdmin } from './_lib.js'
+import { env, db, requireUser, readJson, fail, chargeCoach, refundCoach, isAdmin } from './_lib.js'
 import { SPAR_RULES, FEEDBACK_PROMPT, pacingNote } from '../src/coach/prompts.js'
 import { scenarioById } from '../src/coach/scenarios.js'
 import { numberLedger } from '../src/coach/ledger.js'
@@ -269,7 +269,8 @@ async function score(req, res, user, body) {
     report = JSON.parse(m ? m[0] : text)
   } catch (e) {
     console.error(e)
-    return res.status(502).json({ error: 'The feedback report could not be created. Please try again.' })
+    await refundCoach(user, { practice: true }) // no report, so the token comes back
+    return res.status(502).json({ error: 'The feedback report could not be created. Please try again, no token was used.' })
   }
   // Keep only the five known skills, in order, with clean values.
   const given = new Map((Array.isArray(report.skills) ? report.skills : []).map((s) => [s?.id, s]))
