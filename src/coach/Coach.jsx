@@ -23,8 +23,8 @@ import { isEcho } from './echo.js'
 import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rolePlaysFor } from './scoring.js'
-import { ARENA_TOKENS, TOPUP_MESSAGES } from '../content/pricing.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY } from './scoring.js'
+import { ARENA_TOKENS, TOPUP_MESSAGES, TOPUP_PRICE } from '../content/pricing.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
 
 const MicIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
@@ -694,6 +694,34 @@ function TurnMeter({ n, ended }) {
   )
 }
 
+// The Arena tokens rule as a picture (Raad, 9 December 2026: easier to see than to read).
+// One role-play as a row of token dots, then the Arena's tokens as role-plays per level, then an extra pack.
+export function TokenGuide() {
+  const perLevel = Math.floor(rolePlaysFor(ARENA_TOKENS) / LEVELS.length)
+  const Plays = ({ n }) => <span className="tg-plays" aria-hidden="true">{Array.from({ length: n }, (_, i) => <span key={i} className="tg-play"><Icon.chat /></span>)}</span>
+  return (
+    <div className="token-guide">
+      <div className="tg-row">
+        <p className="small"><strong>1 role-play</strong> uses up to {MAX_TOKENS_PER_ROLEPLAY} tokens</p>
+        <div className="tg-dots" role="img" aria-label={`${TARGET_TURNS} messages, ${GRACE_TURNS} extra messages and 1 report`}>
+          {Array.from({ length: LIMIT_TURNS + 1 }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : i >= TARGET_TURNS ? ' extra' : '')} />)}
+        </div>
+        <p className="tg-legend small muted"><span><i className="tg-dot" /> {TARGET_TURNS} messages</span><span><i className="tg-dot extra" /> {GRACE_TURNS} extra (lower your score)</span><span><i className="tg-dot report" /> 1 report</span></p>
+      </div>
+      <div className="tg-row">
+        <p className="small"><strong>{ARENA_TOKENS} tokens</strong> with the Arena = at least <strong>{rolePlaysFor(ARENA_TOKENS)} role-plays</strong></p>
+        <div className="tg-levels">
+          {LEVELS.map((l) => <div key={l} className="tg-level"><span className="small muted">{l}</span><Plays n={perLevel} /></div>)}
+        </div>
+      </div>
+      <div className="tg-row">
+        <p className="small"><strong>+{TOPUP_MESSAGES} tokens</strong> for €{TOPUP_PRICE} = at least <strong>{rolePlaysFor(TOPUP_MESSAGES)} more</strong></p>
+        <Plays n={rolePlaysFor(TOPUP_MESSAGES)} />
+      </div>
+    </div>
+  )
+}
+
 export function HandsFreeToggle({ on, onClick, title = 'Talk it through like a phone call: the microphone opens after each reply and sends your turn when you stop talking.' }) {
   return (
     <button type="button" className={'btn btn-sm voice-toggle' + (on ? ' on' : '')} aria-pressed={on} onClick={onClick} title={title}>
@@ -1084,8 +1112,9 @@ export function PracticeStudio() {
               <li><strong>Clear a level</strong> by passing one of its role-plays: score {PASS_SCORE} points or more out of 100, with no skill rated below {PASS_MIN_SKILL} out of 5. Retry as often as you like.</li>
               <li><strong>Advanced role-plays</strong> put you opposite a counterpart whose communication style differs from yours, based on your style quiz. Spot the style and adapt your delivery, not your position.</li>
               <li><strong>Complete the negotiation within {TARGET_TURNS} messages.</strong> You get a reminder at {WARN_TURNS}. If you need more, you get {GRACE_TURNS} extra messages to conclude, but extra time lowers your score: {OVERTIME_PENALTY} points off, or {OVERTIME_PENALTY_AGREED} if you still reach a proper agreement. The role-play ends at {LIMIT_TURNS} messages.</li>
-              <li><strong>Arena tokens:</strong> each message you send uses 1 token, and your feedback report uses 1. With {LIMIT_TURNS} messages at most per role-play, the Arena's {ARENA_TOKENS} tokens cover at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays, and each extra pack of {TOPUP_MESSAGES} adds at least {rolePlaysFor(TOPUP_MESSAGES)} more.</li>
+              <li><strong>Arena tokens:</strong> each message you send uses 1 token, and your feedback report uses 1. Here's what that means:</li>
             </ul>
+            <TokenGuide />
             <details className="full-rules">
               <summary>Do's and don'ts</summary>
               <div className="dos-donts">

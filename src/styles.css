@@ -1596,6 +1596,27 @@ p.pitch-identity.small { font-size: .95rem; margin-top: .35rem; display: flex; f
 .full-rules[open] summary { margin-bottom: .8rem; }
 .early-end { display: grid; gap: .6rem; padding: .8rem 1rem; border-radius: 12px; border: 1px solid var(--orange); background: color-mix(in srgb, var(--orange) 8%, transparent); }
 .early-end p { margin: 0; }
+/* Arena tokens as a picture (rules card). */
+.token-guide { display: grid; gap: .8rem; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 12px; }
+.tg-row { display: grid; gap: .35rem; }
+.tg-row p { margin: 0; }
+.tg-dots { display: grid; grid-template-columns: repeat(26, minmax(0, 11px)); gap: 2px; }
+.tg-dots .tg-dot { width: 100%; height: auto; aspect-ratio: 1; }
+.tg-dots .tg-dot.report { margin-left: 2px; }
+.tg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); vertical-align: middle; }
+.tg-dot.extra { background: var(--orange); }
+.tg-dot.report { background: var(--good); }
+.tg-legend { display: flex; flex-wrap: wrap; gap: .25rem .9rem; }
+.tg-legend span { display: inline-flex; align-items: center; gap: .3rem; }
+.tg-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.tg-level { display: grid; justify-items: center; gap: .3rem; padding: .45rem .3rem; border-radius: 10px; background: var(--orange-soft); min-width: 0; }
+.tg-level > span { font-size: .78rem; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+.tg-level .tg-plays { display: grid; grid-template-columns: repeat(2, 20px); }
+.tg-plays { display: flex; flex-wrap: wrap; gap: 3px; }
+.tg-play { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--navy); color: #fff; }
+.tg-play svg { width: 13px; height: 13px; }
+[data-theme="dark"] .tg-play { background: var(--orange); color: var(--navy); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tg-play { background: var(--orange); color: var(--navy); } }
 /* Arena length limit: exchange counter, a reminder at 18 and the extra-time notice after 20. */
 .turn-meter { display: grid; gap: .3rem; margin: .2rem 0 .5rem; }
 .turn-meter > span { color: var(--ink-2); }
