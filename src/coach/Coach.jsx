@@ -23,7 +23,8 @@ import { isEcho } from './echo.js'
 import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary } from './scoring.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rolePlaysFor } from './scoring.js'
+import { ARENA_TOKENS, TOPUP_MESSAGES } from '../content/pricing.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
 
 const MicIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
@@ -1082,8 +1083,8 @@ export function PracticeStudio() {
             <ul className="small rules-how">
               <li><strong>Clear a level</strong> by passing one of its role-plays: score {PASS_SCORE} points or more out of 100, with no skill rated below {PASS_MIN_SKILL} out of 5. Retry as often as you like.</li>
               <li><strong>Advanced role-plays</strong> put you opposite a counterpart whose communication style differs from yours, based on your style quiz. Spot the style and adapt your delivery, not your position.</li>
-              <li><strong>Close within {TARGET_TURNS} exchanges.</strong> An exchange is one reply from you and one from the other side. Give the negotiation time to unfold (aim for 10 or more), and you'll get a reminder at {WARN_TURNS}. After {TARGET_TURNS} you have {GRACE_TURNS} extra exchanges to conclude: extra time costs {OVERTIME_PENALTY} points off your score, or {OVERTIME_PENALTY_AGREED} if you still close with a proper agreement. The meeting ends at {LIMIT_TURNS}.</li>
-              <li><strong>Arena tokens:</strong> each AI reply uses 1 token, and your feedback report uses 1, so a role-play uses at most {LIMIT_TURNS + 1} tokens.</li>
+              <li><strong>Complete the negotiation within {TARGET_TURNS} messages.</strong> You get a reminder at {WARN_TURNS}. If you need more, you get {GRACE_TURNS} extra messages to conclude, but extra time lowers your score: {OVERTIME_PENALTY} points off, or {OVERTIME_PENALTY_AGREED} if you still reach a proper agreement. The role-play ends at {LIMIT_TURNS} messages.</li>
+              <li><strong>Arena tokens:</strong> each message you send uses 1 token, and your feedback report uses 1. With {LIMIT_TURNS} messages at most per role-play, the Arena's {ARENA_TOKENS} tokens cover at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays, and each extra pack of {TOPUP_MESSAGES} adds at least {rolePlaysFor(TOPUP_MESSAGES)} more.</li>
             </ul>
             <details className="full-rules">
               <summary>Do's and don'ts</summary>
