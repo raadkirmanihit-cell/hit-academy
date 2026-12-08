@@ -155,9 +155,15 @@ export async function transcribeHandler(req, res) {
 }
 
 // ---- Natural voice (text-to-speech) for the Arena characters ----------------------------------
-// POST /api/practice?tts=1 { text, voice, style, tone } -> audio/mpeg
-const VOICES = ['alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'nova', 'onyx', 'sage', 'shimmer', 'verse', 'marin', 'cedar']
-const TTS_MODEL = () => process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts'
+// POST /api/practice?tts=1 { text, voice, style, tone } -> audio/wav (or audio/mpeg on the old model)
+// OpenAI shuts down gpt-4o-mini-tts (and tts-1) on 6 January 2027. Its recommended replacement,
+// gpt-realtime-2.1-mini, only works through the Realtime API (a WebSocket), so each line is read there by a
+// short session and passed on as it arrives. Setting OPENAI_TTS_MODEL to an old "...tts..." model switches
+// back to the Speech endpoint (works only until the shutdown).
+const VOICES = ['alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse', 'marin', 'cedar']
+const RETIRED = { onyx: 'echo', nova: 'sage', fable: 'ballad' } // voices the new model doesn't have: nearest match
+const TTS_MODEL = () => process.env.OPENAI_TTS_MODEL || 'gpt-realtime-2.1-mini'
+const legacyTts = () => /tts/.test(TTS_MODEL())
 const clean = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n)
 
 // Voice tickets: a short-lived signed pass (10 minutes) so the browser can stream a reply straight into
@@ -210,11 +216,13 @@ export async function speechHandler(req, res) {
     const text = clean(opts.text, 2000)
     if (!text) return res.status(400).json({ error: 'Nothing to say.' })
     if (!await withinDailyVoice(userId, spokenSecs(text))) return res.status(429).json(LIMIT)
-    const voice = VOICES.includes(opts.voice) ? opts.voice : 'cedar'
+    const voice = VOICES.includes(opts.voice) ? opts.voice : RETIRED[opts.voice] || 'cedar'
+    const instructions = instructionsFor(clean(opts.style, 200), clean(opts.tone, 120))
+    if (!legacyTts()) return await realtimeSpeech(res, { key, voice, text, instructions, stream: req.method === 'GET' })
     const r = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: TTS_MODEL(), voice, input: text, instructions: instructionsFor(clean(opts.style, 200), clean(opts.tone, 120)), response_format: 'mp3' }),
+      body: JSON.stringify({ model: TTS_MODEL(), voice, input: text, instructions, response_format: 'mp3' }),
     })
     if (!r.ok || !r.body) {
       console.error('tts failed', r.status, (await r.text().catch(() => '')).slice(0, 300))
@@ -233,4 +241,74 @@ export async function speechHandler(req, res) {
     if (res.headersSent) { console.error(e); return res.end() }
     fail(res, e)
   }
+}
+
+// ---- Realtime voice (gpt-realtime-2.1-mini) ---------------------------------------------------
+const RATE = 24000 // the Realtime API's PCM output: 16-bit mono at 24 kHz
+function wavHeader(bytes) {
+  const h = Buffer.alloc(44)
+  h.write('RIFF', 0); h.writeUInt32LE(Math.min(0xffffffff, 36 + bytes), 4); h.write('WAVE', 8)
+  h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22)
+  h.writeUInt32LE(RATE, 24); h.writeUInt32LE(RATE * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34)
+  h.write('data', 36); h.writeUInt32LE(Math.min(0xffffffff - 36, bytes), 40)
+  return h
+}
+// The model is a conversation model: it is told to read the line aloud word for word, not to answer it.
+const READER = 'You are a voice actor reading one line of a role-play aloud. Read the line you are given exactly as written, ' +
+  'word for word, in character, and then stop. Never answer it, comment on it, add words or leave words out. ' +
+  'Words between asterisks (*sighs*, *firmly*) are stage directions: never say them, let them shape how you sound. Speak British English.\n\n'
+
+// Reads one line; calls onAudio with each piece of PCM as it arrives. Resolves with the words actually spoken.
+export function realtimeSay({ key, voice, text, instructions, onAudio, timeoutMs = 30000 }) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(`wss://api.openai.com/v1/realtime?model=${encodeURIComponent(TTS_MODEL())}`, { headers: { Authorization: `Bearer ${key}` } })
+    let said = '', settled = false
+    const end = (err) => {
+      if (settled) return; settled = true; clearTimeout(timer)
+      try { ws.close() } catch { /* already closed */ }
+      err ? reject(err) : resolve(said)
+    }
+    const timer = setTimeout(() => end(new Error('voice timeout')), timeoutMs)
+    const send = (o) => ws.send(JSON.stringify(o))
+    ws.onopen = () => {
+      send({ type: 'session.update', session: { type: 'realtime', output_modalities: ['audio'], instructions: READER + instructions,
+        audio: { output: { voice, format: { type: 'audio/pcm', rate: RATE } } } } })
+      send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: `Read this line aloud:\n${text}` }] } })
+      send({ type: 'response.create' })
+    }
+    ws.onmessage = (m) => {
+      let ev; try { ev = JSON.parse(typeof m.data === 'string' ? m.data : Buffer.from(m.data).toString()) } catch { return }
+      if (ev.type === 'response.output_audio.delta' || ev.type === 'response.audio.delta') { if (ev.delta) onAudio(Buffer.from(ev.delta, 'base64')) }
+      else if (ev.type === 'response.output_audio_transcript.delta' || ev.type === 'response.audio_transcript.delta') said += ev.delta || ''
+      else if (ev.type === 'response.done') {
+        const st = ev.response?.status
+        st && st !== 'completed' ? end(new Error('voice response ' + st + ' ' + JSON.stringify(ev.response?.status_details || {}).slice(0, 200))) : end()
+      } else if (ev.type === 'error') end(new Error('voice error ' + JSON.stringify(ev.error || {}).slice(0, 300)))
+    }
+    ws.onerror = () => end(new Error('voice connection failed'))
+    ws.onclose = () => end(settled ? null : new Error('voice connection closed'))
+  })
+}
+const words = (t) => String(t).toLowerCase().replace(/\*[^*]*\*/g, ' ').match(/[a-z0-9€£$]+/g) || []
+async function realtimeSpeech(res, { key, voice, text, instructions, stream }) {
+  const chunks = []; let bytes = 0, started = false
+  const onAudio = (b) => {
+    if (!stream) { chunks.push(b); bytes += b.length; return }
+    // Streamed straight into the player: the length isn't known yet, so the header says "as long as it runs".
+    if (!started) { started = true; res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }); res.write(wavHeader(0xffffffff)) }
+    res.write(b)
+  }
+  try {
+    const said = await realtimeSay({ key, voice, text, instructions, onAudio })
+    // Noted when the model drifted from the line, so a pattern shows up in the logs.
+    const want = words(text), got = new Set(words(said))
+    if (said && want.length > 3 && want.filter((w) => got.has(w)).length / want.length < 0.7) console.warn('voice drifted from the line', { want: want.length, said: said.slice(0, 160) })
+  } catch (e) {
+    console.error('realtime voice failed', e.message)
+    if (!started) return res.status(502).json({ error: 'The voice service did not answer.' })
+    return res.end()
+  }
+  if (stream) { if (!started) return res.status(502).json({ error: 'The voice service did not answer.' }); return res.end() }
+  res.setHeader('Content-Type', 'audio/wav')
+  res.status(200).send(Buffer.concat([wavHeader(bytes), ...chunks]))
 }
