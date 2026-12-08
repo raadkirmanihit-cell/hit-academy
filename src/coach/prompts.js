@@ -256,7 +256,7 @@ HOW TO PLAY
 // character never hurries them). Only on the last allowed exchange, when the meeting has to end.
 // n = the learner's replies so far, including the one being answered. Empty otherwise.
 export const pacingNote = (n, name) => n >= LIMIT_TURNS
-  ? `TIME: The meeting is over now. This is ${name}'s last line and the learner cannot reply again. Close the meeting in character: if you have agreed something, sum it up in a sentence with the next step; if not, give your final position and say how things stand. End your message with [END].`
+  ? `TIME: This is ${name}'s last line and the learner cannot reply again. First answer the learner's last line naturally, in 1 or 2 sentences. If the learner has just proposed or confirmed a deal, accept or decline it as your character would; if they summarised next steps, just confirm them. Otherwise, end the meeting with a realistic reason that fits the setting and your character (another meeting, a call, the end of the working day), and leave the outcome where the learner left it. Never summarise the deal, set next steps, make a new offer or give a concession on the learner's behalf: closing is the learner's job, and it is scored. End your message with [END].`
   : ''
 
 // Delivery (Raad, 2026-12-05): one overall rating of how the learner sounded on their spoken turns.
