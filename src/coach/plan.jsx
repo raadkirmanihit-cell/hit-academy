@@ -1,5 +1,5 @@
 // The student's AI plan, in two separate allowances that are never mixed:
-// - coach messages: the free taster, included months, or the €28/month subscription (coach only);
+// - coach messages: the free taster, included months, or the €24/month subscription (coach only);
 // - Arena tokens: free starter, course pack and extra packs, each valid 12 months (Arena only).
 // One shared copy for the whole page, so the coach panel, the Arena and the dashboard agree.
 import { useEffect, useState } from 'react'
@@ -179,13 +179,13 @@ export function CoachTile() {
   )
 }
 
-// Whether the student owns the Arena (complete course, the Arena on its own, or all seven modules).
+// Whether the student owns the Arena (complete course or the Arena on its own).
 export function useArenaAccess() {
   const { user } = useApp()
   return hasArena(user?.purchases)
 }
 
-// Unlock the Arena: on its own for €68, or with the complete course.
+// Unlock the Arena: on its own for €78, or with the complete course.
 export function ArenaUnlockCard({ compact }) {
   const { go, user, launch, purchase } = useApp()
   const [consent, setConsent] = useState(false)
@@ -283,7 +283,7 @@ export function PracticeCounter({ onBuy }) {
   )
 }
 
-// Buy 150 more Arena tokens for €12 (one payment, no subscription, valid 12 months).
+// Buy 150 more Arena tokens for €14 (one payment, no subscription, valid 12 months).
 export function TopUpCard({ onClose }) {
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)

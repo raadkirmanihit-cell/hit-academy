@@ -181,7 +181,7 @@ export async function requireAdmin(req) {
 
 // ---- AI coach subscription -------------------------------------------------
 
-export const COACH_PRICE_CENTS = COACH_MONTHLY_PRICE * 100 // €28 a month (used when STRIPE_COACH_PRICE_ID isn't set)
+export const COACH_PRICE_CENTS = COACH_MONTHLY_PRICE * 100 // €24 a month including taxes (used when STRIPE_COACH_PRICE_ID isn't set)
 export const COACH_TASTER = Number(process.env.COACH_TASTER || 10) // free HIT Mentor messages for every account (coach only)
 export const ARENA_FREE_TOKENS = Number(process.env.ARENA_FREE_TOKENS || 0) // free Arena tokens for every account (off: the Arena is paid)
 export const COACH_MONTHLY_LIMIT = Number(process.env.COACH_MONTHLY_LIMIT || 300) // fair use per month
@@ -249,11 +249,8 @@ export async function coachAccess(user) {
   const joined = (typeof user === 'object' && user.created_at) || rows.map((p) => p.created_at).sort()[0] || new Date().toISOString()
   if (ARENA_FREE_TOKENS > 0) batches.push({ kind: 'free', tokens: ARENA_FREE_TOKENS, at: joined })
   const bundle = rows.filter((p) => p.product_id === BUNDLE_ID).map((p) => p.created_at).sort()[0]
-  // Students who bought all seven modules one by one get the same pack (from the day they owned all seven),
-  // so everyone can earn the certificate.
-  const singles = PAID_MODULES.map((m) => rows.filter((p) => p.product_id === moduleProductId(m)).map((p) => p.created_at).sort()[0])
-  const allSingles = singles.every(Boolean) ? singles.sort().at(-1) : null
-  let coursePack = bundle || allSingles
+  // Buying the modules one by one does not include the Arena (Raad, 8 December 2026).
+  let coursePack = bundle
   if (coursePack) batches.push({ kind: 'course', tokens: BUNDLE_PRACTICE_MESSAGES, at: coursePack })
   // A company seat comes with the same pack of Arena tokens, from the day they joined the team.
   const seat = await teamSeat(userId).catch(() => null)
