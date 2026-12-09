@@ -75,7 +75,7 @@ export default function Topbar() {
             <div className="row">
               <button className="btn btn-ghost btn-sm" onClick={() => go('signin')}>Sign in</button>
               {view.name === 'teams'
-                ? <button className="btn btn-primary btn-sm" onClick={() => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })}><span className="hide-phone">Choose seats</span><span className="phone-only">Buy seats</span></button>
+                ? <button className="btn btn-primary btn-sm" onClick={() => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })}>Buy seats</button>
                 : <button className="btn btn-primary btn-sm" onClick={() => go('signup')}>Start free</button>}
             </div>
           )}
