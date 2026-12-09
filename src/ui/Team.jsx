@@ -29,6 +29,7 @@ export function takeJoinCode() { const c = ss.get(JOIN_KEY); ss.del(JOIN_KEY); r
 // Business trial (Raad 2026-12-09): "Try it free" on the Business page. Kept while they sign up or
 // sign in, then switched on for their account (see App.jsx).
 const TRIAL_KEY = 'hit.bizTrial'
+export function markBusinessTrial() { ss.set(TRIAL_KEY, '1') }
 export function takeBusinessTrial() { const t = ss.get(TRIAL_KEY); ss.del(TRIAL_KEY); return !!t }
 
 // The sample team shown on the manager page during a Business trial. Made-up people, nothing is sent.

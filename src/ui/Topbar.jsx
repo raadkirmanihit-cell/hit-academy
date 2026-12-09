@@ -3,6 +3,7 @@ import { useApp } from '../App.jsx'
 import { backend } from '../platform/backend.js'
 import { courseStats } from '../platform/progress.js'
 import ThemeSwitch, { ThemeChoice } from './ThemeSwitch.jsx'
+import { markBusinessTrial } from './Team.jsx'
 
 export default function Topbar() {
   const { course, modules, user, paid, progress, go, signOut, resetProgress, authorMode, setAuthorMode, view, admin, isLive, practice, notify } = useApp()
@@ -74,9 +75,8 @@ export default function Topbar() {
           {!user && (
             <div className="row">
               <button className="btn btn-ghost btn-sm" onClick={() => go('signin')}>Sign in</button>
-              {view.name === 'teams'
-                ? <button className="btn btn-primary btn-sm" onClick={() => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })}>Buy seats</button>
-                : <button className="btn btn-primary btn-sm" onClick={() => go('signup')}>Start free</button>}
+              {/* On the Business page, Start free opens the free Business trial (Module 1 in the business edition). */}
+              <button className="btn btn-primary btn-sm" onClick={() => { if (view.name === 'teams') markBusinessTrial(); go('signup') }}>Start free</button>
             </div>
           )}
           {user && (
