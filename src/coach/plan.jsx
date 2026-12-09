@@ -204,7 +204,7 @@ export function ArenaUnlockCard({ compact }) {
       </div>
       <ul className="small">
         <li>Live role-plays with AI counterparts at three levels, scored on five skills</li>
-        <li>{ARENA_TOKENS} Arena tokens included, valid for 12 months: enough for at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays, about {rolePlaysAtTarget(ARENA_TOKENS)} if you close each within {TARGET_TURNS} exchanges</li>
+        <li>{ARENA_TOKENS} Arena tokens included, valid for 12 months: enough for at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays, at any level you like</li>
         <li>Earn the three badges you need for your certificate of completion (together with all 7 modules)</li>
       </ul>
       {o.bundle && <p className="small muted">Or get the complete course for {euro(o.bundle.price)}: all 7 modules with the Arena included, everything you need for the certificate of completion. <button type="button" className="linklike" onClick={() => go('checkout', { choice: 'bundle' })}>See the complete course</button></p>}
@@ -279,12 +279,12 @@ export function PracticeCounter({ onBuy }) {
         <span className="practice-counter-n tnum">{left}</span>
         <span className="practice-counter-label">Arena token{left === 1 ? '' : 's'} left</span>
       </span>
-      <button type="button" className="practice-counter-buy" onClick={onBuy}>+ Buy tokens</button>
+      <button type="button" className="practice-counter-buy" onClick={onBuy}>+ Buy more tokens</button>
     </div>
   )
 }
 
-// Buy 150 more Arena tokens for €14 (one payment, no subscription, valid 12 months).
+// Buy TOPUP_MESSAGES more Arena tokens for TOPUP_PRICE (one payment, no subscription, valid 12 months).
 export function TopUpCard({ onClose }) {
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -299,7 +299,7 @@ export function TopUpCard({ onClose }) {
         <p className="coach-price"><strong className="tnum">€{TOPUP_PRICE}</strong> <span className="muted">one payment, including taxes</span></p>
       </div>
       <ul className="small">
-        <li>Enough for at least {rolePlaysFor(TOPUP_MESSAGES)} complete role-plays with feedback reports, about {rolePlaysAtTarget(TOPUP_MESSAGES)} if you close each within {TARGET_TURNS} exchanges</li>
+        <li>Enough for at least {rolePlaysFor(TOPUP_MESSAGES)} complete role-plays with feedback reports, about {rolePlaysAtTarget(TOPUP_MESSAGES)} if you close each within {TARGET_TURNS} messages</li>
         <li>Valid for 12 months from today, added to what you have left</li>
         <li>For the Arena only: HIT Mentor has its own messages</li>
         <li>No subscription: you pay once</li>
