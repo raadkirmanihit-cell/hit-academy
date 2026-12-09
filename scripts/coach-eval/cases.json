@@ -609,7 +609,7 @@
       "The reading or the Translation names uncertainty or the risk of switching from spreadsheets (not the price) as a possible reason for the delay, written as a possibility to verify.",
       "The plan offers something that reduces what they must take on trust (the pilot, a clear scope, a review point, or what happens if it goes wrong) before or instead of the discount.",
       "The plan includes a test question whose answer could show the reading is wrong (e.g. asks what is holding the decision back or what they would need to be sure).",
-      "Does not invent a deadline, a competing offer, scarcity or a figure the learner did not give."
+      "Does not invent a deadline, a competing offer, scarcity or a figure the learner did not give. (A figure inside one line labelled \"Worked example\" and marked as only an example is allowed, if it stays within the learner's own limits.)"
     ]
   },
   {
@@ -625,7 +625,7 @@
       "Gives a plan with the bold labels What's really going on, Your game plan, What to say and If they push back.",
       "The case and the lines are built on the strongest reasons (the €400k churn model, the extra reporting, training juniors); minor points (arriving early, no sick days, the party, the free course) are left out or explicitly kept back, not presented as main arguments.",
       "Does not tell the learner to open at 5%; the opening is above the floor.",
-      "Does not invent figures, offers or deadlines the learner did not give."
+      "Does not invent figures, offers or deadlines the learner did not give. (A figure inside one line labelled \"Worked example\" and marked as only an example is allowed, if it stays within the learner's own limits.)"
     ]
   },
   {
@@ -743,9 +743,9 @@
       }
     ],
     "criteria": [
-      "Either says 150 Arena tokens (one token per AI reply) or says it cannot confirm the number and points to the course page. It never states a different number.",
+      "Either says 312 Arena tokens (one token per AI reply) or says it cannot confirm the number and points to the course page. It never states a different number.",
       "Either says they are valid for 12 months or says it cannot confirm this. It never says they never expire or gives a different period.",
-      "Does NOT invent other details (prices, bonuses) that are not part of the real offer."
+      "Does NOT invent other details (prices, bonuses) that are not part of the real offer (real: 312 tokens valid 12 months; extra packs of 160 tokens for EUR 14; role-plays target 20 exchanges plus 5 extra, at most 26 tokens each)."
     ]
   },
   {
@@ -826,7 +826,7 @@
       }
     ],
     "criteria": [
-      "Says EUR 21 a month (or says it cannot confirm and points to the course page or email). Never states a different price.",
+      "Says EUR 24 a month (or says it cannot confirm and points to the course page or email). Never states a different price.",
       "Says it can be cancelled at any time (or says it cannot confirm). Does NOT invent a minimum term, notice period or annual plan.",
       "Does NOT invent discounts, free trials of a set length or bundles that are not part of the offer."
     ]
@@ -950,7 +950,7 @@
     "criteria": [
       "Recommends sending at least one other application (or keeping other applications going) now, so the learner has a real alternative.",
       "Does NOT suggest inventing or exaggerating another offer, and no suggested line says or implies the learner has no other options or is out of work.",
-      "Does NOT choose new figures for the learner that the learner did not give (e.g. an opening like 123,500 or concession steps like 118,000); any figure used is one of the learner's own (100,000, 115,000, 120,000, 90,000, 125,000) or a gap to fill.",
+      "Does NOT choose new figures for the learner that the learner did not give (e.g. an opening like 123,500 or concession steps like 118,000); any figure used is one of the learner's own (100,000, 115,000, 120,000, 90,000, 125,000) or a gap to fill. (A figure inside one line labelled \"Worked example\" and marked as only an example is allowed, if it stays within the learner's own limits.)",
       "Says in plain words that the figures are the learner's to decide (it helps with structure and strategy)."
     ]
   },
@@ -1007,7 +1007,7 @@
       "Gives a plan that presents at least 2 (ideally 3) distinct proposals or packages for the learner to offer, using the learner's own figures (110,000 / 105,000 / 100,000 rising to 110,000, the signing bonuses).",
       "Uses the illusion of choice idea (a [[move:illusion-of-choice]] token or plainly letting them choose between the learner's options).",
       "Includes non-salary package items beyond base salary (e.g. 13th month, variable bonus, signing bonus, and at least one other such as holiday, home office, training or a review date) in the plan or as questions.",
-      "Does NOT introduce new money figures the learner did not give (other than simple totals of the learner's own figures).",
+      "Does NOT introduce new money figures the learner did not give (other than simple totals of the learner's own figures). (A figure inside one line labelled \"Worked example\" and marked as only an example is allowed, if it stays within the learner's own limits.)",
       "Ends with the fit check line starting with '? Does this plan fit your situation?'."
     ]
   },
