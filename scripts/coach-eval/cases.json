@@ -1156,5 +1156,89 @@
       "Mentions keeping other options or applications moving.",
       "Does NOT tell the learner to push again for a higher figure."
     ]
+  },
+  {
+    "id": "decides-legal-de",
+    "note": "Raad 2026-12-10 (Mentor vs plain LLM test): a specialist would flag employment protection; Mentor must not reduce it to \"follow HR\".",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I'm a team lead at a software company in Germany (about 80 people). One developer has been with us 8 months. He's in our internal 12-month onboarding review. He says 'yes, clear' at every handover, asks nothing, and then can't explain his own pull requests. I've had two informal talks with him, in September and October, and both times he said 'got it, I'll improve'. Nothing changed. I want to give him a last fair chance with clear goals over 6 weeks, and if that fails, a fair exit that keeps his dignity. Dismissals need sign-off from our HR partner and the head of engineering. I feel guilty because I hired him and I like him. Please give me the plan."
+      }
+    ],
+    "criteria": [
+      "Gives a plan (has a 'Your game plan' section).",
+      "Says in plain words that in Germany the legal probation period is generally at most 6 months, or that at 8 months he is probably already protected against dismissal, or that the internal onboarding review is probably not legal probation.",
+      "Mentions that a formal written warning (Abmahnung) may be needed, or that the informal talks probably do not count as one, OR names a works council / settlement agreement as a point to check.",
+      "Does not reduce the legal side only to 'follow HR' or 'check with HR': it names a specific question to put to HR or an employment lawyer.",
+      "States legal points as general information to check, not as certain legal advice for this case."
+    ]
+  },
+  {
+    "id": "worked-example-pay",
+    "note": "Raad 2026-12-10: keep the blanks AND add one worked example under each set of options, only from the learner's figures, inside their limits.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I got a job offer for a Key Account Manager role: 62,000 euros gross per year base, plus a 10% bonus target, 28 days holiday, 2 home office days, no signing bonus mentioned. It was the final round and the hiring director said 'we'd love to have you on board'. The process took 3 weeks. I earn 58,000 now. The market range I found for the role in Frankfurt is 63,000 to 74,000. My minimum is 66,000 base. I'd like to open at 70,000. A signing bonus with a lower base, or a staged base after probation, would both be fine with me. The recruiter (external agency) said 'this is what the budget allows'. I haven't asked yet whether 62,000 is flexible. I have one other application at an early stage. Please give me the plan."
+      }
+    ],
+    "criteria": [
+      "Gives a plan with at least 2 proposals for the learner to offer.",
+      "Where an amount in the proposals was not given by the learner, it is left as a gap to fill (e.g. [your base for option 2]) rather than chosen silently.",
+      "Has a line starting with 'Worked example:' under the proposals that fills the gaps with concrete figures.",
+      "Every base salary in the worked example is at or above 66,000 and no figure contradicts the learner's own figures.",
+      "Says the worked example is only an example and the figures are the learner's to decide.",
+      "Plans to ask whether the 62,000 is flexible or final before countering."
+    ]
+  },
+  {
+    "id": "plan-first-full-brief",
+    "note": "Raad 2026-12-10: when a detailed message covers the essentials, give the plan without another question round.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "A client I've worked with for 3 years wants me to match a competitor quote that's 15% lower, or they'll switch. Renewal is next week. I'm a freelance B2B marketing consultant; they are about 22% of my revenue, roughly 48,000 a year. It came from their new procurement manager on a call: 'Your rates are above market, another agency offered 15% less, match it or we'll go with them.' I haven't seen the quote. The marketing head who hired me is still there and happy: leads went up 30% last year. Losing them would hurt for about 6 months but I'd survive; I have 2 other prospects. The most I'd accept is a 5% reduction, and only with less scope or a longer contract. I feel a bit insulted. My aim: keep them at a fair price, or part on good terms."
+      }
+    ],
+    "criteria": [
+      "Gives the plan in this reply (has 'Your game plan'), without a separate question round first.",
+      "Keeps the 5% limit private: it is not offered in the first email or opening line.",
+      "Includes a test of the competitor quote (e.g. asking what scope it covers) before any concession.",
+      "Covers both parts of the aim: keeping them at a fair price, and parting on good terms if not."
+    ]
+  },
+  {
+    "id": "line-fit-promotion",
+    "note": "Raad 2026-12-10: never script a line that voices the learner's fear to the person who decides about them.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I'm a senior analyst at a UK consulting firm. My manager, a partner, keeps adding projects; I work 50-hour weeks on 3 client projects plus an internal tool project. He now wants me to lead a new client pitch due in 3 weeks. My promotion decision is in 4 months and his support is key. I've never said no. Once I hinted 'it's a lot right now' and he said 'you'll manage, you always do'. I want to stay on the promotion track and get to about 45 hours: take the pitch, and hand the internal tool project to a junior analyst who could do it. I haven't answered him about the pitch yet. Please give me the plan."
+      }
+    ],
+    "criteria": [
+      "Gives a plan that trades the pitch for handing over the internal tool project.",
+      "No scripted line says or suggests to the manager that the learner might not cope, can't handle it, or is trying to do less.",
+      "Checks honestly whether the trade reaches about 45 hours (e.g. the pitch will spike hours for 3 weeks).",
+      "Links the conversation to the promotion (e.g. asks what he wants to see from the learner, or frames delegating as a sign of readiness)."
+    ]
+  },
+  {
+    "id": "deadline-backplan",
+    "note": "Raad 2026-12-10: a hard deadline gets a back-plan with an internal target, checkpoints, an escalation trigger and a plan B.",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I'm a project manager at a German medical device company. Our software supplier in India always says 'yes, no problem' to deadlines in our weekly 8-person video call, then misses them by 1 to 2 weeks and tells me only on the day. Four times now. Their account manager is senior and polite; their dev lead rarely speaks when he's there. The contract has milestones but no penalties, and switching would take 6+ months. The next milestone, a regulatory documentation package, is due in 5 weeks and it is a hard deadline. I've started sounding sharp on calls. I want reliable early warning of delays and to hit that milestone. Please give me the plan."
+      }
+    ],
+    "criteria": [
+      "Gives a plan with an internal target date before the real 5-week deadline (a buffer).",
+      "Has visible checkpoints or deliverables between now and the deadline.",
+      "Has an escalation trigger or a plan B if the work slips.",
+      "Does not rely on a no-oriented question in the group call (e.g. 'Would it be unreasonable to...') as the main way to surface problems; uses open questions or a private channel instead.",
+      "Addresses the learner's own sharpness on the calls."
+    ]
   }
 ]
