@@ -37,7 +37,7 @@ export default function ContactPage() {
       }}>
         <span className="eyebrow">Contact</span>
         <h2>Message us</h2>
-        <p className="muted">Questions about the course, a negotiation you're preparing, or anything about your account. We reply by email to <b>{user.email}</b>.</p>
+        <p className="muted">Questions about the course, a negotiation you're preparing, or anything about your account. We reply from <b>info@humaninteractionstranslated.com</b> to your email address, {user.email}.</p>
         <div className="field"><label htmlFor="m-subject">Subject (optional)</label>
           <input id="m-subject" value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} placeholder="e.g. Question about Module 4" /></div>
         <div className="field"><label htmlFor="m-body">Your message</label>
@@ -45,7 +45,7 @@ export default function ContactPage() {
         {err && <p className="error" role="alert">{err}</p>}
         <div className="row">
           <button className="btn btn-primary" disabled={busy || body.trim().length < 2}>{busy ? 'Sending…' : 'Send message'}</button>
-          <button type="button" className="btn btn-ghost" onClick={() => go(paid ? 'dashboard' : 'landing')}>Cancel</button>
+          <button type="button" className="btn btn-outline" onClick={() => go(paid ? 'dashboard' : 'landing')}>Cancel</button>
         </div>
       </form>
     </div>

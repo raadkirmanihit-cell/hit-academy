@@ -453,7 +453,7 @@ export function TeamsSales() {
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
               <button className="btn btn-dark" onClick={toQuote}>Ask for a quote</button>
-              {user && <button className="btn btn-ghost" onClick={() => go('contact')}>Message us</button>}
+              {user && <button className="btn btn-outline" onClick={() => go('contact')}>Message us</button>}
             </div>
             <ul className="corp-chips">
               <li><Icon.shield width="16" height="16" /> Private by design</li>

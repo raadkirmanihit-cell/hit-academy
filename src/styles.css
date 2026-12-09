@@ -108,6 +108,9 @@ button { font: inherit; color: inherit; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .btn-primary { background: var(--orange); border-color: var(--orange); color: #1c0f00; }
 .btn-primary:hover { border-color: var(--orange-ink); filter: brightness(1.04); }
+.btn-outline { background: transparent; border-color: var(--ink); color: var(--ink); }
+.btn-outline:hover { background: var(--surface-2); }
+.btn-primary[disabled] { opacity: .7; }
 .btn-dark { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
 .btn-ghost { background: transparent; border-color: transparent; }
 .btn-ghost:hover { background: var(--surface-2); border-color: transparent; }
