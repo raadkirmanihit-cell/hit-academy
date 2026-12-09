@@ -11,6 +11,7 @@ import { Blocks } from './Blocks.jsx'
 import { SelfEvalCard, SelfEvalPending, selfEvalOf } from './SelfEval.jsx'
 import { ReviewPanel } from './Reviews.jsx'
 import { ProgressSummaryCard } from './Progress.jsx'
+import { TrialCard } from './Team.jsx'
 
 export default function Dashboard() {
   const { course, modules, user, progress, openModule, go, view, owned, launch, practice } = useApp()
@@ -56,6 +57,7 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {user.businessTrial && <TrialCard />}
         {(user.managesTeam || user.membership) && (
           <div className="card dash-team">
             <div className="stack" style={{ gap: '.25rem' }}>

@@ -19,7 +19,7 @@ import { CoachLauncher, PracticeStudio } from './coach/Coach.jsx'
 import { refreshCoachPlan } from './coach/plan.jsx'
 import { forgetLastChat } from './coach/store.js'
 import AdminPage from './ui/Admin.jsx'
-import { TeamPage, JoinTeam, TeamsSales, takeJoinCode } from './ui/Team.jsx'
+import { TeamPage, JoinTeam, TeamsSales, takeJoinCode, takeBusinessTrial } from './ui/Team.jsx'
 import ContactPage from './ui/Contact.jsx'
 import Community from './ui/Community.jsx'
 import ReviewsPage from './ui/Reviews.jsx'
@@ -110,7 +110,13 @@ export default function App() {
     setProgress(start)
     loaded.current = true
     const joinCode = takeJoinCode() // they came from a team invite link and had to sign in first
+    const bizTrial = !joinCode && takeBusinessTrial() // they pressed "Try it free" on the Business page
+    if (bizTrial && !u.membership && !u.managesTeam) {
+      const t = await backend.setBusinessTrial(true).catch(() => null)
+      if (t) setUser(t)
+    }
     if (joinCode) go('join', { code: joinCode }, { replace: true })
+    else if (bizTrial) go('dashboard', {}, { replace: true })
     else go(hasAny(u) ? 'dashboard' : 'checkout', welcome ? { welcome: true } : {}, { replace: true })
     if (isLive) backend.isAdmin().then(setAdmin, () => setAdmin(false))
     if (isLive) practiceHistory().then((d) => setPracticeLive(d.attempts || []), () => setPracticeLive([]))

@@ -75,7 +75,7 @@ export default function Topbar() {
             <div className="row">
               <button className="btn btn-ghost btn-sm" onClick={() => go('signin')}>Sign in</button>
               {view.name === 'teams'
-                ? <button className="btn btn-primary btn-sm" onClick={() => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })}>Choose seats</button>
+                ? <button className="btn btn-primary btn-sm" onClick={() => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })}><span className="hide-phone">Choose seats</span><span className="phone-only">Seats</span></button>
                 : <button className="btn btn-primary btn-sm" onClick={() => go('signup')}>Start free</button>}
             </div>
           )}
@@ -95,6 +95,7 @@ export default function Topbar() {
                     <button role="menuitem" onClick={() => pick('progress')}>My progress</button>
                     {paid && <button role="menuitem" onClick={() => pick('certificate')}>My certificate</button>}
                     {(user.managesTeam || user.membership) && <button role="menuitem" onClick={() => pick('team')}>My team</button>}
+                    {user.businessTrial && <button role="menuitem" onClick={() => pick('team')}>Sample manager page</button>}
                     <button role="menuitem" onClick={() => pick('community')}>Community</button>
                   </div>
                   <div className="menu-group">
