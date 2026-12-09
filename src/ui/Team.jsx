@@ -26,6 +26,26 @@ const ss = {
 // The invite code kept while someone signs up or signs in from an invite link, once.
 export function takeJoinCode() { const c = ss.get(JOIN_KEY); ss.del(JOIN_KEY); return c }
 
+// Business trial (Raad 2026-12-09): "Try it free" on the Business page. Kept while they sign up or
+// sign in, then switched on for their account (see App.jsx).
+const TRIAL_KEY = 'hit.bizTrial'
+export function markBusinessTrial() { ss.set(TRIAL_KEY, '1') }
+export function takeBusinessTrial() { const t = ss.get(TRIAL_KEY); ss.del(TRIAL_KEY); return !!t }
+
+// The sample team shown on the manager page during a Business trial. Made-up people, nothing is sent.
+const ago = (days) => new Date(Date.now() - days * 864e5).toISOString()
+const SAMPLE_TEAM = {
+  id: 'sample', name: 'Example company', seats: 10, used: 6, free: 4, inviteCode: 'SAMPLE',
+  members: [
+    { id: 1, name: 'Alex Morgan', email: 'alex@example.com', status: 'joined', seated: true, joinedAt: ago(40), modulesCompleted: 7, quizzesPassed: 7, certificate: ago(3) },
+    { id: 2, name: 'Priya Shah', email: 'priya@example.com', status: 'joined', seated: true, joinedAt: ago(38), modulesCompleted: 5, quizzesPassed: 5 },
+    { id: 3, name: 'Sam Keller', email: 'sam@example.com', status: 'joined', seated: true, joinedAt: ago(30), modulesCompleted: 3, quizzesPassed: 2 },
+    { id: 4, name: 'Jonas Weber', email: 'jonas@example.com', status: 'joined', seated: true, joinedAt: ago(12), modulesCompleted: 1, quizzesPassed: 1 },
+    { id: 5, name: '', email: 'maria@example.com', status: 'invited', seated: true, invitedAt: ago(2) },
+    { id: 6, name: '', email: 'leo@example.com', status: 'invited', seated: true, invitedAt: ago(1) },
+  ],
+}
+
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const MODULES = course.modules.length
 const CONTACT = 'info@humaninteractionstranslated.com'
@@ -52,7 +72,8 @@ export function TeamPage() {
     <div className="wrap team-page stack">
       {data.team && <ManagerView team={data.team} onChange={apply} notify={notify} go={go} />}
       {data.membership && <MemberCard membership={data.membership} manages={!!data.team} onLeft={(r) => { apply(r); notify('You have left the team.') }} />}
-      {!data.team && !data.membership && (
+      {!data.team && !data.membership && user.businessTrial && <TrialManager go={go} notify={notify} refreshUser={refreshUser} />}
+      {!data.team && !data.membership && !user.businessTrial && (
         <div className="card team-card stack">
           <span className="eyebrow">Company team</span>
           <h2>You're not in a company team</h2>
@@ -64,7 +85,47 @@ export function TeamPage() {
   )
 }
 
-function ManagerView({ team, onChange, notify, go }) {
+// The manager page during a Business trial: a sample team, clearly marked, with a way back.
+function TrialManager({ go, notify, refreshUser }) {
+  return (
+    <>
+      <div className="notice trial-note stack" style={{ gap: '.5rem' }}>
+        <strong>Business trial: this is a sample manager page</strong>
+        <span>The people below are made up. With real seats you invite your colleagues here and follow their progress. You never see their HIT Mentor or Arena conversations.</span>
+        <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
+          <button className="btn btn-sm btn-primary" onClick={() => go('teams')}>Choose seats</button>
+          <button className="btn btn-sm" onClick={() => go('dashboard')}>Back to Module 1</button>
+        </div>
+      </div>
+      <ManagerView team={SAMPLE_TEAM} sample onChange={() => {}} notify={notify} go={go} />
+    </>
+  )
+}
+
+// A card for the dashboard while a Business trial is on.
+export function TrialCard() {
+  const { go, notify, refreshUser } = useApp()
+  const [busy, setBusy] = useState(false)
+  const end = async () => {
+    setBusy(true)
+    try { await backend.setBusinessTrial(false); await refreshUser(); notify('Switched back to the standard edition.') } catch (e) { notify(e.message) } finally { setBusy(false) }
+  }
+  return (
+    <div className="card trial-card stack">
+      <span className="eyebrow">HIT Academy for Business · free trial</span>
+      <h3 style={{ margin: 0 }}>You're trying the Business edition</h3>
+      <p className="muted" style={{ margin: 0 }}>Module 1 shows the workplace examples your team would see, and the manager page shows a sample team. The other modules unlock when your company buys seats.</p>
+      <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
+        <button className="btn btn-sm btn-primary" onClick={() => go('module', { moduleId: 'm1' })}>Open Module 1</button>
+        <button className="btn btn-sm" onClick={() => go('team')}>See the manager page</button>
+        <button className="btn btn-sm btn-ghost" onClick={() => go('teams')}>Choose seats</button>
+        <button className="btn btn-sm btn-ghost" disabled={busy} onClick={end}>Switch to the standard edition</button>
+      </div>
+    </div>
+  )
+}
+
+function ManagerView({ team, onChange, notify, go, sample = false }) {
   const [emails, setEmails] = useState('')
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
@@ -74,6 +135,7 @@ function ManagerView({ team, onChange, notify, go }) {
   const [confirmRemove, setConfirmRemove] = useState(null)
   const link = inviteLink(team.inviteCode)
   const act = async (key, action, payload, done) => {
+    if (sample) { notify('This is a sample team, so nothing is changed or sent. Buy seats to set up your own.'); setConfirmRemove(null); setConfirmLink(false); setRenaming(false); return }
     setBusy(key); setErr('')
     try { const r = await backend.teamAction(action, payload); onChange(r); done?.(r) } catch (e) { setErr(e.message) } finally { setBusy('') }
   }
@@ -118,7 +180,7 @@ function ManagerView({ team, onChange, notify, go }) {
           <p className="small muted">Anyone with this link can take a free seat, so share it only inside your company, for example on your intranet or in a team chat.</p>
           <div className="team-link"><code>{link}</code></div>
           <div className="row">
-            <button className="btn btn-sm" onClick={() => navigator.clipboard?.writeText(link).then(() => notify('Invite link copied.'), () => notify('Copy the link from the box above.'))}>Copy link</button>
+            <button className="btn btn-sm" onClick={() => sample ? notify('This is a sample link. Your own team gets a real one.') : navigator.clipboard?.writeText(link).then(() => notify('Invite link copied.'), () => notify('Copy the link from the box above.'))}>Copy link</button>
             {confirmLink
               ? <><span className="small">The old link will stop working.</span><button className="btn btn-sm btn-dark" disabled={busy === 'link'} onClick={() => act('link', 'newLink', {}, () => { setConfirmLink(false); notify('New invite link ready.') })}>Make a new link</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirmLink(false)}>Cancel</button></>
               : <button className="btn btn-sm btn-ghost" onClick={() => setConfirmLink(true)}>Make a new link</button>}
@@ -126,10 +188,10 @@ function ManagerView({ team, onChange, notify, go }) {
         </div>
       </div>
 
-      <details key={team.seats} className="card team-card add-seats">
+      {!sample && <details key={team.seats} className="card team-card add-seats">
         <summary><strong>Add seats</strong> <span className="small muted">Your team has {team.seats}. Bigger teams pay less per person.</span></summary>
         <SeatPicker existing={team.seats} />
-      </details>
+      </details>}
 
       <div className="card team-card stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -370,13 +432,22 @@ export function TeamsSales() {
   const [demoBusy, setDemoBusy] = useState(false)
   const toSeats = () => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })
   const toQuote = () => document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' })
+  const [trialBusy, setTrialBusy] = useState(false)
+  // "Try it free": one login with Module 1 in the business edition and a sample manager page.
+  const startTrial = async () => {
+    if (!user) { ss.set(TRIAL_KEY, '1'); go('signup'); return }
+    if (user.membership || user.managesTeam) { go('team'); return }
+    setTrialBusy(true)
+    try { await backend.setBusinessTrial(true); await refreshUser(); go('dashboard') } catch (e) { notify(e.message) } finally { setTrialBusy(false) }
+  }
   const lowest = TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off))
   return (
     <div className="teams-sales">
       <section className="corp-hero">
         <div className="wrap corp-hero-grid">
           <div className="stack" style={{ gap: '1.3rem' }}>
-            <span className="corp-badge"><Icon.briefcase width="16" height="16" /> HIT Academy for Business</span>
+            <span className="eyebrow">HIT Academy · by Human Interactions Translated · For Business</span>
+            <a className="hero-proof corp-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
             <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your whole organisation</span></h1>
             <p className="lede">Give your people a proven way to handle the conversations that cost money when they go wrong: moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues. A company edition built around the work they actually do.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
@@ -385,7 +456,6 @@ export function TeamsSales() {
               {user && <button className="btn btn-ghost" onClick={() => go('contact')}>Message us</button>}
             </div>
             <ul className="corp-chips">
-              <li><span className="stars" aria-hidden="true">★★★★★</span> <a href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer">5.0 · 25 Google reviews</a></li>
               <li><Icon.shield width="16" height="16" /> Private by design</li>
               <li><Icon.doc width="16" height="16" /> Company invoice{TEAM_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
             </ul>
@@ -495,6 +565,19 @@ export function TeamsSales() {
               </ul>
             </div>
             <CertificateSample course={course} />
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }} id="try-free">
+        <div className="wrap">
+          <div className="card trial-offer">
+            <div className="stack" style={{ gap: '.4rem' }}>
+              <span className="eyebrow">Not ready to buy?</span>
+              <h2 style={{ margin: 0 }}>Try it free with one login</h2>
+              <p className="muted" style={{ margin: 0 }}>See how the course works before you decide: Module 1 in full with the workplace examples your team would get, and a sample manager page with a made-up team. No card needed.</p>
+            </div>
+            <div><button className="btn btn-primary" disabled={trialBusy} onClick={startTrial}>{user?.businessTrial ? 'Continue my trial' : user?.membership || user?.managesTeam ? 'Open my team' : 'Try it free'} <Icon.arrowR /></button></div>
           </div>
         </div>
       </section>

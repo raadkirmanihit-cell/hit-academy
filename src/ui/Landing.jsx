@@ -33,7 +33,7 @@ export default function Landing() {
       <section className="hero">
         <div className="wrap hero-grid hero-grid-video">
           <div className="stack" style={{ gap: '1.4rem' }}>
-            <span className="eyebrow">HIT Academy · by {course.org}</span>
+            <span className="eyebrow">HIT Academy · by {course.org} · For individuals</span>
             <a className="hero-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
             <h1>Master difficult conversations <em>when the stakes are high</em></h1>
             <p className="lede">When the stakes are high, do you react, or do you respond with intention?<br />HIT Academy is the online home of Human Interactions Translated: practical, self-paced courses for professionals and leaders who want to communicate with clarity, confidence and calm.</p>

@@ -3,6 +3,7 @@ import { useApp } from '../App.jsx'
 import { backend } from '../platform/backend.js'
 import { courseStats } from '../platform/progress.js'
 import ThemeSwitch, { ThemeChoice } from './ThemeSwitch.jsx'
+import { markBusinessTrial } from './Team.jsx'
 
 export default function Topbar() {
   const { course, modules, user, paid, progress, go, signOut, resetProgress, authorMode, setAuthorMode, view, admin, isLive, practice, notify } = useApp()
@@ -61,9 +62,9 @@ export default function Topbar() {
           </button>
           <div className="spacer" />
           {view.name === 'teams'
-            ? <button className="btn btn-ghost btn-sm nav-courses nav-switch" onClick={() => go('landing')}><span className="hide-phone">For individuals</span><span className="phone-only">Individuals</span></button>
-            : <button className="btn btn-ghost btn-sm nav-courses nav-switch" onClick={() => go('teams')}><span className="hide-phone">For Business</span><span className="phone-only">Business</span></button>}
-          <button className={'btn btn-ghost btn-sm nav-courses' + (user ? '' : ' hide-phone')} onClick={showCourses}>Courses</button>
+            ? <button className="btn btn-ghost btn-sm nav-courses nav-switch" onClick={() => go('landing')}>Individuals</button>
+            : <button className="btn btn-ghost btn-sm nav-courses nav-switch" onClick={() => go('teams')}>Business</button>}
+          <button className="btn btn-ghost btn-sm nav-courses hide-phone" onClick={showCourses}>Courses</button>
           {user && <button className="btn btn-ghost btn-sm nav-courses hide-phone" aria-current={view.name === 'community' ? 'page' : undefined} onClick={() => go('community')}>Community</button>}
           {stats && view.name !== 'dashboard' && (
             <button className={'btn btn-ghost btn-sm' + (user ? '' : ' hide-phone')} onClick={() => go('dashboard')}>
@@ -74,12 +75,13 @@ export default function Topbar() {
           {!user && (
             <div className="row">
               <button className="btn btn-ghost btn-sm" onClick={() => go('signin')}>Sign in</button>
-              <button className="btn btn-primary btn-sm" onClick={() => go('signup')}>Start free</button>
+              {/* On the Business page, Start free opens the free Business trial (Module 1 in the business edition). */}
+              <button className="btn btn-primary btn-sm" onClick={() => { if (view.name === 'teams') markBusinessTrial(); go('signup') }}>Start free</button>
             </div>
           )}
           {user && (
             <div className="menu" ref={ref}>
-              <button className="btn btn-ghost btn-sm" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Account menu">
+              <button className="btn btn-ghost btn-sm menu-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Account menu">
                 <span className="avatar">{initials}</span>
               </button>
               {open && (
@@ -93,6 +95,7 @@ export default function Topbar() {
                     <button role="menuitem" onClick={() => pick('progress')}>My progress</button>
                     {paid && <button role="menuitem" onClick={() => pick('certificate')}>My certificate</button>}
                     {(user.managesTeam || user.membership) && <button role="menuitem" onClick={() => pick('team')}>My team</button>}
+                    {user.businessTrial && <button role="menuitem" onClick={() => pick('team')}>Sample manager page</button>}
                     <button role="menuitem" onClick={() => pick('community')}>Community</button>
                   </div>
                   <div className="menu-group">

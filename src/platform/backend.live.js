@@ -81,7 +81,10 @@ async function loadUser(authUser) {
     purchases: team?.membership?.seated ? [...own, { productId: BUNDLE_ID, status: 'paid', team: true }] : own,
     membership: team?.membership || null, // { teamId, teamName, seated, joinedAt }
     managesTeam: !!team?.team,
-    edition: team?.membership ? 'company' : 'standard',
+    // Business trial (Raad 2026-12-09): a free login that shows the free module in the business
+    // edition plus a sample manager page. Only changes which examples are shown, never access.
+    businessTrial: !team?.membership && !team?.team && !!authUser.user_metadata?.business_trial,
+    edition: team?.membership || (!team?.team && authUser.user_metadata?.business_trial) ? 'company' : 'standard',
   }
 }
 
@@ -199,6 +202,11 @@ export const liveBackend = {
     const { error } = await sbc.from('profiles').update({ name }).eq('id', user.id)
     const { error: e2 } = await sbc.auth.updateUser({ data: { name, call_name: callName } })
     if (error && e2) throw new Error(friendly(error))
+    return this.refreshUser()
+  },
+  async setBusinessTrial(on) {
+    const { error } = await client().auth.updateUser({ data: { business_trial: !!on } })
+    if (error) throw new Error(friendly(error))
     return this.refreshUser()
   },
   async refreshUser() {

@@ -23,7 +23,7 @@ function current() {
   previewTeams.claim(u)
   const t = previewTeams.membership(u)
   const own = (u.purchases || []).filter((p) => !p.team)
-  return { ...u, purchases: t?.seated ? [...own, { productId: BUNDLE_ID, status: 'paid', team: true }] : own, membership: t, managesTeam: !!previewTeams.managed(u), edition: t ? 'company' : 'standard' }
+  return { ...u, purchases: t?.seated ? [...own, { productId: BUNDLE_ID, status: 'paid', team: true }] : own, membership: t, managesTeam: !!previewTeams.managed(u), businessTrial: !t && !previewTeams.managed(u) && !!u.businessTrial, edition: t || (!previewTeams.managed(u) && u.businessTrial) ? 'company' : 'standard' }
 }
 
 // Company teams in the preview: same rules as api/_team.js, kept in this browser.
@@ -148,6 +148,10 @@ export const previewBackend = {
     name = name.trim().replace(/\s+/g, ' ')
     if (name.length < 2) throw new Error('Enter your full name.')
     save({ ...stored(), name, callName: callName.trim().replace(/\s+/g, ' ') })
+    return current()
+  },
+  async setBusinessTrial(on) {
+    save({ ...stored(), businessTrial: !!on })
     return current()
   },
   async acceptTerms(user) {

@@ -38,7 +38,9 @@ const newCertId = () => 'HIT-' + Array.from({ length: 8 }, () => ALPHABET[random
 // Raad (admin) can look at it with ?edition=company.
 async function editionOf(user, q) {
   if (isAdmin(user) && q.edition) return q.edition === 'company' ? 'company' : 'standard'
-  return (await teamSeat(user.id).catch(() => null)) ? 'company' : 'standard'
+  if (await teamSeat(user.id).catch(() => null)) return 'company'
+  // Business trial: only swaps the examples in what they already own (the free module), never access.
+  return user.user_metadata?.business_trial ? 'company' : 'standard'
 }
 
 export default async function handler(req, res) {
