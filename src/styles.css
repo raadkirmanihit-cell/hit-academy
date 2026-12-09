@@ -2433,3 +2433,9 @@ table.data.seat-bands { min-width: 0; }
 .trial-note { border-left: 4px solid var(--orange); }
 @media (max-width: 640px) { .topbar .row, .topbar-inner > .menu:last-child { margin-left: auto; } }
 @media (max-width: 640px) { .topbar .nav-switch { margin-left: auto; } }
+
+/* Dark mode: the home hero uses the same deep blue gradient + soft orange glow as the Business hero (Raad 2026-12-09). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero { background: radial-gradient(1200px 500px at 85% -10%, rgba(247, 134, 27, .12), transparent 60%), linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%); border-bottom: 1px solid var(--line); }
+}
+:root[data-theme="dark"] .hero { background: radial-gradient(1200px 500px at 85% -10%, rgba(247, 134, 27, .12), transparent 60%), linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%); border-bottom: 1px solid var(--line); }
