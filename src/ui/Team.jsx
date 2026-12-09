@@ -446,7 +446,8 @@ export function TeamsSales() {
       <section className="corp-hero">
         <div className="wrap corp-hero-grid">
           <div className="stack" style={{ gap: '1.3rem' }}>
-            <span className="corp-badge"><Icon.briefcase width="16" height="16" /> HIT Academy for Business</span>
+            <span className="eyebrow">HIT Academy · by Human Interactions Translated · For Business</span>
+            <a className="hero-proof corp-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
             <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your whole organisation</span></h1>
             <p className="lede">Give your people a proven way to handle the conversations that cost money when they go wrong: moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues. A company edition built around the work they actually do.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
@@ -455,7 +456,6 @@ export function TeamsSales() {
               {user && <button className="btn btn-ghost" onClick={() => go('contact')}>Message us</button>}
             </div>
             <ul className="corp-chips">
-              <li><span className="stars" aria-hidden="true">★★★★★</span> <a href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer">5.0 · 25 Google reviews</a></li>
               <li><Icon.shield width="16" height="16" /> Private by design</li>
               <li><Icon.doc width="16" height="16" /> Company invoice{TEAM_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
             </ul>
