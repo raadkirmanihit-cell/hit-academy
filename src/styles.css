@@ -2230,7 +2230,7 @@ table.data.seat-bands { min-width: 0; }
 .corp-hero { background: radial-gradient(1200px 500px at 85% -10%, rgba(247, 134, 27, .12), transparent 60%), linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%); border-bottom: 1px solid var(--line); padding-block: clamp(2.5rem, 6vw, 4.5rem); }
 .corp-hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
 .corp-hero h1 { color: var(--ink); margin: 0; max-width: 20ch; }
-.corp-mark { background: linear-gradient(transparent 62%, rgba(247, 134, 27, .35) 62%); padding: 0 .1em; }
+.corp-mark { color: var(--orange); }
 .corp-hero .lede { font-size: 1.12rem; color: var(--ink-2); max-width: 56ch; margin: 0; }
 .corp-badge { justify-self: start; display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .85rem; border-radius: 99px; background: var(--navy); color: #fff; font: 600 .78rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; }
 .corp-badge svg { color: var(--orange); }
