@@ -2490,35 +2490,31 @@ table.data.seat-bands { min-width: 0; }
 .refund-item.on { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange) inset; }
 .refund-item.done { opacity: .7; cursor: default; }
 
-/* Universities page (Raad 2026-12-12): student touches so the page reads "for universities" at a glance. */
-.uni-hero { position: relative; overflow: hidden; }
-.uni-hero > .wrap { position: relative; z-index: 1; }
-.uni-watermark { position: absolute; right: -90px; top: -70px; color: var(--navy); opacity: .045; pointer-events: none; z-index: 0; }
+/* Universities page (Raad 2026-12-12): a navy campus hero with thrown graduation caps, so it reads "university" at once. */
+.uni-hero { position: relative; overflow: hidden; background: radial-gradient(900px 420px at 80% 0%, rgba(247, 134, 27, .22), transparent 60%), radial-gradient(700px 400px at 0% 100%, rgba(74, 120, 255, .16), transparent 60%), linear-gradient(160deg, #0b1a44 0%, #12285e 100%); border-bottom: 0; color: #fff; }
+.uni-hero .corp-hero-grid { align-items: center; }
+.uni-hero h1 { color: #fff; max-width: 16ch; }
+.uni-hero .lede { color: rgba(255, 255, 255, .82); }
+.uni-hero .eyebrow { color: rgba(255, 255, 255, .72); }
+.uni-hero .btn-dark { background: transparent; border-color: rgba(255, 255, 255, .55); color: #fff; }
+.uni-hero .btn-dark:hover { background: rgba(255, 255, 255, .1); }
+.uni-hero .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .55); }
+.uni-hero .corp-chips li { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .18); color: rgba(255, 255, 255, .85); }
+.uni-hero .corp-chips li svg { color: var(--orange); }
 .uni-eyebrow { display: inline-flex; align-items: center; gap: .45rem; }
-.uni-eyebrow svg { color: var(--orange-ink); flex: none; }
-.uni-visual { gap: 0; }
-.student-pass { margin: -1.4rem 0 0 auto; width: min(88%, 380px); position: relative; z-index: 2; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 40px rgba(11, 26, 68, .18); transform: rotate(1.5deg); }
-.sp-head { display: flex; align-items: center; gap: .7rem; padding: .7rem 1rem; background: var(--navy); color: #fff; border-bottom: 3px solid var(--orange); }
-.sp-crest { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .1); color: var(--orange); flex: none; }
-.sp-title { display: grid; line-height: 1.15; min-width: 0; }
-.sp-title strong { font: 700 .95rem/1.15 var(--f-display); letter-spacing: .01em; }
-.sp-title span { font-size: .74rem; color: rgba(255, 255, 255, .7); }
-.sp-term { margin-left: auto; font: 500 .72rem/1 var(--f-mono); letter-spacing: .06em; color: rgba(255, 255, 255, .8); border: 1px solid rgba(255, 255, 255, .25); border-radius: 99px; padding: .3rem .55rem; }
-.sp-body { display: grid; grid-template-columns: auto 1fr; gap: .9rem; padding: .9rem 1rem .6rem; align-items: start; }
-.sp-photo { width: 56px; height: 68px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: end center; overflow: hidden; color: var(--muted); }
-.sp-photo svg { opacity: .45; }
-.sp-photo svg { width: 48px; height: 48px; }
-.student-pass dl { margin: 0; display: grid; gap: .35rem; }
-.student-pass dl div { display: grid; gap: .05rem; }
-.student-pass dt { font: 500 .62rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.student-pass dd { margin: 0; font-size: .86rem; font-weight: 600; color: var(--ink); line-height: 1.25; }
-.sp-foot { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .55rem 1rem .75rem; border-top: 1px dashed var(--line); }
-.sp-ok { display: inline-flex; align-items: center; gap: .35rem; font-size: .76rem; color: var(--ink-2); }
-.sp-ok svg { color: var(--orange-ink); flex: none; }
-.sp-code { width: 74px; height: 22px; flex: none; opacity: .7; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px); }
-@media (max-width: 640px) {
-  .student-pass { width: 100%; margin-top: 1rem; transform: none; }
-  .uni-watermark { width: 300px; height: 300px; right: -80px; top: -40px; }
-}
-.uni-visual .manager-mock { padding-top: 1.6rem; padding-bottom: 2.8rem; }
-@media (max-width: 640px) { .uni-visual .manager-mock { padding-bottom: 1.4rem; } }
+.uni-eyebrow svg { color: var(--orange); flex: none; }
+.uni-art-wrap { display: grid; place-items: center; }
+.campus-art { width: 100%; max-width: 560px; height: auto; overflow: visible; }
+.campus-building * { fill: none; stroke: rgba(255, 255, 255, .62); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.campus-building .campus-flag { fill: var(--orange); stroke: var(--orange); }
+.campus-spark path { fill: rgba(255, 210, 158, .75); }
+.cap-top { fill: var(--orange); }
+.cap-base { fill: #c45f0c; }
+.cap-tassel { fill: none; stroke: #ffd29e; stroke-width: 1.6; stroke-linecap: round; }
+.cap-knot { fill: #ffd29e; }
+.campus-cap { animation: cap-float 6.5s ease-in-out infinite; transform-box: fill-box; }
+@keyframes cap-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { .campus-cap { animation: none; } }
+.uni-mgr { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+@media (max-width: 860px) { .uni-mgr { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .uni-art-wrap { order: -1; } .campus-art { max-width: 260px; } }

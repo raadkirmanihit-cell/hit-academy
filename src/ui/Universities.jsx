@@ -54,31 +54,39 @@ export function Mortarboard(props) {
   )
 }
 
-// The hero's student pass (Raad 2026-12-12: make the page recognisable as the universities page at a glance).
-// A made-up example student; "Your university" stays generic (no real university names or logos).
-function StudentPass() {
+// The hero illustration (Raad 2026-12-12: "something that immediately imprints that it is for universities"):
+// a line drawing of a university building with graduation caps thrown in the air. Drawn here, no stock images.
+const CAPS = [[128, 96, -18, 1.25], [232, 46, 12, 1], [366, 86, -8, 1.4], [478, 138, 20, 1.05], [48, 186, 26, .85]]
+function CampusArt() {
+  const cols = [150, 202, 254, 306, 358, 410]
   return (
-    <figure className="student-pass" aria-label="Example student pass">
-      <div className="sp-head">
-        <span className="sp-crest"><Mortarboard width="18" height="18" /></span>
-        <span className="sp-title"><strong>Student pass</strong><span>Your university · Careers service</span></span>
-        <span className="sp-term">2026/27</span>
-      </div>
-      <div className="sp-body">
-        <span className="sp-photo" aria-hidden="true">
-          <svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="15" r="7" fill="currentColor" /><path d="M6 36c1.5-7.5 7-11 14-11s12.5 3.5 14 11" fill="currentColor" /></svg>
-        </span>
-        <dl>
-          <div><dt>Student</dt><dd>Amira K.</dd></div>
-          <div><dt>Programme</dt><dd>MSc Management</dd></div>
-          <div><dt>Course</dt><dd>{course.displayName}</dd></div>
-        </dl>
-      </div>
-      <div className="sp-foot">
-        <span className="sp-ok"><Icon.check width="15" height="15" /> Certificate of completion for the CV</span>
-        <span className="sp-code" aria-hidden="true" />
-      </div>
-    </figure>
+    <svg className="campus-art" viewBox="0 0 560 440" role="img" aria-label="A university building with graduation caps thrown in the air">
+      <defs>
+        <g id="uni-cap">
+          <path d="M-16 2v10c0 6 32 6 32 0V2" className="cap-base" />
+          <path d="M0-15 29-2 0 11-29-2Z" className="cap-top" />
+          <path d="M0-2 19 5v13" className="cap-tassel" />
+          <circle cx="19" cy="19" r="2.2" className="cap-knot" />
+        </g>
+      </defs>
+      <g className="campus-spark">
+        {[[178, 150], [300, 40], [420, 60], [520, 210], [90, 110], [250, 116]].map(([x, y], i) => <path key={i} d={`M${x} ${y - 6}l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6Z`} />)}
+      </g>
+      <g className="campus-building">
+        <path d="M20 420H540" />
+        <rect x="100" y="400" width="360" height="20" /><rect x="115" y="386" width="330" height="14" /><rect x="130" y="372" width="300" height="14" />
+        <rect x="128" y="214" width="304" height="20" /><path d="M120 214 280 146 440 214Z" /><path d="M156 206 280 156 404 206Z" />
+        <circle cx="280" cy="186" r="9" />
+        {cols.map((x) => <g key={x}><rect x={x - 12} y="234" width="24" height="7" /><rect x={x - 8} y="241" width="16" height="125" /><rect x={x - 12} y="366" width="24" height="6" /></g>)}
+        <path d="M268 372V330a12 12 0 0 1 24 0v42" />
+        <path d="M280 146V104" /><path d="M280 106h26l-6 8 6 8h-26" className="campus-flag" />
+      </g>
+      {CAPS.map(([x, y, r, k], i) => (
+        <g key={i} className="campus-cap" style={{ animationDelay: `${i * -1.3}s` }}>
+          <use href="#uni-cap" transform={`translate(${x} ${y}) rotate(${r}) scale(${k})`} />
+        </g>
+      ))}
+    </svg>
   )
 }
 
@@ -90,19 +98,18 @@ export function Universities() {
   return (
     <div className="teams-sales uni-sales">
       <section className="corp-hero uni-hero">
-        <Mortarboard className="uni-watermark" width="520" height="520" strokeWidth="0.6" />
         <div className="wrap corp-hero-grid">
           <div className="stack" style={{ gap: '1.3rem' }}>
             <span className="eyebrow uni-eyebrow"><Mortarboard width="16" height="16" /> HIT Academy · by Human Interactions Translated · For universities</span>
-            <a className="hero-proof corp-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
-            <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your students</span></h1>
-            <p className="lede">Prepare bachelor's and master's students for the conversations that shape their first years at work: the first salary offer, an internship that asks too much, a group project that stalls, a manager who moves the deadline. The complete course, at a price per student your budget can carry.</p>
+            <a className="hero-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
+            <h1>From lecture hall to <span className="corp-mark">the negotiating table</span></h1>
+            <p className="lede">Negotiation and conflict resolution skills for your students. Prepare bachelor's and master's students for the conversations that shape their first years at work: the first salary offer, an internship that asks too much, a group project that stalls, a manager who moves the deadline. The complete course, at a price per student your budget can carry.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
               <button className="btn btn-dark" onClick={toQuote}>Ask for a quote</button>
               {user && <button className="btn btn-outline" onClick={() => go('contact')}>Message us</button>}
             </div>
-            <GuaranteeBadge text="Not happy? Within 14 days of buying seats, choose &quot;Request a refund&quot; in your account menu and get your money back, no questions asked." />
+            <GuaranteeBadge dark text="Not happy? Within 14 days of buying seats, choose &quot;Request a refund&quot; in your account menu and get your money back, no questions asked." />
             <ul className="corp-chips">
               <li><Mortarboard width="16" height="16" /> For bachelor's and master's students</li>
               <li><Icon.clock width="16" height="16" /> Fits around lectures and exams</li>
@@ -110,10 +117,7 @@ export function Universities() {
               <li><Icon.doc width="16" height="16" /> Invoice by email{UNI_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
             </ul>
           </div>
-          <div className="corp-visual uni-visual">
-            <ManagerMock title="Your students" caption="Example of the page a lecturer or careers office sees. Progress only: conversations stay private." />
-            <StudentPass />
-          </div>
+          <div className="uni-art-wrap"><CampusArt /></div>
         </div>
       </section>
 
@@ -138,6 +142,17 @@ export function Universities() {
               <div className="corp-feature" key={f.title}><span className="corp-icon" aria-hidden="true"><I /></span><div><h4>{f.title}</h4><p className="muted small">{f.text}</p></div></div>
             ) })}
           </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap uni-mgr">
+          <div className="stack" style={{ gap: '.6rem' }}>
+            <span className="eyebrow">For the lecturer or careers office</span>
+            <h2>See who is progressing, never what they say</h2>
+            <p className="muted" style={{ margin: 0 }}>One page shows who has joined, modules finished, quizzes passed and certificates earned. HIT Mentor and Arena conversations stay private, so students practise honestly.</p>
+          </div>
+          <ManagerMock title="Your students" caption="Example of the page a lecturer or careers office sees. Progress only: conversations stay private." />
         </div>
       </section>
 
