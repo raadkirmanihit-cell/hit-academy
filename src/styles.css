@@ -2473,8 +2473,8 @@ table.data.seat-bands { min-width: 0; }
 :root[data-theme="dark"] .manager-mock .mm-bar { background: rgba(11, 26, 68, .12); }
 :root[data-theme="dark"] .manager-mock figcaption { color: #5b6585; }
 /* HIT Academy / HIT Academy for Business choice on the sign-in and sign-up forms (one email, one edition). */
-.side-pick { justify-self: start; flex-wrap: wrap; border-radius: 18px; }
-.side-pick .voice-pick-opt { font-size: .82rem; }
+.side-pick { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 18px; }
+.side-pick .voice-pick-opt { justify-content: center; text-align: center; font-size: .82rem; line-height: 1.2; padding: .35rem .6rem; border-radius: 14px; }
 
 /* 14-day money-back guarantee badge (src/ui/Guarantee.jsx), on the sales pages and at checkout. */
 .guarantee-badge { display: flex; align-items: center; gap: 1.1rem; width: fit-content; max-width: 100%; padding: 1rem 1.5rem 1rem 1rem; border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--orange); box-shadow: 0 6px 18px rgba(11, 26, 68, .07); }
