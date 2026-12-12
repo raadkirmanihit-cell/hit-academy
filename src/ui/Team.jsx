@@ -3,6 +3,7 @@ import { useApp } from '../App.jsx'
 import { backend, isLive } from '../platform/backend.js'
 import { course } from '../content/course.js'
 import { Icon } from './icons.jsx'
+import { GuaranteeBadge } from './Guarantee.jsx'
 import { CertificateSample } from './Certificate.jsx'
 import { ReviewCarousel } from './ReviewCarousel.jsx'
 import { GOOGLE_REVIEWS, TrainerCard } from './Landing.jsx'
@@ -524,10 +525,10 @@ export function TeamsSales() {
               <button className="btn btn-dark" onClick={toQuote}>Ask for a quote</button>
               {user && <button className="btn btn-outline" onClick={() => go('contact')}>Message us</button>}
             </div>
+            <GuaranteeBadge text="Not happy? Email us within 14 days of buying seats and get a full refund, no questions asked." />
             <ul className="corp-chips">
               <li><Icon.shield width="16" height="16" /> Private by design</li>
               <li><Icon.doc width="16" height="16" /> Company invoice{TEAM_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
-              <li><Icon.check width="16" height="16" /> 14-day money-back guarantee</li>
             </ul>
           </div>
           <div className="corp-visual">
