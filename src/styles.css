@@ -2803,3 +2803,38 @@ table.data.seat-bands { min-width: 0; }
 .sc-name strong { font: 560 1rem/1.2 var(--f-serif, var(--f-display)); color: var(--ink); }
 .sc-name em { font-size: .74rem; line-height: 1.3; color: var(--muted); }
 .scorecard { gap: .7rem; }
+
+/* Premium pass cascaded to the Business (#/teams) and university (#/universities) pages (Raad 2026-12-12).
+   Both pages carry .home-premium, so the serif headings, spacing, hairlines and fade-ins above apply; these rules
+   bring their own pieces (figures band, features, steps, modules, certificate, pricing, FAQ) into the same style. */
+.home-premium .corp-hero h1 { font-size: clamp(2.3rem, 4.6vw, 3.6rem); max-width: 18ch; }
+.home-premium .corp-mark { font-style: italic; font-weight: 480; }
+.home-premium .corp-hero .lede { line-height: 1.7; }
+.home-premium .corp-hero .btn { min-height: 50px; padding: 0 1.4rem; border-radius: 99px; }
+.home-premium .corp-hero .btn-primary { box-shadow: 0 10px 30px -10px rgba(247, 134, 27, .6); }
+.home-premium .corp-proof .stars { color: var(--gold); }
+.home-premium .corp-chips li { background: transparent; }
+.home-premium .corp-band { background: #0a1636; border-top: 1px solid var(--gold-soft); border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.home-premium .corp-figures { gap: 0; padding-block: 0; }
+.home-premium .corp-figures > div { border-left: 0; padding: 1.5rem 1rem; text-align: center; justify-items: center; }
+.home-premium .corp-figures > div + div { border-left: 1px solid rgba(255, 255, 255, .09); }
+.home-premium .corp-figures strong { font: 520 1.75rem/1.1 var(--f-serif); }
+.home-premium .corp-figures span { color: #9aa5c6; font-size: .85rem; }
+.home-premium .corp-feature { padding: 1.3rem 0; }
+.home-premium .corp-feature h4, .home-premium .corp-steps h4, .home-premium .corp-module h4 { font: 560 1.15rem/1.25 var(--f-serif); }
+.home-premium .corp-icon { background: transparent; box-shadow: inset 0 0 0 1px var(--gold-soft); color: var(--orange-ink); }
+.home-premium .corp-step-num { background: var(--surface); color: var(--orange-ink); box-shadow: inset 0 0 0 1px var(--orange), 0 0 0 6px var(--surface-2); font: italic 520 1.2rem/1 var(--f-serif); }
+.home-premium .corp-module { border-radius: var(--r-l); border-top: 1px solid var(--line); box-shadow: 0 1px 0 rgba(11, 26, 68, .03), 0 18px 40px -28px rgba(11, 26, 68, .28); padding: 1.3rem; }
+.home-premium .corp-module-num { font: italic 480 1.6rem/1 var(--f-serif); }
+.home-premium .corp-module-arena { border-color: var(--gold-soft); }
+.home-premium .corp-cert, .home-premium .teams-buy, .home-premium .trial-offer, .home-premium .teams-faq details { border-radius: var(--r-l); box-shadow: 0 1px 0 rgba(11, 26, 68, .03), 0 18px 40px -28px rgba(11, 26, 68, .28); }
+.home-premium .teams-buy { border-color: var(--gold-soft); }
+.home-premium .teams-faq summary { font: 560 1.05rem/1.35 var(--f-serif); }
+.home-premium .corp-video .promo-video { box-shadow: 0 30px 60px -30px rgba(11, 26, 68, .45); }
+.seminar-anchor { margin: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
+.arena-card { padding: clamp(1.25rem, 3vw, 2rem); border-radius: var(--r-l); }
+.arena-card .arena-lede { margin-top: 0; }
+@media (max-width: 980px) {
+  .home-premium .corp-figures > div:nth-child(3) { border-left: 0; }
+  .home-premium .corp-figures > div:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, .09); }
+}

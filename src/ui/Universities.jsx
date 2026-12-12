@@ -5,7 +5,9 @@ import { course } from '../content/course.js'
 import { Icon } from './icons.jsx'
 import { GuaranteeBadge } from './Guarantee.jsx'
 import { CertificateSample } from './Certificate.jsx'
-import { GOOGLE_REVIEWS, TrainerCard } from './Landing.jsx'
+import { GOOGLE_REVIEWS, TrainerCard, SEMINAR_RANGE } from './Landing.jsx'
+import { ArenaDetail } from './ArenaDetail.jsx'
+import { useReveal } from './useReveal.js'
 import { QuoteForm, ManagerMock, SeatPicker } from './Team.jsx'
 import { UNI_SEAT_PRICE, UNI_TIERS, UNI_MIN_SEATS, UNI_LOWEST, UNI_PRICES_PLUS_VAT, BUNDLE_PRICE, VAT_RATE, euro } from '../content/pricing.js'
 
@@ -124,8 +126,9 @@ export function Universities() {
   const [demoBusy, setDemoBusy] = useState(false)
   const toQuote = () => document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' })
   const toSeats = () => document.getElementById('uni-price')?.scrollIntoView({ behavior: 'smooth' })
+  useReveal()
   return (
-    <div className="teams-sales uni-sales">
+    <div className="teams-sales uni-sales home-premium">
       <section className="corp-hero uni-hero">
         <div className="uni-backdrop" aria-hidden="true"><CampusArt /></div>
         <div className="wrap corp-hero-grid">
@@ -193,6 +196,18 @@ export function Universities() {
       </section>
 
       <section className="section">
+        <div className="wrap stack" style={{ gap: '1.5rem' }}>
+          <div className="stack" style={{ gap: '.5rem', maxWidth: '62ch' }}>
+            <span className="eyebrow">The Arena</span>
+            <h2>Live AI role-plays, <em>scored like a coach would</em></h2>
+          </div>
+          <div className="card arena-card arena-detail">
+            <ArenaDetail intro={'Each student steps into a real negotiation, such as a first salary offer or a client renewal, with an AI counterpart who has a character, hidden facts and goals of their own.'} />
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="corp-cert">
             <div className="stack" style={{ gap: '.8rem', alignContent: 'center' }}>
@@ -214,6 +229,7 @@ export function Universities() {
             {user?.managesTeam && user.teamKind === 'university'
               ? <p className="notice">You already run a university group. Add seats from your <button className="linklike" onClick={() => go('team')}>group page</button>.</p>
               : <SeatPicker kind="university" />}
+            <p className="small muted seminar-anchor">For comparison: a two-day open negotiation seminar at a business academy typically costs {SEMINAR_RANGE} plus VAT per person, before travel and time away from study.</p>
             <p className="small muted">Prefer to pay by purchase order or bank transfer? <button className="linklike" onClick={toQuote}>Ask for a quote</button>.</p>
           </div>
         </div>

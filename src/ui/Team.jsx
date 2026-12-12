@@ -6,7 +6,9 @@ import { Icon } from './icons.jsx'
 import { GuaranteeBadge } from './Guarantee.jsx'
 import { CertificateSample } from './Certificate.jsx'
 import { ReviewCarousel } from './ReviewCarousel.jsx'
-import { GOOGLE_REVIEWS, TrainerCard } from './Landing.jsx'
+import { GOOGLE_REVIEWS, TrainerCard, SEMINAR_RANGE } from './Landing.jsx'
+import { ArenaDetail } from './ArenaDetail.jsx'
+import { useReveal } from './useReveal.js'
 import { HitLetter } from './HitMethod.jsx'
 import { TermsLink } from './Terms.jsx'
 import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
@@ -511,8 +513,9 @@ export function TeamsSales() {
     try { await backend.setBusinessTrial(true); await refreshUser(); go('dashboard') } catch (e) { notify(e.message) } finally { setTrialBusy(false) }
   }
   const lowest = TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off))
+  useReveal()
   return (
-    <div className="teams-sales">
+    <div className="teams-sales home-premium">
       <section className="corp-hero biz-hero">
         <div className="biz-backdrop" aria-hidden="true"><SkylineArt /></div>
         <div className="wrap corp-hero-grid">
@@ -624,6 +627,18 @@ export function TeamsSales() {
       </section>
 
       <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap stack" style={{ gap: '1.5rem' }}>
+          <div className="stack" style={{ gap: '.5rem', maxWidth: '62ch' }}>
+            <span className="eyebrow">The Arena</span>
+            <h2>Live AI role-plays, <em>scored like a coach would</em></h2>
+          </div>
+          <div className="card arena-card arena-detail">
+            <ArenaDetail intro={'Each person steps into a real workplace negotiation, such as a contract renewal with a tough procurement manager, with an AI counterpart who has a character, hidden facts and goals of their own.'} />
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="corp-cert">
             <div className="stack" style={{ gap: '.8rem', alignContent: 'center' }}>
@@ -661,6 +676,7 @@ export function TeamsSales() {
             <h2>Pick your team size and see the price</h2>
             <p className="muted" style={{ margin: 0 }}>One seat per person. The bigger the team, the lower the price for every seat.</p>
             <SeatPicker />
+            <p className="small muted seminar-anchor">For comparison: a two-day open negotiation seminar at a business academy typically costs {SEMINAR_RANGE} plus VAT per person, before travel and time away from work.</p>
             <p className="small muted">Prefer to pay by bank transfer, or have questions first? <button className="linklike" onClick={toQuote}>Ask for a quote</button> or email {CONTACT}.</p>
           </div>
         </div>
