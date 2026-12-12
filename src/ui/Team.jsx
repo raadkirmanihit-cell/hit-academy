@@ -15,7 +15,7 @@ import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
 import { pitch } from '../content/module-pitch.js'
 import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro,
   uniPrice, UNI_SEAT_PRICE, UNI_TIERS, UNI_MIN_SEATS, UNI_MAX_ONLINE, UNI_CHECKOUT_ON, UNI_PRICES_PLUS_VAT,
-  discountBands, seatDiscount, maxDiscount, percent, OFFER_DAYS } from '../content/pricing.js'
+  discountBands, seatDiscount, maxDiscount, percent, OFFER_DAYS, BOOKING_URL } from '../content/pricing.js'
 
 // Company teams (the company edition). Server side: api/_team.js.
 //   TeamPage   #/team        the manager's page (seats, invites, progress) and a member's team card
@@ -504,17 +504,37 @@ export function SeatRequest({ kind }) {
     )
   }
 
+  const typePicker = (
+    <div className="field seat-type">
+      <label htmlFor="r-type">What are you looking for?</label>
+      <select id="r-type" value={type} onChange={(e) => { setType(e.target.value); setErr('') }}>
+        <option value="standard">The ready-made course (off the shelf)</option>
+        <option value="custom">{uni ? 'A course made for your university (custom)' : 'A course made for your organisation (custom)'}</option>
+      </select>
+    </div>
+  )
+
+  // Custom course (Raad 2026-12-12): the booking calendar opens right here as soon as "custom" is chosen,
+  // no extra form or page first. The booking form on Google asks for the organisation and what they have in mind.
+  // Without a BOOKING_URL yet, the short form below sends us the brief instead.
+  if (custom && BOOKING_URL) {
+    return (
+      <div className="card teams-buy seat-request stack" id="request">
+        <span className="eyebrow">{uni ? 'University pricing' : 'HIT Academy for Business pricing'}</span>
+        <h2>Book a 30-minute call with us</h2>
+        {typePicker}
+        <p className="muted" style={{ margin: 0 }}>Role-plays, examples and content built around your own situations. Pick a time below and tell us briefly what you have in mind. On the call we talk through your goals and expectations, and afterwards we send you a formal offer.</p>
+        <div className="booking-frame"><iframe src={bookingEmbed(BOOKING_URL)} title="Book a 30-minute call" loading="lazy" /></div>
+        <p className="small muted" style={{ margin: 0 }}>Calendar not showing? <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">Open the booking page in a new tab</a>, or email {CONTACT}.</p>
+      </div>
+    )
+  }
+
   return (
     <form className="card teams-buy seat-request stack" id="request" onSubmit={submit}>
       <span className="eyebrow">{uni ? 'University pricing' : 'HIT Academy for Business pricing'}</span>
       <h2>{custom ? 'Tell us what you have in mind' : uni ? 'Pick your group size and request your price' : 'Pick your team size and request your price'}</h2>
-      <div className="field seat-type">
-        <label htmlFor="r-type">What are you looking for?</label>
-        <select id="r-type" value={type} onChange={(e) => { setType(e.target.value); setErr('') }}>
-          <option value="standard">The ready-made course (off the shelf)</option>
-          <option value="custom">{uni ? 'A course made for your university (custom)' : 'A course made for your organisation (custom)'}</option>
-        </select>
-      </div>
+      {typePicker}
       <p className="muted" style={{ margin: 0 }}>{custom
         ? 'Role-plays, examples and content built around your own situations. Describe briefly what you need, then book a 30-minute call with us to talk it through. After the call we send you a formal offer.'
         : `One seat per ${uni ? 'student' : 'person'}. The bigger the ${k.group}, the bigger the discount on every seat. We email you a private link with the full price, taxes included, and secure card payment.`}</p>
