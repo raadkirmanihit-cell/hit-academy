@@ -303,6 +303,7 @@ export function TopUpCard({ onClose }) {
         <li>Valid for 12 months from today, added to what you have left</li>
         <li>For the Arena only: HIT Mentor has its own messages</li>
         <li>No subscription: you pay once</li>
+        <li>14-day money-back guarantee only until you use the Arena: once you use even one Arena reply after buying, the pack can't be refunded</li>
       </ul>
       {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes taxes.</p>}
       <label className="waiver">
