@@ -2544,27 +2544,23 @@ table.data.seat-bands { min-width: 0; }
 .sp-lead { margin: 0; font: 700 1rem/1.25 var(--f-display); color: var(--ink); }
 .sp-join { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .8rem; border-radius: 99px; background: var(--orange); color: #1a1005; font-size: .78rem; font-weight: 700; }
 
-/* Business page (Raad 2026-12-12): same subtle backdrop idea as the universities page, with an organisation chart and
-   speech bubbles instead of the campus and caps. */
+/* Business page (Raad 2026-12-12): same subtle backdrop idea as the universities page: one company headquarters
+   with speech bubbles flying out of it, like the campus and caps. */
 .biz-hero { position: relative; overflow: hidden; }
 .biz-hero > .wrap { position: relative; z-index: 1; }
 .biz-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; }
-.biz-backdrop .skyline-art { position: absolute; bottom: -2px; height: 92%; width: auto; max-width: none; overflow: visible; }
-.biz-backdrop .skyline-left { left: 0; }
-.biz-backdrop .skyline-right { right: 0; }
-.skyline-towers * { fill: none; stroke: var(--ink); stroke-opacity: .08; stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.skyline-towers .win { stroke-opacity: .06; }
-.skyline-towers .win.lit { fill: var(--orange); fill-opacity: .2; stroke: none; }
-
-
-
-.skyline-bubble { opacity: .16; }
+.biz-backdrop .skyline-art { height: 94%; width: auto; max-width: none; margin-bottom: -2px; overflow: visible; }
+.hq-building * { fill: none; stroke: var(--ink); stroke-opacity: .11; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.hq-building .hq-thin { stroke-opacity: .07; }
+.hq-building .hq-win { stroke-opacity: .08; }
+.hq-building .hq-lit { fill: var(--orange); fill-opacity: .2; stroke: none; }
+.hq-building .hq-light { fill: var(--orange); fill-opacity: .5; stroke: none; }
+.hq-building .hq-sign { fill: var(--orange); fill-opacity: .22; stroke: none; }
+.skyline-bubble { opacity: .22; }
 .bubble-shape { fill: var(--orange); }
 .bubble-shape.alt { fill: var(--ink); }
 .bubble-dot { fill: #fff; }
 .bubble-line { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
 .skyline-bubble > use { animation: cap-float 7s ease-in-out infinite; transform-box: fill-box; }
 @media (prefers-reduced-motion: reduce) { .skyline-bubble > use { animation: none; } }
-@media (max-width: 640px) { .biz-backdrop { align-items: flex-start; } .biz-backdrop .skyline-art { top: 4.5rem; bottom: auto; width: 62%; height: auto; } }
-.org-chart * { fill: none; stroke: var(--ink); stroke-opacity: .1; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.org-chart .lit { fill: var(--orange); fill-opacity: .06; stroke: var(--orange); stroke-opacity: .35; }
+@media (max-width: 640px) { .biz-backdrop { align-items: flex-start; } .biz-backdrop .skyline-art { width: 170%; height: auto; margin-top: 3rem; } }
