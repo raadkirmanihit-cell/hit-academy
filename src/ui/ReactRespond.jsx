@@ -14,7 +14,7 @@ export const RR_EXAMPLES = [
     kicker: 'Job offer · The hiring manager says',
     them: 'This is the top of the band for this role.',
     react: { line: 'OK, that\'s fine.', cost: 'Raise lost', result: 'You accept the first number, and every future pay rise starts from it.' },
-    respond: { line: 'I appreciate that. If the base salary is fixed, could we look at a signing bonus or an annual bonus?', tag: 'Room found', result: 'You turn their limit into a package both sides can agree to. That is the T in the H.I.T. Method: Translate.' },
+    respond: { line: 'I appreciate that. If the base salary is fixed, could we look at a signing bonus, an annual bonus or an early salary review?', tag: 'Room found', result: 'You turn their limit into a package both sides can agree to. That is the T in the H.I.T. Method: Translate.' },
   },
   {
     kicker: 'Friday, 5 pm · Your manager says',
