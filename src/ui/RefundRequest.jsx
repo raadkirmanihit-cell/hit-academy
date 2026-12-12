@@ -65,8 +65,8 @@ export default function RefundRequestPage() {
                 <input type="radio" name="refund" value={p.id} checked={pick === p.id} disabled={p.requested || p.started} onChange={() => setPick(p.id)} />
                 <span className="stack" style={{ gap: '.15rem' }}>
                   <strong>{p.label} <span className="tnum muted" style={{ fontWeight: 400 }}>· {euro(p.amount, p.currency)}</span></strong>
-                  <span className="small muted">{p.requested ? 'Refund already requested. We will confirm by email.' : p.started ? 'Not refundable: you have started using these Arena tokens.' : `Bought ${day(p.paidAt)}. You can ask until ${day(p.until)}.`}</span>
-                  {!p.covered && !p.requested && !p.started && <span className="small muted">Refundable only until you start using its Arena tokens.</span>}
+                  <span className="small muted">{p.requested ? 'Refund already requested. We will confirm by email.' : p.started ? 'Not refundable: you have started using the Arena.' : `Bought ${day(p.paidAt)}. You can ask until ${day(p.until)}.`}</span>
+                  {!p.covered && !p.requested && !p.started && <span className="small muted">Refundable only until you start using the Arena.</span>}
                   {p.seats && !p.requested && <span className="small muted">The seats from this purchase end for everyone using them.</span>}
                 </span>
               </label>

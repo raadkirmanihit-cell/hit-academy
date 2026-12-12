@@ -41,7 +41,7 @@ export default function Topbar() {
     else { go('landing'); setTimeout(scroll, 150) }
   }
   // "Request a refund" shows during the 14-day guarantee: own purchases from the last 14 days, or a seat buyer (the page checks seat packs).
-  const refundable = !!user && (user.managesTeam || (user.purchases || []).some((p) => !p.team && p.status === 'paid' && (!p.paidAt || Date.now() - new Date(p.paidAt).getTime() < 14 * 864e5)))
+  const refundable = !!user && (user.managesTeam || (user.purchases || []).some((p) => !p.team && p.productId !== 'hit-practice-topup' && p.status === 'paid' && (!p.paidAt || Date.now() - new Date(p.paidAt).getTime() < 14 * 864e5)))
   const initials = user?.name?.split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase()
 
   return (
