@@ -758,18 +758,11 @@ function ArenaMock() {
 }
 
 // A picture of the manager page with made-up example people, so buyers can see what they get.
-// The hero backdrop (Raad 2026-12-12: "do something similar for business" as the university campus): a faint
-// line drawing of office towers with a few lit windows and speech bubbles floating above, the conversations
+// The hero backdrop (Raad 2026-12-12: "do something similar for business" as the university campus): a faint organisation chart (Raad chose it over office towers)
+// with speech bubbles floating above, the conversations
 // the course is about. Drawn here, no stock images.
-const TOWERS = [
-  // x, width, height, window columns, rows
-  [10, 70, 170, 3, 7], [88, 96, 250, 4, 10], [192, 64, 200, 2, 8], [262, 110, 320, 4, 13], [380, 78, 230, 3, 9],
-  [466, 100, 290, 4, 12], [574, 68, 180, 2, 7], [650, 100, 240, 4, 10],
-]
-const LIT = new Set(['1-2-3', '3-1-5', '3-3-9', '5-2-2', '5-0-7', '7-1-4', '4-2-6', '0-1-2'])
-const BUBBLES = [[300, 40, .7, true], [430, 76, .5, false], [700, 60, .5, false], [40, 120, .5, true]]
+const BUBBLES = [[40, 50, .6, true], [720, 36, .6, false], [740, 240, .5, true], [44, 300, .5, false]]
 export function SkylineArt() {
-  const ground = 430
   return (
     <svg className="skyline-art" viewBox="0 0 760 440" preserveAspectRatio="xMidYMax meet" focusable="false">
       <defs>
@@ -782,23 +775,29 @@ export function SkylineArt() {
           <path d="M-20-3h40M-20 7h26" className="bubble-line" />
         </g>
       </defs>
-      <g className="skyline-towers">
-        <path d={`M0 ${ground}H760`} />
-        {TOWERS.map(([x, w, h, cols, rows], t) => {
-          const top = ground - h, gx = w / (cols + 1), gy = (h - 40) / (rows + 1)
-          return (
-            <g key={t}>
-              <rect x={x} y={top} width={w} height={h} />
-              {t === 3 && <path d={`M${x + w / 2} ${top}v-38M${x + w / 2 - 14} ${top}v-12h28v12`} />}
-              {t === 5 && <path d={`M${x + 12} ${top}l${w / 2 - 12} -26 ${w / 2 - 12} 26`} />}
-              {Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
-                const lit = LIT.has(`${t}-${c}-${r}`)
-                return <rect key={`${r}-${c}`} className={lit ? 'win lit' : 'win'} x={x + gx * (c + 1) - 5} y={top + 16 + gy * (r + 1) - 6} width="10" height="12" />
-              }))}
-              <rect x={x + w / 2 - 9} y={ground - 22} width="18" height="22" />
+          <g className="org-chart">
+        {(() => {
+          // An organisation chart: one lead at the top, three teams, each with its people (Raad 2026-12-12).
+          const box = (x, y, k, hi) => (
+            <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+              <rect x={-44 * k} y={-22 * k} width={88 * k} height={44 * k} rx={9 * k} className={hi ? 'win lit' : undefined} />
+              <circle cx={-24 * k} cy="0" r={10 * k} />
+              <path d={`M${-8 * k} ${-6 * k}h${40 * k}M${-8 * k} ${6 * k}h${26 * k}`} />
             </g>
           )
-        })}
+          const lead = [380, 150], mids = [[170, 270], [380, 270], [590, 270]]
+          const leaves = [[90, 385], [190, 385], [300, 385], [400, 385], [480, 385], [570, 385], [670, 385]]
+          const parent = [0, 0, 1, 1, 1, 2, 2]
+          return (
+            <>
+              <path d={`M${lead[0]} ${lead[1] + 26}v32M${mids[0][0]} ${lead[1] + 58}H${mids[2][0]}${mids.map(([x]) => `M${x} ${lead[1] + 58}V${mids[0][1] - 22}`).join('')}`} />
+              {leaves.map(([x, y], i) => { const [mx, my] = mids[parent[i]]; return <path key={i} d={`M${mx} ${my + 22}v24H${x}V${y - 18}`} /> })}
+              {box(lead[0], lead[1], 1.15, true)}
+              {mids.map(([x, y], i) => box(x, y, 1, i === 2))}
+              {leaves.map(([x, y], i) => box(x, y, .8, i === 3))}
+            </>
+          )
+        })()}
       </g>
       {BUBBLES.map(([x, y, k, alt], i) => (
         <g key={i} className="skyline-bubble">
