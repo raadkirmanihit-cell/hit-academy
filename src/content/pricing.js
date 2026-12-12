@@ -106,6 +106,35 @@ export function uniQuote(seats, existing = 0) {
   const p = uniPrice(n, existing)
   return { productId: TEAM_ID, cents: Math.round(p.total * 100), seats: n, perSeat: p.perSeat, name: `${n} student ${n === 1 ? 'seat' : 'seats'} (€${p.perSeat} per student): HIT Academy for universities, Negotiation & Conflict Resolution` }
 }
+// Seat prices on request (Raad, 12 December 2026): so individuals never see what companies and universities pay,
+// the public Business and university pages show only the number of seats and the volume discount as a percentage.
+// The euro prices, with taxes, are on a private offer page (#/offer/TOKEN) that we email after a short request form.
+// The discount is measured against the group's own standard seat rate (not against the individual price).
+export const OFFER_DAYS = 30 // how long an emailed offer link works
+// The 15-minute call for a custom course: paste the booking page link here (Calendly, Google Calendar and so on).
+// Empty: the request form says we will email to find a time.
+export const BOOKING_URL = 'https://calendar.app.google/hzxWXNNEmXVXkaJz6'
+const pct = (off, base) => Math.round((off / base) * 1000) / 10 // one decimal: 5.9
+// The volume discount in per cent for a group of this size ('university' or company).
+export function seatDiscount(kind, size) {
+  const uni = kind === UNI_KIND
+  const base = uni ? UNI_SEAT_PRICE : TEAM_SEAT_PRICE
+  const per = uni ? uniSeatPrice(size) : teamSeatPrice(size)
+  return pct(base - per, base)
+}
+// The discount bands as [{ from, to, pct }] (to null = and above), smallest group first.
+export function discountBands(kind) {
+  const uni = kind === UNI_KIND
+  const base = uni ? UNI_SEAT_PRICE : TEAM_SEAT_PRICE
+  const tiers = [...(uni ? UNI_TIERS : TEAM_TIERS)].reverse()
+  const first = uni ? UNI_MIN_SEATS : TEAM_MIN_SEATS
+  return [{ from: first, to: tiers[0] ? tiers[0].above : null, pct: 0 },
+    ...tiers.map((t, i) => ({ from: t.above + 1, to: tiers[i + 1] ? tiers[i + 1].above : null, pct: pct(t.off, base) }))]
+}
+export const maxDiscount = (kind) => Math.max(...discountBands(kind).map((b) => b.pct))
+// "5.9%", "12%"
+export const percent = (n) => `${String(n).replace(/\.0$/, '')}%`
+
 export const BUNDLE_COACH_MONTHS = 3 // only for students who bought before 1 November 2026: the coach months they were given
 
 export const moduleProductId = (moduleId) => `hit-negotiation-${moduleId}`
