@@ -90,28 +90,30 @@ function CampusArt() {
   )
 }
 
-// Student pass card under the lecturer's page (Raad 2026-12-12: fill the space with something student-specific).
-// A made-up example student; "Your university" stays generic (no real university names or logos).
-function StudentPass() {
+// The invitation pass (Raad 2026-12-12): what each student receives by email when the lecturer or careers
+// office invites them (the university invite email uses the same design). Made-up example student; "Your
+// university" stays generic (no real university names or logos).
+function InvitationPass() {
   return (
-    <figure className="student-pass" aria-label="Example student pass">
+    <figure className="student-pass" aria-label="Example of the invitation pass students receive by email">
+      <figcaption className="sp-label"><Icon.doc width="13" height="13" /> What each student receives by email</figcaption>
       <div className="sp-head">
-        <span className="sp-crest"><Mortarboard width="18" height="18" /></span>
-        <span className="sp-title"><strong>Student pass</strong><span>Your university · Careers service</span></span>
+        <img className="sp-logo" src="img/brand/logo.webp" alt="HIT Academy" width="34" height="34" />
+        <span className="sp-title"><strong>Invitation pass</strong><span>HIT Academy · from your university</span></span>
         <span className="sp-term">2026/27</span>
       </div>
       <div className="sp-body">
-        <span className="sp-photo" aria-hidden="true">
-          <svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="15" r="7" fill="currentColor" /><path d="M6 36c1.5-7.5 7-11 14-11s12.5 3.5 14 11" fill="currentColor" /></svg>
-        </span>
-        <dl>
-          <div><dt>Student</dt><dd>Amira K.</dd></div>
-          <div><dt>Programme</dt><dd>MSc Management</dd></div>
-          <div><dt>Course</dt><dd>{course.displayName}</dd></div>
-        </dl>
+        <span className="sp-photo" aria-hidden="true"><Mortarboard width="30" height="30" /></span>
+        <div className="sp-main">
+          <p className="sp-lead">Your university has given you a place</p>
+          <dl>
+            <div><dt>Student</dt><dd>Amira K.</dd></div>
+            <div><dt>Course</dt><dd>{course.displayName}</dd></div>
+          </dl>
+        </div>
       </div>
       <div className="sp-foot">
-        <span className="sp-ok"><Icon.check width="15" height="15" /> Certificate of completion for the CV</span>
+        <span className="sp-join">Join with your university email <Icon.arrowR width="14" height="14" /></span>
         <span className="sp-code" aria-hidden="true" />
       </div>
     </figure>
@@ -132,7 +134,7 @@ export function Universities() {
             <span className="eyebrow uni-eyebrow"><Mortarboard width="16" height="16" /> HIT Academy · by Human Interactions Translated · For universities</span>
             <a className="hero-proof corp-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
             <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your students</span></h1>
-            <p className="lede">Prepare bachelor's and master's students for the conversations that shape their first years at work: the first salary offer, an internship that asks too much, a group project that stalls, a manager who moves the deadline. The complete course, at a price per student your budget can carry.</p>
+            <p className="lede">Prepare bachelor's, master's and PhD students for the conversations that shape their first years at work: the first salary offer, an internship that asks too much, a group project that stalls, a manager who moves the deadline. The complete course, at a price per student your budget can carry.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
               <button className="btn btn-dark" onClick={toQuote}>Ask for a quote</button>
@@ -140,7 +142,7 @@ export function Universities() {
             </div>
             <GuaranteeBadge text="Not happy? Within 14 days of buying seats, choose &quot;Request a refund&quot; in your account menu and get your money back, no questions asked." />
             <ul className="corp-chips">
-              <li><Mortarboard width="16" height="16" /> For bachelor's and master's students</li>
+              <li><Mortarboard width="16" height="16" /> For bachelor's, master's and PhD students</li>
               <li><Icon.clock width="16" height="16" /> Fits around lectures and exams</li>
               <li><Icon.shield width="16" height="16" /> Private by design</li>
               <li><Icon.doc width="16" height="16" /> Invoice by email{UNI_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
@@ -148,7 +150,7 @@ export function Universities() {
           </div>
           <div className="corp-visual uni-visual">
             <ManagerMock title="Your students" caption="Example of the page a lecturer or careers office sees. Progress only: conversations stay private." />
-            <StudentPass />
+            <InvitationPass />
           </div>
         </div>
       </section>

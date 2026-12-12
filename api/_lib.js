@@ -97,7 +97,7 @@ export function fail(res, err) {
 }
 
 // Sends an email through Resend, if it is set up. Never blocks the main action. Returns true when sent.
-export async function sendEmail(to, subject, lines, { replyTo } = {}) {
+export async function sendEmail(to, subject, lines, { replyTo, html } = {}) {
   const key = process.env.RESEND_API_KEY
   if (!key || !to) return false
   try {
@@ -109,6 +109,7 @@ export async function sendEmail(to, subject, lines, { replyTo } = {}) {
         to: (Array.isArray(to) ? to : String(to).split(',')).map((s) => s.trim()).filter(Boolean),
         subject,
         text: lines.join('\n'),
+        ...(html ? { html } : {}),
         ...(replyTo ? { reply_to: replyTo } : {}),
       }),
     })

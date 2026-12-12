@@ -245,9 +245,47 @@ async function status(user, { side } = {}) {
   }
 }
 
+const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+
+// The university invite as an "invitation pass" (Raad 2026-12-12), the same design students see on #/universities.
+// Plain tables and inline styles so it renders in Gmail, Outlook and phone mail apps; the text version stays as the fallback.
+export function invitationPassHtml({ to, team, inviter, base }) {
+  const year = new Date().getMonth() >= 7 ? new Date().getFullYear() : new Date().getFullYear() - 1
+  const term = `${year}/${String(year + 1).slice(2)}`
+  const from = inviter ? `${escHtml(inviter)} at ${escHtml(team.name)}` : escHtml(team.name)
+  const join = `${base}/#/signup`
+  return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#eef1f8;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f8;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#0b1a44;">
+<tr><td align="center">
+  <p style="margin:0 0 14px;font-size:15px;line-height:1.5;color:#33405f;max-width:520px;">Hello, ${from} has given you a place on the <b>${escHtml(course.title)}</b> course from HIT Academy. Here is your invitation pass.</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #dfe4ef;border-radius:14px;">
+    <tr><td style="background:#0b1a44;border-radius:13px 13px 0 0;border-bottom:3px solid #f7861b;padding:14px 18px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+        <td width="44" valign="middle"><img src="${base}/img/brand/logo-email.png" width="38" height="36" alt="HIT Academy" style="display:block;border:0;background:#fff;border-radius:50%;padding:2px;"></td>
+        <td valign="middle" style="padding-left:10px;"><div style="font-size:17px;font-weight:bold;color:#ffffff;">Invitation pass</div><div style="font-size:12px;color:#c3cbe0;">HIT Academy · ${escHtml(team.name)}</div></td>
+        <td align="right" valign="middle"><span style="display:inline-block;border:1px solid #56648a;border-radius:99px;padding:4px 9px;font-family:'Courier New',monospace;font-size:12px;color:#dfe4ef;">${term}</span></td>
+      </tr></table>
+    </td></tr>
+    <tr><td style="padding:18px 18px 8px;">
+      <div style="font-size:19px;font-weight:bold;color:#0b1a44;margin-bottom:12px;">Your university has given you a place</div>
+      <div style="font-family:'Courier New',monospace;font-size:11px;letter-spacing:1px;color:#6b7690;">STUDENT</div>
+      <div style="font-size:15px;font-weight:bold;margin-bottom:8px;">${escHtml(to)}</div>
+      <div style="font-family:'Courier New',monospace;font-size:11px;letter-spacing:1px;color:#6b7690;">COURSE</div>
+      <div style="font-size:15px;font-weight:bold;margin-bottom:8px;">${escHtml(course.title)}</div>
+      <div style="font-size:13px;line-height:1.5;color:#33405f;">Seven self-paced modules, quizzes, AI role-plays in the Arena and a certificate of completion for your CV.</div>
+    </td></tr>
+    <tr><td style="padding:12px 18px 18px;border-top:1px dashed #dfe4ef;">
+      <a href="${join}" style="display:inline-block;background:#f7861b;color:#1a1005;text-decoration:none;font-weight:bold;font-size:15px;padding:11px 20px;border-radius:99px;">Join with this email address &rarr;</a>
+    </td></tr>
+  </table>
+  <p style="margin:14px 0 0;font-size:12.5px;line-height:1.5;color:#6b7690;max-width:520px;">Create your account with this email address (${escHtml(to)}), or sign in with Google using it. Your progress is private: your lecturer or careers office sees only which modules you have finished, never what you write or practise.</p>
+  <p style="margin:10px 0 0;font-size:12.5px;color:#6b7690;">Human Interactions Translated</p>
+</td></tr></table></body></html>`
+}
+
 function inviteEmail(to, team, inviter, base) {
   if (isUniversity(team)) {
-    return sendEmail(to, `${inviter || team.name} gave you a seat on the ${course.title} course`, [
+    return sendEmail(to, `Your invitation pass: ${inviter || team.name} gave you a place on the ${course.title} course`, [
       'Hello,', '',
       `${inviter ? `${inviter} at ${team.name}` : team.name} has given you a seat on the ${course.title} course from HIT Academy by Human Interactions Translated.`, '',
       'Seven self-paced modules, quizzes, AI role-plays in the Arena and a certificate of completion.', '',
@@ -255,7 +293,7 @@ function inviteEmail(to, team, inviter, base) {
       'Your seat is waiting and the course unlocks as soon as you sign in.', '',
       'Your progress is private. Your lecturer or careers office sees only which modules you have finished, never what you write or practise.', '',
       'Human Interactions Translated',
-    ])
+    ], { html: invitationPassHtml({ to, team, inviter, base }) })
   }
   return sendEmail(to, `${inviter || 'Your manager'} invited you to the ${course.title} course`, [
     'Hello,', '',
