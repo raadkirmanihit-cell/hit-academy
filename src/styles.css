@@ -2587,17 +2587,12 @@ table.data.seat-bands { min-width: 0; }
 .home-hero .rr-respond { color: var(--ink); background: var(--surface); }
 .home-hero .rr-respond .rr-tag { color: var(--orange-ink); }
 .home-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.shake-art { position: absolute; left: 66%; top: 85%; width: max(100%, 1200px); height: auto; transform: translate(-50%, -50%); opacity: .16; overflow: visible; }
-.sh-hand { fill: var(--surface); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.sh-line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
-.sh-sleeve { fill: var(--ink); }
-.sh-cuff { fill: var(--ink-2); stroke: var(--ink); stroke-width: 3; }
-.sh-sleeve.orange { fill: var(--orange); }
-.sh-cuff.orange { fill: #ffb26b; stroke: #c45f0c; }
+.shake-art { position: absolute; right: 3%; bottom: -3%; width: min(46%, 640px); height: auto; overflow: visible; }
+.sh-fill { fill: var(--ink); fill-opacity: .07; }
 .talk-bubble { position: absolute; width: calc(96px * var(--k, 1)); height: auto; opacity: .22; overflow: visible; animation: cap-float 7s ease-in-out infinite; }
 .tb-shape { fill: var(--ink); }
 .talk-bubble.orange .tb-shape { fill: var(--orange); }
 .tb-dot { fill: #fff; }
 .tb-line { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
 @media (prefers-reduced-motion: reduce) { .talk-bubble { animation: none; } }
-@media (max-width: 980px) { .shake-art { left: 50%; top: 300px; width: 1000px; transform: translate(-50%, 0); } .talk-bubble { display: none; } }
+@media (max-width: 980px) { .shake-art { right: auto; bottom: auto; left: 50%; top: 380px; width: 560px; transform: translateX(-50%); } .talk-bubble { display: none; } }
