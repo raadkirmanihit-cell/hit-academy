@@ -523,7 +523,7 @@ export function SeatRequest({ kind }) {
         <span className="eyebrow">{uni ? 'University pricing' : 'HIT Academy for Business pricing'}</span>
         <h2>Book a 30-minute call with us</h2>
         {typePicker}
-        <p className="muted" style={{ margin: 0 }}>Role-plays, examples and content built around your own situations. Pick a time below and tell us briefly what you have in mind. On the call we talk through your goals and expectations, and afterwards we send you a formal offer.</p>
+        <p className="muted" style={{ margin: 0 }}>Role-plays, examples and content built around your own situations. Pick a time below. If you like, tell us briefly what you have in mind when you book. On the call we talk through your goals and expectations, and afterwards we send you a formal offer.</p>
         <div className="booking-frame"><iframe src={bookingEmbed(BOOKING_URL)} title="Book a 30-minute call" loading="lazy" /></div>
         <p className="small muted" style={{ margin: 0 }}>Calendar not showing? <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">Open the booking page in a new tab</a>, or email {CONTACT}.</p>
       </div>
@@ -536,7 +536,7 @@ export function SeatRequest({ kind }) {
       <h2>{custom ? 'Tell us what you have in mind' : uni ? 'Pick your group size and request your price' : 'Pick your team size and request your price'}</h2>
       {typePicker}
       <p className="muted" style={{ margin: 0 }}>{custom
-        ? 'Role-plays, examples and content built around your own situations. Describe briefly what you need, then book a 30-minute call with us to talk it through. After the call we send you a formal offer.'
+        ? 'Role-plays, examples and content built around your own situations. Tell us briefly what you need if you like, then book a 30-minute call with us to talk it through. After the call we send you a formal offer.'
         : `One seat per ${uni ? 'student' : 'person'}. The bigger the ${k.group}, the bigger the discount on every seat. We email you a private link with the full price, taxes included, and secure card payment.`}</p>
       {runsTeam && !custom && <p className="notice" role="note">You already run a {uni ? 'university group' : 'company team'}. Add seats from your <button type="button" className="linklike" onClick={() => go('team')}>{uni ? 'group page' : 'team page'}</button>.</p>}
 
@@ -565,8 +565,8 @@ export function SeatRequest({ kind }) {
         </table>
       </>}
 
-      {custom && <div className="field"><label htmlFor="r-brief">What do you have in mind?</label>
-        <textarea id="r-brief" rows={4} value={form.brief} maxLength={3000} onChange={set('brief')} required placeholder={uni ? 'For example: role-plays for a careers module, examples from your field, a live session to start' : 'For example: role-plays with your own clients and suppliers, your sales process, a live workshop to start'} /></div>}
+      {custom && <div className="field"><label htmlFor="r-brief">What do you have in mind? {optional}</label>
+        <textarea id="r-brief" rows={4} value={form.brief} maxLength={3000} onChange={set('brief')} placeholder={uni ? 'For example: role-plays for a careers module, examples from your field, a live session to start' : 'For example: role-plays with your own clients and suppliers, your sales process, a live workshop to start'} /></div>}
 
       <div className="quote-grid">
         <div className="field"><label htmlFor="r-name">Your name</label><input id="r-name" value={form.name} maxLength={120} onChange={set('name')} autoComplete="name" required /></div>
