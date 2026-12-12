@@ -513,10 +513,11 @@ export function TeamsSales() {
   const lowest = TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off))
   return (
     <div className="teams-sales">
-      <section className="corp-hero">
+      <section className="corp-hero biz-hero">
+        <div className="biz-backdrop" aria-hidden="true"><SkylineArt /></div>
         <div className="wrap corp-hero-grid">
           <div className="stack" style={{ gap: '1.3rem' }}>
-            <span className="eyebrow">HIT Academy · by Human Interactions Translated · For Business</span>
+            <span className="eyebrow uni-eyebrow"><Icon.briefcase width="16" height="16" /> HIT Academy · by Human Interactions Translated · For Business</span>
             <a className="hero-proof corp-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
             <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your whole organisation</span></h1>
             <p className="lede">Give your people a proven way to handle the conversations that cost money when they go wrong: moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues. A company edition built around the work they actually do.</p>
@@ -757,6 +758,59 @@ function ArenaMock() {
 }
 
 // A picture of the manager page with made-up example people, so buyers can see what they get.
+// The hero backdrop (Raad 2026-12-12: "do something similar for business" as the university campus, then "get
+// creative", one recognisable picture): a single company headquarters, a glass tower with two lower wings and an
+// entrance canopy, with speech bubbles flying out of it like the caps over the campus: the conversations the
+// course is about. Same faint style as the campus. Drawn here, no stock images.
+const BUBBLES = [[-70, 120, .75, true], [-46, 330, .6, false], [624, 100, .72, true], [612, 330, .6, false]]
+const LIT_PANES = new Set(['1-3', '4-1', '6-4', '9-2', '11-0', '13-3', '15-1'])
+export function SkylineArt() {
+  const floors = 17, cols = 5, tx = 216, tw = 128, ttop = 96, tbase = 372
+  const fh = (tbase - ttop) / floors, cw = tw / cols
+  return (
+    <svg className="skyline-art" viewBox="0 0 560 440" preserveAspectRatio="xMidYMax meet" focusable="false">
+      <defs>
+        <g id="biz-bubble">
+          <path d="M-30-18h60a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10H-6l-12 12v-12h-12a10 10 0 0 1-10-10v-20a10 10 0 0 1 10-10Z" className="bubble-shape" />
+          <circle cx="-12" cy="2" r="2.6" className="bubble-dot" /><circle cx="0" cy="2" r="2.6" className="bubble-dot" /><circle cx="12" cy="2" r="2.6" className="bubble-dot" />
+        </g>
+        <g id="biz-bubble-alt">
+          <path d="M-30-18h60a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-12v12l-12-12h-36a10 10 0 0 1-10-10v-20a10 10 0 0 1 10-10Z" className="bubble-shape alt" />
+          <path d="M-20-3h40M-20 7h26" className="bubble-line" />
+        </g>
+      </defs>
+      <g className="hq-building">
+        <path d="M20 420H540" />
+        {/* plaza steps */}
+        <rect x="150" y="406" width="260" height="14" /><rect x="170" y="394" width="220" height="12" />
+        {/* the tower: glass curtain wall with floors and mullions */}
+        <rect x={tx} y={ttop} width={tw} height={tbase - ttop + 22} />
+        {Array.from({ length: floors }, (_, f) => Array.from({ length: cols }, (_, c) => LIT_PANES.has(`${f}-${c}`)
+          ? <rect key={`${f}-${c}`} className="hq-lit" x={tx + c * cw + 2} y={ttop + f * fh + 2} width={cw - 4} height={fh - 4} />
+          : null))}
+        {Array.from({ length: floors - 1 }, (_, f) => <path key={`f${f}`} className="hq-thin" d={`M${tx} ${ttop + (f + 1) * fh}h${tw}`} />)}
+        {Array.from({ length: cols - 1 }, (_, c) => <path key={`c${c}`} className="hq-thin" d={`M${tx + (c + 1) * cw} ${ttop}V${tbase}`} />)}
+        {/* crown and mast */}
+        <path d={`M${tx - 6} ${ttop}h${tw + 12}M${tx + 14} ${ttop}v-16h${tw - 28}v16M${tx + tw / 2} ${ttop - 16}v-44`} />
+        <circle cx={tx + tw / 2} cy={ttop - 62} r="3" className="hq-light" />
+        {/* the two lower wings */}
+        <rect x="120" y="250" width="96" height="144" /><rect x="344" y="250" width="96" height="144" />
+        {[0, 1, 2, 3, 4].map((r) => <g key={r}>{[0, 1, 2].map((c) => <rect key={c} className="hq-win" x={132 + c * 28} y={266 + r * 24} width="16" height="12" />)}{[0, 1, 2].map((c) => <rect key={`r${c}`} className="hq-win" x={356 + c * 28} y={266 + r * 24} width="16" height="12" />)}</g>)}
+        {/* entrance canopy and revolving door */}
+        <path d={`M${tx - 14} 360h${tw + 28}l-8 12H${tx - 6}Z`} />
+        <path d="M264 394v-18a16 16 0 0 1 32 0v18M280 376v18" />
+        {/* a blank company sign over the door */}
+        <rect x="250" y="342" width="60" height="10" rx="2" className="hq-sign" />
+      </g>
+      {BUBBLES.map(([x, y, k, alt], i) => (
+        <g key={i} className="skyline-bubble">
+          <use href={alt ? '#biz-bubble-alt' : '#biz-bubble'} transform={`translate(${x} ${y}) scale(${k})`} style={{ animationDelay: `${i * -1.3}s` }} />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 export function ManagerMock({ title = 'Your team', caption = 'Example of the manager page. Progress only: conversations stay private.' }) {
   const rows = [['Alex', 7, true], ['Priya', 5, false], ['Sam', 3, false], ['Jordan', 1, false]]
   return (
