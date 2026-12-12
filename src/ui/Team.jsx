@@ -349,7 +349,7 @@ export function SeatPicker({ existing = 0, onDone, kind }) {
         <thead><tr><th>{k.size}</th><th>{k.per}{plus}</th></tr></thead>
         <tbody>{k.bands.map((b) => <tr key={b.label} className={b.perSeat === p.perSeat ? 'on' : ''}><td>{b.label}</td><td className="tnum">{euro(b.perSeat)}</td></tr>)}</tbody>
       </table>
-      <p className="small muted">{k.plusVat ? k.vatNote(VAT_RATE) : 'Prices include VAT.'} The invoice is sent by email. {k.quoteNote}</p>
+      <p className="small muted">{k.plusVat ? k.vatNote(VAT_RATE) : 'Prices include VAT.'} The invoice is sent by email. 14-day money-back guarantee. {k.quoteNote}</p>
       {!k.on ? null : !user ? (
         <div className="row"><button className="btn btn-primary" onClick={() => go('signup', side)}>Create a free account to buy</button><button className="btn" onClick={() => go('signin', side)}>Sign in</button></div>
       ) : wrongSide ? (
@@ -527,6 +527,7 @@ export function TeamsSales() {
             <ul className="corp-chips">
               <li><Icon.shield width="16" height="16" /> Private by design</li>
               <li><Icon.doc width="16" height="16" /> Company invoice{TEAM_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
+              <li><Icon.check width="16" height="16" /> 14-day money-back guarantee</li>
             </ul>
           </div>
           <div className="corp-visual">
@@ -716,6 +717,7 @@ const TEAM_STEPS = [
 ]
 
 const TEAM_FAQ = [
+  { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, email us within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
   { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
   { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
   { q: 'How does the price work?', a: `${euro(TEAM_SEAT_PRICE)} per person for teams of up to 25, then less for every seat as the team grows, down to ${euro(TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off)))} above 200 people.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },

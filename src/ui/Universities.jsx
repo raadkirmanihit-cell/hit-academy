@@ -39,6 +39,7 @@ const FAQ = [
   { q: 'How does the price work?', a: `${euro(UNI_SEAT_PRICE)} per student for groups of ${UNI_MIN_SEATS} or more${UNI_TIERS.length ? `, ${euro(UNI_LOWEST)} per student above ${Math.max(...UNI_TIERS.map((t) => t.above))}` : ''}.${UNI_PRICES_PLUS_VAT ? ` Prices are plus VAT (${VAT_RATE}% in Germany). Institutions in other EU countries can give their VAT number and pay no German VAT.` : ' Prices include taxes.'} Each student would otherwise pay ${euro(BUNDLE_PRICE)}.` },
   { q: 'Does the course give ECTS credits?', a: 'No. Students earn a certificate of completion, not ECTS credits. Your university decides whether to recognise the course in a module or programme.' },
   { q: 'What happens when a student leaves?', a: 'You can remove their access on your manager page. Each seat is for one student, so once a student has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
+  { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, email us within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
   { q: 'Can we pay by purchase order or bank transfer?', a: 'Yes. Ask for a quote with the form on this page and we set your group up by hand once it is agreed.' },
   { q: 'Do students need a separate login?', a: 'Students sign up for HIT Academy with the email address you invited, ideally their university email. It is a normal HIT Academy login, not a HIT Academy for Business one.' },
 ]
@@ -65,6 +66,7 @@ export function Universities() {
             <ul className="corp-chips">
               <li><Icon.shield width="16" height="16" /> Private by design</li>
               <li><Icon.doc width="16" height="16" /> Invoice by email{UNI_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
+              <li><Icon.check width="16" height="16" /> 14-day money-back guarantee</li>
             </ul>
           </div>
           <div className="corp-visual">
