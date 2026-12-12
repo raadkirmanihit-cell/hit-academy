@@ -5,7 +5,7 @@ export const FORUM_NAME = 'Community'
 
 // Order = order on screen. adminOnly: only Raad can start a thread there (members can still reply).
 export const CATEGORIES = [
-  { id: 'announcements', title: 'Announcements', blurb: 'News from Raad about the course and the academy.', adminOnly: true },
+  { id: 'announcements', title: 'Announcements', blurb: 'News from us about the course and the academy.', adminOnly: true },
   { id: 'introductions', title: 'Introductions', blurb: 'Say hello: your role, your industry, and the conversation you want to get better at.' },
   { id: 'wins', title: 'Wins and stories', blurb: 'A negotiation that went well, or one you learned from. What did you try, and what happened?' },
   { id: 'questions', title: 'Ask the community', blurb: 'Preparing for a tough conversation? Ask how other members would handle it.' },
@@ -20,7 +20,7 @@ export const COMMUNITY_RULES = [
   'Protect confidential information. Change names and leave out details that identify your employer, clients or colleagues.',
   'No advertising, selling or recruiting, and no links to paid offers.',
   'Share experience, not professional advice. Nothing here is legal, financial or psychological advice.',
-  'Report posts that break these rules. Raad reviews every report.',
+  'Report posts that break these rules. We review every report.',
 ]
 
 // Reasons a member can give when reporting a post (the DSA asks for a reason with every notice).

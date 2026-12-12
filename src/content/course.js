@@ -5,7 +5,7 @@ export const course = {
   title: 'Negotiation & Conflict Resolution',
   displayName: 'Conflict Resolution & Negotiation', // the name shown on the student dashboard
   tagline: 'Master difficult conversations when the stakes are high',
-  author: 'Raad Kirmani',
+  author: 'Human Interactions Translated',
   org: 'Human Interactions Translated',
   orgShort: 'H.I.T.',
   // Prices live in pricing.js (€340 for all 7 modules, €62 per module).

@@ -19,7 +19,7 @@ const m5 = {
   coverAlt: 'A composed professional sitting at a meeting table, hands folded, ready to negotiate',
   tags: ['Goals', 'BATNA', 'Leverage'],
   duration: '95–110 min',
-  author: 'Raad Kirmani',
+  author: 'Human Interactions Translated',
   summary: `Develop a proven system for strategic preparation that gives you a decisive edge before any negotiation begins. In this module you learn to set clear goals and priorities, to analyse both your BATNA (Best Alternative to a Negotiated Agreement) and your counterpart's, and to recognise the different forms of leverage and use them with integrity. With this framework, you enter every negotiation with structure, adaptability and the confidence to guide the discussion towards favourable outcomes.`,
   objectives: [
     'Explain why thorough preparation, of both tangible and intangible factors, decides most negotiations before they start.',

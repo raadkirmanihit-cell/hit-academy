@@ -6,7 +6,9 @@ import { Icon } from './icons.jsx'
 import { GuaranteeBadge } from './Guarantee.jsx'
 import { CertificateSample } from './Certificate.jsx'
 import { ReviewCarousel } from './ReviewCarousel.jsx'
-import { GOOGLE_REVIEWS, TrainerCard } from './Landing.jsx'
+import { GOOGLE_REVIEWS, TrainerCard, SEMINAR_RANGE } from './Landing.jsx'
+import { ArenaDetail } from './ArenaDetail.jsx'
+import { useReveal } from './useReveal.js'
 import { HitLetter } from './HitMethod.jsx'
 import { TermsLink } from './Terms.jsx'
 import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
@@ -454,7 +456,7 @@ export function QuoteForm({ kind }) {
       <div className="card quote-card stack" role="status">
         <span className="eyebrow">Request a quote</span>
         <h2>Thank you, your request is on its way</h2>
-        <p className="muted" style={{ margin: 0 }}>Raad will reply to {form.email} within two working days with a quote for {form.people} {uni ? (Number(form.people) === 1 ? 'student' : 'students') : (Number(form.people) === 1 ? 'person' : 'people')} at {form.company}.</p>
+        <p className="muted" style={{ margin: 0 }}>We will reply to {form.email} within two working days with a quote for {form.people} {uni ? (Number(form.people) === 1 ? 'student' : 'students') : (Number(form.people) === 1 ? 'person' : 'people')} at {form.company}.</p>
       </div>
     )
   }
@@ -464,8 +466,8 @@ export function QuoteForm({ kind }) {
       <span className="eyebrow">Request a quote</span>
       <h2>{uni ? 'Tell us about your students' : 'Tell us about your team'}</h2>
       <p className="muted" style={{ margin: 0 }}>{uni
-        ? 'Tell us how many students need a seat and when your course or programme starts. We send a quote you can use for a purchase order, then set up your group once it is agreed. Raad replies personally within two working days.'
-        : `For payment by invoice or bank transfer, teams of more than ${TEAM_MAX_ONLINE.toLocaleString('en-GB')} people, or any questions before you buy. Raad replies personally within two working days.`}</p>
+        ? 'Tell us how many students need a seat and when your course or programme starts. We send a quote you can use for a purchase order, then set up your group once it is agreed. We reply personally within two working days.'
+        : `For payment by invoice or bank transfer, teams of more than ${TEAM_MAX_ONLINE.toLocaleString('en-GB')} people, or any questions before you buy. We reply personally within two working days.`}</p>
       <div className="quote-grid">
         <div className="field"><label htmlFor="q-name">Your name</label><input id="q-name" value={form.name} maxLength={120} onChange={set('name')} autoComplete="name" required /></div>
         <div className="field"><label htmlFor="q-email">{uni ? 'University email' : 'Work email'}</label><input id="q-email" type="email" value={form.email} maxLength={200} onChange={set('email')} autoComplete="email" required /></div>
@@ -511,8 +513,9 @@ export function TeamsSales() {
     try { await backend.setBusinessTrial(true); await refreshUser(); go('dashboard') } catch (e) { notify(e.message) } finally { setTrialBusy(false) }
   }
   const lowest = TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off))
+  useReveal()
   return (
-    <div className="teams-sales">
+    <div className="teams-sales home-premium">
       <section className="corp-hero biz-hero">
         <div className="biz-backdrop" aria-hidden="true"><SkylineArt /></div>
         <div className="wrap corp-hero-grid">
@@ -553,7 +556,7 @@ export function TeamsSales() {
           <div className="stack" style={{ gap: '.5rem', maxWidth: '62ch' }}>
             <span className="eyebrow">Why organisations choose it</span>
             <h2>Training that sticks, without taking people out of work</h2>
-            <p className="muted" style={{ margin: 0 }}>The same method Raad teaches in live workshops, in a company edition your people can fit around their calendar.</p>
+            <p className="muted" style={{ margin: 0 }}>The same method we teach in live workshops, in a company edition your people can fit around their calendar.</p>
           </div>
           <div className="corp-features">
             {TEAM_FEATURES.map((f) => { const I = Icon[f.icon]; return (
@@ -624,6 +627,18 @@ export function TeamsSales() {
       </section>
 
       <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap stack" style={{ gap: '1.5rem' }}>
+          <div className="stack" style={{ gap: '.5rem', maxWidth: '62ch' }}>
+            <span className="eyebrow">The Arena</span>
+            <h2>Live AI role-plays, <em>scored like a coach would</em></h2>
+          </div>
+          <div className="card arena-card arena-detail">
+            <ArenaDetail intro={'Each person steps into a real workplace negotiation, such as a contract renewal with a tough procurement manager, with an AI counterpart who has a character, hidden facts and goals of their own.'} />
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="corp-cert">
             <div className="stack" style={{ gap: '.8rem', alignContent: 'center' }}>
@@ -661,6 +676,7 @@ export function TeamsSales() {
             <h2>Pick your team size and see the price</h2>
             <p className="muted" style={{ margin: 0 }}>One seat per person. The bigger the team, the lower the price for every seat.</p>
             <SeatPicker />
+            <p className="small muted seminar-anchor">For comparison: a two-day open negotiation seminar at a business academy typically costs {SEMINAR_RANGE} plus VAT per person, before travel and time away from work.</p>
             <p className="small muted">Prefer to pay by bank transfer, or have questions first? <button className="linklike" onClick={toQuote}>Ask for a quote</button> or email {CONTACT}.</p>
           </div>
         </div>

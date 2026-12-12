@@ -242,7 +242,7 @@ function ThreadList({ data, act, reload, form }) {
             <div className="card cm-empty">
               <Chat width="28" height="28" />
               <h3>{cat ? `No conversations in ${cat.title} yet` : 'No conversations yet'}</h3>
-              <p className="muted">{cat?.adminOnly ? 'Raad posts news about the academy here.' : 'Be the first: introduce yourself, or ask how others would handle a conversation you are preparing for.'}</p>
+              <p className="muted">{cat?.adminOnly ? 'We post news about the academy here.' : 'Be the first: introduce yourself, or ask how others would handle a conversation you are preparing for.'}</p>
             </div>
           )}
           {threads.map((t) => (
@@ -394,7 +394,7 @@ function Post({ post, me, thread, act, reload }) {
       ) : <p className="cm-body">{post.body}</p>}
 
       {mode === 'report' && (
-        <form className="cm-sub stack" onSubmit={(e) => { e.preventDefault(); run(() => act('report', { postId: post.id, reason, details: note }, 'Thank you. Raad will review this post.')) }}>
+        <form className="cm-sub stack" onSubmit={(e) => { e.preventDefault(); run(() => act('report', { postId: post.id, reason, details: note }, 'Thank you. We will review this post.')) }}>
           <b>Report this post</b>
           <div className="field"><label htmlFor={`r-${post.id}`}>What is wrong with it?</label>
             <select id={`r-${post.id}`} value={reason} onChange={(e) => setReason(e.target.value)} required>

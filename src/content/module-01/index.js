@@ -61,7 +61,7 @@ const m1 = {
   coverAlt: 'Colleagues smiling during a discussion',
   tags: ['Behaviour', 'Strategy', 'Adaptability'],
   duration: '85–100 min',
-  author: 'Raad Kirmani',
+  author: 'Human Interactions Translated',
   summary: 'Negotiation is strategic, not just a set of tactics. In this module you separate two things people often confuse: your behaviour (how you show up) and your strategy (the game plan you choose). You will meet the four negotiation behaviours and the five classic strategies, learn when each one works, and practise adapting to the person across the table, with assertiveness as your anchor.',
   objectives: [
     'Define negotiation and judge any negotiation against three criteria: a wise agreement, efficiency, and the relationship.',

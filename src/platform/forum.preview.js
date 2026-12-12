@@ -68,7 +68,7 @@ export const previewForum = {
     if (action === 'thread') {
       const cat = categoryOf(b.category)
       if (!cat) fail('Choose a category.')
-      if (cat.adminOnly) fail('Only Raad can start a conversation in Announcements.')
+      if (cat.adminOnly) fail('Only the HIT Academy team can start a conversation in Announcements.')
       const title = String(b.title || '').trim(), body = String(b.body || '').trim()
       const err = checkText('title', title) || checkText('body', body); if (err) fail(err)
       const t = { id: id(), category: cat.id, title, userId: user.id, createdAt: now, lastPostAt: now }

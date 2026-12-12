@@ -1,5 +1,5 @@
 import { CertificateSample } from './Certificate.jsx'
-import { rolePlaysFor, SKILLS } from '../coach/scoring.js'
+import { rolePlaysFor } from '../coach/scoring.js'
 import { MODULE_PRICE, euro, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, ARENA_PRICE } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 import { LegalLinks } from './Terms.jsx'
@@ -13,38 +13,18 @@ import { ReviewCarousel } from './ReviewCarousel.jsx'
 import { pitch } from '../content/module-pitch.js'
 import { HitRoute, HitLetter } from './HitMethod.jsx'
 import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
-import { useEffect } from 'react'
+import { useReveal } from './useReveal.js'
+import { ArenaDetail } from './ArenaDetail.jsx'
 import { scenariosFor } from '../coach/scenarios.js'
 
 // Distinct Arena scenarios an individual can play (Raad 2026-12-12 asked whether there are really 12: the 12 is
 // how many full role-plays the included tokens cover, so the page names both numbers).
 const ARENA_SCENARIOS = scenariosFor('standard').length
 
-// Premium pass (Raad 2026-12-12): sections fade in softly as they scroll into view. Off for reduced motion.
-function useReveal() {
-  useEffect(() => {
-    const els = [...document.querySelectorAll('.home-premium .reveal')]
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      els.forEach((el) => el.classList.add('shown'))
-      return
-    }
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('shown'); io.unobserve(e.target) }
-    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
-    els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [])
-}
-
 // Honest price anchor: published prices of open two-day negotiation seminars at two German business academies,
 // checked 2026-12-12 (Haufe Akademie "Grundlagentraining Verhandeln" €1,590 plus VAT, HHL Executive Education
 // "Verhandlungsführung" €1,750 plus VAT). Re-check before quoting these numbers again.
-// Illustrative skill ratings for the example scorecard in the Arena entry (overall (avg - 1) x 25 = 70).
-// One-word names for the five Arena skills, shown on the home page only (Raad 2026-12-12). The app's report keeps the full names.
-const SKILL_WORDS = { empathy: 'Composure', questions: 'Curiosity', interests: 'Creativity', leverage: 'Leverage', closing: 'Closing' }
-const SAMPLE_SCORES = [4, 4, 3, 4, 4]
-
-const SEMINAR_RANGE = '€1,500 to €1,800'
+export const SEMINAR_RANGE = '€1,500 to €1,800'
 
 const features = [
   { icon: 'layers', title: 'Seven in-depth modules', text: 'From behaviour and strategy to empathy, body language, preparation, perception and objections.' },
@@ -208,42 +188,7 @@ export default function Landing() {
               <li>
                 <span className="num"><Icon.chat width="20" height="20" /></span>
                 <div className="arena-detail"><h4>The Arena: live AI role-play practice</h4><p className="muted small syl-sub">The final step before your certificate</p>
-                  <p className="arena-lede">Step into a real negotiation with an AI counterpart who has a character, hidden facts and goals of their own. Type or speak your replies, and they answer back out loud. Pass one role-play at each level ({course.certificate.practiceLevels.join(', ')}) to complete the course and earn your certificate of completion.</p>
-                  <div className="arena-cols">
-                    <div>
-                      <h5>Your counterpart</h5>
-                      <ul>
-                        <li>Stays in character and answers back in real time, by voice or text</li>
-                        <li>Hides limits and facts you have to uncover with good questions</li>
-                        <li>Uses real pressure tactics: extreme first offers, false deadlines, flinches, silence, "take it or leave it", guilt and threats</li>
-                        <li>Reacts to how you handle them: calm, curious replies open them up</li>
-                      </ul>
-                    </div>
-                    <div>
-                      <h5>Your score</h5>
-                      <p className="small muted arena-note">An overall score out of 100 and five skills, each rated with quotes of your own words as evidence.</p>
-                      <div className="scorecard" role="img" aria-label="Example scorecard: overall 70 out of 100, with a rating for each of the five skills">
-                        <div className="sc-overall"><span className="sc-kicker">Example</span><span className="sc-num">70</span><span className="sc-bar"><span style={{ width: '70%' }} /></span></div>
-                        {SKILLS.map((k, n) => (
-                          <div className="sc-row" key={k.id}>
-                            <span className="sc-name"><strong>{SKILL_WORDS[k.id]}</strong><em>{k.name}</em></span>
-                            <span className="sc-pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((d) => <i key={d} className={d <= SAMPLE_SCORES[n] ? 'on' : ''} />)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <h5>How you sounded</h5>
-                      <p className="small muted arena-note">Speak on a computer and you also get a separate Delivery rating from 1 to 5:</p>
-                      <ul>
-                        <li>Pace, in words per minute</li>
-                        <li>Pauses: strategic, or hesitant</li>
-                        <li>Sentence endings: rising, which can sound like asking permission, or falling and firm</li>
-                        <li>Filler words like "um" and "uh", and hedges like "just", "maybe" and "sort of"</li>
-                      </ul>
-                    </div>
-                  </div>
-                  <p className="arena-debrief"><strong>Then a full debrief:</strong> the tactics they used and how well you handled each one, your strengths, up to three exact sentences to try next time, and the lessons worth reviewing.</p>
+                  <ArenaDetail levels={course.certificate.practiceLevels} />
                 </div>
                 <span className="pill good">Included · or {euro(ARENA_PRICE)} alone</span>
               </li>
