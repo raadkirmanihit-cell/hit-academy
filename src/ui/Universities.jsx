@@ -90,6 +90,34 @@ function CampusArt() {
   )
 }
 
+// Student pass card under the lecturer's page (Raad 2026-12-12: fill the space with something student-specific).
+// A made-up example student; "Your university" stays generic (no real university names or logos).
+function StudentPass() {
+  return (
+    <figure className="student-pass" aria-label="Example student pass">
+      <div className="sp-head">
+        <span className="sp-crest"><Mortarboard width="18" height="18" /></span>
+        <span className="sp-title"><strong>Student pass</strong><span>Your university · Careers service</span></span>
+        <span className="sp-term">2026/27</span>
+      </div>
+      <div className="sp-body">
+        <span className="sp-photo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="15" r="7" fill="currentColor" /><path d="M6 36c1.5-7.5 7-11 14-11s12.5 3.5 14 11" fill="currentColor" /></svg>
+        </span>
+        <dl>
+          <div><dt>Student</dt><dd>Amira K.</dd></div>
+          <div><dt>Programme</dt><dd>MSc Management</dd></div>
+          <div><dt>Course</dt><dd>{course.displayName}</dd></div>
+        </dl>
+      </div>
+      <div className="sp-foot">
+        <span className="sp-ok"><Icon.check width="15" height="15" /> Certificate of completion for the CV</span>
+        <span className="sp-code" aria-hidden="true" />
+      </div>
+    </figure>
+  )
+}
+
 export function Universities() {
   const { user, go, notify, refreshUser } = useApp()
   const [demoBusy, setDemoBusy] = useState(false)
@@ -120,6 +148,7 @@ export function Universities() {
           </div>
           <div className="corp-visual uni-visual">
             <ManagerMock title="Your students" caption="Example of the page a lecturer or careers office sees. Progress only: conversations stay private." />
+            <StudentPass />
           </div>
         </div>
       </section>
