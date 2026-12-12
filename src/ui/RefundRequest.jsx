@@ -65,8 +65,9 @@ export default function RefundRequestPage() {
                 <input type="radio" name="refund" value={p.id} checked={pick === p.id} disabled={p.requested || p.started} onChange={() => setPick(p.id)} />
                 <span className="stack" style={{ gap: '.15rem' }}>
                   <strong>{p.label} <span className="tnum muted" style={{ fontWeight: 400 }}>· {euro(p.amount, p.currency)}</span></strong>
-                  <span className="small muted">{p.requested ? 'Refund already requested. We will confirm by email.' : p.started ? 'Not refundable: you have used the Arena since buying it.' : `Bought ${day(p.paidAt)}. You can ask until ${day(p.until)}.`}</span>
-                  {!p.covered && !p.requested && !p.started && <span className="small muted">No refund once you use even one Arena reply after buying it.</span>}
+                  <span className="small muted">{p.requested ? 'Refund already requested. We will confirm by email.' : p.started ? (p.mentor ? `Not refundable: you have used ${p.used} of ${p.limit} HIT Mentor messages this month (half or more).` : 'Not refundable: you have used Arena tokens since buying this pack.') : `Bought ${day(p.paidAt)}. You can ask until ${day(p.until)}.`}</span>
+                  {!p.covered && !p.mentor && !p.requested && !p.started && <span className="small muted">No refund once you use even one Arena token after buying it.</span>}
+                  {p.mentor && !p.requested && !p.started && <span className="small muted">Refundable while you have used less than half of this month's messages ({p.used} of {p.limit} so far). Refunding also cancels the subscription.</span>}
                   {p.seats && !p.requested && <span className="small muted">The seats from this purchase end for everyone using them.</span>}
                 </span>
               </label>
@@ -82,7 +83,7 @@ export default function RefundRequestPage() {
           {list && list.some((p) => !p.requested && !p.started) && <button className="btn btn-primary" disabled={busy || !item || item.requested || item.started}>{busy ? 'Sending…' : 'Request refund'}</button>}
           <button type="button" className="btn btn-outline" onClick={back}>{list?.length ? 'Cancel' : 'Back'}</button>
         </div>
-        <p className="small muted">Your access to what you bought ends once it is refunded. See our <TermsLink />, section 5.</p>
+        <p className="small muted">Your access to what you bought ends once it is refunded. Extra Arena token packs can be refunded only if unused. See our <TermsLink />, section 5.</p>
       </form>
     </div>
   )

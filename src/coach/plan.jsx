@@ -95,6 +95,7 @@ export function CoachPaywall({ compact }) {
         <li>Talk through your real situations before they happen</li>
         <li>Up to {COACH_MONTHLY} HIT Mentor messages a month (fair use)</li>
         <li>For HIT Mentor only: role-plays in the Arena use Arena tokens</li>
+        <li>14-day money-back guarantee on your first month, as long as you have used less than half of that month's messages</li>
       </ul>
       {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes taxes.</p>}
       <label className="waiver">
@@ -206,6 +207,7 @@ export function ArenaUnlockCard({ compact }) {
         <li>Live role-plays with AI counterparts at three levels, scored on five skills</li>
         <li>{ARENA_TOKENS} Arena tokens included, valid for 12 months: enough for at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays, at any level you like</li>
         <li>Earn the three badges you need for your certificate of completion (together with all 7 modules)</li>
+        <li>14-day money-back guarantee, even if you have started using it</li>
       </ul>
       {o.bundle && <p className="small muted">Or get the complete course for {euro(o.bundle.price)}: all 7 modules with the Arena included, everything you need for the certificate of completion. <button type="button" className="linklike" onClick={() => go('checkout', { choice: 'bundle' })}>See the complete course</button></p>}
       {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes taxes.</p>}
@@ -303,7 +305,7 @@ export function TopUpCard({ onClose }) {
         <li>Valid for 12 months from today, added to what you have left</li>
         <li>For the Arena only: HIT Mentor has its own messages</li>
         <li>No subscription: you pay once</li>
-        <li>14-day money-back guarantee only until you use the Arena: once you use even one Arena reply after buying, the pack can't be refunded</li>
+        <li>Refundable within 14 days only if unused: once you use even one Arena token after buying, the pack can't be refunded</li>
       </ul>
       {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The price includes taxes.</p>}
       <label className="waiver">

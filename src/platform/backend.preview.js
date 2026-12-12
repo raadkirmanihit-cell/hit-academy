@@ -209,7 +209,7 @@ export const previewBackend = {
     const asked = readJSON('hit.refundAsked', [])
     return (u?.purchases || []).filter((p) => !p.team && p.status === 'paid' && new Date(p.paidAt).getTime() > since).reverse().map((p) => ({
       id: p.id, label: names[p.productId] || (/-m(\d)$/.test(p.productId) ? `Module ${p.productId.slice(-1)}` : 'Purchase'),
-      covered: !['hit-arena', 'hit-practice-topup'].includes(p.productId), amount: Math.round(p.amount * 100), currency: p.currency, paidAt: p.paidAt,
+      covered: p.productId !== 'hit-practice-topup', amount: Math.round(p.amount * 100), currency: p.currency, paidAt: p.paidAt,
       until: new Date(new Date(p.paidAt).getTime() + 14 * 864e5).toISOString(), requested: asked.includes(p.id),
     }))
   },

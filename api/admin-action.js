@@ -87,6 +87,28 @@ export default async function handler(req, res) {
 
     if (String(body.action || '').startsWith('team-')) return await teamAction(res, body)
 
+    // A HIT Mentor payment (from a "Request a refund" message): refund it and cancel the subscription.
+    if (body.action === 'refund' && String(body.purchaseId || '').startsWith('mentor:')) {
+      const invoice = String(body.purchaseId).slice(7)
+      const { data: c, error } = await db().from('coach_payments').select('*').eq('stripe_invoice_id', invoice).maybeSingle()
+      if (error) throw error
+      if (!c) return res.status(404).json({ error: 'HIT Mentor payment not found.' })
+      if (c.status === 'refunded') return res.status(200).json({ ok: true, already: true })
+      if (!c.payment_intent) return res.status(400).json({ error: 'This HIT Mentor payment has no Stripe charge to refund. Please refund it in Stripe.' })
+      const stripe = new Stripe(env('STRIPE_SECRET_KEY'))
+      try { await stripe.refunds.create({ payment_intent: c.payment_intent, reason: 'requested_by_customer' }) } catch (e) {
+        if (!/already been refunded/i.test(e.message || '')) return res.status(400).json({ error: `Stripe said: ${e.message}` })
+      }
+      await db().from('coach_payments').update({ status: 'refunded', refunded_at: new Date().toISOString() }).eq('stripe_invoice_id', invoice)
+      const sub = await getCoachSubscription(c.user_id).catch(() => null)
+      if (sub?.stripe_subscription_id) {
+        try { await stripe.subscriptions.cancel(sub.stripe_subscription_id) } catch (e) {
+          if (!/No such subscription|canceled/i.test(e.message || '')) return res.status(200).json({ ok: true, warning: `Refunded, but Stripe couldn't cancel the subscription: ${e.message}` })
+        }
+      }
+      return res.status(200).json({ ok: true })
+    }
+
     if (body.action === 'refund') {
       const { data: p, error } = await db().from('purchases').select('*').eq('id', body.purchaseId).maybeSingle()
       if (error) throw error

@@ -40,8 +40,8 @@ export default function Topbar() {
     if (view.name === 'landing') scroll()
     else { go('landing'); setTimeout(scroll, 150) }
   }
-  // "Request a refund" shows during the 14-day guarantee: own purchases from the last 14 days, or a seat buyer (the page checks seat packs).
-  const refundable = !!user && (user.managesTeam || (user.purchases || []).some((p) => !p.team && p.status === 'paid' && (!p.paidAt || Date.now() - new Date(p.paidAt).getTime() < 14 * 864e5)))
+  // "Request a refund" is always in the menu (HIT Mentor subscribers have no purchase rows); the page lists what qualifies.
+  const refundable = !!user
   const initials = user?.name?.split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase()
 
   return (

@@ -416,14 +416,15 @@ function Practice({ data }) {
 // A "Request a refund" message (subject "Refund request: ...", body with "Payment ID: N"): one-click Refund.
 function RefundFromMessage({ m, data, act }) {
   const [busy, setBusy] = useState(false)
-  const id = /^Refund request/.test(m.subject || '') && (/Payment ID: (\d+)/.exec(m.body || '') || [])[1]
+  const id = /^Refund request/.test(m.subject || '') && (/Payment ID: (\S+)/.exec(m.body || '') || [])[1]
   if (!id) return null
-  const p = (data.payments || []).find((x) => String(x.id) === id)
+  const p = (data.payments || []).find((x) => String(x.id) === id) || null
+  const mentor = id.startsWith('mentor:')
   if (p?.status === 'refunded') return <span className="pill good">Refunded</span>
   return (
     <button className="btn btn-outline btn-sm" disabled={busy} onClick={async () => {
-      if (!window.confirm(`Refund ${p ? money(p.amount, p.currency) : 'this payment'} to ${m.name || m.email}?\n\nThe money goes back to their card and their access ends. This can't be undone.`)) return
-      setBusy(true); await act('refund', { purchaseId: Number(id) }, 'Refund sent.'); if (!m.read_at) await act('read', { messageId: m.id }); setBusy(false)
+      if (!window.confirm(`Refund ${p ? money(p.amount, p.currency) : 'this payment'} to ${m.name || m.email}?\n\n${mentor ? 'The money goes back to their card and their HIT Mentor subscription is cancelled.' : 'The money goes back to their card and their access ends.'} This can't be undone.`)) return
+      setBusy(true); await act('refund', { purchaseId: mentor ? id : Number(id) }, mentor ? 'Refund sent and HIT Mentor cancelled.' : 'Refund sent.'); if (!m.read_at) await act('read', { messageId: m.id }); setBusy(false)
     }}>{busy ? 'Refunding…' : 'Refund this payment'}</button>
   )
 }
