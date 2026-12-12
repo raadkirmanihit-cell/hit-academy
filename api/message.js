@@ -6,7 +6,7 @@
 // POST { action: 'refundable' } / { action: 'refund', purchaseId, reason }: "Request a refund" (Raad 2026-12-12).
 // A signed-in buyer asks for the 14-day money-back guarantee. Nothing is paid back here: the request lands on the
 // control board (Messages, with a one-click Refund button) and in Raad's inbox, and Raad decides.
-import { requireUser, db, readJson, notifyOwner, fail } from './_lib.js'
+import { requireUser, db, readJson, notifyOwner, fail, coachAccess } from './_lib.js'
 import { BUNDLE_ID, ARENA_ID, TOPUP_ID, TEAM_ID, moduleFromProduct } from '../src/content/pricing.js'
 
 const GUARANTEE_DAYS = 14
@@ -31,10 +31,20 @@ async function refundable(user) {
   if (error) throw error
   const { data: asked } = await db().from('messages').select('subject, body').eq('user_id', user.id).ilike('subject', 'Refund request%').gte('created_at', since)
   const askedIds = new Set((asked || []).map((m) => (/Payment ID: (\d+)/.exec(m.body || '') || [])[1]).filter(Boolean))
+  // Raad 2026-12-12: an Arena token pack (or the Arena bought alone) can't be refunded once its own tokens are in use.
+  // Tokens are spent oldest first, so a new pack counts as started only when Arena use reaches into it.
+  let batches = null
+  if ((data || []).some((p) => p.product_id === TOPUP_ID || p.product_id === ARENA_ID)) batches = (await coachAccess(user).catch(() => null))?.arenaBatches || []
+  const started = (p) => {
+    const kind = p.product_id === TOPUP_ID ? 'pack' : p.product_id === ARENA_ID ? 'arena' : null
+    if (!kind || !batches) return false
+    const b = batches.find((x) => x.kind === kind && new Date(x.at).getTime() === new Date(p.created_at).getTime())
+    return kind === 'arena' && !b ? false : !!b && b.left < b.tokens
+  }
   return (data || []).map((p) => {
     const item = refundItem(p)
     if (!item) return null
-    return { id: String(p.id), ...item, amount: p.amount, currency: p.currency, paidAt: p.created_at,
+    return { id: String(p.id), ...item, started: started(p), amount: p.amount, currency: p.currency, paidAt: p.created_at,
       until: new Date(new Date(p.created_at).getTime() + GUARANTEE_DAYS * 864e5).toISOString(), requested: askedIds.has(String(p.id)) }
   }).filter(Boolean)
 }
@@ -46,6 +56,7 @@ async function refundRequest(user, body, res) {
   const item = list.find((p) => p.id === String(body.purchaseId))
   if (!item) return res.status(400).json({ error: 'This purchase is no longer inside the 14 days, or it was already refunded. Please message us if something has gone wrong.' })
   if (item.requested) return res.status(200).json({ ok: true, already: true })
+  if (item.started) return res.status(400).json({ error: 'You have started using these Arena tokens, so this purchase can no longer be refunded.' })
   const reason = String(body.reason || '').trim().slice(0, 2000)
   const { data: p } = await db().from('profiles').select('name').eq('id', user.id).maybeSingle()
   const name = p?.name || user.user_metadata?.name || ''
@@ -55,7 +66,7 @@ async function refundRequest(user, body, res) {
     `Purchase: ${item.label}`, `Paid: ${money(item.amount, item.currency)} on ${new Date(item.paidAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })}`,
     `Payment ID: ${item.id}`,
     item.seats ? 'This is a seat pack: refunding it ends the seats from this purchase for everyone using them.' : null,
-    item.covered ? null : 'The guarantee covers this only if it has not been started yet. Please check before refunding.',
+    item.covered ? null : 'Not started yet: none of its Arena tokens have been used (checked automatically).',
     '', reason ? `Reason given:\n${reason}` : '(no reason given)',
   ].filter((l) => l !== null).join('\n')
   const { error } = await db().from('messages').insert({ user_id: user.id, name, email: user.email, subject, body: text })

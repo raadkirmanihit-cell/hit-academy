@@ -23,7 +23,7 @@ export default function RefundRequestPage() {
   useEffect(() => {
     backend.refundable().then((l) => {
       setList(l)
-      const open = l.filter((p) => !p.requested)
+      const open = l.filter((p) => !p.requested && !p.started)
       if (open.length === 1) setPick(open[0].id)
     }).catch((x) => { setErr(x.message); setList([]) })
   }, [])
@@ -61,25 +61,25 @@ export default function RefundRequestPage() {
         {list && list.length > 0 && (
           <div className="stack refund-list" role="radiogroup" aria-label="Your purchases" style={{ gap: '.5rem' }}>
             {list.map((p) => (
-              <label key={p.id} className={'refund-item' + (pick === p.id ? ' on' : '') + (p.requested ? ' done' : '')}>
-                <input type="radio" name="refund" value={p.id} checked={pick === p.id} disabled={p.requested} onChange={() => setPick(p.id)} />
+              <label key={p.id} className={'refund-item' + (pick === p.id ? ' on' : '') + (p.requested || p.started ? ' done' : '')}>
+                <input type="radio" name="refund" value={p.id} checked={pick === p.id} disabled={p.requested || p.started} onChange={() => setPick(p.id)} />
                 <span className="stack" style={{ gap: '.15rem' }}>
                   <strong>{p.label} <span className="tnum muted" style={{ fontWeight: 400 }}>· {euro(p.amount, p.currency)}</span></strong>
-                  <span className="small muted">{p.requested ? 'Refund already requested. We will confirm by email.' : `Bought ${day(p.paidAt)}. You can ask until ${day(p.until)}.`}</span>
-                  {!p.covered && !p.requested && <span className="small muted">Refunded only if you have not started it yet.</span>}
+                  <span className="small muted">{p.requested ? 'Refund already requested. We will confirm by email.' : p.started ? 'Not refundable: you have started using these Arena tokens.' : `Bought ${day(p.paidAt)}. You can ask until ${day(p.until)}.`}</span>
+                  {!p.covered && !p.requested && !p.started && <span className="small muted">Refundable only until you start using its Arena tokens.</span>}
                   {p.seats && !p.requested && <span className="small muted">The seats from this purchase end for everyone using them.</span>}
                 </span>
               </label>
             ))}
           </div>
         )}
-        {list && list.some((p) => !p.requested) && (
+        {list && list.some((p) => !p.requested && !p.started) && (
           <div className="field"><label htmlFor="r-reason">Anything you'd like to tell us? (optional)</label>
             <textarea id="r-reason" value={reason} maxLength={2000} onChange={(e) => setReason(e.target.value)} rows={4} placeholder="It helps us improve, but it never affects your refund." /></div>
         )}
         {err && <p className="error" role="alert">{err}</p>}
         <div className="row">
-          {list && list.some((p) => !p.requested) && <button className="btn btn-primary" disabled={busy || !item || item.requested}>{busy ? 'Sending…' : 'Request refund'}</button>}
+          {list && list.some((p) => !p.requested && !p.started) && <button className="btn btn-primary" disabled={busy || !item || item.requested || item.started}>{busy ? 'Sending…' : 'Request refund'}</button>}
           <button type="button" className="btn btn-outline" onClick={back}>{list?.length ? 'Cancel' : 'Back'}</button>
         </div>
         <p className="small muted">Your access to what you bought ends once it is refunded. See our <TermsLink />, section 5.</p>

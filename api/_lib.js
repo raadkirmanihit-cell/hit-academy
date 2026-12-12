@@ -221,7 +221,8 @@ export function arenaBalance(batches, usage, now = Date.now()) {
   const total = live.reduce((t, b) => t + b.tokens, 0)
   const left = live.reduce((t, b) => t + b.left, 0)
   const next = live.find((b) => b.left > 0)
-  return { total, left, used: total - left, expires: next ? next.until.toISOString() : null, expiresLeft: next ? next.left : 0 }
+  return { total, left, used: total - left, expires: next ? next.until.toISOString() : null, expiresLeft: next ? next.left : 0,
+    batches: list.map((b) => ({ kind: b.kind, at: b.at, tokens: b.tokens, left: b.left })) } // per batch (refund check: started or not)
 }
 
 // What the student may do right now with the coach (messages) and the Arena (tokens).
@@ -277,6 +278,7 @@ export async function coachAccess(user) {
     arenaLeft: arena.left,
     arenaExpires: arena.expires, // when the oldest tokens still left run out
     arenaExpiresLeft: arena.expiresLeft, // how many tokens run out on that day
+    arenaBatches: arena.batches, // [{ kind, at, tokens, left }], oldest used first
     // Coach messages
     status: sub?.status || 'none',
     periodEnd: sub?.current_period_end || null,
