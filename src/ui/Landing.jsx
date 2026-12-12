@@ -6,6 +6,7 @@ import { LegalLinks } from './Terms.jsx'
 import { ThemeChoice } from './ThemeSwitch.jsx'
 import { Icon } from './icons.jsx'
 import { GuaranteeBadge } from './Guarantee.jsx'
+import { DeskArt } from './HomeArt.jsx'
 import { StudentReviews } from './Reviews.jsx'
 import { ReviewCarousel } from './ReviewCarousel.jsx'
 import { pitch } from '../content/module-pitch.js'
@@ -31,7 +32,8 @@ export default function Landing() {
 
   return (
     <>
-      <section className="hero">
+      <section className="hero home-hero">
+        <div className="home-backdrop" aria-hidden="true"><DeskArt /></div>
         <div className="wrap hero-grid hero-grid-video">
           <div className="stack" style={{ gap: '1.4rem' }}>
             <span className="eyebrow">HIT Academy · by {course.org} · For individuals</span>
@@ -42,21 +44,32 @@ export default function Landing() {
             <div className="stack" style={{ gap: '.9rem' }}>
               <div className="row" style={{ gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
                 <button className="btn btn-primary" onClick={cta}>{user ? 'Go to my course' : 'Start the first module free'} <Icon.arrowR /></button>
-                {!user && <span style={{ color: '#7fb2ff', fontWeight: 700, fontSize: '1.05rem' }}>Includes 10 HIT Mentor messages</span>}
+                {!user && <span className="hero-extra">Includes 10 HIT Mentor messages</span>}
               </div>
-              {!user && <p style={{ margin: '0 0 1rem', fontSize: '1rem', lineHeight: 1.6, color: '#fff' }}>Sign up with your email, no card needed.</p>}
-              <div className="price-tag"><strong>{euro(bundle)}</strong><span className="muted" style={{ color: '#9aa5c6' }}>{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, at least {rolePlaysFor(BUNDLE_PRACTICE_MESSAGES)} complete role-plays) + certificate of completion once you finish both · or {euro(MODULE_PRICE)} per module · prices include taxes</span></div>
-              <GuaranteeBadge dark />
+              {!user && <p className="hero-nocard">Sign up with your email, no card needed.</p>}
+              <div className="price-tag"><strong>{euro(bundle)}</strong><span className="muted">{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, at least {rolePlaysFor(BUNDLE_PRACTICE_MESSAGES)} complete role-plays) + certificate of completion once you finish both · or {euro(MODULE_PRICE)} per module · prices include taxes</span></div>
+              <GuaranteeBadge />
             </div>
           </div>
           <div className="hero-video">
             {/* Course promo. Swap the file for Raad's own video once it's recorded. */}
             <video className="promo-video" src="video/promo.mp4" poster="video/promo-poster.jpg" autoPlay muted loop playsInline controls preload="metadata" aria-label="Course overview video, about one minute" />
-            <figure className="react-respond" aria-label="React or respond: an example">
-              <p className="rr-them"><span className="rr-who">They say</span>“That's way over our budget.”</p>
-              <div className="rr-pair">
-                <p className="rr-react"><span className="rr-tag">React</span><span className="rr-line">“OK, I can drop it by 20%.”</span></p>
-                <p className="rr-respond"><span className="rr-tag">Respond</span>“Help me understand what the budget has to cover.”</p>
+            <figure className="rr-card" aria-label="React or respond: an example">
+              <div className="rr-head">
+                <span className="rr-avatar" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /></svg></span>
+                <div className="rr-said"><span className="rr-kicker">Client renewal · €40,000 a year · They say</span><p className="rr-quote">“That's way over our budget.”</p></div>
+              </div>
+              <div className="rr-paths">
+                <div className="rr-path react">
+                  <div className="rr-top"><span className="rr-kicker">If you react</span><span className="rr-cost">−€8,000</span></div>
+                  <p className="rr-reply"><s>“OK, I can drop it by 20%.”</s></p>
+                  <p className="rr-result"><span className="rr-mark" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></span>€8,000 gone in one sentence, and they now know your price moves when pushed.</p>
+                </div>
+                <div className="rr-path respond">
+                  <div className="rr-top"><span className="rr-kicker">If you respond</span><span className="rr-cost good">Price held</span></div>
+                  <p className="rr-reply">“Help me understand what the budget has to cover.”</p>
+                  <p className="rr-result"><span className="rr-mark" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>They tell you what really matters, so you trade on scope instead of price. That is the I in the H.I.T. Method: Inquire.</p>
+                </div>
               </div>
               <figcaption>One sentence decides who sets the terms. Learn the difference in the course, then practise it in the Arena until it's automatic.</figcaption>
             </figure>
