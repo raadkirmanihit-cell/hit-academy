@@ -2516,7 +2516,7 @@ table.data.seat-bands { min-width: 0; }
 /* Student pass card under the lecturer's page (Raad 2026-12-12). */
 .uni-visual { gap: 0; }
 .uni-visual .manager-mock { padding-bottom: 2.8rem; }
-.student-pass { margin: -.4rem 0 0 auto; width: min(88%, 380px); position: relative; z-index: 2; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 40px rgba(11, 26, 68, .18); transform: rotate(1.5deg); }
+.student-pass { margin: -1.4rem 0 0 auto; width: min(88%, 380px); position: relative; z-index: 2; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 40px rgba(11, 26, 68, .18); transform: rotate(1.5deg); }
 .sp-head { display: flex; align-items: center; gap: .7rem; padding: .7rem 1rem; background: var(--navy); color: #fff; border-bottom: 3px solid var(--orange); }
 .sp-logo { width: 34px; height: 34px; border-radius: 50%; background: #fff; padding: 2px; flex: none; object-fit: contain; }
 .sp-title { display: grid; line-height: 1.15; min-width: 0; }
@@ -2534,7 +2534,7 @@ table.data.seat-bands { min-width: 0; }
 .sp-ok { display: inline-flex; align-items: center; gap: .35rem; font-size: .76rem; color: var(--ink-2); }
 .sp-ok svg { color: var(--orange-ink); flex: none; }
 .sp-code { width: 74px; height: 22px; flex: none; opacity: .7; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px); }
-@media (max-width: 640px) { .student-pass { width: 100%; margin-top: 3rem; transform: none; } .uni-visual .manager-mock { padding-bottom: 1.4rem; } }
+@media (max-width: 640px) { .student-pass { width: 100%; margin-top: 1rem; transform: none; } .uni-visual .manager-mock { padding-bottom: 1.4rem; } }
 .student-pass { overflow: visible; }
 .student-pass .sp-head { border-radius: 13px 13px 0 0; }
 .sp-label { position: absolute; top: -2.3rem; left: 1rem; display: inline-flex; align-items: center; gap: .5rem; padding: .28rem .8rem .28rem .3rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font: 500 .78rem/1.2 var(--f-body); box-shadow: 0 6px 16px rgba(11, 26, 68, .16); z-index: 3; transform: rotate(-1.5deg); }
