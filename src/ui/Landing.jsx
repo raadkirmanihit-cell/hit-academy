@@ -257,7 +257,7 @@ export default function Landing() {
           <div className="value-left stack" style={{ gap: '1rem' }}>
             <span className="eyebrow">One price, everything included</span>
             <h2 id="value-title">Workshop depth, <em>without the workshop price</em></h2>
-            <p className="muted" style={{ margin: 0 }}>A two-day open negotiation seminar at a German business academy typically costs {SEMINAR_RANGE} plus VAT per person, before travel and two days away from work. This course gives you the method, the practice and the certificate at your own pace, and you can go back to it whenever a real negotiation is coming up.</p>
+            <p className="muted" style={{ margin: 0 }}>A two-day open negotiation seminar at a business academy typically costs {SEMINAR_RANGE} plus VAT per person, before travel and two days away from work. This course gives you the method, the practice and the certificate at your own pace, and you can go back to it whenever a real negotiation is coming up.</p>
             <p className="value-note small">Seminar range from published 2026 prices of two well-known German business academies, open two-day negotiation seminars, checked December 2026.</p>
           </div>
           <div className="value-right">
