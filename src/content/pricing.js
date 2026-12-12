@@ -111,7 +111,7 @@ export function uniQuote(seats, existing = 0) {
 // The euro prices, with taxes, are on a private offer page (#/offer/TOKEN) that we email after a short request form.
 // The discount is measured against the group's own standard seat rate (not against the individual price).
 export const OFFER_DAYS = 30 // how long an emailed offer link works
-// The 30-minute call for a custom course: paste the booking page link here (Calendly, Google Calendar and so on).
+// The 15-minute call for a custom course: paste the booking page link here (Calendly, Google Calendar and so on).
 // Empty: the request form says we will email to find a time.
 export const BOOKING_URL = 'https://calendar.app.google/hzxWXNNEmXVXkaJz6'
 const pct = (off, base) => Math.round((off / base) * 1000) / 10 // one decimal: 5.9

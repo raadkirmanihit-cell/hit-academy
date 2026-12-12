@@ -430,7 +430,7 @@ export function JoinTeam({ code, kind }) {
 // ---- The seat request form (Raad 2026-12-12): seats and a discount in per cent, no euro prices ----------
 // The public pages never show what a seat costs, so individuals don't see company or university discounts.
 // Ready-made course: we email a private link to the price page (#/offer/TOKEN, Offer.jsx) with the euro
-// breakdown, taxes and card payment. Custom course: a short brief, then a 30-minute call (BOOKING_URL).
+// breakdown, taxes and card payment. Custom course: a short brief, then a 15-minute call (BOOKING_URL).
 // The server side is api/message.js (action 'seats'). No sign-in needed.
 
 const optional = <span className="muted" style={{ fontWeight: 400 }}>(optional)</span>
@@ -453,7 +453,7 @@ function BookingFrame({ url }) {
   return (
     <div className={'booking-frame' + (ready ? ' ready' : '')}>
       {!ready && <div className="booking-loading" aria-hidden="true"><span className="boot-dot" /> Loading the calendar…</div>}
-      <iframe src={bookingEmbed(url)} title="Book a 30-minute call" onLoad={() => setReady(true)} />
+      <iframe src={bookingEmbed(url)} title="Book a 15-minute call" onLoad={() => setReady(true)} />
     </div>
   )
 }
@@ -501,8 +501,8 @@ export function SeatRequest({ kind }) {
         {done.type === 'custom' ? <>
           <h2>Thank you. Let's find a time to talk</h2>
           <p className="muted" style={{ margin: 0 }}>{done.booking
-            ? 'The next step is a 30-minute call about your goals and expectations. After the call we send you a formal offer. We have also emailed you this link.'
-            : `We will email you at ${done.email} within two working days to find a time for a 30-minute call about your goals and expectations. After the call we send you a formal offer.`}</p>
+            ? 'The next step is a 15-minute call about your goals and expectations. After the call we send you a formal offer. We have also emailed you this link.'
+            : `We will email you at ${done.email} within two working days to find a time for a 15-minute call about your goals and expectations. After the call we send you a formal offer.`}</p>
           {done.booking && <BookingFrame url={done.booking} />}
           {done.booking && <p className="small muted" style={{ margin: 0 }}>Calendar not showing? <a href={done.booking} target="_blank" rel="noopener noreferrer">Open the booking page in a new tab</a>.</p>}
         </> : <>
@@ -533,7 +533,7 @@ export function SeatRequest({ kind }) {
   const booking = BOOKING_URL ? (
     <div className="card teams-buy seat-request stack" hidden={!inline}>
       <span className="eyebrow">{uni ? 'University pricing' : 'HIT Academy for Business pricing'}</span>
-      <h2>Book a 30-minute call with us</h2>
+      <h2>Book a 15-minute call with us</h2>
       {typePicker('r-type-b')}
       <p className="muted" style={{ margin: 0 }}>Role-plays, examples and content built around your own situations. Pick a time below. If you like, tell us briefly what you have in mind when you book. On the call we talk through your goals and expectations, and afterwards we send you a formal offer.</p>
       <BookingFrame url={BOOKING_URL} />
@@ -549,7 +549,7 @@ export function SeatRequest({ kind }) {
       <h2>{custom ? 'Tell us what you have in mind' : uni ? 'Pick your group size and request your price' : 'Pick your team size and request your price'}</h2>
       {typePicker()}
       <p className="muted" style={{ margin: 0 }}>{custom
-        ? 'Role-plays, examples and content built around your own situations. Tell us briefly what you need if you like, then book a 30-minute call with us to talk it through. After the call we send you a formal offer.'
+        ? 'Role-plays, examples and content built around your own situations. Tell us briefly what you need if you like, then book a 15-minute call with us to talk it through. After the call we send you a formal offer.'
         : `One seat per ${uni ? 'student' : 'person'}. The bigger the ${k.group}, the bigger the discount on every seat. We email you a private link with the full price, taxes included, and secure card payment.`}</p>
       {runsTeam && !custom && <p className="notice" role="note">You already run a {uni ? 'university group' : 'company team'}. Add seats from your <button type="button" className="linklike" onClick={() => go('team')}>{uni ? 'group page' : 'team page'}</button>.</p>}
 
@@ -830,7 +830,7 @@ const TEAM_FAQ = [
   { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
   { q: 'How does the price work?', a: `You pay per seat, and the bigger the team, the bigger the discount on every seat: up to ${percent(maxDiscount('business'))} off for teams of more than ${Math.max(...TEAM_TIERS.map((t) => t.above))} people. Pick your team size, send the short form and we email you a private link with the full price, taxes included.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
   { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Request your price, then reply to the email and we send you an invoice for bank transfer or a purchase order. For more than ${TEAM_MAX_ONLINE} people, choose a custom course and we make you an offer.` },
-  { q: 'Can you make a course just for us?', a: 'Yes. Choose "A course made for your organisation" in the form, describe briefly what you need and book a 30-minute call with us. After the call we send you a formal offer.' },
+  { q: 'Can you make a course just for us?', a: 'Yes. Choose "A course made for your organisation" in the form, describe briefly what you need and book a 15-minute call with us. After the call we send you a formal offer.' },
   { q: 'Can I take a seat myself?', a: 'Yes. As the buyer you become the team manager, and you can use one of the seats to take the course alongside your team.' },
 ]
 

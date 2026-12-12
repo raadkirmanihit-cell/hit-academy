@@ -43,7 +43,7 @@ const FAQ = [
   { q: 'What happens when a student leaves?', a: 'You can remove their access on your manager page. Each seat is for one student, so once a student has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
   { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, choose "Request a refund" in your account menu within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
   { q: 'Can we pay by purchase order or bank transfer?', a: 'Yes. Request your price, then reply to the email and we send you an invoice for a purchase order or bank transfer. We set your group up once it is agreed.' },
-  { q: 'Can you make a course for our programme?', a: 'Yes. Choose "A course made for your university" in the form, describe briefly what you need and book a 30-minute call with us. After the call we send you a formal offer.' },
+  { q: 'Can you make a course for our programme?', a: 'Yes. Choose "A course made for your university" in the form, describe briefly what you need and book a 15-minute call with us. After the call we send you a formal offer.' },
   { q: 'Do students need a separate login?', a: 'Students sign up for HIT Academy with the email address you invited, ideally their university email. It is a normal HIT Academy login, not a HIT Academy for Business one.' },
 ]
 

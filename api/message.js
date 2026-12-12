@@ -8,7 +8,7 @@
 // control board (Messages, with a one-click Refund button) and in Raad's inbox, and Raad decides.
 // POST { action: 'seats', ... }: the seat request form on #/teams and #/universities (Raad 2026-12-12), no sign-in.
 //   type 'standard' (the ready-made course): emails the buyer a private link to their price (#/offer/TOKEN, see _offer.js).
-//   type 'custom' (a course made for them): emails us the brief, and the buyer gets the link to book a 30-minute call.
+//   type 'custom' (a course made for them): emails us the brief, and the buyer gets the link to book a 15-minute call.
 // POST { action: 'offer', token }: reads a price link for the offer page (no sign-in).
 import { requireUser, db, readJson, notifyOwner, sendEmail, siteUrl, fail, COACH_MONTHLY_LIMIT } from './_lib.js'
 import { BUNDLE_ID, ARENA_ID, TOPUP_ID, TEAM_ID, moduleFromProduct, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, UNI_MIN_SEATS, UNI_MAX_ONLINE, OFFER_DAYS, BOOKING_URL } from '../src/content/pricing.js'
@@ -179,16 +179,16 @@ async function seatRequest(req, body, res) {
 
   if (custom) {
     const sent = await notifyOwner(`${label}: custom course request from ${r.org}`, [
-      `A request for a CUSTOM course from the ${uni ? 'university' : 'Business'} page. They were sent ${BOOKING_URL ? 'to the booking page for a 30-minute call' : 'a note that we will email them to find a time for a 30-minute call'}. Send the formal offer after the call.`, '',
+      `A request for a CUSTOM course from the ${uni ? 'university' : 'Business'} page. They were sent ${BOOKING_URL ? 'to the booking page for a 15-minute call' : 'a note that we will email them to find a time for a 15-minute call'}. Send the formal offer after the call.`, '',
       ...lines.filter(Boolean), '', r.brief ? `What they have in mind:\n${r.brief}` : '(nothing written about what they have in mind)', '', 'Reply to this email to answer them directly.',
     ], { replyTo: r.email })
     if (!sent) return res.status(503).json({ error: 'We couldn\'t send your request just now. Please email info@humaninteractionstranslated.com.' })
     recentQuotes.set(ip, [...times, now])
     const paras = [`Dear ${r.name},`, `Thank you for your interest in a custom negotiation and conflict resolution course for ${r.org}. We have your request.`,
-      BOOKING_URL ? 'The next step is a 30-minute call to talk through your goals and expectations. Please pick a time that suits you:' : 'We will email you within two working days to find a time for a 30-minute call about your goals and expectations.',
+      BOOKING_URL ? 'The next step is a 15-minute call to talk through your goals and expectations. Please pick a time that suits you:' : 'We will email you within two working days to find a time for a 15-minute call about your goals and expectations.',
       'After the call we send you a formal offer.']
-    await sendEmail(r.email, 'Your custom course request: book your 30-minute call', [...paras, BOOKING_URL ? `\n${BOOKING_URL}` : '', '', 'Kind regards,', 'Human Interactions Translated'],
-      { html: buttonEmail(paras, 'Book your 30-minute call', BOOKING_URL), replyTo: 'info@humaninteractionstranslated.com' })
+    await sendEmail(r.email, 'Your custom course request: book your 15-minute call', [...paras, BOOKING_URL ? `\n${BOOKING_URL}` : '', '', 'Kind regards,', 'Human Interactions Translated'],
+      { html: buttonEmail(paras, 'Book your 15-minute call', BOOKING_URL), replyTo: 'info@humaninteractionstranslated.com' })
     return res.status(200).json({ ok: true, booking: BOOKING_URL || '' })
   }
 
