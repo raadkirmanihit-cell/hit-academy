@@ -2543,3 +2543,21 @@ table.data.seat-bands { min-width: 0; }
 .sp-main { display: grid; gap: .45rem; min-width: 0; }
 .sp-lead { margin: 0; font: 700 1rem/1.25 var(--f-display); color: var(--ink); }
 .sp-join { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .8rem; border-radius: 99px; background: var(--orange); color: #1a1005; font-size: .78rem; font-weight: 700; }
+
+/* Business page (Raad 2026-12-12): same subtle backdrop idea as the universities page, with office towers and
+   speech bubbles instead of the campus and caps. */
+.biz-hero { position: relative; overflow: hidden; }
+.biz-hero > .wrap { position: relative; z-index: 1; }
+.biz-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; }
+.biz-backdrop .skyline-art { height: 92%; width: auto; max-width: none; margin-bottom: -2px; overflow: visible; }
+.skyline-towers * { fill: none; stroke: var(--ink); stroke-opacity: .08; stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.skyline-towers .win { stroke-opacity: .06; }
+.skyline-towers .win.lit { fill: var(--orange); fill-opacity: .2; stroke: none; }
+.skyline-bubble { opacity: .16; }
+.bubble-shape { fill: var(--orange); }
+.bubble-shape.alt { fill: var(--ink); }
+.bubble-dot { fill: #fff; }
+.bubble-line { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+.skyline-bubble > use { animation: cap-float 7s ease-in-out infinite; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) { .skyline-bubble > use { animation: none; } }
+@media (max-width: 640px) { .biz-backdrop { align-items: flex-start; } .biz-backdrop .skyline-art { width: 190%; height: auto; margin-top: 4rem; } }

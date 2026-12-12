@@ -513,10 +513,11 @@ export function TeamsSales() {
   const lowest = TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off))
   return (
     <div className="teams-sales">
-      <section className="corp-hero">
+      <section className="corp-hero biz-hero">
+        <div className="biz-backdrop" aria-hidden="true"><SkylineArt /></div>
         <div className="wrap corp-hero-grid">
           <div className="stack" style={{ gap: '1.3rem' }}>
-            <span className="eyebrow">HIT Academy · by Human Interactions Translated · For Business</span>
+            <span className="eyebrow uni-eyebrow"><Icon.briefcase width="16" height="16" /> HIT Academy · by Human Interactions Translated · For Business</span>
             <a className="hero-proof corp-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
             <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your whole organisation</span></h1>
             <p className="lede">Give your people a proven way to handle the conversations that cost money when they go wrong: moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues. A company edition built around the work they actually do.</p>
@@ -757,6 +758,57 @@ function ArenaMock() {
 }
 
 // A picture of the manager page with made-up example people, so buyers can see what they get.
+// The hero backdrop (Raad 2026-12-12: "do something similar for business" as the university campus): a faint
+// line drawing of office towers with a few lit windows and speech bubbles floating above, the conversations
+// the course is about. Drawn here, no stock images.
+const TOWERS = [
+  // x, width, height, window columns, rows
+  [10, 70, 170, 3, 7], [88, 96, 250, 4, 10], [192, 64, 200, 2, 8], [262, 110, 320, 4, 13], [380, 78, 230, 3, 9],
+  [466, 100, 290, 4, 12], [574, 68, 180, 2, 7], [650, 100, 240, 4, 10],
+]
+const LIT = new Set(['1-2-3', '3-1-5', '3-3-9', '5-2-2', '5-0-7', '7-1-4', '4-2-6', '0-1-2'])
+const BUBBLES = [[300, 40, .7, true], [430, 76, .5, false], [700, 60, .5, false], [40, 120, .5, true]]
+export function SkylineArt() {
+  const ground = 430
+  return (
+    <svg className="skyline-art" viewBox="0 0 760 440" preserveAspectRatio="xMidYMax meet" focusable="false">
+      <defs>
+        <g id="biz-bubble">
+          <path d="M-30-18h60a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10H-6l-12 12v-12h-12a10 10 0 0 1-10-10v-20a10 10 0 0 1 10-10Z" className="bubble-shape" />
+          <circle cx="-12" cy="2" r="2.6" className="bubble-dot" /><circle cx="0" cy="2" r="2.6" className="bubble-dot" /><circle cx="12" cy="2" r="2.6" className="bubble-dot" />
+        </g>
+        <g id="biz-bubble-alt">
+          <path d="M-30-18h60a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-12v12l-12-12h-36a10 10 0 0 1-10-10v-20a10 10 0 0 1 10-10Z" className="bubble-shape alt" />
+          <path d="M-20-3h40M-20 7h26" className="bubble-line" />
+        </g>
+      </defs>
+      <g className="skyline-towers">
+        <path d={`M0 ${ground}H760`} />
+        {TOWERS.map(([x, w, h, cols, rows], t) => {
+          const top = ground - h, gx = w / (cols + 1), gy = (h - 40) / (rows + 1)
+          return (
+            <g key={t}>
+              <rect x={x} y={top} width={w} height={h} />
+              {t === 3 && <path d={`M${x + w / 2} ${top}v-38M${x + w / 2 - 14} ${top}v-12h28v12`} />}
+              {t === 5 && <path d={`M${x + 12} ${top}l${w / 2 - 12} -26 ${w / 2 - 12} 26`} />}
+              {Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
+                const lit = LIT.has(`${t}-${c}-${r}`)
+                return <rect key={`${r}-${c}`} className={lit ? 'win lit' : 'win'} x={x + gx * (c + 1) - 5} y={top + 16 + gy * (r + 1) - 6} width="10" height="12" />
+              }))}
+              <rect x={x + w / 2 - 9} y={ground - 22} width="18" height="22" />
+            </g>
+          )
+        })}
+      </g>
+      {BUBBLES.map(([x, y, k, alt], i) => (
+        <g key={i} className="skyline-bubble">
+          <use href={alt ? '#biz-bubble-alt' : '#biz-bubble'} transform={`translate(${x} ${y}) scale(${k})`} style={{ animationDelay: `${i * -1.4}s` }} />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 export function ManagerMock({ title = 'Your team', caption = 'Example of the manager page. Progress only: conversations stay private.' }) {
   const rows = [['Alex', 7, true], ['Priya', 5, false], ['Sam', 3, false], ['Jordan', 1, false]]
   return (
