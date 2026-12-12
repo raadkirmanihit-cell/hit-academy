@@ -447,6 +447,17 @@ export function bookingEmbed(url) {
   return url + (url.includes('?') ? '&' : '?') + 'gv=true'
 }
 
+// The booking calendar with a "loading" note behind it until Google's page has arrived.
+function BookingFrame({ url }) {
+  const [ready, setReady] = useState(false)
+  return (
+    <div className={'booking-frame' + (ready ? ' ready' : '')}>
+      {!ready && <div className="booking-loading" aria-hidden="true"><span className="boot-dot" /> Loading the calendar…</div>}
+      <iframe src={bookingEmbed(url)} title="Book a 30-minute call" onLoad={() => setReady(true)} />
+    </div>
+  )
+}
+
 export function SeatRequest({ kind }) {
   const { user, go } = useApp()
   const uni = kind === 'university'
@@ -492,7 +503,7 @@ export function SeatRequest({ kind }) {
           <p className="muted" style={{ margin: 0 }}>{done.booking
             ? 'The next step is a 30-minute call about your goals and expectations. After the call we send you a formal offer. We have also emailed you this link.'
             : `We will email you at ${done.email} within two working days to find a time for a 30-minute call about your goals and expectations. After the call we send you a formal offer.`}</p>
-          {done.booking && <div className="booking-frame"><iframe src={bookingEmbed(done.booking)} title="Book your 30-minute call" loading="lazy" /></div>}
+          {done.booking && <BookingFrame url={done.booking} />}
           {done.booking && <p className="small muted" style={{ margin: 0 }}>Calendar not showing? <a href={done.booking} target="_blank" rel="noopener noreferrer">Open the booking page in a new tab</a>.</p>}
         </> : <>
           <h2>Check your inbox</h2>
@@ -504,10 +515,10 @@ export function SeatRequest({ kind }) {
     )
   }
 
-  const typePicker = (
+  const typePicker = (id = 'r-type') => (
     <div className="field seat-type">
-      <label htmlFor="r-type">What are you looking for?</label>
-      <select id="r-type" value={type} onChange={(e) => { setType(e.target.value); setErr('') }}>
+      <label htmlFor={id}>What are you looking for?</label>
+      <select id={id} value={type} onChange={(e) => { setType(e.target.value); setErr('') }}>
         <option value="standard">The ready-made course (off the shelf)</option>
         <option value="custom">{uni ? 'A course made for your university (custom)' : 'A course made for your organisation (custom)'}</option>
       </select>
@@ -516,25 +527,27 @@ export function SeatRequest({ kind }) {
 
   // Custom course (Raad 2026-12-12): the booking calendar opens right here as soon as "custom" is chosen,
   // no extra form or page first. The booking form on Google asks for the organisation and what they have in mind.
-  // Without a BOOKING_URL yet, the short form below sends us the brief instead.
-  if (custom && BOOKING_URL) {
-    return (
-      <div className="card teams-buy seat-request stack" id="request">
-        <span className="eyebrow">{uni ? 'University pricing' : 'HIT Academy for Business pricing'}</span>
-        <h2>Book a 30-minute call with us</h2>
-        {typePicker}
-        <p className="muted" style={{ margin: 0 }}>Role-plays, examples and content built around your own situations. Pick a time below. If you like, tell us briefly what you have in mind when you book. On the call we talk through your goals and expectations, and afterwards we send you a formal offer.</p>
-        <div className="booking-frame"><iframe src={bookingEmbed(BOOKING_URL)} title="Book a 30-minute call" loading="lazy" /></div>
-        <p className="small muted" style={{ margin: 0 }}>Calendar not showing? <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">Open the booking page in a new tab</a>, or email {CONTACT}.</p>
-      </div>
-    )
-  }
+  // The calendar is loaded in the background with the page (hidden), so it is ready the moment "custom" is
+  // picked instead of showing a blank box. Without a BOOKING_URL yet, the short form below sends us the brief.
+  const inline = custom && !!BOOKING_URL
+  const booking = BOOKING_URL ? (
+    <div className="card teams-buy seat-request stack" hidden={!inline}>
+      <span className="eyebrow">{uni ? 'University pricing' : 'HIT Academy for Business pricing'}</span>
+      <h2>Book a 30-minute call with us</h2>
+      {typePicker('r-type-b')}
+      <p className="muted" style={{ margin: 0 }}>Role-plays, examples and content built around your own situations. Pick a time below. If you like, tell us briefly what you have in mind when you book. On the call we talk through your goals and expectations, and afterwards we send you a formal offer.</p>
+      <BookingFrame url={BOOKING_URL} />
+      <p className="small muted" style={{ margin: 0 }}>Calendar not showing? <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">Open the booking page in a new tab</a>, or email {CONTACT}.</p>
+    </div>
+  ) : null
 
   return (
-    <form className="card teams-buy seat-request stack" id="request" onSubmit={submit}>
+    <div id="request">
+    {booking}
+    <form className="card teams-buy seat-request stack" onSubmit={submit} hidden={inline}>
       <span className="eyebrow">{uni ? 'University pricing' : 'HIT Academy for Business pricing'}</span>
       <h2>{custom ? 'Tell us what you have in mind' : uni ? 'Pick your group size and request your price' : 'Pick your team size and request your price'}</h2>
-      {typePicker}
+      {typePicker()}
       <p className="muted" style={{ margin: 0 }}>{custom
         ? 'Role-plays, examples and content built around your own situations. Tell us briefly what you need if you like, then book a 30-minute call with us to talk it through. After the call we send you a formal offer.'
         : `One seat per ${uni ? 'student' : 'person'}. The bigger the ${k.group}, the bigger the discount on every seat. We email you a private link with the full price, taxes included, and secure card payment.`}</p>
@@ -583,6 +596,7 @@ export function SeatRequest({ kind }) {
       </div>
       {!custom && <p className="small muted" style={{ margin: 0 }}>{uni ? 'Prices are plus VAT. Institutions in other EU countries with a VAT number pay no German VAT (reverse charge).' : 'Prices are plus VAT. Companies in other EU countries with a VAT number pay no German VAT (reverse charge).'} Card payment or bank transfer, invoice by email. 14-day money-back guarantee.</p>}
     </form>
+    </div>
   )
 }
 

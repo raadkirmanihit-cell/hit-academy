@@ -2202,7 +2202,9 @@ table.data.seat-bands { min-width: 0; }
 .seat-discount strong { font-size: 1.9rem; line-height: 1.1; color: var(--ink); font-family: var(--f-display); }
 .seat-next { margin: 0; display: inline-flex; align-items: center; gap: .35rem; color: var(--ink-2); }
 .seat-next svg { color: var(--orange); flex: none; }
-.booking-frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+.booking-frame { position: relative; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+.booking-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .6rem; color: #5b6475; font-size: .95rem; }
+.seat-request[hidden], #request > [hidden] { display: none !important; }
 .booking-frame iframe { display: block; width: 100%; height: 640px; border: 0; }
 
 /* Private price page (#/offer/TOKEN) */
