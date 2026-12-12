@@ -525,7 +525,7 @@ export function TeamsSales() {
               <button className="btn btn-dark" onClick={toQuote}>Ask for a quote</button>
               {user && <button className="btn btn-outline" onClick={() => go('contact')}>Message us</button>}
             </div>
-            <GuaranteeBadge text="Not happy? Email us within 14 days of buying seats for a full refund, no questions asked." />
+            <GuaranteeBadge text="Not happy? Within 14 days of buying seats, choose &quot;Request a refund&quot; in your account menu and get your money back, no questions asked." />
             <ul className="corp-chips">
               <li><Icon.shield width="16" height="16" /> Private by design</li>
               <li><Icon.doc width="16" height="16" /> Company invoice{TEAM_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
@@ -718,7 +718,7 @@ const TEAM_STEPS = [
 ]
 
 const TEAM_FAQ = [
-  { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, email us within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
+  { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, choose "Request a refund" in your account menu within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
   { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
   { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
   { q: 'How does the price work?', a: `${euro(TEAM_SEAT_PRICE)} per person for teams of up to 25, then less for every seat as the team grows, down to ${euro(TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off)))} above 200 people.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },

@@ -1,7 +1,7 @@
 // The 14-day money-back guarantee badge (Raad 2026-12-12: clear but elegant, like the original box).
 // Used in the heroes of the individual, Business and university pages and at checkout. dark: on the navy hero.
 // The terms are in src/content/terms.js (section 5); keep this text in step with them.
-export function GuaranteeBadge({ dark = false, text = 'Not happy? Email us within 14 days for a full refund, no questions asked.' }) {
+export function GuaranteeBadge({ dark = false, text = 'Not happy? Within 14 days, choose "Request a refund" in your account menu and get your money back, no questions asked.' }) {
   return (
     <div className={'guarantee-badge' + (dark ? ' dark' : '')} role="note">
       <span className="gb-icon" aria-hidden="true">

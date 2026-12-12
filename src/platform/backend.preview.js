@@ -201,6 +201,19 @@ export const previewBackend = {
   async adminData() { return { students: [], payments: [], messages: [], messagesReady: true } },
   async adminAction() { await wait(300); return { ok: true } },
   async sendMessage() { await wait(500); return { ok: true } },
+  // "Request a refund": the preview lists this browser's own purchases from the last 14 days.
+  async refundable() {
+    const u = stored()
+    const since = Date.now() - 14 * 864e5
+    const names = { [BUNDLE_ID]: 'The complete course', 'hit-arena': 'The Arena', 'hit-practice-topup': 'Arena token pack' }
+    const asked = readJSON('hit.refundAsked', [])
+    return (u?.purchases || []).filter((p) => !p.team && p.status === 'paid' && new Date(p.paidAt).getTime() > since).reverse().map((p) => ({
+      id: p.id, label: names[p.productId] || (/-m(\d)$/.test(p.productId) ? `Module ${p.productId.slice(-1)}` : 'Purchase'),
+      covered: !['hit-arena', 'hit-practice-topup'].includes(p.productId), amount: Math.round(p.amount * 100), currency: p.currency, paidAt: p.paidAt,
+      until: new Date(new Date(p.paidAt).getTime() + 14 * 864e5).toISOString(), requested: asked.includes(p.id),
+    }))
+  },
+  async requestRefund({ purchaseId }) { await wait(500); writeJSON('hit.refundAsked', [...readJSON('hit.refundAsked', []), purchaseId]); return { ok: true } },
   async requestQuote() { await wait(600); return { ok: true } }, // the live site emails Raad
   // Community forum, kept in this browser (members = anyone who bought something in the preview).
   async forum(params) { await wait(150); return previewForum.read(current(), params) },

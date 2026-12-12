@@ -22,6 +22,7 @@ import AdminPage from './ui/Admin.jsx'
 import { TeamPage, JoinTeam, TeamsSales, takeJoinCode, takeBusinessTrial } from './ui/Team.jsx'
 import { Universities } from './ui/Universities.jsx'
 import ContactPage from './ui/Contact.jsx'
+import RefundRequestPage from './ui/RefundRequest.jsx'
 import Community from './ui/Community.jsx'
 import ReviewsPage from './ui/Reviews.jsx'
 import TermsPage, { AcceptTerms, LegalLinks, LEGAL_PAGES } from './ui/Terms.jsx'
@@ -324,6 +325,7 @@ export default function App() {
   else if (!user && !['landing', 'signup', 'signin', 'reset'].includes(view.name)) screen = <Landing />
   else if (view.name === 'team' && user) screen = <TeamPage />
   else if (view.name === 'contact' && user) screen = <ContactPage />
+  else if (view.name === 'refund' && user) screen = <RefundRequestPage />
   else if (view.name === 'community' && user) screen = <Community key={view.threadId || 'list'} threadId={view.threadId} />
   else if (user && !paid && !['checkout', 'landing'].includes(view.name)) screen = <Checkout />
   else if (view.name === 'landing') screen = <Landing />

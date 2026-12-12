@@ -2483,3 +2483,9 @@ table.data.seat-bands { min-width: 0; }
 .guarantee-badge.dark .gb-text strong { color: #fff; }
 .guarantee-badge.dark .gb-text > span:last-child { color: #c9d0e6; }
 @media (max-width: 640px) { .guarantee-badge { padding: .85rem 1rem .85rem .85rem; gap: .85rem; } .gb-icon { width: 44px; height: 44px; } .gb-text strong { font-size: 1.05rem; } .gb-text > span:last-child { font-size: .88rem; } }
+
+/* Request a refund (Raad 2026-12-12): one row per purchase still inside the 14 days. */
+.refund-item { display: flex; gap: .75rem; align-items: flex-start; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); cursor: pointer; }
+.refund-item input { margin-top: .3rem; accent-color: var(--orange); }
+.refund-item.on { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange) inset; }
+.refund-item.done { opacity: .7; cursor: default; }
