@@ -2617,11 +2617,11 @@ table.data.seat-bands { min-width: 0; }
 .rr-cost.good { background: var(--orange); color: #1a1005; }
 @media (max-width: 980px) { .rr-card { display: none; } }
 /* Light mode: the example card is white with navy text, so it stands out on the navy hero (Raad 2026-12-12). */
-:root[data-theme="light"] .rr-card { --surface: #e6eaf4; --surface-2: #d9e0ee; --ink: #0b1a44; --ink-2: #33406a; --muted: #5d6888; --line: #dbe0ec; --orange-ink: #a94f00; color-scheme: light; background: var(--surface); border-color: rgba(255, 255, 255, .5); box-shadow: 0 24px 50px rgba(0, 0, 0, .35); }
+:root[data-theme="light"] .rr-card { --surface: #ffffff; --surface-2: #eef1f8; --ink: #0b1a44; --ink-2: #33406a; --muted: #5d6888; --line: #dbe0ec; --orange-ink: #a94f00; color-scheme: light; background: radial-gradient(460px 240px at 100% 0%, rgba(247, 134, 27, .11), transparent 70%), radial-gradient(460px 280px at 0% 100%, rgba(70, 105, 215, .09), transparent 70%), #fff; border-color: #fff; box-shadow: 0 24px 50px rgba(0, 0, 0, .35); }
 :root[data-theme="light"] .rr-avatar { background: var(--navy); }
 :root[data-theme="light"] .rr-cost:not(.good), :root[data-theme="light"] .rr-path.react .rr-mark { color: #c0364d; background: color-mix(in srgb, #d6455d 14%, transparent); }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .rr-card { --surface: #e6eaf4; --surface-2: #d9e0ee; --ink: #0b1a44; --ink-2: #33406a; --muted: #5d6888; --line: #dbe0ec; --orange-ink: #a94f00; color-scheme: light; background: var(--surface); border-color: rgba(255, 255, 255, .5); box-shadow: 0 24px 50px rgba(0, 0, 0, .35); }
+  :root:not([data-theme="dark"]) .rr-card { --surface: #ffffff; --surface-2: #eef1f8; --ink: #0b1a44; --ink-2: #33406a; --muted: #5d6888; --line: #dbe0ec; --orange-ink: #a94f00; color-scheme: light; background: radial-gradient(460px 240px at 100% 0%, rgba(247, 134, 27, .11), transparent 70%), radial-gradient(460px 280px at 0% 100%, rgba(70, 105, 215, .09), transparent 70%), #fff; border-color: #fff; box-shadow: 0 24px 50px rgba(0, 0, 0, .35); }
   :root:not([data-theme="dark"]) .rr-avatar { background: var(--navy); }
   :root:not([data-theme="dark"]) .rr-cost:not(.good), :root:not([data-theme="dark"]) .rr-path.react .rr-mark { color: #c0364d; background: color-mix(in srgb, #d6455d 14%, transparent); }
 }
