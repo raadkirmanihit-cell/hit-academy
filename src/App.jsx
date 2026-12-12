@@ -21,6 +21,7 @@ import { forgetLastChat } from './coach/store.js'
 import AdminPage from './ui/Admin.jsx'
 import { TeamPage, JoinTeam, TeamsSales, takeJoinCode, takeBusinessTrial } from './ui/Team.jsx'
 import { Universities } from './ui/Universities.jsx'
+import { OfferPage, takeOffer } from './ui/Offer.jsx'
 import ContactPage from './ui/Contact.jsx'
 import RefundRequestPage from './ui/RefundRequest.jsx'
 import Community from './ui/Community.jsx'
@@ -113,12 +114,14 @@ export default function App() {
     loaded.current = true
     const joinCode = takeJoinCode() // they came from a team invite link and had to sign in first
     const bizTrial = !joinCode && takeBusinessTrial() // they pressed "Try it free" on the Business page
+    const offerToken = !joinCode && !bizTrial && takeOffer() // they came from their emailed price page and had to sign in first
     if (bizTrial && !u.membership && !u.managesTeam && u.account !== 'individual') {
       const t = await backend.setBusinessTrial(true).catch(() => null)
       if (t) setUser(t)
     }
     if (joinCode) { const [code, kind] = joinCode.split('/'); go('join', { code, kind }, { replace: true }) }
     else if (bizTrial) go('dashboard', {}, { replace: true })
+    else if (offerToken) go('offer', { token: offerToken }, { replace: true })
     else go(hasAny(u) ? 'dashboard' : 'checkout', welcome ? { welcome: true } : {}, { replace: true })
     if (isLive) backend.isAdmin().then(setAdmin, () => setAdmin(false))
     if (isLive) practiceHistory().then((d) => setPracticeLive(d.attempts || []), () => setPracticeLive([]))
@@ -322,6 +325,7 @@ export default function App() {
   else if (view.name === 'teams') screen = <TeamsSales />
   else if (view.name === 'join') screen = <JoinTeam key={view.code} code={view.code} kind={view.kind} />
   else if (view.name === 'universities') screen = <Universities />
+  else if (view.name === 'offer') screen = <OfferPage key={view.token} token={view.token} />
   else if (!user && !['landing', 'signup', 'signin', 'reset'].includes(view.name)) screen = <Landing />
   else if (view.name === 'team' && user) screen = <TeamPage />
   else if (view.name === 'contact' && user) screen = <ContactPage />

@@ -14,7 +14,8 @@ import { TermsLink } from './Terms.jsx'
 import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
 import { pitch } from '../content/module-pitch.js'
 import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro,
-  uniPrice, UNI_SEAT_PRICE, UNI_TIERS, UNI_MIN_SEATS, UNI_MAX_ONLINE, UNI_CHECKOUT_ON, UNI_PRICES_PLUS_VAT } from '../content/pricing.js'
+  uniPrice, UNI_SEAT_PRICE, UNI_TIERS, UNI_MIN_SEATS, UNI_MAX_ONLINE, UNI_CHECKOUT_ON, UNI_PRICES_PLUS_VAT,
+  discountBands, seatDiscount, maxDiscount, percent, OFFER_DAYS } from '../content/pricing.js'
 
 // Company teams (the company edition). Server side: api/_team.js.
 //   TeamPage   #/team        the manager's page (seats, invites, progress) and a member's team card
@@ -40,9 +41,9 @@ export function takeBusinessTrial() { const t = ss.get(TRIAL_KEY); ss.del(TRIAL_
 
 // One email, one edition (Raad 2026-12-12): Business sign-in and sign-up, and the message for an
 // individual HIT Academy login that tries the Business side.
-const BIZ = { side: 'business' }
-const BUSINESS_LOGIN = 'You are signed in with a HIT Academy for Business login. University seats are bought from a HIT Academy login for individuals: sign out, then sign up with a different email address (for example your university email).'
-const INDIVIDUAL_LOGIN = 'You are signed in with a HIT Academy account for individuals. HIT Academy for Business needs its own login: sign out, then sign up on this page with a different email address (for example your work email).'
+export const BIZ = { side: 'business' }
+export const BUSINESS_LOGIN = 'You are signed in with a HIT Academy for Business login. University seats are bought from a HIT Academy login for individuals: sign out, then sign up with a different email address (for example your university email).'
+export const INDIVIDUAL_LOGIN = 'You are signed in with a HIT Academy account for individuals. HIT Academy for Business needs its own login: sign out, then sign up on this page with a different email address (for example your work email).'
 
 // The sample team shown on the manager page during a Business trial. Made-up people, nothing is sent.
 const ago = (days) => new Date(Date.now() - days * 864e5).toISOString()
@@ -296,7 +297,7 @@ export const UNI_BANDS = [
 ]
 
 // The seat picker for company teams, or for university groups (kind 'university').
-const PICKER = {
+export const PICKER = {
   business: {
     price: teamPrice, base: TEAM_SEAT_PRICE, min: TEAM_MIN_SEATS, max: TEAM_MAX_ONLINE, on: TEAM_CHECKOUT_ON, plusVat: TEAM_PRICES_PLUS_VAT, bands: TEAM_BANDS,
     start: 10, count: 'Number of people', per: 'Per person', size: 'Team size', group: 'team', nameLabel: 'Company or team name', namePlaceholder: 'e.g. Acme GmbH, Sales team',
@@ -426,72 +427,141 @@ export function JoinTeam({ code, kind }) {
   )
 }
 
-// ---- The quote form (emails Raad through /api/message, no sign-in needed) -----------------------
+// ---- The seat request form (Raad 2026-12-12): seats and a discount in per cent, no euro prices ----------
+// The public pages never show what a seat costs, so individuals don't see company or university discounts.
+// Ready-made course: we email a private link to the price page (#/offer/TOKEN, Offer.jsx) with the euro
+// breakdown, taxes and card payment. Custom course: a short brief, then a 30-minute call (BOOKING_URL).
+// The server side is api/message.js (action 'seats'). No sign-in needed.
 
-const QUOTE_EMPTY = { name: '', email: '', company: '', role: '', people: '', country: '', start: '', payment: '', message: '', website: '' }
 const optional = <span className="muted" style={{ fontWeight: 400 }}>(optional)</span>
+// Buttons elsewhere on the page ("Ask about a custom course") switch the form to custom.
+export const CUSTOM_EVENT = 'hit:custom-course'
+export function askCustom() {
+  window.dispatchEvent(new Event(CUSTOM_EVENT))
+  document.getElementById('request')?.scrollIntoView({ behavior: 'smooth' })
+}
 
-// kind 'university': the same form on the university page, with university wording.
-export function QuoteForm({ kind }) {
-  const { user } = useApp()
+// Google Calendar booking pages show inline with ?gv=true (Google's own embed code); other tools as they are.
+export function bookingEmbed(url) {
+  if (!/calendar\.google\.com|calendar\.app\.google/.test(url)) return url
+  return url + (url.includes('?') ? '&' : '?') + 'gv=true'
+}
+
+export function SeatRequest({ kind }) {
+  const { user, go } = useApp()
   const uni = kind === 'university'
-  const [form, setForm] = useState(() => ({ ...QUOTE_EMPTY, name: user?.name || '', email: user?.email || '' }))
+  const k = PICKER[uni ? 'university' : 'business']
+  const people = uni ? 'students' : 'people'
+  const [type, setType] = useState('standard')
+  const [seats, setSeats] = useState(k.start)
+  const [form, setForm] = useState(() => ({ name: user?.name || '', email: user?.email || '', org: '', role: '', country: '', brief: '', website: '' }))
   const [opened] = useState(() => Date.now())
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const [done, setDone] = useState(false)
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+  const [done, setDone] = useState(null)
+  useEffect(() => {
+    const on = () => { setType('custom'); setErr('') }
+    window.addEventListener(CUSTOM_EVENT, on)
+    return () => window.removeEventListener(CUSTOM_EVENT, on)
+  }, [])
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+  const custom = type === 'custom'
+  const min = custom ? 1 : k.min
+  const max = custom ? 100000 : k.max
+  const n = Math.max(min, Math.min(max, Math.floor(Number(seats)) || min))
+  const bands = discountBands(uni ? 'university' : 'business')
+  const off = seatDiscount(uni ? 'university' : 'business', n)
+  const next = bands.find((b) => b.from > n)
+  const runsTeam = user?.managesTeam && (user.teamKind === 'university') === uni
 
   async function submit(e) {
     e.preventDefault()
     setErr(''); setBusy(true)
     try {
-      await backend.requestQuote({ ...form, ...(uni ? { kind: 'university' } : {}), elapsed: Date.now() - opened })
-      setDone(true)
-    } catch (e2) { setErr(e2.message) } finally { setBusy(false) }
+      const r = await backend.requestSeats({ ...form, kind: uni ? 'university' : 'business', type, seats: n, elapsed: Date.now() - opened })
+      setDone({ ...r, type, seats: n, email: form.email, org: form.org })
+    } catch (x) { setErr(x.message) } finally { setBusy(false) }
   }
 
   if (done) {
     return (
-      <div className="card quote-card stack" role="status">
-        <span className="eyebrow">Request a quote</span>
-        <h2>Thank you, your request is on its way</h2>
-        <p className="muted" style={{ margin: 0 }}>We will reply to {form.email} within two working days with a quote for {form.people} {uni ? (Number(form.people) === 1 ? 'student' : 'students') : (Number(form.people) === 1 ? 'person' : 'people')} at {form.company}.</p>
+      <div className="card teams-buy seat-request stack" id="request" role="status">
+        <span className="eyebrow">{done.type === 'custom' ? 'Custom course' : 'Your price is on its way'}</span>
+        {done.type === 'custom' ? <>
+          <h2>Thank you. Let's find a time to talk</h2>
+          <p className="muted" style={{ margin: 0 }}>{done.booking
+            ? 'The next step is a 30-minute call about your goals and expectations. After the call we send you a formal offer. We have also emailed you this link.'
+            : `We will email you at ${done.email} within two working days to find a time for a 30-minute call about your goals and expectations. After the call we send you a formal offer.`}</p>
+          {done.booking && <div className="booking-frame"><iframe src={bookingEmbed(done.booking)} title="Book your 30-minute call" loading="lazy" /></div>}
+          {done.booking && <p className="small muted" style={{ margin: 0 }}>Calendar not showing? <a href={done.booking} target="_blank" rel="noopener noreferrer">Open the booking page in a new tab</a>.</p>}
+        </> : <>
+          <h2>Check your inbox</h2>
+          <p className="muted" style={{ margin: 0 }}>We have emailed {done.email} a private link with the full price for {done.seats} {uni ? 'student seats' : 'seats'} at {done.org}, taxes included. The link takes you straight to secure payment and works for {OFFER_DAYS} days. If it isn't there in a few minutes, please check your spam folder.</p>
+          {done.previewLink && <div className="notice stack" style={{ gap: '.5rem' }}><span>Preview: no email is sent here. This is the link the email would contain.</span><div><button className="btn btn-sm btn-primary" onClick={() => go('offer', { token: done.previewLink })}>Open the price page</button></div></div>}
+        </>}
+        <div><button className="btn btn-sm btn-ghost" onClick={() => setDone(null)}>Send another request</button></div>
       </div>
     )
   }
 
   return (
-    <form className="card quote-card stack" onSubmit={submit}>
-      <span className="eyebrow">Request a quote</span>
-      <h2>{uni ? 'Tell us about your students' : 'Tell us about your team'}</h2>
-      <p className="muted" style={{ margin: 0 }}>{uni
-        ? 'Tell us how many students need a seat and when your course or programme starts. We send a quote you can use for a purchase order, then set up your group once it is agreed. We reply personally within two working days.'
-        : `For payment by invoice or bank transfer, teams of more than ${TEAM_MAX_ONLINE.toLocaleString('en-GB')} people, or any questions before you buy. We reply personally within two working days.`}</p>
-      <div className="quote-grid">
-        <div className="field"><label htmlFor="q-name">Your name</label><input id="q-name" value={form.name} maxLength={120} onChange={set('name')} autoComplete="name" required /></div>
-        <div className="field"><label htmlFor="q-email">{uni ? 'University email' : 'Work email'}</label><input id="q-email" type="email" value={form.email} maxLength={200} onChange={set('email')} autoComplete="email" required /></div>
-        <div className="field"><label htmlFor="q-company">{uni ? 'University or school' : 'Company'}</label><input id="q-company" value={form.company} maxLength={160} onChange={set('company')} autoComplete="organization" required /></div>
-        <div className="field"><label htmlFor="q-role">Your role {optional}</label><input id="q-role" value={form.role} maxLength={120} onChange={set('role')} placeholder={uni ? 'For example lecturer or careers service' : 'For example HR, L&D or team lead'} autoComplete="organization-title" /></div>
-        <div className="field"><label htmlFor="q-people">{uni ? 'Number of students' : 'Number of people'}</label><input id="q-people" type="number" inputMode="numeric" min="1" max="100000" value={form.people} onChange={set('people')} required /></div>
-        <div className="field"><label htmlFor="q-country">Country {optional}</label><input id="q-country" value={form.country} maxLength={80} onChange={set('country')} autoComplete="country-name" /></div>
-        <div className="field"><label htmlFor="q-start">Preferred start {optional}</label><input id="q-start" value={form.start} maxLength={80} onChange={set('start')} placeholder={uni ? 'For example summer semester 2027' : 'For example February 2027'} /></div>
-        <div className="field"><label htmlFor="q-pay">How would you like to pay?</label>
-          <select id="q-pay" value={form.payment} onChange={set('payment')}>
-            <option value="">No preference</option>
-            <option>Invoice and bank transfer</option>
-            <option>Card or online payment</option>
-            <option>Not sure yet</option>
-          </select>
-        </div>
+    <form className="card teams-buy seat-request stack" id="request" onSubmit={submit}>
+      <span className="eyebrow">{uni ? 'University pricing' : 'HIT Academy for Business pricing'}</span>
+      <h2>{custom ? 'Tell us what you have in mind' : uni ? 'Pick your group size and request your price' : 'Pick your team size and request your price'}</h2>
+      <div className="field seat-type">
+        <label htmlFor="r-type">What are you looking for?</label>
+        <select id="r-type" value={type} onChange={(e) => { setType(e.target.value); setErr('') }}>
+          <option value="standard">The ready-made course (off the shelf)</option>
+          <option value="custom">{uni ? 'A course made for your university (custom)' : 'A course made for your organisation (custom)'}</option>
+        </select>
       </div>
-      <div className="field"><label htmlFor="q-msg">Anything else? {optional}</label><textarea id="q-msg" value={form.message} maxLength={3000} onChange={set('message')} placeholder={uni ? 'Course or programme, purchase order needs, questions' : 'Goals for the training, purchase order needs, questions'} /></div>
-      <div className="quote-hp" aria-hidden="true"><label htmlFor="q-web">Website</label><input id="q-web" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></div>
+      <p className="muted" style={{ margin: 0 }}>{custom
+        ? 'Role-plays, examples and content built around your own situations. Describe briefly what you need, then book a 30-minute call with us to talk it through. After the call we send you a formal offer.'
+        : `One seat per ${uni ? 'student' : 'person'}. The bigger the ${k.group}, the bigger the discount on every seat. We email you a private link with the full price, taxes included, and secure card payment.`}</p>
+      {runsTeam && !custom && <p className="notice" role="note">You already run a {uni ? 'university group' : 'company team'}. Add seats from your <button type="button" className="linklike" onClick={() => go('team')}>{uni ? 'group page' : 'team page'}</button>.</p>}
+
+      <div className="seat-row">
+        <label htmlFor="seat-n" className="seat-label">{custom ? `About how many ${people}?` : k.count}</label>
+        <div className="seat-input">
+          <button type="button" className="btn btn-sm" aria-label="One fewer" onClick={() => setSeats(Math.max(min, n - 1))}>−</button>
+          <input id="seat-n" type="number" min={min} max={max} value={seats} onChange={(e) => setSeats(e.target.value)} onBlur={() => setSeats(n)} />
+          <button type="button" className="btn btn-sm" aria-label="One more" onClick={() => setSeats(n + 1)}>+</button>
+        </div>
+        {!custom && <input type="range" className="seat-range" min={min} max={300} value={Math.min(n, 300)} onChange={(e) => setSeats(+e.target.value)} aria-label={k.count} />}
+      </div>
+
+      {!custom && <>
+        <div className="seat-discount" aria-live="polite">
+          <div>
+            <span className="small muted">Your volume discount</span>
+            <strong className="tnum">{off ? `${percent(off)} off` : 'Standard rate'}</strong>
+            <span className="small muted">{off ? `on every one of your ${n} seats` : `for ${uni ? 'groups' : 'teams'} of up to ${bands[0].to} ${people}`}</span>
+          </div>
+          {next && <p className="seat-next small"><Icon.arrowR width="14" height="14" /> <span>{next.from - n} more {next.from - n === 1 ? (uni ? 'student' : 'person') : people} and every seat gets <b>{percent(next.pct)} off</b>.</span></p>}
+        </div>
+        <table className="data seat-bands">
+          <thead><tr><th>{k.size}</th><th>Discount on every seat</th></tr></thead>
+          <tbody>{bands.map((b) => <tr key={b.from} className={b.pct === off ? 'on' : ''}><td>{b.to ? `${b.from} to ${b.to} ${people}` : `More than ${b.from - 1} ${people}`}</td><td className="tnum">{b.pct ? percent(b.pct) : 'Standard rate'}</td></tr>)}</tbody>
+        </table>
+      </>}
+
+      {custom && <div className="field"><label htmlFor="r-brief">What do you have in mind?</label>
+        <textarea id="r-brief" rows={4} value={form.brief} maxLength={3000} onChange={set('brief')} required placeholder={uni ? 'For example: role-plays for a careers module, examples from your field, a live session to start' : 'For example: role-plays with your own clients and suppliers, your sales process, a live workshop to start'} /></div>}
+
+      <div className="quote-grid">
+        <div className="field"><label htmlFor="r-name">Your name</label><input id="r-name" value={form.name} maxLength={120} onChange={set('name')} autoComplete="name" required /></div>
+        <div className="field"><label htmlFor="r-email">{uni ? 'University email' : 'Work email'}</label><input id="r-email" type="email" value={form.email} maxLength={200} onChange={set('email')} autoComplete="email" required />{!custom && <span className="small muted">We send your price link here.</span>}</div>
+        <div className="field"><label htmlFor="r-org">{uni ? 'University or college' : 'Company or organisation'}</label><input id="r-org" value={form.org} maxLength={120} onChange={set('org')} autoComplete="organization" required placeholder={uni ? 'e.g. Goethe University Frankfurt' : 'e.g. Acme GmbH'} /><span className="small muted">The name the invoice goes to.</span></div>
+        <div className="field"><label htmlFor="r-role">Your role {optional}</label><input id="r-role" value={form.role} maxLength={120} onChange={set('role')} placeholder={uni ? 'For example lecturer or careers service' : 'For example HR, L&D or team lead'} autoComplete="organization-title" /></div>
+        <div className="field"><label htmlFor="r-country">Country {optional}</label><input id="r-country" value={form.country} maxLength={80} onChange={set('country')} autoComplete="country-name" /></div>
+      </div>
+      <div className="quote-hp" aria-hidden="true"><label htmlFor="r-web">Website</label><input id="r-web" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></div>
       {err && <p className="error" role="alert" style={{ margin: 0 }}>{err}</p>}
       <div className="row" style={{ gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
-        <button className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : 'Send my request'}</button>
-        <span className="small muted">We only use these details to reply to you. <TermsLink page="privacy">Privacy policy</TermsLink></span>
+        <button className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : custom ? 'Continue to book a call' : 'Email me my price'} {!busy && <Icon.arrowR />}</button>
+        <span className="small muted">We only use these details for your request. <TermsLink page="privacy">Privacy policy</TermsLink></span>
       </div>
+      {!custom && <p className="small muted" style={{ margin: 0 }}>{uni ? 'Prices are plus VAT. Institutions in other EU countries with a VAT number pay no German VAT (reverse charge).' : 'Prices are plus VAT. Companies in other EU countries with a VAT number pay no German VAT (reverse charge).'} Card payment or bank transfer, invoice by email. 14-day money-back guarantee.</p>}
     </form>
   )
 }
@@ -501,8 +571,7 @@ export function QuoteForm({ kind }) {
 export function TeamsSales() {
   const { user, go, notify, refreshUser } = useApp()
   const [demoBusy, setDemoBusy] = useState(false)
-  const toSeats = () => document.getElementById('buy-seats')?.scrollIntoView({ behavior: 'smooth' })
-  const toQuote = () => document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' })
+  const toSeats = () => document.getElementById('request')?.scrollIntoView({ behavior: 'smooth' })
   const [trialBusy, setTrialBusy] = useState(false)
   // "Try it free": one login with Module 1 in the business edition and a sample manager page.
   const startTrial = async () => {
@@ -512,7 +581,6 @@ export function TeamsSales() {
     setTrialBusy(true)
     try { await backend.setBusinessTrial(true); await refreshUser(); go('dashboard') } catch (e) { notify(e.message) } finally { setTrialBusy(false) }
   }
-  const lowest = TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off))
   useReveal()
   return (
     <div className="teams-sales home-premium">
@@ -526,7 +594,7 @@ export function TeamsSales() {
             <p className="lede">Give your people a proven way to handle the conversations that cost money when they go wrong: moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues. A company edition built around the work they actually do.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
-              <button className="btn btn-dark" onClick={toQuote}>Ask for a quote</button>
+              <button className="btn btn-dark" onClick={askCustom}>Ask about a custom course</button>
               {user && <button className="btn btn-outline" onClick={() => go('contact')}>Message us</button>}
             </div>
             <GuaranteeBadge text="Not happy? Within 14 days of buying seats, choose &quot;Request a refund&quot; in your account menu and get your money back, no questions asked." />
@@ -547,7 +615,7 @@ export function TeamsSales() {
           <div><strong>7</strong><span>modules, from behaviour to objections</span></div>
           <div><strong>~15 h</strong><span>per person, at their own pace</span></div>
           <div><strong>5</strong><span>skills scored in live AI role-plays</span></div>
-          <div><strong>{euro(lowest)}</strong><span>lowest price per person, for bigger teams</span></div>
+          <div><strong>{percent(maxDiscount('business'))}</strong><span>off every seat, for the biggest teams</span></div>
         </div>
       </section>
 
@@ -669,22 +737,10 @@ export function TeamsSales() {
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 0 }} id="buy-seats">
-        <div className="wrap">
-          <div className="card teams-buy stack">
-            <span className="eyebrow">HIT Academy for Business pricing</span>
-            <h2>Pick your team size and see the price</h2>
-            <p className="muted" style={{ margin: 0 }}>One seat per person. The bigger the team, the lower the price for every seat.</p>
-            <SeatPicker />
-            <p className="small muted seminar-anchor">For comparison: a two-day open negotiation seminar at a business academy typically costs {SEMINAR_RANGE} plus VAT per person, before travel and time away from work.</p>
-            <p className="small muted">Prefer to pay by bank transfer, or have questions first? <button className="linklike" onClick={toQuote}>Ask for a quote</button> or email {CONTACT}.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="section" style={{ paddingTop: 0 }} id="quote">
-        <div className="wrap">
-          <QuoteForm />
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap stack" style={{ gap: '.8rem' }}>
+          <SeatRequest />
+          <p className="small muted seminar-anchor">For comparison: a two-day open negotiation seminar at a business academy typically costs {SEMINAR_RANGE} plus VAT per person, before travel and time away from work. Questions first? Email {CONTACT}.</p>
         </div>
       </section>
 
@@ -728,7 +784,7 @@ const TEAM_FEATURES = [
 ]
 
 const TEAM_STEPS = [
-  { title: 'Choose your seats', text: 'Pick the number of people and pay online. Your invoice arrives by email.' },
+  { title: 'Request your price', text: 'Pick the number of people and send a short form. We email you a private link with the full price and secure payment.' },
   { title: 'Invite your team', text: 'Type in work email addresses, or share one invite link on your intranet or team chat.' },
   { title: 'They learn at their own pace', text: 'Each person signs up with their work email and the company edition unlocks straight away.' },
   { title: 'Follow progress, not conversations', text: 'See modules finished, quizzes passed and certificates, and add seats as your team grows.' },
@@ -738,8 +794,9 @@ const TEAM_FAQ = [
   { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, choose "Request a refund" in your account menu within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
   { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
   { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
-  { q: 'How does the price work?', a: `${euro(TEAM_SEAT_PRICE)} per person for teams of up to 25, then less for every seat as the team grows, down to ${euro(TEAM_SEAT_PRICE - Math.max(...TEAM_TIERS.map((t) => t.off)))} above 200 people.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
-  { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Ask for a quote and we set your team up by hand. For more than ${TEAM_MAX_ONLINE} people we always quote.` },
+  { q: 'How does the price work?', a: `You pay per seat, and the bigger the team, the bigger the discount on every seat: up to ${percent(maxDiscount('business'))} off for teams of more than ${Math.max(...TEAM_TIERS.map((t) => t.above))} people. Pick your team size, send the short form and we email you a private link with the full price, taxes included.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
+  { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Request your price, then reply to the email and we send you an invoice for bank transfer or a purchase order. For more than ${TEAM_MAX_ONLINE} people, choose a custom course and we make you an offer.` },
+  { q: 'Can you make a course just for us?', a: 'Yes. Choose "A course made for your organisation" in the form, describe briefly what you need and book a 30-minute call with us. After the call we send you a formal offer.' },
   { q: 'Can I take a seat myself?', a: 'Yes. As the buyer you become the team manager, and you can use one of the seats to take the course alongside your team.' },
 ]
 

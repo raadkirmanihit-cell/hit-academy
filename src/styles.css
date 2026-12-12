@@ -2192,6 +2192,30 @@ li.done > .prog-dot, .prog-mod.done .prog-dot { background: var(--good); color: 
 table.data.seat-bands { min-width: 0; }
 .teams-body, .team-page { grid-template-columns: minmax(0, 1fr); }
 .seat-bands tr.on td { background: var(--orange-soft); font-weight: 700; }
+/* Seat request form (public pages: discount in per cent, no euro prices) */
+.seat-request { gap: 1.1rem; }
+.seat-request h2 { margin: 0; }
+.seat-request .quote-grid { align-items: start; }
+.seat-type select { max-width: 440px; font-weight: 600; }
+.seat-discount { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 2rem; padding: 1rem 1.2rem; border-radius: 14px; background: var(--orange-soft); border: 1px solid color-mix(in srgb, var(--orange) 30%, transparent); }
+.seat-discount > div { display: flex; flex-direction: column; gap: .15rem; }
+.seat-discount strong { font-size: 1.9rem; line-height: 1.1; color: var(--ink); font-family: var(--f-display); }
+.seat-next { margin: 0; display: inline-flex; align-items: center; gap: .35rem; color: var(--ink-2); }
+.seat-next svg { color: var(--orange); flex: none; }
+.booking-frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+.booking-frame iframe { display: block; width: 100%; height: 640px; border: 0; }
+
+/* Private price page (#/offer/TOKEN) */
+.offer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.offer-title { margin: 0; }
+.offer-card { padding: clamp(1.25rem, 3vw, 2rem); gap: 1.1rem; }
+.offer-lines { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.offer-lines td { padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.offer-lines td:last-child { text-align: right; white-space: nowrap; padding-left: 1rem; }
+.offer-lines tr.good td { color: var(--good); font-weight: 600; }
+.offer-lines tr.sub td { font-weight: 600; }
+.offer-lines tr.total td { border-bottom: 0; padding-top: .8rem; font-size: 1.35rem; font-weight: 800; color: var(--ink); }
+@media (max-width: 860px) { .offer-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
 .add-seats summary { cursor: pointer; font-weight: 700; color: var(--ink); }
 .add-seats[open] summary { margin-bottom: .8rem; }
 

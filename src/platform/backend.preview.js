@@ -1,7 +1,7 @@
 // PREVIEW backend: accounts, purchases and progress live in the learner's browser.
 // Nothing is sent anywhere and no payment is taken. Used when the Supabase settings are absent
 // (the claude.ai preview and local development).
-import { quote, teamQuote, uniQuote, LAUNCH_ON, CURRENCY, BUNDLE_ID } from '../content/pricing.js'
+import { quote, teamQuote, uniQuote, LAUNCH_ON, CURRENCY, BUNDLE_ID, BOOKING_URL, OFFER_DAYS } from '../content/pricing.js'
 import { readJSON, writeJSON, remove } from './storage.js'
 import { TERMS_VERSION } from '../content/terms.js'
 import { previewForum } from './forum.preview.js'
@@ -215,6 +215,20 @@ export const previewBackend = {
   },
   async requestRefund({ purchaseId }) { await wait(500); writeJSON('hit.refundAsked', [...readJSON('hit.refundAsked', []), purchaseId]); return { ok: true } },
   async requestQuote() { await wait(600); return { ok: true } }, // the live site emails Raad
+  // Seat requests: the live site emails a signed price link. The preview hands the link back instead.
+  async requestSeats(form) {
+    await wait(500)
+    if (form.type === 'custom') return { ok: true, booking: BOOKING_URL }
+    const data = btoa(unescape(encodeURIComponent(JSON.stringify({ kind: form.kind === 'university' ? 'university' : 'business', seats: Number(form.seats), org: form.org, name: form.name, email: form.email, country: form.country || '', issuedAt: new Date().toISOString() })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    return { ok: true, previewLink: `${data}.preview` }
+  },
+  async seatOffer(token) {
+    await wait(200)
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(String(token).split('.')[0].replace(/-/g, '+').replace(/_/g, '/')))))
+      return { offer: { ...o, expiresAt: new Date(Date.parse(o.issuedAt) + OFFER_DAYS * 864e5).toISOString() } }
+    } catch { throw new Error('This link is not valid.') }
+  },
   // Community forum, kept in this browser (members = anyone who bought something in the preview).
   async forum(params) { await wait(150); return previewForum.read(current(), params) },
   async forumAction(action, payload) { await wait(200); return previewForum.act(current(), action, payload) },
