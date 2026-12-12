@@ -2590,7 +2590,14 @@ table.data.seat-bands { min-width: 0; }
 .tb-dot { fill: #fff; }
 .tb-line { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
 @media (prefers-reduced-motion: reduce) { .talk-bubble { animation: none; } }
-@media (max-width: 980px) { .talk-bubble { display: none; } }
+/* Phones: small bubbles parked in the empty spots beside the pill, the course line and the button (Raad 2026-12-12). */
+@media (max-width: 980px) {
+  .talk-bubble { width: calc(50px * var(--k, 1)); opacity: .26; left: auto !important; right: 4%; }
+  .talk-bubble:nth-child(1) { top: 72px !important; }
+  .talk-bubble:nth-child(2) { top: 482px !important; right: 9%; }
+  .talk-bubble:nth-child(3) { top: 588px !important; }
+  .talk-bubble:nth-child(4) { top: 1084px !important; right: 12%; }
+}
 
 /* React or respond example under the home video (Raad 2026-12-12: the old version looked plain and unfinished).
    One complete card: what they say, then the two possible replies side by side, each with what it leads to. */
@@ -2622,5 +2629,10 @@ table.data.seat-bands { min-width: 0; }
 .rr-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .rr-cost { font: 700 .78rem/1 var(--f-display); padding: .3rem .55rem; border-radius: 99px; background: color-mix(in srgb, #d6455d 22%, transparent); color: #ff8a9b; white-space: nowrap; }
 .rr-cost.good { background: var(--orange); color: #1a1005; }
-@media (max-width: 980px) { .rr-card { display: none; } }
+@media (max-width: 980px) { .rr-card { margin-top: 1.5rem; } }
+@media (max-width: 640px) {
+  .rr-card { padding: 1.1rem; gap: .9rem; }
+  .rr-paths { grid-template-columns: 1fr; }
+  .rr-card .rr-quote { font-size: 1.1rem; }
+}
 
