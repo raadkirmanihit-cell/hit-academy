@@ -113,7 +113,7 @@ export function uniQuote(seats, existing = 0) {
 export const OFFER_DAYS = 30 // how long an emailed offer link works
 // The 30-minute call for a custom course: paste the booking page link here (Calendly, Google Calendar and so on).
 // Empty: the request form says we will email to find a time.
-export const BOOKING_URL = ''
+export const BOOKING_URL = 'https://calendar.app.google/hzxWXNNEmXVXkaJz6'
 const pct = (off, base) => Math.round((off / base) * 1000) / 10 // one decimal: 5.9
 // The volume discount in per cent for a group of this size ('university' or company).
 export function seatDiscount(kind, size) {
