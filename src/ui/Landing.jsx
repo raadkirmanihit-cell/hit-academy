@@ -6,6 +6,7 @@ import { LegalLinks } from './Terms.jsx'
 import { ThemeChoice } from './ThemeSwitch.jsx'
 import { Icon } from './icons.jsx'
 import { GuaranteeBadge } from './Guarantee.jsx'
+import { DeskArt } from './HomeArt.jsx'
 import { StudentReviews } from './Reviews.jsx'
 import { ReviewCarousel } from './ReviewCarousel.jsx'
 import { pitch } from '../content/module-pitch.js'
@@ -31,7 +32,8 @@ export default function Landing() {
 
   return (
     <>
-      <section className="hero">
+      <section className="hero home-hero">
+        <div className="home-backdrop" aria-hidden="true"><DeskArt /></div>
         <div className="wrap hero-grid hero-grid-video">
           <div className="stack" style={{ gap: '1.4rem' }}>
             <span className="eyebrow">HIT Academy · by {course.org} · For individuals</span>
@@ -42,11 +44,11 @@ export default function Landing() {
             <div className="stack" style={{ gap: '.9rem' }}>
               <div className="row" style={{ gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
                 <button className="btn btn-primary" onClick={cta}>{user ? 'Go to my course' : 'Start the first module free'} <Icon.arrowR /></button>
-                {!user && <span style={{ color: '#7fb2ff', fontWeight: 700, fontSize: '1.05rem' }}>Includes 10 HIT Mentor messages</span>}
+                {!user && <span className="hero-extra">Includes 10 HIT Mentor messages</span>}
               </div>
-              {!user && <p style={{ margin: '0 0 1rem', fontSize: '1rem', lineHeight: 1.6, color: '#fff' }}>Sign up with your email, no card needed.</p>}
-              <div className="price-tag"><strong>{euro(bundle)}</strong><span className="muted" style={{ color: '#9aa5c6' }}>{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, at least {rolePlaysFor(BUNDLE_PRACTICE_MESSAGES)} complete role-plays) + certificate of completion once you finish both · or {euro(MODULE_PRICE)} per module · prices include taxes</span></div>
-              <GuaranteeBadge dark />
+              {!user && <p className="hero-nocard">Sign up with your email, no card needed.</p>}
+              <div className="price-tag"><strong>{euro(bundle)}</strong><span className="muted">{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, at least {rolePlaysFor(BUNDLE_PRACTICE_MESSAGES)} complete role-plays) + certificate of completion once you finish both · or {euro(MODULE_PRICE)} per module · prices include taxes</span></div>
+              <GuaranteeBadge />
             </div>
           </div>
           <div className="hero-video">
