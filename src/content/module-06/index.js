@@ -19,7 +19,7 @@ const m6 = {
   coverAlt: 'A professional working at her desk in a high-rise office, the city skyline behind her',
   tags: ['Framing', 'Anchoring', 'Reciprocity'],
   duration: '100–115 min',
-  author: 'Raad Kirmani',
+  author: 'Human Interactions Translated',
   summary: `Decisions are rarely driven by facts alone: they are powerfully influenced by perception. This module reveals how to shape those perceptions with integrity, using ethical techniques such as framing, anchoring and positioning. You learn six psychological principles that work together in every negotiation, and how to guide the way your message is received, so that it resonates with clarity, credibility and impact.`,
   objectives: [
     'Explain why perception, not facts alone, drives decisions in a negotiation.',

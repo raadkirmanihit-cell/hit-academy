@@ -171,7 +171,7 @@ export function Universities() {
           <div className="stack" style={{ gap: '.5rem', maxWidth: '62ch' }}>
             <span className="eyebrow">Why universities choose it</span>
             <h2>A practical skill for the step into work</h2>
-            <p className="muted" style={{ margin: 0 }}>The same method Raad teaches in live workshops, in a self-paced course students can fit around lectures and exams.</p>
+            <p className="muted" style={{ margin: 0 }}>The same method we teach in live workshops, in a self-paced course students can fit around lectures and exams.</p>
           </div>
           <div className="corp-features">
             {FEATURES.map((f) => { const I = Icon[f.icon]; return (

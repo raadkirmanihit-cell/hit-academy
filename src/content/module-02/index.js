@@ -20,7 +20,7 @@ const m2 = {
   coverWide: true,
   tags: ['Emotion', 'Empathy', 'Voice'],
   duration: '80–95 min',
-  author: 'Raad Kirmani',
+  author: 'Human Interactions Translated',
   summary: `People decide with emotion and justify with logic. In this module you learn to hear both conversations in every negotiation: the rational one about price and deadlines, and the emotional one about trust, respect, status and fear. You will build the four emotional intelligence skills that matter most at the table, practise techniques to stay calm under pressure, learn to decode what people really mean, and use your voice, labels, mirrors and an Allegation Assessment to turn tension into trust.`,
   objectives: [
     `Explain why emotions drive decisions, and separate the rational and the emotional conversation in any negotiation.`,

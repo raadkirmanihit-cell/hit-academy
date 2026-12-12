@@ -20,7 +20,7 @@ const m3 = {
   coverAlt: 'Three colleagues in a focused discussion across a meeting table',
   tags: ['Yes', 'No', 'Silence'],
   duration: '90–105 min',
-  author: 'Raad Kirmani',
+  author: 'Human Interactions Translated',
   summary: `Not every "yes" means yes, and not every "no" means no. In this module you learn to read the unspoken: the shifts in tone, timing and body language that tell you what someone really means. You will tell apart three kinds of "yes" and turn a polite one into a real commitment, reframe your questions so that "no" feels safe and honest answers follow, handle a "no" as the start of the conversation rather than the end, and use silence and strategic pauses as instruments of influence. A final lesson shows how all three get misread across cultures, and how to check what someone really means.`,
   objectives: [
     `Distinguish a counterfeit, a confirmation and a commitment "yes", and spot the signals of each.`,

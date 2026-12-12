@@ -456,7 +456,7 @@ export function QuoteForm({ kind }) {
       <div className="card quote-card stack" role="status">
         <span className="eyebrow">Request a quote</span>
         <h2>Thank you, your request is on its way</h2>
-        <p className="muted" style={{ margin: 0 }}>Raad will reply to {form.email} within two working days with a quote for {form.people} {uni ? (Number(form.people) === 1 ? 'student' : 'students') : (Number(form.people) === 1 ? 'person' : 'people')} at {form.company}.</p>
+        <p className="muted" style={{ margin: 0 }}>We will reply to {form.email} within two working days with a quote for {form.people} {uni ? (Number(form.people) === 1 ? 'student' : 'students') : (Number(form.people) === 1 ? 'person' : 'people')} at {form.company}.</p>
       </div>
     )
   }
@@ -466,8 +466,8 @@ export function QuoteForm({ kind }) {
       <span className="eyebrow">Request a quote</span>
       <h2>{uni ? 'Tell us about your students' : 'Tell us about your team'}</h2>
       <p className="muted" style={{ margin: 0 }}>{uni
-        ? 'Tell us how many students need a seat and when your course or programme starts. We send a quote you can use for a purchase order, then set up your group once it is agreed. Raad replies personally within two working days.'
-        : `For payment by invoice or bank transfer, teams of more than ${TEAM_MAX_ONLINE.toLocaleString('en-GB')} people, or any questions before you buy. Raad replies personally within two working days.`}</p>
+        ? 'Tell us how many students need a seat and when your course or programme starts. We send a quote you can use for a purchase order, then set up your group once it is agreed. We reply personally within two working days.'
+        : `For payment by invoice or bank transfer, teams of more than ${TEAM_MAX_ONLINE.toLocaleString('en-GB')} people, or any questions before you buy. We reply personally within two working days.`}</p>
       <div className="quote-grid">
         <div className="field"><label htmlFor="q-name">Your name</label><input id="q-name" value={form.name} maxLength={120} onChange={set('name')} autoComplete="name" required /></div>
         <div className="field"><label htmlFor="q-email">{uni ? 'University email' : 'Work email'}</label><input id="q-email" type="email" value={form.email} maxLength={200} onChange={set('email')} autoComplete="email" required /></div>
@@ -556,7 +556,7 @@ export function TeamsSales() {
           <div className="stack" style={{ gap: '.5rem', maxWidth: '62ch' }}>
             <span className="eyebrow">Why organisations choose it</span>
             <h2>Training that sticks, without taking people out of work</h2>
-            <p className="muted" style={{ margin: 0 }}>The same method Raad teaches in live workshops, in a company edition your people can fit around their calendar.</p>
+            <p className="muted" style={{ margin: 0 }}>The same method we teach in live workshops, in a company edition your people can fit around their calendar.</p>
           </div>
           <div className="corp-features">
             {TEAM_FEATURES.map((f) => { const I = Icon[f.icon]; return (

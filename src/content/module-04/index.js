@@ -19,7 +19,7 @@ const m4 = {
   coverAlt: 'Two teams facing each other across a long meeting table',
   tags: ['Positions', 'Interests', 'Options'],
   duration: '80–95 min',
-  author: 'Raad Kirmani',
+  author: 'Human Interactions Translated',
   summary: `Move beyond rigid demands and positional bargaining by embracing collaborative dialogue. In this module you learn a four-stage framework that helps you avoid deadlocks, break through stalemates and guide conversations towards mutual solutions. By focusing on shared interests rather than fixed positions, you unlock opportunities for creative problem-solving and reach outcomes that are not only effective in the moment but sustainable over time.`,
   objectives: [
     'Explain the difference between positional and principled bargaining, and the outcomes each one tends to produce.',

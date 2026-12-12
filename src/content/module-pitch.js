@@ -33,7 +33,7 @@ export const pitch = {
       'De-escalate an angry counterpart with your voice, labels, mirrors and an Allegation Assessment.',
     ],
     useIt: ['Furious client', 'Tense team meeting', 'Upset colleague'],
-    preview: { step: 'l4-voices', t: 'voices', label: 'Listen to the three voices', note: 'Hear Raad demonstrate the assertive, midnight and playful voice.' },
+    preview: { step: 'l4-voices', t: 'voices', label: 'Listen to the three voices', note: 'Hear the assertive, midnight and playful voice demonstrated.' },
   },
   m3: {
     about: { hook: "A polite \"yes\" is not a commitment.", points: ["Tell a real yes from a polite one", "Make \"no\" feel safe, so objections come out early", "Use silence and pauses to learn more"] },

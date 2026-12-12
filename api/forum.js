@@ -207,7 +207,7 @@ function reasonsEmail({ what, ground, note, url }) {
     '',
     `Reason: ${ground}.`,
     ...(note ? [`Details: ${note}`] : []),
-    'This decision was made by a person (Raad Kirmani), not by an automated system. It was based on the community rules in section 12 of our Terms and Conditions.',
+    'This decision was made by a person on our team, not by an automated system. It was based on the community rules in section 12 of our Terms and Conditions.',
     '',
     'If you think this decision is wrong, reply to this email and tell us why. We will look at it again and answer you. You can also use an out-of-court dispute settlement body certified under the EU Digital Services Act, or go to court.',
     '',
@@ -342,7 +342,7 @@ async function act(req, user, me, body) {
   if (a === 'thread') {
     const cat = categoryOf(body.category)
     if (!cat) throw bad('Choose a category.')
-    if (cat.adminOnly && !me.admin) throw bad('Only Raad can start a conversation in Announcements.', 403)
+    if (cat.adminOnly && !me.admin) throw bad('Only the HIT Academy team can start a conversation in Announcements.', 403)
     const title = String(body.title || '').trim().replace(/\s+/g, ' ')
     const text = String(body.body || '').trim()
     const err = checkText('title', title) || checkText('body', text)
@@ -418,7 +418,7 @@ async function resolveReports(req, postId, resolution) {
     if (!who?.email) continue
     await sendEmail(who.email, 'Your community report', [
       `Hello${who.name ? ` ${who.name.split(' ')[0]}` : ''},`, '',
-      'thank you for reporting a post in the H.I.T. Academy community. Raad has reviewed it.',
+      'thank you for reporting a post in the H.I.T. Academy community. We have reviewed it.',
       resolution === 'removed' ? 'The post broke our community rules and has been removed.' : 'After review, the post does not break our community rules, so it stays up. If you have more information, reply to this email.',
       '', 'H.I.T. Academy',
     ], { replyTo: process.env.NOTIFY_EMAIL?.split(',')[0] })

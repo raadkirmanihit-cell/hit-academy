@@ -47,7 +47,7 @@ const m7 = {
   coverAlt: 'A negotiator in a suit reading a book titled Mastering Objections',
   tags: ['Objection handling', 'Counter-tactics', 'Integrity'],
   duration: '155–175 min',
-  author: 'Raad Kirmani',
+  author: 'Human Interactions Translated',
   summary: `Negotiation is a strategic battle of psychology and emotional intelligence. This module is your guide to 20 common objection tactics: what each one is, why it works, the warning signs, how to counter it, and how to use it ethically. Every tactic comes with real-world scripts from salary talks, vendor deals, client meetings and the workplace, so that you are ready for any negotiation.`,
   objectives: [
     'Decode any tactic with five questions: what it is, why it works, its warning signs, how to counter it and how to use it ethically.',
