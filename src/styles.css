@@ -2352,7 +2352,12 @@ table.data.seat-bands { min-width: 0; }
 .theme-pop button { display: flex; align-items: center; gap: .6rem; color: var(--ink); }
 .theme-pop button[aria-checked="true"] { font-weight: 700; }
 .theme-pop .theme-tick { margin-left: auto; color: var(--orange-ink); }
-@media (max-width: 640px) { .topbar .theme-btn { width: 32px; } }
+@media (max-width: 640px) {
+  .topbar .theme-btn { width: 32px; }
+  /* Phones: the sun / moon sits next to "For", so its menu opens under the top bar on the right instead of off the left edge. */
+  .topbar .theme-switch { position: static; }
+  .topbar .theme-pop { right: 12px; top: calc(100% + 4px); }
+}
 .theme-choice { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: 1rem; }
 .theme-choice-label { font-size: .85rem; color: var(--muted); margin-right: .25rem; }
 .theme-choice button { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .7rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font: inherit; font-size: .85rem; cursor: pointer; }

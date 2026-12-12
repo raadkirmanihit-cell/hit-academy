@@ -71,7 +71,7 @@ export default function Topbar() {
               <span className="hide-phone">Dashboard</span> <span className="pill orange tnum">{stats.pctCert}%</span>
             </button>
           )}
-          <ThemeSwitch className="hide-phone" />
+          <ThemeSwitch />
           {!user && (
             <div className="row">
               <button className="btn btn-ghost btn-sm" onClick={() => go('signin', view.name === 'teams' ? { side: 'business' } : {})}>Sign in</button>
