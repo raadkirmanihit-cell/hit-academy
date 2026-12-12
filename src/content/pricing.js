@@ -79,9 +79,9 @@ export function teamPrice(seats, existing = 0) {
 // the STANDARD course (the examples individuals see), not the company edition. A lecturer or careers office is
 // the manager and sees progress only. Sold by quote and invoice for now (universities buy through purchase
 // orders, and it keeps the low student price for real institutions): Raad sets each pack up by hand on the
-// admin board. PRICE NOT FINAL: Raad is choosing between options; these numbers are the recommended one.
+// admin board. Price chosen by Raad on 12 December 2026: €59 per student plus VAT, at least 20, €49 above 100.
 export const UNI_KIND = 'university'
-export const UNI_SEAT_PRICE = 59 // per student, plus VAT (recommended option, awaiting Raad's choice)
+export const UNI_SEAT_PRICE = 59 // per student, plus VAT (Raad 2026-12-12)
 export const UNI_TIERS = [{ above: 100, off: 10 }] // more than 100 students: €49 each
 export const UNI_MIN_SEATS = 20
 export const UNI_PRICES_PLUS_VAT = true
