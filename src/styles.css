@@ -2549,7 +2549,12 @@ table.data.seat-bands { min-width: 0; }
 .biz-hero { position: relative; overflow: hidden; }
 .biz-hero > .wrap { position: relative; z-index: 1; }
 .biz-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; }
-.biz-backdrop .skyline-art { height: 92%; width: auto; max-width: none; margin-bottom: -2px; overflow: visible; }
+.biz-backdrop .skyline-art { position: absolute; bottom: -2px; height: 92%; width: auto; max-width: none; overflow: visible; }
+.biz-backdrop .skyline-left { left: 0; }
+.biz-backdrop .skyline-right { right: 0; }
+.skyline-towers * { fill: none; stroke: var(--ink); stroke-opacity: .08; stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.skyline-towers .win { stroke-opacity: .06; }
+.skyline-towers .win.lit { fill: var(--orange); fill-opacity: .2; stroke: none; }
 
 
 
@@ -2560,6 +2565,6 @@ table.data.seat-bands { min-width: 0; }
 .bubble-line { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
 .skyline-bubble > use { animation: cap-float 7s ease-in-out infinite; transform-box: fill-box; }
 @media (prefers-reduced-motion: reduce) { .skyline-bubble > use { animation: none; } }
-@media (max-width: 640px) { .biz-backdrop { align-items: flex-start; } .biz-backdrop .skyline-art { width: 190%; height: auto; margin-top: 4rem; } }
+@media (max-width: 640px) { .biz-backdrop { align-items: flex-start; } .biz-backdrop .skyline-art { top: 4.5rem; bottom: auto; width: 62%; height: auto; } }
 .org-chart * { fill: none; stroke: var(--ink); stroke-opacity: .1; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .org-chart .lit { fill: var(--orange); fill-opacity: .06; stroke: var(--orange); stroke-opacity: .35; }
