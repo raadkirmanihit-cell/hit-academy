@@ -221,7 +221,7 @@ export default function Landing() {
                     </div>
                     <div>
                       <h5>Your score</h5>
-                      <p className="small muted arena-note">An overall score out of 100 and five skills, each rated with a quote of your own words as evidence.</p>
+                      <p className="small muted arena-note">An overall score out of 100 and five skills, each rated with quotes of your own words as evidence.</p>
                       <div className="scorecard" role="img" aria-label="Example scorecard: overall 70 out of 100, with a rating for each of the five skills">
                         <div className="sc-overall"><span className="sc-kicker">Example</span><span className="sc-num">70</span><span className="sc-bar"><span style={{ width: '70%' }} /></span></div>
                         {SKILLS.map((k, n) => (
