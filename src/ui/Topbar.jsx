@@ -40,6 +40,8 @@ export default function Topbar() {
     if (view.name === 'landing') scroll()
     else { go('landing'); setTimeout(scroll, 150) }
   }
+  // "Request a refund" is always in the menu (HIT Mentor subscribers have no purchase rows); the page lists what qualifies.
+  const refundable = !!user
   const initials = user?.name?.split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase()
 
   return (
@@ -99,6 +101,7 @@ export default function Topbar() {
                   <div className="menu-group">
                     {paid && <button role="menuitem" onClick={() => pick('reviews')}>Review the course</button>}
                     <button role="menuitem" onClick={() => pick('contact')}>Message us</button>
+                    {refundable && <button role="menuitem" onClick={() => pick('refund')}>Request a refund</button>}
                     {admin && <button role="menuitem" onClick={() => pick('admin')}>Control board (admin)</button>}
                   </div>
                   <div className="menu-group">

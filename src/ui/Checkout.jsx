@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useApp } from '../App.jsx'
 import { Icon } from './icons.jsx'
 import { TermsLink } from './Terms.jsx'
+import { GuaranteeBadge } from './Guarantee.jsx'
 import { LEGAL } from '../content/terms.js'
 import { rolePlaysFor } from '../coach/scoring.js'
 import { offers, MODULE_PRICE, ARENA_PRICE, CURRENCY, BUNDLE_PRACTICE_MESSAGES, euro } from '../content/pricing.js'
@@ -91,7 +92,8 @@ export default function Checkout({ choice }) {
             <input type="checkbox" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
             <span>I expressly agree that you give me access {bundle ? 'to the course' : 'to this module'} immediately, before the 14-day withdrawal period ends. I understand that I lose my legal right of withdrawal once access begins.</span>
           </label>
-          <p className="small muted"><strong>14-day money-back guarantee:</strong> not happy? Email us within 14 days of your purchase and we refund it in full, no questions asked. Subject to our <TermsLink />, section 5.</p>
+          <GuaranteeBadge />
+          <p className="small muted">The guarantee is subject to our <TermsLink />, section 5.</p>
           {err && <p className="error" role="alert">{err}</p>}
           <button className="btn btn-primary" disabled={busy || !waiver} onClick={async () => {
             setBusy(true); setErr('')

@@ -300,6 +300,9 @@ export const liveBackend = {
   async adminData() { return api('/api/admin-students') },
   async adminAction(action, payload = {}) { return api('/api/admin-action', { action, ...payload }) },
   async sendMessage({ subject, body }) { return api('/api/message', { subject, body }) },
+  // "Request a refund" (Raad 2026-12-12): the buyer's purchases still inside the 14 days, and the request itself.
+  async refundable() { return (await api('/api/message', { action: 'refundable' })).purchases || [] },
+  async requestRefund({ purchaseId, reason }) { return api('/api/message', { action: 'refund', purchaseId, reason }) },
   async requestQuote(form) { return api('/api/message', { action: 'quote', ...form }) }, // HIT Academy for Business quote form, no sign-in needed
   // Community forum: { thread } reads one conversation, { category } a list, { admin: true } the moderation view.
   async forum({ thread, category, admin } = {}) {

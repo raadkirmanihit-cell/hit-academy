@@ -413,6 +413,22 @@ function Practice({ data }) {
   )
 }
 
+// A "Request a refund" message (subject "Refund request: ...", body with "Payment ID: N"): one-click Refund.
+function RefundFromMessage({ m, data, act }) {
+  const [busy, setBusy] = useState(false)
+  const id = /^Refund request/.test(m.subject || '') && (/Payment ID: (\S+)/.exec(m.body || '') || [])[1]
+  if (!id) return null
+  const p = (data.payments || []).find((x) => String(x.id) === id) || null
+  const mentor = id.startsWith('mentor:')
+  if (p?.status === 'refunded') return <span className="pill good">Refunded</span>
+  return (
+    <button className="btn btn-outline btn-sm" disabled={busy} onClick={async () => {
+      if (!window.confirm(`Refund ${p ? money(p.amount, p.currency) : 'this payment'} to ${m.name || m.email}?\n\n${mentor ? 'The money goes back to their card and their HIT Mentor subscription is cancelled.' : 'The money goes back to their card and their access ends.'} This can't be undone.`)) return
+      setBusy(true); await act('refund', { purchaseId: mentor ? id : Number(id) }, mentor ? 'Refund sent and HIT Mentor cancelled.' : 'Refund sent.'); if (!m.read_at) await act('read', { messageId: m.id }); setBusy(false)
+    }}>{busy ? 'Refunding…' : 'Refund this payment'}</button>
+  )
+}
+
 function Messages({ data, act }) {
   if (!data.messagesReady) return <div className="notice">Messages switch on after the database update is run in Supabase.</div>
   if (!data.messages.length) return <p className="muted">No messages yet. Students can write to you from the "Message us" item in their account menu.</p>
@@ -430,6 +446,7 @@ function Messages({ data, act }) {
             <a className="btn btn-primary btn-sm" href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject || 'Your message'}`)}`}
               onClick={() => { if (!m.read_at) act('read', { messageId: m.id }) }}>Reply by email</a>
             <button className="btn btn-ghost btn-sm" onClick={() => act('read', { messageId: m.id, unread: !!m.read_at })}>{m.read_at ? 'Mark as new' : 'Mark as read'}</button>
+            <RefundFromMessage m={m} data={data} act={act} />
           </div>
         </article>
       ))}
