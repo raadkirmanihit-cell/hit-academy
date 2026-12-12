@@ -2494,16 +2494,21 @@ table.data.seat-bands { min-width: 0; }
    thrown graduation caps under the lecturer's page, so it reads "university" without changing the format. */
 .uni-eyebrow { display: inline-flex; align-items: center; gap: .45rem; }
 .uni-eyebrow svg { color: var(--orange-ink); flex: none; }
-.uni-visual { gap: .4rem; }
-.campus-art { width: min(100%, 400px); height: auto; justify-self: center; overflow: visible; margin-top: .4rem; }
-.campus-building * { fill: none; stroke: var(--ink); stroke-opacity: .32; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-.campus-building .campus-flag { fill: var(--orange); stroke: var(--orange); stroke-opacity: 1; }
-.campus-spark path { fill: var(--orange); opacity: .45; }
+.uni-hero { position: relative; overflow: hidden; }
+.uni-hero > .wrap { position: relative; z-index: 1; }
+/* The campus drawing as a large, faint backdrop behind the whole hero (Raad 2026-12-12). */
+.uni-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; }
+.uni-backdrop .campus-art { height: 94%; width: auto; max-width: none; margin-bottom: -2px; overflow: visible; }
+.campus-building * { fill: none; stroke: var(--ink); stroke-opacity: .09; stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.campus-building .campus-flag { fill: var(--orange); fill-opacity: .22; stroke: none; }
+.campus-spark path { fill: var(--orange); opacity: .2; }
+.campus-cap { opacity: .2; }
 .cap-top { fill: var(--orange); }
 .cap-base { fill: #c45f0c; }
 .cap-tassel { fill: none; stroke: #f5b46b; stroke-width: 1.6; stroke-linecap: round; }
 .cap-knot { fill: #f5b46b; }
-.campus-cap { animation: cap-float 6.5s ease-in-out infinite; transform-box: fill-box; }
-@keyframes cap-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) { .campus-cap { animation: none; } }
-@media (max-width: 640px) { .campus-art { width: min(100%, 280px); } }
+.campus-cap > use { animation: cap-float 7s ease-in-out infinite; transform-box: fill-box; }
+@keyframes cap-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+@media (prefers-reduced-motion: reduce) { .campus-cap > use { animation: none; } }
+@media (max-width: 640px) { .uni-backdrop { align-items: flex-start; } .uni-backdrop .campus-art { width: 170%; height: auto; margin-top: 3rem; } }
+

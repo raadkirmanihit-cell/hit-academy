@@ -60,7 +60,7 @@ const CAPS = [[128, 96, -18, 1.25], [232, 46, 12, 1], [366, 86, -8, 1.4], [478, 
 function CampusArt() {
   const cols = [150, 202, 254, 306, 358, 410]
   return (
-    <svg className="campus-art" viewBox="0 0 560 440" role="img" aria-label="A university building with graduation caps thrown in the air">
+    <svg className="campus-art" viewBox="0 0 560 440" preserveAspectRatio="xMidYMax meet" focusable="false">
       <defs>
         <g id="uni-cap">
           <path d="M-16 2v10c0 6 32 6 32 0V2" className="cap-base" />
@@ -82,8 +82,8 @@ function CampusArt() {
         <path d="M280 146V104" /><path d="M280 106h26l-6 8 6 8h-26" className="campus-flag" />
       </g>
       {CAPS.map(([x, y, r, k], i) => (
-        <g key={i} className="campus-cap" style={{ animationDelay: `${i * -1.3}s` }}>
-          <use href="#uni-cap" transform={`translate(${x} ${y}) rotate(${r}) scale(${k})`} />
+        <g key={i} className="campus-cap">
+          <use href="#uni-cap" transform={`translate(${x} ${y}) rotate(${r}) scale(${k})`} style={{ animationDelay: `${i * -1.3}s` }} />
         </g>
       ))}
     </svg>
@@ -98,6 +98,7 @@ export function Universities() {
   return (
     <div className="teams-sales uni-sales">
       <section className="corp-hero uni-hero">
+        <div className="uni-backdrop" aria-hidden="true"><CampusArt /></div>
         <div className="wrap corp-hero-grid">
           <div className="stack" style={{ gap: '1.3rem' }}>
             <span className="eyebrow uni-eyebrow"><Mortarboard width="16" height="16" /> HIT Academy · by Human Interactions Translated · For universities</span>
@@ -119,7 +120,6 @@ export function Universities() {
           </div>
           <div className="corp-visual uni-visual">
             <ManagerMock title="Your students" caption="Example of the page a lecturer or careers office sees. Progress only: conversations stay private." />
-            <CampusArt />
           </div>
         </div>
       </section>
