@@ -2567,19 +2567,22 @@ table.data.seat-bands { min-width: 0; }
 
 /* Individuals home hero (Raad 2026-12-12): light in light mode, dark in dark mode (was navy in both), with the
    same kind of faint backdrop as #/teams and #/universities: one person at their desk, speech bubbles rising. */
-.home-hero { position: relative; background: radial-gradient(1200px 500px at 85% -10%, rgba(247, 134, 27, .12), transparent 60%), linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%); border-bottom: 1px solid var(--line); color: var(--ink); }
+.home-hero { position: relative; color: var(--ink); color-scheme: dark;
+  /* Navy in light mode as before (Raad 2026-12-12, "go back to the same blue"); the hero uses the dark colour tokens
+     in both modes, and the dark-mode .hero rules above swap the background to the dark surface gradient. */
+  --paper: #081029; --surface: #0f1938; --surface-2: #152148; --ink: #eef1fa; --ink-2: #c9d0e6; --muted: #9aa5c6; --line: #24315c; --orange-ink: #ffb26b; --orange-soft: #3a2614;
+  background: radial-gradient(1200px 500px at 85% -10%, rgba(247, 134, 27, .28), transparent 60%), radial-gradient(900px 600px at -10% 110%, rgba(70, 105, 215, .5), transparent 60%), linear-gradient(180deg, #0b1a44 0%, #12235a 100%); }
 .home-hero > .wrap { position: relative; z-index: 1; }
 .home-hero h1 { color: var(--ink); }
 .home-hero .lede { color: var(--ink-2); }
 .home-hero .eyebrow { color: var(--muted); }
-.home-hero .hero-proof { background: var(--navy); color: #fff; box-shadow: inset 0 0 0 1px var(--line); }
-.home-hero .hero-proof:hover { background: var(--navy-2, #1b2c66); }
+.home-hero .hero-proof { background: rgba(255, 255, 255, .08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.home-hero .hero-proof:hover { background: rgba(255, 255, 255, .14); }
 .home-hero .hero-now { color: var(--ink); }
 .home-hero .price-tag strong { color: var(--ink); }
 .home-hero .price-tag .muted { color: var(--muted); }
 .hero-extra { color: var(--orange-ink); font-weight: 700; font-size: 1.05rem; }
 .hero-nocard { margin: 0 0 1rem; font-size: 1rem; line-height: 1.6; color: var(--ink); }
-.home-hero .hero-video .promo-video { box-shadow: 0 18px 40px rgba(11, 26, 68, .18); }
 .home-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .talk-bubble { position: absolute; width: calc(96px * var(--k, 1)); height: auto; opacity: .22; overflow: visible; animation: cap-float 7s ease-in-out infinite; }
 .tb-shape { fill: var(--ink); }
@@ -2591,9 +2594,9 @@ table.data.seat-bands { min-width: 0; }
 
 /* React or respond example under the home video (Raad 2026-12-12: the old version looked plain and unfinished).
    One complete card: what they say, then the two possible replies side by side, each with what it leads to. */
-.rr-card { margin: 2.2rem 0 0; display: grid; gap: 1.1rem; padding: 1.4rem; border-radius: var(--r-l); background: var(--surface); border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(11, 26, 68, .10); }
+.rr-card { margin: 2.2rem 0 0; display: grid; gap: 1.1rem; padding: 1.4rem; border-radius: var(--r-l); background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0, 0, 0, .25); }
 .rr-head { display: flex; gap: .9rem; align-items: flex-start; }
-.rr-avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
+.rr-avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
 .rr-said { display: grid; gap: .35rem; min-width: 0; }
 .rr-kicker { font: 500 .68rem/1 var(--f-mono, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .rr-quote { margin: 0; padding: .7rem 1rem; border-radius: 4px 16px 16px 16px; background: var(--surface-2); color: var(--ink); font: 700 1.25rem/1.3 var(--f-display); }
@@ -2606,12 +2609,10 @@ table.data.seat-bands { min-width: 0; }
 .rr-path.react .rr-reply { color: var(--muted); }
 .rr-path.react .rr-reply s { text-decoration-color: var(--muted); }
 .rr-result { margin: 0; display: flex; gap: .5rem; align-items: flex-start; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .86rem; line-height: 1.4; color: var(--ink-2); }
-.rr-mark { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; background: color-mix(in srgb, #d6455d 16%, transparent); color: #c0364d; }
+.rr-mark { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; background: color-mix(in srgb, #d6455d 22%, transparent); color: #ff8a9b; }
 .rr-path.respond .rr-mark { background: var(--orange); color: #1a1005; }
 .rr-card figcaption { color: var(--muted); font-size: .9rem; line-height: 1.5; padding-top: .2rem; }
 .rr-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.rr-cost { font: 700 .78rem/1 var(--f-display); padding: .3rem .55rem; border-radius: 99px; background: color-mix(in srgb, #d6455d 14%, transparent); color: #c0364d; white-space: nowrap; }
+.rr-cost { font: 700 .78rem/1 var(--f-display); padding: .3rem .55rem; border-radius: 99px; background: color-mix(in srgb, #d6455d 22%, transparent); color: #ff8a9b; white-space: nowrap; }
 .rr-cost.good { background: var(--orange); color: #1a1005; }
-:root[data-theme="dark"] .rr-cost:not(.good) { color: #ff8a9b; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rr-cost:not(.good) { color: #ff8a9b; } }
 @media (max-width: 980px) { .rr-card { display: none; } }
