@@ -17,7 +17,7 @@
 import { randomInt } from 'node:crypto'
 import { db, requireUser, readJson, fail, sendEmail, siteUrl, notifyOwner, isAdmin } from './_lib.js'
 import { course } from '../src/content/course.js'
-import { TEAM_ID } from '../src/content/pricing.js'
+import { TEAM_ID, UNI_KIND } from '../src/content/pricing.js'
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status })
 export const teamsMissing = (e) => /relation|schema cache|does not exist|column/i.test(e?.message || '')
@@ -25,6 +25,13 @@ const NOT_READY = 'Company teams are being switched on. Please try again soon.'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const confirmed = (user) => !!(user?.email_confirmed_at || user?.confirmed_at)
 const norm = (email) => String(email || '').trim().toLowerCase()
+
+// University teams (database update 18): same seats and manager page, but the standard course and
+// individual-side logins. Teams made before update 18 (no kind column) are company teams.
+export const isUniversity = (team) => team?.kind === UNI_KIND
+export const teamKind = (team) => (isUniversity(team) ? UNI_KIND : 'business')
+// The side a team's manager and students belong to (one email, one edition).
+export const teamSide = (team) => (isUniversity(team) ? 'individual' : 'business')
 
 // Invite codes: 10 characters without look-alikes.
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
@@ -42,6 +49,7 @@ export async function seatCount(team) {
 // account's side is kept in its app_metadata.hit_account (only the server can write it). Accounts made
 // before this rule get their side the first time they load, from what they already have:
 //   1. a company team (manager, member, or a member who left)          -> business
+//      (a university team counts as individual: its students get the standard course)
 //   2. an individual purchase (course, module, Arena, tokens) or Mentor -> individual
 //   3. the free Business trial switched on                              -> business
 //   4. the side they signed up on (user_metadata.hit_account)           -> that side
@@ -58,12 +66,15 @@ export const WRONG_SIDE = {
 async function guessSide(user, side) {
   const ignore = (r) => (r.error && teamsMissing(r.error) ? [] : r.data || [])
   const [managed, seats, bought, mentor] = await Promise.all([
-    db().from('teams').select('id').eq('manager_id', user.id).limit(1).then(ignore),
-    db().from('team_members').select('id').eq('user_id', user.id).limit(1).then(ignore),
+    db().from('teams').select('*').eq('manager_id', user.id).then(ignore),
+    db().from('team_members').select('team_id').eq('user_id', user.id).then(ignore),
     db().from('purchases').select('product_id').eq('user_id', user.id).neq('product_id', TEAM_ID).limit(1).then(ignore),
     db().from('coach_subscriptions').select('user_id').eq('user_id', user.id).limit(1).then(ignore),
   ])
-  if (managed.length || seats.length) return 'business'
+  const seatTeams = seats.length ? await db().from('teams').select('*').in('id', seats.map((m) => m.team_id)).then(ignore) : []
+  const teams = [...managed, ...seatTeams]
+  if (teams.some((t) => !isUniversity(t))) return 'business'
+  if (teams.length) return 'individual'
   if (bought.length || mentor.length) return 'individual'
   if (user.user_metadata?.business_trial) return 'business'
   if (SIDES.includes(user.user_metadata?.hit_account)) return user.user_metadata.hit_account
@@ -161,6 +172,7 @@ export async function teamView(team, { forAdmin = false } = {}) {
   return {
     id: team.id,
     name: team.name,
+    kind: teamKind(team),
     seats,
     used: members.length,
     free: Math.max(0, seats - members.length),
@@ -186,7 +198,7 @@ export async function teamView(team, { forAdmin = false } = {}) {
 export async function seatUser(team, user, { viaInvite = null } = {}) {
   const email = norm(user.email)
   const { data: other } = await db().from('team_members').select('team_id').eq('user_id', user.id).eq('status', 'joined').maybeSingle()
-  if (other && other.team_id !== team.id) throw bad('You are already in another company team. Leave it first from your Team page.', 409)
+  if (other && other.team_id !== team.id) throw bad('You are already in another team. Leave it first from your Team page.', 409)
   if (other) return 'already'
   const members = await membersOf(team.id)
   const mine = viaInvite || members.find((m) => m.email === email)
@@ -203,30 +215,48 @@ export async function seatUser(team, user, { viaInvite = null } = {}) {
 }
 
 // A waiting email invite for this user (confirmed email only, so nobody can claim someone else's seat).
-async function claimInvite(user) {
+// Only an invite from a team on the account's own side: a company invite never seats an individual login,
+// and a university invite never seats a business login (one email, one edition).
+async function claimInvite(user, account) {
   if (!confirmed(user)) return
-  const { data, error } = await db().from('team_members').select('*').eq('email', norm(user.email)).eq('status', 'invited').order('invited_at').limit(1)
+  const { data, error } = await db().from('team_members').select('*').eq('email', norm(user.email)).eq('status', 'invited').order('invited_at')
   if (error || !data?.length) return
-  const { data: team } = await db().from('teams').select('*').eq('id', data[0].team_id).maybeSingle()
-  if (team) await seatUser(team, user, { viaInvite: data[0] }).catch(() => {})
+  for (const invite of data) {
+    const { data: team } = await db().from('teams').select('*').eq('id', invite.team_id).maybeSingle()
+    if (!team || (account !== 'both' && teamSide(team) !== account)) continue
+    await seatUser(team, user, { viaInvite: invite }).catch(() => {})
+    return
+  }
 }
 
 async function status(user, { side } = {}) {
   const account = await accountSide(user, { side })
-  // A waiting invite never turns an individual account into a business one (one email, one edition).
-  if (account !== 'individual') await claimInvite(user)
+  // A waiting invite never moves an account to the other side (one email, one edition).
+  await claimInvite(user, account)
   const seat = await teamSeat(user.id)
   const managed = await managedTeam(user.id)
   return {
     ready: true,
     account, // 'individual', 'business' or 'both' (Raad)
     // The company edition is on for anyone with a seat in a team.
-    membership: seat ? { teamId: seat.team.id, teamName: seat.team.name, seated: seat.seated, joinedAt: seat.member.joined_at } : null,
+    // kind 'university': the standard course, not the company edition.
+    membership: seat ? { teamId: seat.team.id, teamName: seat.team.name, kind: teamKind(seat.team), seated: seat.seated, joinedAt: seat.member.joined_at } : null,
     team: managed ? await teamView(managed) : null,
   }
 }
 
 function inviteEmail(to, team, inviter, base) {
+  if (isUniversity(team)) {
+    return sendEmail(to, `${inviter || team.name} gave you a seat on the ${course.title} course`, [
+      'Hello,', '',
+      `${inviter ? `${inviter} at ${team.name}` : team.name} has given you a seat on the ${course.title} course from HIT Academy by Human Interactions Translated.`, '',
+      'Seven self-paced modules, quizzes, AI role-plays in the Arena and a certificate of completion.', '',
+      `To start, create your account with this email address (${to}), or sign in with Google using it: ${base}/#/signup`,
+      'Your seat is waiting and the course unlocks as soon as you sign in.', '',
+      'Your progress is private. Your lecturer or careers office sees only which modules you have finished, never what you write or practise.', '',
+      'Human Interactions Translated',
+    ])
+  }
   return sendEmail(to, `${inviter || 'Your manager'} invited you to the ${course.title} course`, [
     'Hello,', '',
     `${inviter || 'Your manager'} has given you a seat on the ${course.title} course from HIT Academy for Business by Human Interactions Translated, as part of the ${team.name} team.`, '',
@@ -262,7 +292,7 @@ async function act(req, res, user, body) {
     const code = String(body.code || '').trim().toUpperCase()
     const { data: team } = await db().from('teams').select('*').eq('invite_code', code).maybeSingle()
     if (!team) throw bad('This invite link is not valid any more. Please ask your team manager for a new one.', 404)
-    await requireSide(user, 'business')
+    await requireSide(user, teamSide(team))
     const r = await seatUser(team, user)
     if (r === 'joined') {
       const { data: mgr } = team.manager_id ? await db().from('profiles').select('email').eq('id', team.manager_id).maybeSingle() : { data: null }
@@ -273,7 +303,7 @@ async function act(req, res, user, body) {
 
   if (body.action === 'leave') {
     const seat = await teamSeat(user.id)
-    if (!seat) throw bad('You are not in a company team.')
+    if (!seat) throw bad('You are not in a team.')
     // No reuse (Raad, 5 Dec 2026): once someone has joined, their seat stays used even after they leave.
     const { error } = await db().from('team_members').update({ status: 'left' }).eq('id', seat.member.id)
     if (error) throw error

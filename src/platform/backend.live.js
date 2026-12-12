@@ -84,13 +84,15 @@ async function loadUser(authUser, side) {
     termsAcceptedAt: profile?.terms_accepted_at || authUser.user_metadata?.terms_accepted_at || null,
     // A seat in a company team unlocks the complete course, in the company edition.
     purchases: team?.membership?.seated ? [...own, { productId: BUNDLE_ID, status: 'paid', team: true }] : own,
-    membership: team?.membership || null, // { teamId, teamName, seated, joinedAt }
+    membership: team?.membership || null, // { teamId, teamName, kind, seated, joinedAt }
     managesTeam: !!team?.team,
+    teamKind: team?.team?.kind || team?.membership?.kind || null, // 'business' or 'university' (database update 18)
     account,
     // Business trial (Raad 2026-12-09): a business login without a team shows the free module in the
     // business edition plus a sample manager page. Only changes which examples are shown, never access.
     businessTrial: !team?.membership && !team?.team && business,
-    edition: team?.membership || (!team?.team && business) ? 'company' : 'standard',
+    // University seats (database update 18) get the standard course, like individuals.
+    edition: (team?.membership && team.membership.kind !== 'university') || (!team?.membership && !team?.team && business) ? 'company' : 'standard',
   }
 }
 

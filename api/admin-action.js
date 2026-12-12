@@ -2,7 +2,8 @@
 // delete a student's account (GDPR right to erasure).
 import Stripe from 'stripe'
 import { env, db, requireAdmin, readJson, siteUrl, markRefunded, fail, getCoachSubscription, sendEmail } from './_lib.js'
-import { newInviteCode, seatUser, accountSide } from './_team.js'
+import { newInviteCode, seatUser, accountSide, isUniversity } from './_team.js'
+import { UNI_KIND } from '../src/content/pricing.js'
 
 // The account with this email (managers must have an account before they can run a team).
 async function accountByEmail(email) {
@@ -12,12 +13,18 @@ async function accountByEmail(email) {
   return data || null
 }
 
-// One email, one edition (Raad 2026-12-12): a HIT Academy login for individuals cannot run a team.
-async function individualLogin(id) {
+// One email, one edition (Raad 2026-12-12): a company team needs a HIT Academy for Business login as its
+// manager, a university team (database update 18) a HIT Academy login for individuals.
+async function wrongManager(id, university) {
   const { data: { user } = {} } = await db().auth.admin.getUserById(id)
-  return (await accountSide(user, { side: 'business' })) === 'individual'
+  const side = await accountSide(user, { side: university ? 'individual' : 'business' })
+  if (side === 'both') return null
+  if (university && side === 'business') return BUSINESS_MANAGER
+  if (!university && side === 'individual') return INDIVIDUAL_MANAGER
+  return null
 }
 const INDIVIDUAL_MANAGER = 'That email is used for a HIT Academy account for individuals. A team manager needs a HIT Academy for Business login with a different email address.'
+const BUSINESS_MANAGER = 'That email is used for HIT Academy for Business. A university team is run from a HIT Academy login for individuals, so the lecturer or careers office needs to sign up with a different email address (for example their university email).'
 
 // Company teams set up by hand, for companies that pay by invoice (database update 16).
 async function teamAction(res, body) {
@@ -27,8 +34,13 @@ async function teamAction(res, body) {
     if (name.length < 2) return res.status(400).json({ error: 'Type the company or team name.' })
     const mgr = await accountByEmail(body.managerEmail)
     if (!mgr) return res.status(400).json({ error: 'No account with that email yet. Ask the manager to create an account first (free), then try again.' })
-    if (await individualLogin(mgr.id)) return res.status(400).json({ error: INDIVIDUAL_MANAGER })
-    const { data: team, error } = await db().from('teams').insert({ name, manager_id: mgr.id, invite_code: newInviteCode(), extra_seats: seats, note: String(body.note || '').slice(0, 500) || null }).select().single()
+    const university = body.kind === UNI_KIND
+    const wrong = await wrongManager(mgr.id, university)
+    if (wrong) return res.status(400).json({ error: wrong })
+    const row = { name, manager_id: mgr.id, invite_code: newInviteCode(), extra_seats: seats, note: String(body.note || '').slice(0, 500) || null }
+    if (university) row.kind = UNI_KIND // needs database update 18
+    const { data: team, error } = await db().from('teams').insert(row).select().single()
+    if (error && university && /kind/.test(error.message || '')) return res.status(400).json({ error: 'University teams need database update 18 first: run supabase/update-18-university-teams.sql in Supabase, then try again.' })
     if (error) throw error
     if (body.managerSeat && seats > 0) {
       const { data: { user } } = await db().auth.admin.getUserById(mgr.id)
@@ -51,7 +63,9 @@ async function teamAction(res, body) {
   if (body.action === 'team-manager') {
     const mgr = await accountByEmail(body.managerEmail)
     if (!mgr) return res.status(400).json({ error: 'No account with that email yet. Ask them to create an account first.' })
-    if (await individualLogin(mgr.id)) return res.status(400).json({ error: INDIVIDUAL_MANAGER })
+    const { data: team } = await db().from('teams').select('*').eq('id', id).maybeSingle()
+    const wrong = await wrongManager(mgr.id, isUniversity(team))
+    if (wrong) return res.status(400).json({ error: wrong })
     const { error } = await db().from('teams').update({ manager_id: mgr.id }).eq('id', id)
     if (error) throw error
     return res.status(200).json({ ok: true })

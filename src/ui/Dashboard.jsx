@@ -61,10 +61,12 @@ export default function Dashboard() {
         {(user.managesTeam || user.membership) && (
           <div className="card dash-team">
             <div className="stack" style={{ gap: '.25rem' }}>
-              <span className="eyebrow">{user.managesTeam ? 'HIT Academy for Business · Team manager' : 'HIT Academy for Business'}</span>
-              <strong>{user.managesTeam ? 'Invite colleagues and follow your team\'s progress' : `You're learning with ${user.membership.teamName}`}</strong>
+              {user.teamKind === 'university'
+                ? <span className="eyebrow">{user.managesTeam ? 'HIT Academy for universities · Group manager' : 'HIT Academy for universities'}</span>
+                : <span className="eyebrow">{user.managesTeam ? 'HIT Academy for Business · Team manager' : 'HIT Academy for Business'}</span>}
+              <strong>{user.managesTeam ? (user.teamKind === 'university' ? 'Invite students and follow their progress' : 'Invite colleagues and follow your team\'s progress') : `You're learning with ${user.membership.teamName}`}</strong>
             </div>
-            <button className="btn btn-sm" onClick={() => go('team')}>{user.managesTeam ? 'Open my team' : 'My team'}</button>
+            <button className="btn btn-sm" onClick={() => go('team')}>{user.managesTeam ? (user.teamKind === 'university' ? 'Open my group' : 'Open my team') : (user.teamKind === 'university' ? 'My group' : 'My team')}</button>
           </div>
         )}
         {!selfEvalOf(progress).before && (stats.modulesOk ? <SelfEvalPending stats={stats} /> : <SelfEvalCard modulesOk={stats.modulesOk} />)}

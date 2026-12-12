@@ -75,6 +75,18 @@ export function teamPrice(seats, existing = 0) {
   const perSeat = teamSeatPrice(existing + n)
   return { seats: n, perSeat, total: n * perSeat, teamSize: existing + n }
 }
+// University seat packs (Raad, 12 December 2026): same seats and manager page as company teams, but students get
+// the STANDARD course (the examples individuals see), not the company edition. A lecturer or careers office is
+// the manager and sees progress only. Sold by quote and invoice for now (universities buy through purchase
+// orders, and it keeps the low student price for real institutions): Raad sets each pack up by hand on the
+// admin board. PRICE NOT FINAL: Raad is choosing between options; these numbers are the recommended one.
+export const UNI_KIND = 'university'
+export const UNI_SEAT_PRICE = 59 // per student, plus VAT (recommended option, awaiting Raad's choice)
+export const UNI_TIERS = [{ above: 100, off: 10 }] // more than 100 students: €49 each
+export const UNI_MIN_SEATS = 20
+export const UNI_PRICES_PLUS_VAT = true
+export const uniSeatPrice = (students) => UNI_SEAT_PRICE - (UNI_TIERS.find((t) => students > t.above)?.off || 0)
+export const UNI_LOWEST = UNI_SEAT_PRICE - Math.max(0, ...UNI_TIERS.map((t) => t.off))
 export const BUNDLE_COACH_MONTHS = 3 // only for students who bought before 1 November 2026: the coach months they were given
 
 export const moduleProductId = (moduleId) => `hit-negotiation-${moduleId}`

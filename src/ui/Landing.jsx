@@ -184,7 +184,7 @@ export default function Landing() {
       </section>
 
       <footer className="wrap" style={{ paddingBlock: '2rem', borderTop: '1px solid var(--line)' }}>
-        <p className="small muted">© 2026 HIT Academy by Human Interactions Translated · Offenbach, Germany · All rights reserved · <button type="button" className="linklike" onClick={() => go('teams')}>HIT Academy for Business</button> · <LegalLinks /></p>
+        <p className="small muted">© 2026 HIT Academy by Human Interactions Translated · Offenbach, Germany · All rights reserved · <button type="button" className="linklike" onClick={() => go('teams')}>HIT Academy for Business</button> · <button type="button" className="linklike" onClick={() => go('universities')}>For universities</button> · <LegalLinks /></p>
         <ThemeChoice />
       </footer>
     </>

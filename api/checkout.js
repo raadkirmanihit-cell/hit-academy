@@ -5,7 +5,7 @@
 import Stripe from 'stripe'
 import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, invoiceData, launchStatus, coachAccess } from './_lib.js'
 import { quote, teamQuote, TEAM_PRICES_PLUS_VAT } from '../src/content/pricing.js'
-import { teamSeat, seatCount, requireSide } from './_team.js'
+import { teamSeat, seatCount, requireSide, isUniversity } from './_team.js'
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
@@ -60,6 +60,8 @@ async function teamCheckout(req, res, user, body) {
   let teamId = '', teamName = String(body.teamName || '').trim().replace(/\s+/g, ' ').slice(0, 80), existing = 0
   const { data: managed, error } = await db().from('teams').select('*').eq('manager_id', user.id).order('created_at', { ascending: false }).limit(1)
   if (error) return res.status(503).json({ error: 'Company teams are being switched on. Please try again soon.' })
+  // University seats are sold by quote and invoice and added by hand on the admin board (pricing.js).
+  if (isUniversity(managed?.[0])) return res.status(400).json({ error: 'University seats are added by us. Please send us a message with how many more students need a seat.' })
   if (managed?.[0]) { teamId = managed[0].id; teamName = managed[0].name; existing = await seatCount(managed[0]) }
   else {
     if (teamName.length < 2) return res.status(400).json({ error: 'Type your company or team name.' })
