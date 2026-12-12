@@ -96,7 +96,10 @@ function CampusArt() {
 function InvitationPass() {
   return (
     <figure className="student-pass" aria-label="Example of the invitation pass students receive by email">
-      <figcaption className="sp-label"><Icon.doc width="13" height="13" /> What each student receives by email</figcaption>
+      <figcaption className="sp-label">
+        <span className="sp-mail" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="m3.5 7 8.5 6 8.5-6" /></svg></span>
+        <span><b>Sent to every student you invite</b></span>
+      </figcaption>
       <div className="sp-head">
         <img className="sp-logo" src="img/brand/logo.webp" alt="HIT Academy" width="34" height="34" />
         <span className="sp-title"><strong>Invitation pass</strong><span>HIT Academy · from your university</span></span>
