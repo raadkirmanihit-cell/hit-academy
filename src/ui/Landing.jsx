@@ -39,6 +39,9 @@ function useReveal() {
 // Honest price anchor: published prices of open two-day negotiation seminars at two German business academies,
 // checked 2026-12-12 (Haufe Akademie "Grundlagentraining Verhandeln" €1,590 plus VAT, HHL Executive Education
 // "Verhandlungsführung" €1,750 plus VAT). Re-check before quoting these numbers again.
+// Illustrative skill ratings for the example scorecard in the Arena entry (overall (avg - 1) x 25 = 70).
+const SAMPLE_SCORES = [4, 4, 3, 4, 4]
+
 const SEMINAR_RANGE = '€1,500 to €1,800'
 
 const features = [
@@ -216,8 +219,16 @@ export default function Landing() {
                     </div>
                     <div>
                       <h5>Your score</h5>
-                      <p className="small muted arena-note">An overall score out of 100 and five skills, each rated 1 to 5 with a quote of your own words as evidence:</p>
-                      <ol className="arena-skills">{SKILLS.map((k) => <li key={k.id}>{k.name}</li>)}</ol>
+                      <p className="small muted arena-note">An overall score out of 100 and five skills, each rated with a quote of your own words as evidence.</p>
+                      <div className="scorecard" role="img" aria-label="Example scorecard: overall 70 out of 100, with a rating for each of the five skills">
+                        <div className="sc-overall"><span className="sc-kicker">Example</span><span className="sc-num">70</span><span className="sc-bar"><span style={{ width: '70%' }} /></span></div>
+                        {SKILLS.map((k, n) => (
+                          <div className="sc-row" key={k.id}>
+                            <span className="sc-name">{k.name}</span>
+                            <span className="sc-pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((d) => <i key={d} className={d <= SAMPLE_SCORES[n] ? 'on' : ''} />)}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                     <div>
                       <h5>How you sounded</h5>

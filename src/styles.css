@@ -2787,3 +2787,15 @@ table.data.seat-bands { min-width: 0; }
 @media (max-width: 900px) { .arena-cols { grid-template-columns: 1fr; } }
 .home-premium .syllabus .arena-cols li { display: block; grid-template-columns: none; padding: 0 0 0 1.1rem; margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .home-premium .syllabus .arena-skills li { padding-left: 1.5rem; }
+/* Example scorecard in the Arena entry (Raad 2026-12-12: a minimal visual rating, not a numbered list). */
+.scorecard { display: grid; gap: .55rem; padding: .9rem 1rem; border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--line); }
+.sc-overall { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: .7rem; padding-bottom: .65rem; margin-bottom: .1rem; border-bottom: 1px solid var(--line); }
+.sc-kicker { font: 500 .62rem/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.sc-num { font: 520 1.6rem/1 var(--f-serif, var(--f-display)); color: var(--ink); }
+.sc-bar { height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.sc-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--orange), #f9a54f); }
+.sc-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.sc-name { font-size: .84rem; line-height: 1.3; color: var(--ink-2); }
+.sc-pips { display: inline-flex; gap: 4px; flex: none; }
+.sc-pips i { width: 11px; height: 5px; border-radius: 99px; background: var(--line); }
+.sc-pips i.on { background: var(--orange); }
