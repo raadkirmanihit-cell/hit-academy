@@ -40,6 +40,8 @@ function useReveal() {
 // checked 2026-12-12 (Haufe Akademie "Grundlagentraining Verhandeln" €1,590 plus VAT, HHL Executive Education
 // "Verhandlungsführung" €1,750 plus VAT). Re-check before quoting these numbers again.
 // Illustrative skill ratings for the example scorecard in the Arena entry (overall (avg - 1) x 25 = 70).
+// One-word names for the five Arena skills, shown on the home page only (Raad 2026-12-12). The app's report keeps the full names.
+const SKILL_WORDS = { empathy: 'Composure', questions: 'Curiosity', interests: 'Creativity', leverage: 'Leverage', closing: 'Closing' }
 const SAMPLE_SCORES = [4, 4, 3, 4, 4]
 
 const SEMINAR_RANGE = '€1,500 to €1,800'
@@ -224,7 +226,7 @@ export default function Landing() {
                         <div className="sc-overall"><span className="sc-kicker">Example</span><span className="sc-num">70</span><span className="sc-bar"><span style={{ width: '70%' }} /></span></div>
                         {SKILLS.map((k, n) => (
                           <div className="sc-row" key={k.id}>
-                            <span className="sc-name">{k.name}</span>
+                            <span className="sc-name"><strong>{SKILL_WORDS[k.id]}</strong><em>{k.name}</em></span>
                             <span className="sc-pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((d) => <i key={d} className={d <= SAMPLE_SCORES[n] ? 'on' : ''} />)}</span>
                           </div>
                         ))}

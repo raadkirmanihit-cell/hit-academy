@@ -2799,3 +2799,7 @@ table.data.seat-bands { min-width: 0; }
 .sc-pips { display: inline-flex; gap: 4px; flex: none; }
 .sc-pips i { width: 11px; height: 5px; border-radius: 99px; background: var(--line); }
 .sc-pips i.on { background: var(--orange); }
+.sc-name { display: grid; gap: .05rem; }
+.sc-name strong { font: 560 1rem/1.2 var(--f-serif, var(--f-display)); color: var(--ink); }
+.sc-name em { font-size: .74rem; line-height: 1.3; color: var(--muted); }
+.scorecard { gap: .7rem; }
