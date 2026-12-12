@@ -45,6 +45,43 @@ const FAQ = [
   { q: 'Do students need a separate login?', a: 'Students sign up for HIT Academy with the email address you invited, ideally their university email. It is a normal HIT Academy login, not a HIT Academy for Business one.' },
 ]
 
+// A mortarboard (graduation cap) in the site's line-icon style.
+export function Mortarboard(props) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5Z" /><path d="M6 11.3v4.2c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.2" /><path d="M22 9.5v5" /><circle cx="22" cy="15.6" r=".9" fill="currentColor" />
+    </svg>
+  )
+}
+
+// The hero's student pass (Raad 2026-12-12: make the page recognisable as the universities page at a glance).
+// A made-up example student; "Your university" stays generic (no real university names or logos).
+function StudentPass() {
+  return (
+    <figure className="student-pass" aria-label="Example student pass">
+      <div className="sp-head">
+        <span className="sp-crest"><Mortarboard width="18" height="18" /></span>
+        <span className="sp-title"><strong>Student pass</strong><span>Your university · Careers service</span></span>
+        <span className="sp-term">2026/27</span>
+      </div>
+      <div className="sp-body">
+        <span className="sp-photo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="15" r="7" fill="currentColor" /><path d="M6 36c1.5-7.5 7-11 14-11s12.5 3.5 14 11" fill="currentColor" /></svg>
+        </span>
+        <dl>
+          <div><dt>Student</dt><dd>Amira K.</dd></div>
+          <div><dt>Programme</dt><dd>MSc Management</dd></div>
+          <div><dt>Course</dt><dd>{course.displayName}</dd></div>
+        </dl>
+      </div>
+      <div className="sp-foot">
+        <span className="sp-ok"><Icon.check width="15" height="15" /> Certificate of completion for the CV</span>
+        <span className="sp-code" aria-hidden="true" />
+      </div>
+    </figure>
+  )
+}
+
 export function Universities() {
   const { user, go, notify, refreshUser } = useApp()
   const [demoBusy, setDemoBusy] = useState(false)
@@ -52,10 +89,11 @@ export function Universities() {
   const toSeats = () => document.getElementById('uni-price')?.scrollIntoView({ behavior: 'smooth' })
   return (
     <div className="teams-sales uni-sales">
-      <section className="corp-hero">
+      <section className="corp-hero uni-hero">
+        <Mortarboard className="uni-watermark" width="520" height="520" strokeWidth="0.6" />
         <div className="wrap corp-hero-grid">
           <div className="stack" style={{ gap: '1.3rem' }}>
-            <span className="eyebrow">HIT Academy · by Human Interactions Translated · For universities</span>
+            <span className="eyebrow uni-eyebrow"><Mortarboard width="16" height="16" /> HIT Academy · by Human Interactions Translated · For universities</span>
             <a className="hero-proof corp-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
             <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your students</span></h1>
             <p className="lede">Prepare bachelor's and master's students for the conversations that shape their first years at work: the first salary offer, an internship that asks too much, a group project that stalls, a manager who moves the deadline. The complete course, at a price per student your budget can carry.</p>
@@ -66,12 +104,15 @@ export function Universities() {
             </div>
             <GuaranteeBadge text="Not happy? Within 14 days of buying seats, choose &quot;Request a refund&quot; in your account menu and get your money back, no questions asked." />
             <ul className="corp-chips">
+              <li><Mortarboard width="16" height="16" /> For bachelor's and master's students</li>
+              <li><Icon.clock width="16" height="16" /> Fits around lectures and exams</li>
               <li><Icon.shield width="16" height="16" /> Private by design</li>
               <li><Icon.doc width="16" height="16" /> Invoice by email{UNI_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
             </ul>
           </div>
-          <div className="corp-visual">
+          <div className="corp-visual uni-visual">
             <ManagerMock title="Your students" caption="Example of the page a lecturer or careers office sees. Progress only: conversations stay private." />
+            <StudentPass />
           </div>
         </div>
       </section>
