@@ -74,9 +74,9 @@ export default function Topbar() {
           <ThemeSwitch className="hide-phone" />
           {!user && (
             <div className="row">
-              <button className="btn btn-ghost btn-sm" onClick={() => go('signin')}>Sign in</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => go('signin', view.name === 'teams' ? { side: 'business' } : {})}>Sign in</button>
               {/* On the Business page, Start free opens the free Business trial (Module 1 in the business edition). */}
-              <button className="btn btn-primary btn-sm" onClick={() => { if (view.name === 'teams') markBusinessTrial(); go('signup') }}>Start free</button>
+              <button className="btn btn-primary btn-sm" onClick={() => { if (view.name === 'teams') { markBusinessTrial(); go('signup', { side: 'business' }) } else go('signup') }}>Start free</button>
             </div>
           )}
           {user && (

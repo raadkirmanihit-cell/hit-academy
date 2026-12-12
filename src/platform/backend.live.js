@@ -11,6 +11,7 @@ const recoveryListeners = new Set()
 // Sign-in with Google or Facebook leaves the site and comes back; these notes survive the trip.
 const OAUTH_KEY = 'hit.oauth' // a social sign-in is under way
 const OAUTH_TERMS_KEY = 'hit.oauthTerms' // the Terms box was ticked on the sign-up page before leaving
+const OAUTH_SIDE_KEY = 'hit.oauthSide' // HIT Academy or HIT Academy for Business, chosen on the sign-in page
 const SOCIAL = ['google', 'facebook']
 let socialError = null // message to show after a failed or cancelled social sign-in
 const ss = {
@@ -58,14 +59,18 @@ async function api(path, body) {
 }
 
 // The app's user object: { id, name, email, purchases: [{ productId, status }] }
-async function loadUser(authUser) {
+// side: the side they are signing in on ('individual' or 'business'), for accounts not yet sorted.
+async function loadUser(authUser, side) {
   if (!authUser) return null
   const sbc = client()
   const [{ data: profile }, { data: purchases }, team] = await Promise.all([
     sbc.from('profiles').select('*').eq('id', authUser.id).maybeSingle(),
     sbc.from('purchases').select('product_id, status, amount, currency, created_at').eq('user_id', authUser.id),
-    api('/api/content?team=1').catch(() => null), // company teams (database update 16)
+    api('/api/content?team=1' + (side ? `&side=${encodeURIComponent(side)}` : '')).catch(() => null), // company teams (database update 16)
   ])
+  // One email, one edition (Raad 2026-12-12): 'individual', 'business', or 'both' for Raad.
+  const account = team?.account || authUser.app_metadata?.hit_account || null
+  const business = account === 'business' || (!account && !!authUser.user_metadata?.business_trial)
   const own = (purchases || []).filter((p) => p.product_id !== TEAM_ID)
     .map((p) => ({ productId: p.product_id, status: p.status, amount: p.amount, currency: p.currency, paidAt: p.created_at }))
   return {
@@ -81,11 +86,21 @@ async function loadUser(authUser) {
     purchases: team?.membership?.seated ? [...own, { productId: BUNDLE_ID, status: 'paid', team: true }] : own,
     membership: team?.membership || null, // { teamId, teamName, seated, joinedAt }
     managesTeam: !!team?.team,
-    // Business trial (Raad 2026-12-09): a free login that shows the free module in the business
-    // edition plus a sample manager page. Only changes which examples are shown, never access.
-    businessTrial: !team?.membership && !team?.team && !!authUser.user_metadata?.business_trial,
-    edition: team?.membership || (!team?.team && authUser.user_metadata?.business_trial) ? 'company' : 'standard',
+    account,
+    // Business trial (Raad 2026-12-09): a business login without a team shows the free module in the
+    // business edition plus a sample manager page. Only changes which examples are shown, never access.
+    businessTrial: !team?.membership && !team?.team && business,
+    edition: team?.membership || (!team?.team && business) ? 'company' : 'standard',
   }
+}
+
+// Signs out and refuses when the account belongs to the other side (one email, one edition).
+async function checkSide(user, side) {
+  if (!user || !side || !user.account || user.account === 'both' || user.account === side) return user
+  await client().auth.signOut().catch(() => {})
+  throw new Error(user.account === 'business'
+    ? 'This email is used for HIT Academy for Business. Choose "HIT Academy for Business" above to sign in, or use a different email address for a HIT Academy account of your own.'
+    : 'This email is already used for a HIT Academy account. HIT Academy for Business needs its own login: choose "HIT Academy" above to sign in, or use a different email address (for example your work email).')
 }
 
 export const liveBackend = {
@@ -106,10 +121,12 @@ export const liveBackend = {
     let authUser = data.session?.user
     if (socialTrip) {
       const tickedTerms = ss.get(OAUTH_TERMS_KEY)
-      ss.del(OAUTH_KEY); ss.del(OAUTH_TERMS_KEY)
+      const side = ss.get(OAUTH_SIDE_KEY) || 'individual'
+      ss.del(OAUTH_KEY); ss.del(OAUTH_TERMS_KEY); ss.del(OAUTH_SIDE_KEY)
       if (authUser) {
         // They ticked the Terms box on the sign-up page before going to Google/Facebook: record it now.
-        const profile = await loadUser(authUser)
+        let profile = await loadUser(authUser, side)
+        try { await checkSide(profile, side) } catch (e) { socialError = e.message; return null }
         if (tickedTerms === TERMS_VERSION && profile.termsVersion !== TERMS_VERSION) {
           await this.acceptTerms().catch(() => {})
           authUser = (await sbc.auth.getUser()).data.user || authUser
@@ -130,9 +147,10 @@ export const liveBackend = {
     } catch { return [] }
   },
   // Leaves for Google or Facebook; they send the student back to this site, signed in.
-  async signInWithProvider(provider, { acceptTerms } = {}) {
+  async signInWithProvider(provider, { acceptTerms, side = 'individual' } = {}) {
     if (!SOCIAL.includes(provider)) throw new Error('Unknown sign-in option.')
     ss.set(OAUTH_KEY, provider)
+    ss.set(OAUTH_SIDE_KEY, side)
     if (acceptTerms) ss.set(OAUTH_TERMS_KEY, TERMS_VERSION); else ss.del(OAUTH_TERMS_KEY)
     const { error } = await client().auth.signInWithOAuth({
       provider,
@@ -148,24 +166,26 @@ export const liveBackend = {
     recoveryListeners.add(cb)
     return () => recoveryListeners.delete(cb)
   },
-  async signUp({ name, email, password, acceptTerms }) {
+  async signUp({ name, email, password, acceptTerms, side = 'individual' }) {
     // The database stores the acceptance with its own clock when the account is created.
     const terms = acceptTerms ? { terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() } : {}
+    // hit_account: the side they signed up on; the server records it for good on first load.
     const { data, error } = await client().auth.signUp({
       email: email.trim().toLowerCase(), password,
-      options: { data: { name: name.trim(), ...terms }, emailRedirectTo: window.location.origin },
+      options: { data: { name: name.trim(), hit_account: side, ...terms }, emailRedirectTo: window.location.origin },
     })
     if (error) throw new Error(friendly(error))
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('An account with this email already exists. Sign in instead.')
     if (!data.session) throw Object.assign(new Error('confirm'), { code: 'confirm_email' })
     api('/api/message', { action: 'signup' }).catch(() => {})
-    return loadUser(data.user)
+    return checkSide(await loadUser(data.user, side), side)
   },
-  async signIn({ email, password }) {
+  async signIn({ email, password, side = 'individual' }) {
     const { data, error } = await client().auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
     if (error) throw Object.assign(new Error(friendly(error)), /email not confirmed/i.test(error.message || '') ? { code: 'email_not_confirmed' } : {})
+    const user = await checkSide(await loadUser(data.user, side), side)
     api('/api/message', { action: 'signup' }).catch(() => {}) // first sign-in after confirming the email
-    return loadUser(data.user)
+    return user
   },
   async signOut() { await client().auth.signOut() },
   async requestPasswordReset(email) {

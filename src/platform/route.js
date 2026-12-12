@@ -4,7 +4,7 @@
 
 const NAMES = ['landing', 'signup', 'signin', 'reset', 'checkout', 'dashboard', 'module', 'practice', 'certificate', 'contact', 'admin', 'legal', 'community', 'selfeval', 'reviews', 'account', 'progress', 'verify', 'team', 'join', 'teams']
 // The extra value each screen carries in its address, in order.
-const PARTS = { module: ['moduleId', 'stepId'], practice: ['scenarioId'], checkout: ['choice'], legal: ['page'], community: ['threadId'], selfeval: ['phase'], verify: ['certId'], join: ['code'] }
+const PARTS = { module: ['moduleId', 'stepId'], practice: ['scenarioId'], checkout: ['choice'], legal: ['page'], community: ['threadId'], selfeval: ['phase'], verify: ['certId'], join: ['code'], signup: ['side'], signin: ['side'] }
 
 // Screen -> address. Returns null for screens that should not get their own address.
 export function toHash(view) {

@@ -15,7 +15,7 @@
 //   POST { action: 'join', code }           anyone signed in: take a seat with an invite link
 //   POST { action: 'leave' }                member: leave the team (frees the seat)
 import { randomInt } from 'node:crypto'
-import { db, requireUser, readJson, fail, sendEmail, siteUrl, notifyOwner } from './_lib.js'
+import { db, requireUser, readJson, fail, sendEmail, siteUrl, notifyOwner, isAdmin } from './_lib.js'
 import { course } from '../src/content/course.js'
 import { TEAM_ID } from '../src/content/pricing.js'
 
@@ -35,6 +35,58 @@ export async function seatCount(team) {
   const { data, error } = await db().from('purchases').select('seats').eq('team_id', team.id).eq('status', 'paid')
   if (error) throw error
   return (team.extra_seats || 0) + (data || []).reduce((t, p) => t + (p.seats || 0), 0)
+}
+
+// ---- One email, one edition (Raad 2026-12-12) ----------------------------------------------------
+// An account belongs to HIT Academy (individuals) or to HIT Academy for Business, never both. Each
+// account's side is kept in its app_metadata.hit_account (only the server can write it). Accounts made
+// before this rule get their side the first time they load, from what they already have:
+//   1. a company team (manager, member, or a member who left)          -> business
+//   2. an individual purchase (course, module, Arena, tokens) or Mentor -> individual
+//   3. the free Business trial switched on                              -> business
+//   4. the side they signed up on (user_metadata.hit_account)           -> that side
+//   5. the side they are signing in on now, else individuals
+// Raad (admin) can use both sides.
+export const SIDES = ['individual', 'business']
+export const WRONG_SIDE = {
+  // Signing in or buying on the Business side with an individual account.
+  individual: 'This email is already used for a HIT Academy account for individuals. HIT Academy for Business needs its own login, so please use a different email address (for example your work email).',
+  // Signing in or buying on the individual side with a business account.
+  business: 'This email is used for HIT Academy for Business. A HIT Academy account for yourself needs its own login, so please use a different email address.',
+}
+
+async function guessSide(user, side) {
+  const ignore = (r) => (r.error && teamsMissing(r.error) ? [] : r.data || [])
+  const [managed, seats, bought, mentor] = await Promise.all([
+    db().from('teams').select('id').eq('manager_id', user.id).limit(1).then(ignore),
+    db().from('team_members').select('id').eq('user_id', user.id).limit(1).then(ignore),
+    db().from('purchases').select('product_id').eq('user_id', user.id).neq('product_id', TEAM_ID).limit(1).then(ignore),
+    db().from('coach_subscriptions').select('user_id').eq('user_id', user.id).limit(1).then(ignore),
+  ])
+  if (managed.length || seats.length) return 'business'
+  if (bought.length || mentor.length) return 'individual'
+  if (user.user_metadata?.business_trial) return 'business'
+  if (SIDES.includes(user.user_metadata?.hit_account)) return user.user_metadata.hit_account
+  return SIDES.includes(side) ? side : 'individual'
+}
+
+// The account's side: 'individual', 'business', or 'both' for Raad. Records it the first time.
+export async function accountSide(user, { side } = {}) {
+  if (!user) return null
+  if (isAdmin(user)) return 'both'
+  const kept = user.app_metadata?.hit_account
+  if (SIDES.includes(kept)) return kept
+  const found = await guessSide(user, side)
+  const { error } = await db().auth.admin.updateUserById(user.id, { app_metadata: { hit_account: found } })
+  if (error) console.warn('Account side not saved', error.message)
+  user.app_metadata = { ...(user.app_metadata || {}), hit_account: found }
+  return found
+}
+
+// Throws the clear "use a different email" message when the account is not on the side it needs.
+export async function requireSide(user, needed) {
+  const have = await accountSide(user)
+  if (have !== 'both' && have !== needed) throw bad(WRONG_SIDE[have], 409)
 }
 
 // Members in seat order: the first `seats` of them have access (only matters if seats were refunded).
@@ -159,12 +211,15 @@ async function claimInvite(user) {
   if (team) await seatUser(team, user, { viaInvite: data[0] }).catch(() => {})
 }
 
-async function status(user) {
-  await claimInvite(user)
+async function status(user, { side } = {}) {
+  const account = await accountSide(user, { side })
+  // A waiting invite never turns an individual account into a business one (one email, one edition).
+  if (account !== 'individual') await claimInvite(user)
   const seat = await teamSeat(user.id)
   const managed = await managedTeam(user.id)
   return {
     ready: true,
+    account, // 'individual', 'business' or 'both' (Raad)
     // The company edition is on for anyone with a seat in a team.
     membership: seat ? { teamId: seat.team.id, teamName: seat.team.name, seated: seat.seated, joinedAt: seat.member.joined_at } : null,
     team: managed ? await teamView(managed) : null,
@@ -176,7 +231,7 @@ function inviteEmail(to, team, inviter, base) {
     'Hello,', '',
     `${inviter || 'Your manager'} has given you a seat on the ${course.title} course from HIT Academy for Business by Human Interactions Translated, as part of the ${team.name} team.`, '',
     'Seven self-paced modules, quizzes, AI role-plays in the Arena and a certificate of completion.', '',
-    `To start, create your account with this email address (${to}), or sign in with Google using it: ${base}/#/signup`,
+    `To start, create your account with this email address (${to}), or sign in with Google using it: ${base}/#/signup/business`,
     'Your seat is waiting and the course unlocks as soon as you sign in.', '',
     'Your progress is private. Your manager sees only which modules you have finished, never what you write or practise.', '',
     'Human Interactions Translated',
@@ -188,7 +243,8 @@ export default async function teamHandler(req, res) {
     const user = await requireUser(req)
     res.setHeader('Cache-Control', 'private, no-store')
     if (req.method === 'GET') {
-      try { return res.status(200).json(await status(user)) } catch (e) {
+      const side = new URL(req.url || '/', 'http://x').searchParams.get('side') || req.query?.side
+      try { return res.status(200).json(await status(user, { side })) } catch (e) {
         if (teamsMissing(e)) return res.status(200).json({ ready: false, membership: null, team: null })
         throw e
       }
@@ -206,6 +262,7 @@ async function act(req, res, user, body) {
     const code = String(body.code || '').trim().toUpperCase()
     const { data: team } = await db().from('teams').select('*').eq('invite_code', code).maybeSingle()
     if (!team) throw bad('This invite link is not valid any more. Please ask your team manager for a new one.', 404)
+    await requireSide(user, 'business')
     const r = await seatUser(team, user)
     if (r === 'joined') {
       const { data: mgr } = team.manager_id ? await db().from('profiles').select('email').eq('id', team.manager_id).maybeSingle() : { data: null }

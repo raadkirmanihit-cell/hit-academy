@@ -2462,3 +2462,6 @@ table.data.seat-bands { min-width: 0; }
 :root[data-theme="dark"] .manager-mock .mm-row { background: #eef1f8; }
 :root[data-theme="dark"] .manager-mock .mm-bar { background: rgba(11, 26, 68, .12); }
 :root[data-theme="dark"] .manager-mock figcaption { color: #5b6585; }
+/* HIT Academy / HIT Academy for Business choice on the sign-in and sign-up forms (one email, one edition). */
+.side-pick { justify-self: start; flex-wrap: wrap; border-radius: 18px; }
+.side-pick .voice-pick-opt { font-size: .82rem; }

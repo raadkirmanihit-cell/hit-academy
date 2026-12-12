@@ -32,6 +32,11 @@ const TRIAL_KEY = 'hit.bizTrial'
 export function markBusinessTrial() { ss.set(TRIAL_KEY, '1') }
 export function takeBusinessTrial() { const t = ss.get(TRIAL_KEY); ss.del(TRIAL_KEY); return !!t }
 
+// One email, one edition (Raad 2026-12-12): Business sign-in and sign-up, and the message for an
+// individual HIT Academy login that tries the Business side.
+const BIZ = { side: 'business' }
+const INDIVIDUAL_LOGIN = 'You are signed in with a HIT Academy account for individuals. HIT Academy for Business needs its own login: sign out, then sign up on this page with a different email address (for example your work email).'
+
 // The sample team shown on the manager page during a Business trial. Made-up people, nothing is sent.
 const ago = (days) => new Date(Date.now() - days * 864e5).toISOString()
 const SAMPLE_TEAM = {
@@ -104,22 +109,16 @@ function TrialManager({ go, notify, refreshUser }) {
 
 // A card for the dashboard while a Business trial is on.
 export function TrialCard() {
-  const { go, notify, refreshUser } = useApp()
-  const [busy, setBusy] = useState(false)
-  const end = async () => {
-    setBusy(true)
-    try { await backend.setBusinessTrial(false); await refreshUser(); notify('Switched back to the standard edition.') } catch (e) { notify(e.message) } finally { setBusy(false) }
-  }
+  const { go } = useApp()
   return (
     <div className="card trial-card stack">
       <span className="eyebrow">HIT Academy for Business · free trial</span>
       <h3 style={{ margin: 0 }}>You're trying the Business edition</h3>
-      <p className="muted" style={{ margin: 0 }}>Module 1 shows the workplace examples your team would see, and the manager page shows a sample team. The other modules unlock when your company buys seats.</p>
+      <p className="muted" style={{ margin: 0 }}>Module 1 shows the workplace examples your team would see, and the manager page shows a sample team. The other modules unlock when your company buys seats. This is a Business login: HIT Academy for individuals needs a different email address.</p>
       <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
         <button className="btn btn-sm btn-primary" onClick={() => go('module', { moduleId: 'm1' })}>Open Module 1</button>
         <button className="btn btn-sm" onClick={() => go('team')}>See the manager page</button>
         <button className="btn btn-sm btn-ghost" onClick={() => go('teams')}>Choose seats</button>
-        <button className="btn btn-sm btn-ghost" disabled={busy} onClick={end}>Switch to the standard edition</button>
       </div>
     </div>
   )
@@ -293,7 +292,9 @@ export function SeatPicker({ existing = 0, onDone }) {
       </table>
       <p className="small muted">{TEAM_PRICES_PLUS_VAT ? `Prices are plus VAT, added at checkout (${VAT_RATE}% for companies in Germany). Companies in other EU countries can enter their VAT number and pay no German VAT (reverse charge).` : 'Prices include VAT.'} The invoice is sent by email. For more than {TEAM_MAX_ONLINE} people, ask us for a quote.</p>
       {!TEAM_CHECKOUT_ON ? null : !user ? (
-        <div className="row"><button className="btn btn-primary" onClick={() => go('signup')}>Create a free account to buy</button><button className="btn" onClick={() => go('signin')}>Sign in</button></div>
+        <div className="row"><button className="btn btn-primary" onClick={() => go('signup', BIZ)}>Create a free account to buy</button><button className="btn" onClick={() => go('signin', BIZ)}>Sign in</button></div>
+      ) : user.account === 'individual' ? (
+        <p className="notice" role="note">{INDIVIDUAL_LOGIN}</p>
       ) : (
         <form className="stack" style={{ gap: '.8rem' }} onSubmit={async (e) => {
           e.preventDefault(); setBusy(true); setErr('')
@@ -339,8 +340,8 @@ export function JoinTeam({ code }) {
           <p>Your company has given you a seat on <b>{course.displayName}</b>: seven self-paced modules, the Arena for AI role-plays, and a certificate of completion.</p>
           <p className="muted">Create your free account or sign in, and you'll join the team straight away. Use your work email if your manager invited you by email.</p>
           <div className="row">
-            <button className="btn btn-primary" onClick={() => go('signup')}>Create my account</button>
-            <button className="btn" onClick={() => go('signin')}>Sign in</button>
+            <button className="btn btn-primary" onClick={() => go('signup', BIZ)}>Create my account</button>
+            <button className="btn" onClick={() => go('signin', BIZ)}>Sign in</button>
           </div>
         </>}
         {state === 'joining' && <><h2>Taking your seat…</h2><span className="boot-dot" /></>}
@@ -435,8 +436,9 @@ export function TeamsSales() {
   const [trialBusy, setTrialBusy] = useState(false)
   // "Try it free": one login with Module 1 in the business edition and a sample manager page.
   const startTrial = async () => {
-    if (!user) { ss.set(TRIAL_KEY, '1'); go('signup'); return }
+    if (!user) { ss.set(TRIAL_KEY, '1'); go('signup', BIZ); return }
     if (user.membership || user.managesTeam) { go('team'); return }
+    if (user.account === 'individual') { notify(INDIVIDUAL_LOGIN); return }
     setTrialBusy(true)
     try { await backend.setBusinessTrial(true); await refreshUser(); go('dashboard') } catch (e) { notify(e.message) } finally { setTrialBusy(false) }
   }
