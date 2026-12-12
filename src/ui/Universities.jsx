@@ -101,15 +101,15 @@ export function Universities() {
         <div className="wrap corp-hero-grid">
           <div className="stack" style={{ gap: '1.3rem' }}>
             <span className="eyebrow uni-eyebrow"><Mortarboard width="16" height="16" /> HIT Academy · by Human Interactions Translated · For universities</span>
-            <a className="hero-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
-            <h1>From lecture hall to <span className="corp-mark">the negotiating table</span></h1>
-            <p className="lede">Negotiation and conflict resolution skills for your students. Prepare bachelor's and master's students for the conversations that shape their first years at work: the first salary offer, an internship that asks too much, a group project that stalls, a manager who moves the deadline. The complete course, at a price per student your budget can carry.</p>
+            <a className="hero-proof corp-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
+            <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your students</span></h1>
+            <p className="lede">Prepare bachelor's and master's students for the conversations that shape their first years at work: the first salary offer, an internship that asks too much, a group project that stalls, a manager who moves the deadline. The complete course, at a price per student your budget can carry.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
               <button className="btn btn-dark" onClick={toQuote}>Ask for a quote</button>
               {user && <button className="btn btn-outline" onClick={() => go('contact')}>Message us</button>}
             </div>
-            <GuaranteeBadge dark text="Not happy? Within 14 days of buying seats, choose &quot;Request a refund&quot; in your account menu and get your money back, no questions asked." />
+            <GuaranteeBadge text="Not happy? Within 14 days of buying seats, choose &quot;Request a refund&quot; in your account menu and get your money back, no questions asked." />
             <ul className="corp-chips">
               <li><Mortarboard width="16" height="16" /> For bachelor's and master's students</li>
               <li><Icon.clock width="16" height="16" /> Fits around lectures and exams</li>
@@ -117,7 +117,10 @@ export function Universities() {
               <li><Icon.doc width="16" height="16" /> Invoice by email{UNI_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
             </ul>
           </div>
-          <div className="uni-art-wrap"><CampusArt /></div>
+          <div className="corp-visual uni-visual">
+            <ManagerMock title="Your students" caption="Example of the page a lecturer or careers office sees. Progress only: conversations stay private." />
+            <CampusArt />
+          </div>
         </div>
       </section>
 
@@ -142,17 +145,6 @@ export function Universities() {
               <div className="corp-feature" key={f.title}><span className="corp-icon" aria-hidden="true"><I /></span><div><h4>{f.title}</h4><p className="muted small">{f.text}</p></div></div>
             ) })}
           </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap uni-mgr">
-          <div className="stack" style={{ gap: '.6rem' }}>
-            <span className="eyebrow">For the lecturer or careers office</span>
-            <h2>See who is progressing, never what they say</h2>
-            <p className="muted" style={{ margin: 0 }}>One page shows who has joined, modules finished, quizzes passed and certificates earned. HIT Mentor and Arena conversations stay private, so students practise honestly.</p>
-          </div>
-          <ManagerMock title="Your students" caption="Example of the page a lecturer or careers office sees. Progress only: conversations stay private." />
         </div>
       </section>
 
