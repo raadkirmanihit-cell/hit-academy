@@ -2767,3 +2767,23 @@ table.data.seat-bands { min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .rr-slide, .rr-slide.on { transition: none; transform: none; } }
 @media (max-width: 640px) { .rr-arrow { width: 36px; height: 36px; } }
 .rr-top .rr-kicker { white-space: nowrap; }
+
+/* Arena entry in the syllabus (Raad 2026-12-12: say what the counterpart does and what is measured; no bold paragraph). */
+.home-premium .syllabus .syl-hook { font: italic 500 1.08rem/1.45 var(--f-serif); color: var(--ink); }
+.arena-detail { display: grid; gap: .35rem; min-width: 0; }
+.arena-lede { margin: .6rem 0 0; color: var(--ink-2); line-height: 1.65; max-width: 72ch; }
+.arena-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.arena-cols > div { padding: 1.1rem 1.2rem; border-radius: var(--r-m); background: var(--surface-2); border: 1px solid var(--line); display: grid; gap: .55rem; align-content: start; }
+.arena-cols h5 { margin: 0; font: 560 1.05rem/1.2 var(--f-serif, var(--f-display)); color: var(--ink); }
+.arena-cols ul, .arena-cols ol { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
+.arena-cols li { position: relative; padding-left: 1.1rem; font-size: .9rem; line-height: 1.45; color: var(--ink-2); }
+.arena-cols ul li::before { content: ""; position: absolute; left: 0; top: .55em; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
+.arena-skills { counter-reset: sk; }
+.arena-skills li { counter-increment: sk; padding-left: 1.5rem; }
+.arena-skills li::before { content: counter(sk); position: absolute; left: 0; top: 0; font: italic 600 .95rem/1.45 var(--f-serif, var(--f-display)); color: var(--orange-ink); }
+.arena-note { margin: 0; line-height: 1.45; }
+.arena-debrief { margin: 1rem 0 0; font-size: .95rem; line-height: 1.6; color: var(--ink-2); max-width: 80ch; }
+.arena-debrief strong { color: var(--ink); }
+@media (max-width: 900px) { .arena-cols { grid-template-columns: 1fr; } }
+.home-premium .syllabus .arena-cols li { display: block; grid-template-columns: none; padding: 0 0 0 1.1rem; margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.home-premium .syllabus .arena-skills li { padding-left: 1.5rem; }

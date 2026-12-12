@@ -1,5 +1,5 @@
 import { CertificateSample } from './Certificate.jsx'
-import { rolePlaysFor } from '../coach/scoring.js'
+import { rolePlaysFor, SKILLS } from '../coach/scoring.js'
 import { MODULE_PRICE, euro, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, ARENA_PRICE } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 import { LegalLinks } from './Terms.jsx'
@@ -202,7 +202,36 @@ export default function Landing() {
             {(course.certificate.practiceLevels || []).length > 0 && (
               <li>
                 <span className="num"><Icon.chat width="20" height="20" /></span>
-                <div><h4>The Arena: live AI role-play practice</h4><p className="muted small syl-sub">The final step before your certificate</p><p className="syl-hook">Negotiate live with an AI counterpart who answers back, by typing or speaking, then get a score on five skills. Pass one role-play at each level ({course.certificate.practiceLevels.join(', ')}) to complete the course and earn your certificate of completion.</p></div>
+                <div className="arena-detail"><h4>The Arena: live AI role-play practice</h4><p className="muted small syl-sub">The final step before your certificate</p>
+                  <p className="arena-lede">Step into a real negotiation with an AI counterpart who has a character, hidden facts and goals of their own. Type or speak your replies, and they answer back out loud. Pass one role-play at each level ({course.certificate.practiceLevels.join(', ')}) to complete the course and earn your certificate of completion.</p>
+                  <div className="arena-cols">
+                    <div>
+                      <h5>Your counterpart</h5>
+                      <ul>
+                        <li>Stays in character and answers back in real time, by voice or text</li>
+                        <li>Hides limits and facts you have to uncover with good questions</li>
+                        <li>Uses real pressure tactics: extreme first offers, false deadlines, flinches, silence, "take it or leave it", guilt and threats</li>
+                        <li>Reacts to how you handle them: calm, curious replies open them up</li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h5>Your score</h5>
+                      <p className="small muted arena-note">An overall score out of 100 and five skills, each rated 1 to 5 with a quote of your own words as evidence:</p>
+                      <ol className="arena-skills">{SKILLS.map((k) => <li key={k.id}>{k.name}</li>)}</ol>
+                    </div>
+                    <div>
+                      <h5>How you sounded</h5>
+                      <p className="small muted arena-note">Speak on a computer and you also get a separate Delivery rating from 1 to 5:</p>
+                      <ul>
+                        <li>Pace, in words per minute</li>
+                        <li>Pauses: strategic, or hesitant</li>
+                        <li>Sentence endings: rising, which can sound like asking permission, or falling and firm</li>
+                        <li>Filler words like "um" and "uh", and hedges like "just", "maybe" and "sort of"</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <p className="arena-debrief"><strong>Then a full debrief:</strong> the tactics they used and how well you handled each one, your strengths, up to three exact sentences to try next time, and the lessons worth reviewing.</p>
+                </div>
                 <span className="pill good">Included · or {euro(ARENA_PRICE)} alone</span>
               </li>
             )}
