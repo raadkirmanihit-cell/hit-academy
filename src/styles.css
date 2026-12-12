@@ -2746,3 +2746,24 @@ table.data.seat-bands { min-width: 0; }
 .home-premium .course-card.soon .soon-art { background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--muted); opacity: 1; }
 .home-premium .course-card.soon h3 { color: var(--ink-2); }
 .value-left { align-content: center; }
+
+/* React or respond carousel (src/ui/ReactRespond.jsx, Raad 2026-12-12): all slides share one grid cell, so the card
+   keeps the height of the tallest example and nothing jumps when it changes. Soft cross-fade, arrows, dots with a
+   thin progress fill, swipe on phones. Pauses on hover and focus; no auto-advance for reduced motion. */
+.rr-slides { display: grid; }
+.rr-slide { grid-area: 1 / 1; display: grid; gap: 1.1rem; align-content: start; opacity: 0; transform: translateX(14px); visibility: hidden; transition: opacity .6s ease, transform .6s ease, visibility 0s linear .6s; }
+.rr-slide.on { opacity: 1; transform: none; visibility: visible; transition: opacity .6s ease, transform .6s ease, visibility 0s; }
+.rr-controls { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.rr-arrow { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: rgba(255, 255, 255, .05); color: #e6eaf5; border: 1px solid rgba(255, 255, 255, .16); transition: background .2s, border-color .2s; }
+.rr-arrow:hover { background: rgba(255, 255, 255, .1); border-color: rgba(247, 134, 27, .6); }
+.rr-arrow:focus-visible, .rr-dot:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.rr-dots { display: flex; gap: .45rem; align-items: center; }
+.rr-dot { position: relative; overflow: hidden; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; cursor: pointer; background: rgba(255, 255, 255, .22); transition: width .35s ease, background .35s ease; }
+.rr-dot.on { width: 30px; background: rgba(247, 134, 27, .35); }
+.rr-dot-fill { position: absolute; inset: 0; background: var(--orange); transform-origin: left; animation: rr-fill linear forwards; }
+.rr-dot.on:not(:has(.rr-dot-fill)) { background: var(--orange); }
+@keyframes rr-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.rr-carousel figcaption { text-align: center; }
+@media (prefers-reduced-motion: reduce) { .rr-slide, .rr-slide.on { transition: none; transform: none; } }
+@media (max-width: 640px) { .rr-arrow { width: 36px; height: 36px; } }
+.rr-top .rr-kicker { white-space: nowrap; }
