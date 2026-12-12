@@ -68,7 +68,7 @@ export default function Landing() {
           </div>
           <div className="hero-video">
             {/* Course promo. Swap the file for Raad's own video once it's recorded. */}
-            <video className="promo-video" src="video/promo.mp4" poster="video/promo-poster.jpg" autoPlay muted loop playsInline controls preload="metadata" aria-label="Course overview video, about one minute" />
+            <video className="promo-video" src="video/promo.mp4" poster="video/promo-poster.jpg" autoPlay muted loop playsInline controls preload="metadata" aria-label="Course overview video, about one and a half minutes" />
             <ReactRespondCarousel />
           </div>
         </div>
