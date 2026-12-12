@@ -587,7 +587,7 @@ export function TeamsSales() {
             <h2>One minute inside the course</h2>
             <p className="muted" style={{ margin: 0 }}>Short lessons, branching role-plays, graded quizzes and the Arena, where each person negotiates live with an AI counterpart who answers back.</p>
           </div>
-          <video className="promo-video" src="video/promo.mp4" poster="video/promo-poster.jpg" muted loop playsInline controls preload="metadata" aria-label="Course overview video, about one minute" />
+          <video className="promo-video" src="video/promo.mp4" poster="video/promo-poster.jpg" muted loop playsInline controls preload="metadata" aria-label="Course overview video, about one and a half minutes" />
         </div>
       </section>
 
