@@ -54,11 +54,22 @@ export default function Landing() {
           <div className="hero-video">
             {/* Course promo. Swap the file for Raad's own video once it's recorded. */}
             <video className="promo-video" src="video/promo.mp4" poster="video/promo-poster.jpg" autoPlay muted loop playsInline controls preload="metadata" aria-label="Course overview video, about one minute" />
-            <figure className="react-respond" aria-label="React or respond: an example">
-              <p className="rr-them"><span className="rr-who">They say</span>“That's way over our budget.”</p>
-              <div className="rr-pair">
-                <p className="rr-react"><span className="rr-tag">React</span><span className="rr-line">“OK, I can drop it by 20%.”</span></p>
-                <p className="rr-respond"><span className="rr-tag">Respond</span>“Help me understand what the budget has to cover.”</p>
+            <figure className="rr-card" aria-label="React or respond: an example">
+              <div className="rr-head">
+                <span className="rr-avatar" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /></svg></span>
+                <div className="rr-said"><span className="rr-kicker">They say</span><p className="rr-quote">“That's way over our budget.”</p></div>
+              </div>
+              <div className="rr-paths">
+                <div className="rr-path react">
+                  <span className="rr-kicker">If you react</span>
+                  <p className="rr-reply"><s>“OK, I can drop it by 20%.”</s></p>
+                  <p className="rr-result"><span className="rr-mark" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></span>You give away 20% before you know what they need.</p>
+                </div>
+                <div className="rr-path respond">
+                  <span className="rr-kicker">If you respond</span>
+                  <p className="rr-reply">“Help me understand what the budget has to cover.”</p>
+                  <p className="rr-result"><span className="rr-mark" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>They tell you what matters, and your price stays on the table.</p>
+                </div>
               </div>
               <figcaption>One sentence decides who sets the terms. Learn the difference in the course, then practise it in the Arena until it's automatic.</figcaption>
             </figure>
