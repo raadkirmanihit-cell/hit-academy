@@ -6,8 +6,13 @@
 // POST { action: 'refundable' } / { action: 'refund', purchaseId, reason }: "Request a refund" (Raad 2026-12-12).
 // A signed-in buyer asks for the 14-day money-back guarantee. Nothing is paid back here: the request lands on the
 // control board (Messages, with a one-click Refund button) and in Raad's inbox, and Raad decides.
-import { requireUser, db, readJson, notifyOwner, fail, COACH_MONTHLY_LIMIT } from './_lib.js'
-import { BUNDLE_ID, ARENA_ID, TOPUP_ID, TEAM_ID, moduleFromProduct } from '../src/content/pricing.js'
+// POST { action: 'seats', ... }: the seat request form on #/teams and #/universities (Raad 2026-12-12), no sign-in.
+//   type 'standard' (the ready-made course): emails the buyer a private link to their price (#/offer/TOKEN, see _offer.js).
+//   type 'custom' (a course made for them): emails us the brief, and the buyer gets the link to book a 15-minute call.
+// POST { action: 'offer', token }: reads a price link for the offer page (no sign-in).
+import { requireUser, db, readJson, notifyOwner, sendEmail, siteUrl, fail, COACH_MONTHLY_LIMIT } from './_lib.js'
+import { BUNDLE_ID, ARENA_ID, TOPUP_ID, TEAM_ID, moduleFromProduct, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, UNI_MIN_SEATS, UNI_MAX_ONLINE, OFFER_DAYS, BOOKING_URL } from '../src/content/pricing.js'
+import { makeOfferToken, readOfferToken } from './_offer.js'
 
 const GUARANTEE_DAYS = 14
 // Guarantee rules (Raad, 12 December 2026), all within 14 days:
@@ -141,11 +146,77 @@ async function quoteRequest(req, body, res) {
   res.status(200).json({ ok: true })
 }
 
+// Simple HTML for the emails to buyers: a short text and one button.
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+function buttonEmail(paras, label, href) {
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1d2433;max-width:560px">${paras.map((t) => `<p>${esc(t)}</p>`).join('')}`
+    + (href ? `<p style="margin:26px 0"><a href="${esc(href)}" style="background:#f26b21;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:8px;display:inline-block">${esc(label)}</a></p><p style="font-size:13px;color:#5b6475">Or copy this link: ${esc(href)}</p>` : '')
+    + '<p>Kind regards,<br>Human Interactions Translated</p></div>'
+}
+
+async function seatRequest(req, body, res) {
+  if (body.website || (Number(body.elapsed) > 0 && Number(body.elapsed) < 3000)) return res.status(200).json({ ok: true })
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown'
+  const now = Date.now()
+  const times = (recentQuotes.get(ip) || []).filter((t) => now - t < 3600e3)
+  if (times.length >= 5) return res.status(429).json({ error: 'Too many requests. Please email us at info@humaninteractionstranslated.com.' })
+  const uni = body.kind === 'university'
+  const custom = body.type === 'custom'
+  const r = {
+    name: clean(body.name, 120), email: clean(body.email, 200), org: clean(body.org, 120), role: clean(body.role, 120),
+    country: clean(body.country, 80), seats: Math.floor(Number(body.seats)), brief: String(body.brief ?? '').trim().slice(0, 3000),
+  }
+  const people = uni ? 'students' : 'people'
+  if (!r.name) return res.status(400).json({ error: 'Please fill in your name.' })
+  if (!EMAIL_RE.test(r.email)) return res.status(400).json({ error: uni ? 'Please enter a valid email address.' : 'Please enter a valid work email.' })
+  if (r.org.length < 2) return res.status(400).json({ error: uni ? 'Please fill in the name of your university or college, for the invoice.' : 'Please fill in your company or organisation name, for the invoice.' })
+  const min = uni ? UNI_MIN_SEATS : TEAM_MIN_SEATS
+  const max = uni ? UNI_MAX_ONLINE : TEAM_MAX_ONLINE
+  if (!Number.isFinite(r.seats) || r.seats < 1) return res.status(400).json({ error: `Please choose the number of ${people}.` })
+  const lines = [`Name: ${r.name}`, `Email: ${r.email}`, `${uni ? 'University or college' : 'Organisation'} (invoice to): ${r.org}`, r.role && `Role: ${r.role}`, r.country && `Country: ${r.country}`, `Number of ${people}: ${r.seats}`]
+  const site = siteUrl(req)
+  const label = uni ? 'University' : 'HIT Academy for Business'
+
+  if (custom) {
+    const sent = await notifyOwner(`${label}: custom course request from ${r.org}`, [
+      `A request for a CUSTOM course from the ${uni ? 'university' : 'Business'} page. They were sent ${BOOKING_URL ? 'to the booking page for a 15-minute call' : 'a note that we will email them to find a time for a 15-minute call'}. Send the formal offer after the call.`, '',
+      ...lines.filter(Boolean), '', r.brief ? `What they have in mind:\n${r.brief}` : '(nothing written about what they have in mind)', '', 'Reply to this email to answer them directly.',
+    ], { replyTo: r.email })
+    if (!sent) return res.status(503).json({ error: 'We couldn\'t send your request just now. Please email info@humaninteractionstranslated.com.' })
+    recentQuotes.set(ip, [...times, now])
+    const paras = [`Dear ${r.name},`, `Thank you for your interest in a custom negotiation and conflict resolution course for ${r.org}. We have your request.`,
+      BOOKING_URL ? 'The next step is a 15-minute call to talk through your goals and expectations. Please pick a time that suits you:' : 'We will email you within two working days to find a time for a 15-minute call about your goals and expectations.',
+      'After the call we send you a formal offer.']
+    await sendEmail(r.email, 'Your custom course request: book your 15-minute call', [...paras, BOOKING_URL ? `\n${BOOKING_URL}` : '', '', 'Kind regards,', 'Human Interactions Translated'],
+      { html: buttonEmail(paras, 'Book your 15-minute call', BOOKING_URL), replyTo: 'info@humaninteractionstranslated.com' })
+    return res.status(200).json({ ok: true, booking: BOOKING_URL || '' })
+  }
+
+  if (r.seats < min) return res.status(400).json({ error: `The ready-made course starts at ${min} ${people}.` })
+  if (r.seats > max) return res.status(400).json({ error: `For more than ${max} ${people}, please choose a custom course and we will make you an offer.` })
+  const token = makeOfferToken({ kind: uni ? 'university' : 'business', seats: r.seats, org: r.org, name: r.name, email: r.email, country: r.country })
+  const link = `${site}/#/offer/${token}`
+  const paras = [`Dear ${r.name},`, `Thank you for your request. Your price for ${r.seats} ${uni ? 'student seats' : 'seats'} for ${r.org} is ready.`,
+    `The link below shows the full price breakdown, including taxes, and takes you to secure card payment. It works for ${OFFER_DAYS} days.`,
+    'Prefer to pay by bank transfer or purchase order? Simply reply to this email.']
+  const sent = await sendEmail(r.email, `Your price for ${r.org}: HIT Academy ${uni ? 'for universities' : 'for Business'}`, [...paras, '', link, '', 'Kind regards,', 'Human Interactions Translated'],
+    { html: buttonEmail(paras, 'See my price', link), replyTo: 'info@humaninteractionstranslated.com' })
+  if (!sent) return res.status(503).json({ error: 'We couldn\'t send the email just now. Please try again, or email info@humaninteractionstranslated.com.' })
+  recentQuotes.set(ip, [...times, now])
+  await notifyOwner(`${label}: price request from ${r.org}, ${r.seats} ${people}`, [
+    `Someone asked for the ready-made course price on the ${uni ? 'university' : 'Business'} page. We emailed them their private price link (valid ${OFFER_DAYS} days). You will get the usual purchase email if they pay.`, '',
+    ...lines.filter(Boolean), '', `Their price page: ${link}`, '', 'Reply to this email to answer them directly.',
+  ], { replyTo: r.email })
+  res.status(200).json({ ok: true })
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' })
   try {
     const peek = await readJson(req)
     if (peek.action === 'quote') return await quoteRequest(req, peek, res)
+    if (peek.action === 'seats') return await seatRequest(req, peek, res)
+    if (peek.action === 'offer') { const o = readOfferToken(peek.token); return res.status(o.error ? 400 : 200).json(o) }
     const user = await requireUser(req)
     const body = peek
     if (body.action === 'signup') return await announceSignup(user, res)

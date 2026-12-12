@@ -304,6 +304,10 @@ export const liveBackend = {
   async refundable() { return (await api('/api/message', { action: 'refundable' })).purchases || [] },
   async requestRefund({ purchaseId, reason }) { return api('/api/message', { action: 'refund', purchaseId, reason }) },
   async requestQuote(form) { return api('/api/message', { action: 'quote', ...form }) }, // HIT Academy for Business quote form, no sign-in needed
+  // Seat request form (#/teams, #/universities): emails a private price link, or the call booking for a custom course.
+  async requestSeats(form) { return api('/api/message', { action: 'seats', ...form }) },
+  // The private price page (#/offer/TOKEN): the request inside the emailed link.
+  async seatOffer(token) { return api('/api/message', { action: 'offer', token }) },
   // Community forum: { thread } reads one conversation, { category } a list, { admin: true } the moderation view.
   async forum({ thread, category, admin } = {}) {
     const q = admin ? '?admin=1' : thread ? `?thread=${encodeURIComponent(thread)}` : category ? `?category=${encodeURIComponent(category)}` : ''
