@@ -13,6 +13,11 @@ import { pitch } from '../content/module-pitch.js'
 import { HitRoute, HitLetter } from './HitMethod.jsx'
 import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
 import { useEffect } from 'react'
+import { scenariosFor } from '../coach/scenarios.js'
+
+// Distinct Arena scenarios an individual can play (Raad 2026-12-12 asked whether there are really 12: the 12 is
+// how many full role-plays the included tokens cover, so the page names both numbers).
+const ARENA_SCENARIOS = scenariosFor('standard').length
 
 // Premium pass (Raad 2026-12-12): sections fade in softly as they scroll into view. Off for reduced motion.
 function useReveal() {
@@ -71,7 +76,7 @@ export default function Landing() {
                 {!user && <span className="hero-extra">Includes 10 HIT Mentor messages</span>}
               </div>
               {!user && <p className="hero-nocard">Sign up with your email, no card needed.</p>}
-              <div className="price-tag premium-price"><strong>{euro(bundle)}</strong><span className="muted">{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}<span className="pp-line">Complete course, paid once</span><span>7 modules, the Arena with at least {rolePlays} live AI role-plays and your certificate · prices include taxes</span></span></div>
+              <div className="price-tag premium-price"><strong>{euro(bundle)}</strong><span className="muted">{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}<span className="pp-line">Complete course, paid once</span><span>7 modules, the Arena ({ARENA_SCENARIOS} scenarios, enough tokens for at least {rolePlays} full role-plays) and your certificate · prices include taxes</span></span></div>
               <GuaranteeBadge />
             </div>
           </div>
@@ -105,7 +110,7 @@ export default function Landing() {
         <ul className="wrap">
           <li><a href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><strong>5.0 <span className="ps-stars" aria-hidden="true">★★★★★</span></strong><span>25 Google reviews</span></a></li>
           <li><strong>15 hours</strong><span>of hands-on training</span></li>
-          <li><strong>{rolePlays}+ role-plays</strong><span>live with an AI counterpart</span></li>
+          <li><strong>{ARENA_SCENARIOS} live scenarios</strong><span>with an AI counterpart</span></li>
           <li><strong>14 days</strong><span>money-back guarantee</span></li>
         </ul>
       </section>
@@ -234,7 +239,7 @@ export default function Landing() {
             <div className="value-price"><span className="value-amount">{euro(bundle)}</span><span className="value-terms">complete course · paid once · prices include taxes</span></div>
             <ul className="value-list">
               <li>Seven in-depth modules, about 100 minutes each</li>
-              <li>The Arena: at least {rolePlays} live AI role-plays, scored on five skills</li>
+              <li>The Arena: {ARENA_SCENARIOS} live AI scenarios, with tokens for at least {rolePlays} full role-plays, each scored on five skills</li>
               <li>Graded quizzes and a planning worksheet for every module</li>
               <li>Certificate of completion with your name and a unique ID</li>
               <li>14-day money-back guarantee, no questions asked</li>
