@@ -25,7 +25,7 @@ export const passwordOk = (p) => PASSWORD_RULES.every(([, test]) => test(p))
 
 // One email, one edition (Raad 2026-12-12): HIT Academy and HIT Academy for Business have separate
 // logins. The side comes from the address (#/signin/business) and can be switched on the form.
-const SIDE_NAMES = { individual: 'HIT Academy', business: 'HIT Academy for Business' }
+const SIDE_NAMES = { individual: 'HIT Academy for Individuals', business: 'HIT Academy for Business' }
 
 export default function AuthScreen({ mode }) {
   const { signUp, signIn, requestPasswordReset, resendConfirmation, setNewPassword, socialProviders, signInWithProvider, go, view } = useApp()

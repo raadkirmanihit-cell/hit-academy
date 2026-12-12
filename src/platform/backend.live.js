@@ -100,7 +100,7 @@ async function checkSide(user, side) {
   await client().auth.signOut().catch(() => {})
   throw new Error(user.account === 'business'
     ? 'This email is used for HIT Academy for Business. Choose "HIT Academy for Business" above to sign in, or use a different email address for a HIT Academy account of your own.'
-    : 'This email is already used for a HIT Academy account. HIT Academy for Business needs its own login: choose "HIT Academy" above to sign in, or use a different email address (for example your work email).')
+    : 'This email is already used for a HIT Academy account. HIT Academy for Business needs its own login: choose "HIT Academy for Individuals" above to sign in, or use a different email address (for example your work email).')
 }
 
 export const liveBackend = {
