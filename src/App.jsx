@@ -20,6 +20,7 @@ import { refreshCoachPlan } from './coach/plan.jsx'
 import { forgetLastChat } from './coach/store.js'
 import AdminPage from './ui/Admin.jsx'
 import { TeamPage, JoinTeam, TeamsSales, takeJoinCode, takeBusinessTrial } from './ui/Team.jsx'
+import { Universities } from './ui/Universities.jsx'
 import ContactPage from './ui/Contact.jsx'
 import Community from './ui/Community.jsx'
 import ReviewsPage from './ui/Reviews.jsx'
@@ -115,7 +116,7 @@ export default function App() {
       const t = await backend.setBusinessTrial(true).catch(() => null)
       if (t) setUser(t)
     }
-    if (joinCode) go('join', { code: joinCode }, { replace: true })
+    if (joinCode) { const [code, kind] = joinCode.split('/'); go('join', { code, kind }, { replace: true }) }
     else if (bizTrial) go('dashboard', {}, { replace: true })
     else go(hasAny(u) ? 'dashboard' : 'checkout', welcome ? { welcome: true } : {}, { replace: true })
     if (isLive) backend.isAdmin().then(setAdmin, () => setAdmin(false))
@@ -129,7 +130,8 @@ export default function App() {
       const params = new URLSearchParams(window.location.search)
       // The screen the address points to (after a refresh or from a shared link), read before sign-in touches the URL.
       // academy…/teams (the company sales page) is served by the same app.
-      const startView = /^\/teams\/?$/.test(window.location.pathname) && !window.location.hash.startsWith('#/') ? { name: 'teams' } : fromHash(window.location.hash)
+      const page = window.location.pathname.match(/^\/(teams|universities)\/?$/)?.[1] // academy…/universities too
+      const startView = page && !window.location.hash.startsWith('#/') ? { name: page } : fromHash(window.location.hash)
       const checkout = params.get('checkout')
       const item = params.get('item') // what they just paid for: 'bundle' or a module id
       const coach = params.get('coach') // back from the HIT Mentor subscription checkout or Stripe's subscription page
@@ -317,7 +319,8 @@ export default function App() {
   else if (view.name === 'newpass') screen = <AuthScreen mode="newpass" />
   else if (user && user.termsVersion !== TERMS_VERSION) screen = <AcceptTerms />
   else if (view.name === 'teams') screen = <TeamsSales />
-  else if (view.name === 'join') screen = <JoinTeam key={view.code} code={view.code} />
+  else if (view.name === 'join') screen = <JoinTeam key={view.code} code={view.code} kind={view.kind} />
+  else if (view.name === 'universities') screen = <Universities />
   else if (!user && !['landing', 'signup', 'signin', 'reset'].includes(view.name)) screen = <Landing />
   else if (view.name === 'team' && user) screen = <TeamPage />
   else if (view.name === 'contact' && user) screen = <ContactPage />

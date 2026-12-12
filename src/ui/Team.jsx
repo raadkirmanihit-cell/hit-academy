@@ -10,12 +10,15 @@ import { HitLetter } from './HitMethod.jsx'
 import { TermsLink } from './Terms.jsx'
 import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
 import { pitch } from '../content/module-pitch.js'
-import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro } from '../content/pricing.js'
+import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro,
+  uniPrice, UNI_SEAT_PRICE, UNI_TIERS, UNI_MIN_SEATS, UNI_MAX_ONLINE, UNI_CHECKOUT_ON, UNI_PRICES_PLUS_VAT } from '../content/pricing.js'
 
 // Company teams (the company edition). Server side: api/_team.js.
 //   TeamPage   #/team        the manager's page (seats, invites, progress) and a member's team card
 //   JoinTeam   #/join/CODE   the invite link: sign in or sign up, then take a seat
 //   TeamsSales #/teams       the sales page for companies (also at …/teams)
+// University teams (kind 'university', database update 18) use the same pages with student wording and the
+// standard course. Their sales page is Universities.jsx (#/universities).
 
 const JOIN_KEY = 'hit.joinCode'
 const ss = {
@@ -23,7 +26,7 @@ const ss = {
   set(k, v) { try { window.sessionStorage.setItem(k, v) } catch { /* private mode */ } },
   del(k) { try { window.sessionStorage.removeItem(k) } catch { /* private mode */ } },
 }
-// The invite code kept while someone signs up or signs in from an invite link, once.
+// The invite code kept while someone signs up or signs in from an invite link, once ('CODE' or 'CODE/uni').
 export function takeJoinCode() { const c = ss.get(JOIN_KEY); ss.del(JOIN_KEY); return c }
 
 // Business trial (Raad 2026-12-09): "Try it free" on the Business page. Kept while they sign up or
@@ -35,6 +38,7 @@ export function takeBusinessTrial() { const t = ss.get(TRIAL_KEY); ss.del(TRIAL_
 // One email, one edition (Raad 2026-12-12): Business sign-in and sign-up, and the message for an
 // individual HIT Academy login that tries the Business side.
 const BIZ = { side: 'business' }
+const BUSINESS_LOGIN = 'You are signed in with a HIT Academy for Business login. University seats are bought from a HIT Academy login for individuals: sign out, then sign up with a different email address (for example your university email).'
 const INDIVIDUAL_LOGIN = 'You are signed in with a HIT Academy account for individuals. HIT Academy for Business needs its own login: sign out, then sign up on this page with a different email address (for example your work email).'
 
 // The sample team shown on the manager page during a Business trial. Made-up people, nothing is sent.
@@ -55,8 +59,28 @@ const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'nu
 const MODULES = course.modules.length
 const CONTACT = 'info@humaninteractionstranslated.com'
 
-export function inviteLink(code) {
-  return `${window.location.origin}${window.location.pathname.replace(/\/teams\/?$/, '/')}#/join/${code}`
+// University invite links end in /uni, so the join page can use student wording and the individual sign-up.
+export function inviteLink(code, kind) {
+  return `${window.location.origin}${window.location.pathname.replace(/\/(teams|universities)\/?$/, '/')}#/join/${code}${kind === 'university' ? '/uni' : ''}`
+}
+
+// The words that differ between a company team and a university team.
+export function teamWords(kind) {
+  return kind === 'university' ? {
+    eyebrow: 'Your university group', people: 'students', person: 'student', invite: 'Invite students by email',
+    inviteHelp: 'Type or paste their university email addresses, one per line or separated by commas. Each student gets an email with a link, and the course unlocks as soon as they sign up with that address.',
+    placeholder: 'alex.morgan@student.example.edu\nsam.keller@student.example.edu',
+    linkHelp: 'Anyone with this link can take a free seat, so share it only with your students, for example on your learning platform or in a course chat.',
+    edition: `The standard edition of ${course.displayName}, the same course individuals buy, with the Arena included.`,
+    progress: 'Your students\' progress', nobody: 'Nobody yet. Invite your first students above.', role: 'Lecturer or careers office',
+  } : {
+    eyebrow: 'Your company team', people: 'people', person: 'person', invite: 'Invite colleagues by email',
+    inviteHelp: 'Type or paste their work email addresses, one per line or separated by commas. Each person gets an email with a link, and the course unlocks as soon as they sign up with that address.',
+    placeholder: 'alex@yourcompany.com\nsam@yourcompany.com',
+    linkHelp: 'Anyone with this link can take a free seat, so share it only inside your company, for example on your intranet or in a team chat.',
+    edition: `HIT Academy for Business edition of ${course.displayName}: workplace examples and role-plays throughout.`,
+    progress: 'Your team\'s progress', nobody: 'Nobody yet. Invite your first colleagues above.', role: 'Team manager',
+  }
 }
 
 // ---- The manager's page, and a member's view of their team ------------------------------------
@@ -132,7 +156,9 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
   const [name, setName] = useState(team.name)
   const [confirmLink, setConfirmLink] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(null)
-  const link = inviteLink(team.inviteCode)
+  const uni = team.kind === 'university'
+  const w = teamWords(team.kind)
+  const link = inviteLink(team.inviteCode, team.kind)
   const act = async (key, action, payload, done) => {
     if (sample) { notify('This is a sample team, so nothing is changed or sent. Buy seats to set up your own.'); setConfirmRemove(null); setConfirmLink(false); setRenaming(false); return }
     setBusy(key); setErr('')
@@ -145,7 +171,7 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
     <>
       <div className="team-head">
         <div className="stack" style={{ gap: '.4rem' }}>
-          <span className="eyebrow">Your company team</span>
+          <span className="eyebrow">{w.eyebrow}</span>
           {renaming ? (
             <form className="row" onSubmit={(e) => { e.preventDefault(); act('rename', 'rename', { name }, () => setRenaming(false)) }}>
               <input className="team-name-input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} aria-label="Team name" autoFocus />
@@ -155,7 +181,7 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
           ) : (
             <h1>{team.name} <button className="btn btn-sm btn-ghost" onClick={() => setRenaming(true)}>Rename</button></h1>
           )}
-          <p className="muted">HIT Academy for Business edition of {course.displayName}: workplace examples and role-plays throughout.</p>
+          <p className="muted">{w.edition}</p>
         </div>
         <div className="team-stats">
           <div><strong className="tnum">{team.used}/{team.seats}</strong><span className="small muted">seats used</span></div>
@@ -168,15 +194,15 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
 
       <div className="cards-2 team-tools">
         <form className="card team-card stack" onSubmit={(e) => { e.preventDefault(); act('invite', 'invite', { emails }, (r) => { setEmails(''); notify(r.invited ? `Invite sent to ${r.invited} ${r.invited === 1 ? 'person' : 'people'}.` : 'Everyone on the list already has a seat.') }) }}>
-          <h3>Invite colleagues by email</h3>
-          <p className="small muted">Type or paste their work email addresses, one per line or separated by commas. Each person gets an email with a link, and the course unlocks as soon as they sign up with that address. {team.free} {team.free === 1 ? 'seat is' : 'seats are'} free.</p>
+          <h3>{w.invite}</h3>
+          <p className="small muted">{w.inviteHelp} {team.free} {team.free === 1 ? 'seat is' : 'seats are'} free.</p>
           <div className="field"><label htmlFor="team-emails">Email addresses</label>
-            <textarea id="team-emails" rows={4} value={emails} onChange={(e) => setEmails(e.target.value)} placeholder={'alex@yourcompany.com\nsam@yourcompany.com'} /></div>
+            <textarea id="team-emails" rows={4} value={emails} onChange={(e) => setEmails(e.target.value)} placeholder={w.placeholder} /></div>
           <div><button className="btn btn-primary" disabled={!emails.trim() || busy === 'invite' || team.free < 1}>{busy === 'invite' ? 'Sending…' : 'Send invites'}</button></div>
         </form>
         <div className="card team-card stack">
           <h3>Or share an invite link</h3>
-          <p className="small muted">Anyone with this link can take a free seat, so share it only inside your company, for example on your intranet or in a team chat.</p>
+          <p className="small muted">{w.linkHelp}</p>
           <div className="team-link"><code>{link}</code></div>
           <div className="row">
             <button className="btn btn-sm" onClick={() => sample ? notify('This is a sample link. Your own team gets a real one.') : navigator.clipboard?.writeText(link).then(() => notify('Invite link copied.'), () => notify('Copy the link from the box above.'))}>Copy link</button>
@@ -188,23 +214,23 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
       </div>
 
       {!sample && <details key={team.seats} className="card team-card add-seats">
-        <summary><strong>Add seats</strong> <span className="small muted">Your team has {team.seats}. Bigger teams pay less per person.</span></summary>
-        <SeatPicker existing={team.seats} />
+        <summary><strong>Add seats</strong> <span className="small muted">Your {uni ? 'group' : 'team'} has {team.seats}. {uni ? 'Groups of more than 100 pay less per student.' : 'Bigger teams pay less per person.'}</span></summary>
+        <SeatPicker existing={team.seats} kind={team.kind} />
       </details>}
 
       <div className="card team-card stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
-          <h3>Your team's progress</h3>
+          <h3>{w.progress}</h3>
           <span className="small muted">Progress only. HIT Mentor and Arena conversations, reflections and answers stay private to each person.</span>
         </div>
-        {team.members.length === 0 ? <p className="muted">Nobody yet. Invite your first colleagues above.</p> : (
+        {team.members.length === 0 ? <p className="muted">{w.nobody}</p> : (
           <div className="tablewrap">
             <table className="data team-table">
               <thead><tr><th>Person</th><th>Status</th><th>Modules finished</th><th>Quizzes passed</th><th>Certificate</th><th aria-label="Actions" /></tr></thead>
               <tbody>
                 {team.members.map((m) => (
                   <tr key={m.id}>
-                    <td><strong>{m.name || m.email}</strong>{m.name && <div className="small muted">{m.email}</div>}{m.isManager && <div className="small muted">Team manager</div>}</td>
+                    <td><strong>{m.name || m.email}</strong>{m.name && <div className="small muted">{m.email}</div>}{m.isManager && <div className="small muted">{w.role}</div>}</td>
                     <td>{m.status === 'left' ? <span className="pill">No access · seat used</span> : !m.seated ? <span className="pill">No seat</span> : m.status === 'joined' ? <span className="pill good">Joined {day(m.joinedAt)}</span> : <span className="pill orange">Invited {day(m.invitedAt)}</span>}</td>
                     <td className="tnum">{m.status !== 'invited' ? <><span className="team-bar"><span style={{ width: `${Math.round(((m.modulesCompleted || 0) / MODULES) * 100)}%` }} /></span> {m.modulesCompleted || 0} of {MODULES}</> : '–'}</td>
                     <td className="tnum">{m.status !== 'invited' ? `${m.quizzesPassed || 0} of ${MODULES}` : '–'}</td>
@@ -221,30 +247,33 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
             </table>
           </div>
         )}
-        <p className="small muted">A seat is used for good once someone joins. You can withdraw an invite that nobody has accepted yet and use that seat for someone else. Removing someone who has joined ends their access through your company, but their seat stays used. Their own account and progress stay theirs.</p>
+        <p className="small muted">A seat is used for good once someone joins. You can withdraw an invite that nobody has accepted yet and use that seat for someone else. Removing someone who has joined ends their access through your {uni ? 'group' : 'company'}, but their seat stays used. Their own account and progress stay theirs.</p>
       </div>
     </>
   )
 }
 
 function MemberCard({ membership, manages, onLeft }) {
+  const uni = membership.kind === 'university'
   const [sure, setSure] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   return (
     <div className="card team-card stack">
-      <span className="eyebrow">{manages ? 'Your own seat' : 'Your company team'}</span>
+      <span className="eyebrow">{manages ? 'Your own seat' : uni ? 'Your university group' : 'Your company team'}</span>
       <h3>You're learning with {membership.teamName}</h3>
       <p className="muted">{membership.seated
-        ? 'Your seat gives you the complete course in the company edition, with the Arena included. Your team manager sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.'
-        : 'Your team has more people than seats at the moment, so the course is locked for you. Please ask your team manager to add a seat.'}</p>
+        ? (uni
+          ? 'Your seat gives you the complete course, with the Arena included. Your lecturer or careers office sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.'
+          : 'Your seat gives you the complete course in the company edition, with the Arena included. Your team manager sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.')
+        : `Your ${uni ? 'group' : 'team'} has more people than seats at the moment, so the course is locked for you. Please ask your ${uni ? 'lecturer or careers office' : 'team manager'} to add a seat.`}</p>
       {err && <p className="error" role="alert">{err}</p>}
       <div className="row">
         {sure
-          ? <><span className="small">{manages ? 'You lose your own course access and your seat stays used. You stay the team manager.' : 'You lose the course access that comes with your seat.'}</span>
-            <button className="btn btn-sm btn-dark" disabled={busy} onClick={async () => { setBusy(true); setErr(''); try { onLeft(await backend.teamAction('leave')) } catch (e) { setErr(e.message) } finally { setBusy(false); setSure(false) } }}>Leave the team</button>
+          ? <><span className="small">{manages ? `You lose your own course access and your seat stays used. You stay the ${uni ? 'manager of the group' : 'team manager'}.` : 'You lose the course access that comes with your seat.'}</span>
+            <button className="btn btn-sm btn-dark" disabled={busy} onClick={async () => { setBusy(true); setErr(''); try { onLeft(await backend.teamAction('leave')) } catch (e) { setErr(e.message) } finally { setBusy(false); setSure(false) } }}>{uni ? 'Leave the group' : 'Leave the team'}</button>
             <button className="btn btn-sm btn-ghost" onClick={() => setSure(false)}>Stay</button></>
-          : <button className="btn btn-sm btn-ghost" onClick={() => setSure(true)}>{manages ? 'Give up my own seat' : 'Leave the team'}</button>}
+          : <button className="btn btn-sm btn-ghost" onClick={() => setSure(true)}>{manages ? 'Give up my own seat' : uni ? 'Leave the group' : 'Leave the team'}</button>}
       </div>
     </div>
   )
@@ -257,72 +286,102 @@ export const TEAM_BANDS = [
   { label: `1 to 25 people`, perSeat: TEAM_SEAT_PRICE },
   ...[...TEAM_TIERS].reverse().map((t, i, all) => ({ label: all[i + 1] ? `${t.above + 1} to ${all[i + 1].above} people` : `More than ${t.above} people`, perSeat: TEAM_SEAT_PRICE - t.off })),
 ]
+// University groups (Raad 2026-12-12): €59 per student plus VAT, less above 100.
+export const UNI_BANDS = [
+  { label: `${UNI_MIN_SEATS} to ${UNI_TIERS.length ? Math.min(...UNI_TIERS.map((t) => t.above)) : '…'} students`, perSeat: UNI_SEAT_PRICE },
+  ...[...UNI_TIERS].reverse().map((t, i, all) => ({ label: all[i + 1] ? `${t.above + 1} to ${all[i + 1].above} students` : `More than ${t.above} students`, perSeat: UNI_SEAT_PRICE - t.off })),
+]
 
-// existing: seats the manager's team already has (0 for a new team).
-export function SeatPicker({ existing = 0, onDone }) {
+// The seat picker for company teams, or for university groups (kind 'university').
+const PICKER = {
+  business: {
+    price: teamPrice, base: TEAM_SEAT_PRICE, min: TEAM_MIN_SEATS, max: TEAM_MAX_ONLINE, on: TEAM_CHECKOUT_ON, plusVat: TEAM_PRICES_PLUS_VAT, bands: TEAM_BANDS,
+    start: 10, count: 'Number of people', per: 'Per person', size: 'Team size', group: 'team', nameLabel: 'Company or team name', namePlaceholder: 'e.g. Acme GmbH, Sales team',
+    vatNote: (r) => `Prices are plus VAT, added at checkout (${r}% for companies in Germany). Companies in other EU countries can enter their VAT number and pay no German VAT (reverse charge).`,
+    quoteNote: `For more than ${TEAM_MAX_ONLINE} people, ask us for a quote.`,
+    managerNote: 'You become the team manager: you invite your colleagues and see their progress. You can take one of the seats yourself.',
+    access: 'I agree that access to the course starts as soon as each person joins, before any withdrawal period ends, and I understand that the right of withdrawal ends once access begins.',
+  },
+  university: {
+    price: uniPrice, base: UNI_SEAT_PRICE, min: UNI_MIN_SEATS, max: UNI_MAX_ONLINE, on: UNI_CHECKOUT_ON, plusVat: UNI_PRICES_PLUS_VAT, bands: UNI_BANDS,
+    start: 30, count: 'Number of students', per: 'Per student', size: 'Group size', group: 'group', nameLabel: 'University and group name', namePlaceholder: 'e.g. Goethe University, MBA class 2027',
+    vatNote: (r) => `Prices are plus VAT, added at checkout (${r}% in Germany). Institutions in other EU countries can enter their VAT number and pay no German VAT (reverse charge).`,
+    quoteNote: `To pay by purchase order or bank transfer, or for more than ${UNI_MAX_ONLINE} students, ask us for a quote.`,
+    managerNote: 'You become the manager of the group: you invite your students and see their progress. You can take one of the seats yourself.',
+    access: 'I agree that access to the course starts as soon as each student joins, before any withdrawal period ends, and I understand that the right of withdrawal ends once access begins.',
+  },
+}
+
+export function SeatPicker({ existing = 0, onDone, kind }) {
   const { user, go, purchase, isLive } = useApp()
-  const min = existing ? 1 : TEAM_MIN_SEATS
-  const [seats, setSeats] = useState(existing ? 5 : 10)
+  const uni = kind === 'university'
+  const k = PICKER[uni ? 'university' : 'business']
+  const min = existing ? 1 : k.min
+  const [seats, setSeats] = useState(existing ? 5 : k.start)
   const [name, setName] = useState('')
   const [waiver, setWaiver] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const n = Math.max(min, Math.min(TEAM_MAX_ONLINE - existing, Math.floor(Number(seats)) || min))
-  const p = teamPrice(n, existing)
-  const full = teamPrice(n, 0).perSeat === TEAM_SEAT_PRICE ? null : TEAM_SEAT_PRICE
+  const n = Math.max(min, Math.min(k.max - existing, Math.floor(Number(seats)) || min))
+  const p = k.price(n, existing)
+  const full = k.price(n, 0).perSeat === k.base ? null : k.base
+  const plus = k.plusVat ? ', plus VAT' : ''
+  // One email, one edition: company seats need a Business login, university seats an individual one.
+  const side = uni ? {} : BIZ
+  const wrongSide = uni ? user?.account === 'business' : user?.account === 'individual'
   return (
     <div className="seat-picker stack">
       <div className="seat-row">
-        <label htmlFor="seat-n" className="seat-label">{existing ? 'Seats to add' : 'Number of people'}</label>
+        <label htmlFor="seat-n" className="seat-label">{existing ? 'Seats to add' : k.count}</label>
         <div className="seat-input">
           <button type="button" className="btn btn-sm" aria-label="One fewer" onClick={() => setSeats(Math.max(min, n - 1))}>−</button>
-          <input id="seat-n" type="number" min={min} max={TEAM_MAX_ONLINE - existing} value={seats} onChange={(e) => setSeats(e.target.value)} onBlur={() => setSeats(n)} />
+          <input id="seat-n" type="number" min={min} max={k.max - existing} value={seats} onChange={(e) => setSeats(e.target.value)} onBlur={() => setSeats(n)} />
           <button type="button" className="btn btn-sm" aria-label="One more" onClick={() => setSeats(n + 1)}>+</button>
         </div>
-        <input type="range" className="seat-range" min={min} max={300} value={Math.min(n, 300)} onChange={(e) => setSeats(+e.target.value)} aria-label="Number of people" />
+        <input type="range" className="seat-range" min={min} max={300} value={Math.min(n, 300)} onChange={(e) => setSeats(+e.target.value)} aria-label={k.count} />
       </div>
       <div className="seat-price">
-        <div><span className="small muted">Per person{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</span><strong className="tnum">{euro(p.perSeat)}</strong>{full && full !== p.perSeat && <span className="small muted"><s>{euro(full)}</s></span>}</div>
-        <div><span className="small muted">Total for {n} {n === 1 ? 'seat' : 'seats'}{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</span><strong className="tnum">{euro(p.total)}</strong>{TEAM_PRICES_PLUS_VAT && <span className="small muted">{euro(withVat(p.total))} with {VAT_RATE}% German VAT</span>}</div>
+        <div><span className="small muted">{k.per}{plus}</span><strong className="tnum">{euro(p.perSeat)}</strong>{full && full !== p.perSeat && <span className="small muted"><s>{euro(full)}</s></span>}</div>
+        <div><span className="small muted">Total for {n} {n === 1 ? 'seat' : 'seats'}{plus}</span><strong className="tnum">{euro(p.total)}</strong>{k.plusVat && <span className="small muted">{euro(withVat(p.total))} with {VAT_RATE}% German VAT</span>}</div>
       </div>
-      {existing > 0 && <p className="small muted">Your team will have {p.teamSize} seats, so the new seats are priced at the {p.teamSize > 25 ? 'lower' : 'standard'} rate for a team of that size.</p>}
+      {existing > 0 && <p className="small muted">Your {k.group} will have {p.teamSize} seats, so the new seats are priced at the {p.perSeat < k.base ? 'lower' : 'standard'} rate for a {k.group} of that size.</p>}
       <table className="data seat-bands">
-        <thead><tr><th>Team size</th><th>Per person{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</th></tr></thead>
-        <tbody>{TEAM_BANDS.map((b) => <tr key={b.label} className={b.perSeat === p.perSeat ? 'on' : ''}><td>{b.label}</td><td className="tnum">{euro(b.perSeat)}</td></tr>)}</tbody>
+        <thead><tr><th>{k.size}</th><th>{k.per}{plus}</th></tr></thead>
+        <tbody>{k.bands.map((b) => <tr key={b.label} className={b.perSeat === p.perSeat ? 'on' : ''}><td>{b.label}</td><td className="tnum">{euro(b.perSeat)}</td></tr>)}</tbody>
       </table>
-      <p className="small muted">{TEAM_PRICES_PLUS_VAT ? `Prices are plus VAT, added at checkout (${VAT_RATE}% for companies in Germany). Companies in other EU countries can enter their VAT number and pay no German VAT (reverse charge).` : 'Prices include VAT.'} The invoice is sent by email. For more than {TEAM_MAX_ONLINE} people, ask us for a quote.</p>
-      {!TEAM_CHECKOUT_ON ? null : !user ? (
-        <div className="row"><button className="btn btn-primary" onClick={() => go('signup', BIZ)}>Create a free account to buy</button><button className="btn" onClick={() => go('signin', BIZ)}>Sign in</button></div>
-      ) : user.account === 'individual' ? (
-        <p className="notice" role="note">{INDIVIDUAL_LOGIN}</p>
+      <p className="small muted">{k.plusVat ? k.vatNote(VAT_RATE) : 'Prices include VAT.'} The invoice is sent by email. {k.quoteNote}</p>
+      {!k.on ? null : !user ? (
+        <div className="row"><button className="btn btn-primary" onClick={() => go('signup', side)}>Create a free account to buy</button><button className="btn" onClick={() => go('signin', side)}>Sign in</button></div>
+      ) : wrongSide ? (
+        <p className="notice" role="note">{uni ? BUSINESS_LOGIN : INDIVIDUAL_LOGIN}</p>
       ) : (
         <form className="stack" style={{ gap: '.8rem' }} onSubmit={async (e) => {
           e.preventDefault(); setBusy(true); setErr('')
-          try { await purchase('team', { waiver, seats: n, teamName: name }); onDone?.() } catch (x) { setErr(x.message); setBusy(false) }
+          try { await purchase('team', { waiver, seats: n, teamName: name, kind: uni ? 'university' : undefined }); onDone?.() } catch (x) { setErr(x.message); setBusy(false) }
         }}>
-          {!existing && <div className="field"><label htmlFor="seat-team">Company or team name</label><input id="seat-team" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. Acme GmbH, Sales team" required /></div>}
+          {!existing && <div className="field"><label htmlFor="seat-team">{k.nameLabel}</label><input id="seat-team" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder={k.namePlaceholder} required /></div>}
           {!isLive && <div className="notice">Preview checkout: no payment is taken. In the live course this button opens a secure payment page.</div>}
           <label className="waiver">
             <input type="checkbox" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
-            <span>I agree that access to the course starts as soon as each person joins, before any withdrawal period ends, and I understand that the right of withdrawal ends once access begins.</span>
+            <span>{k.access}</span>
           </label>
           {err && <p className="error" role="alert">{err}</p>}
-          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}${TEAM_PRICES_PLUS_VAT ? ' plus VAT' : ''}`}</button></div>
-          <p className="small muted">You become the team manager: you invite your colleagues and see their progress. You can take one of the seats yourself.</p>
+          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}${k.plusVat ? ' plus VAT' : ''}`}</button></div>
+          <p className="small muted">{k.managerNote}</p>
         </form>
       )}
     </div>
   )
 }
 
-// ---- The invite link ------------------------------------------------------------------------
-
-export function JoinTeam({ code }) {
+export function JoinTeam({ code, kind }) {
   const { user, go, refreshUser } = useApp()
+  const uni = kind === 'uni' || kind === 'university'
+  const side = uni ? {} : BIZ
   const [state, setState] = useState(user ? 'joining' : 'signin')
   const [msg, setMsg] = useState('')
   useEffect(() => {
-    if (!user) { ss.set(JOIN_KEY, code || ''); return }
+    if (!user) { ss.set(JOIN_KEY, (code || '') + (uni ? '/uni' : '')); return }
     let on = true
     backend.teamAction('join', { code }).then(async (r) => {
       await refreshUser().catch(() => {})
@@ -334,24 +393,28 @@ export function JoinTeam({ code }) {
   return (
     <div className="wrap auth-shell">
       <div className="card auth-card fade-in stack" style={{ gap: '1rem' }}>
-        <span className="eyebrow">Company team invite</span>
+        <span className="eyebrow">{uni ? 'University invite' : 'Company team invite'}</span>
         {state === 'signin' && <>
           <h2>Your seat is waiting</h2>
-          <p>Your company has given you a seat on <b>{course.displayName}</b>: seven self-paced modules, the Arena for AI role-plays, and a certificate of completion.</p>
-          <p className="muted">Create your free account or sign in, and you'll join the team straight away. Use your work email if your manager invited you by email.</p>
+          <p>{uni ? 'Your university' : 'Your company'} has given you a seat on <b>{course.displayName}</b>: seven self-paced modules, the Arena for AI role-plays, and a certificate of completion.</p>
+          <p className="muted">{uni
+            ? 'Create your free account or sign in, and you\'ll join your group straight away. Use your university email if you were invited by email.'
+            : 'Create your free account or sign in, and you\'ll join the team straight away. Use your work email if your manager invited you by email.'}</p>
           <div className="row">
-            <button className="btn btn-primary" onClick={() => go('signup', BIZ)}>Create my account</button>
-            <button className="btn" onClick={() => go('signin', BIZ)}>Sign in</button>
+            <button className="btn btn-primary" onClick={() => go('signup', side)}>Create my account</button>
+            <button className="btn" onClick={() => go('signin', side)}>Sign in</button>
           </div>
         </>}
         {state === 'joining' && <><h2>Taking your seat…</h2><span className="boot-dot" /></>}
         {state === 'joined' && <>
           <h2>You're in{msg ? `: ${msg}` : ''}</h2>
-          <p>The complete course is unlocked for you, with workplace examples throughout. Your progress is private: your team manager sees only which modules you have finished.</p>
+          <p>{uni
+            ? 'The complete course is unlocked for you, with the Arena included. Your progress is private: your lecturer or careers office sees only which modules you have finished.'
+            : 'The complete course is unlocked for you, with workplace examples throughout. Your progress is private: your team manager sees only which modules you have finished.'}</p>
           <div className="row"><button className="btn btn-primary" onClick={() => go('dashboard')}>Start learning</button></div>
         </>}
         {state === 'error' && <>
-          <h2>We couldn't add you to the team</h2>
+          <h2>We couldn't add you to the {uni ? 'group' : 'team'}</h2>
           <p className="error" role="alert">{msg}</p>
           <div className="row"><button className="btn" onClick={() => go('dashboard')}>Go to my dashboard</button></div>
         </>}
@@ -365,8 +428,10 @@ export function JoinTeam({ code }) {
 const QUOTE_EMPTY = { name: '', email: '', company: '', role: '', people: '', country: '', start: '', payment: '', message: '', website: '' }
 const optional = <span className="muted" style={{ fontWeight: 400 }}>(optional)</span>
 
-function QuoteForm() {
+// kind 'university': the same form on the university page, with university wording.
+export function QuoteForm({ kind }) {
   const { user } = useApp()
+  const uni = kind === 'university'
   const [form, setForm] = useState(() => ({ ...QUOTE_EMPTY, name: user?.name || '', email: user?.email || '' }))
   const [opened] = useState(() => Date.now())
   const [busy, setBusy] = useState(false)
@@ -378,7 +443,7 @@ function QuoteForm() {
     e.preventDefault()
     setErr(''); setBusy(true)
     try {
-      await backend.requestQuote({ ...form, elapsed: Date.now() - opened })
+      await backend.requestQuote({ ...form, ...(uni ? { kind: 'university' } : {}), elapsed: Date.now() - opened })
       setDone(true)
     } catch (e2) { setErr(e2.message) } finally { setBusy(false) }
   }
@@ -388,7 +453,7 @@ function QuoteForm() {
       <div className="card quote-card stack" role="status">
         <span className="eyebrow">Request a quote</span>
         <h2>Thank you, your request is on its way</h2>
-        <p className="muted" style={{ margin: 0 }}>Raad will reply to {form.email} within two working days with a quote for {form.people} {Number(form.people) === 1 ? 'person' : 'people'} at {form.company}.</p>
+        <p className="muted" style={{ margin: 0 }}>Raad will reply to {form.email} within two working days with a quote for {form.people} {uni ? (Number(form.people) === 1 ? 'student' : 'students') : (Number(form.people) === 1 ? 'person' : 'people')} at {form.company}.</p>
       </div>
     )
   }
@@ -396,16 +461,18 @@ function QuoteForm() {
   return (
     <form className="card quote-card stack" onSubmit={submit}>
       <span className="eyebrow">Request a quote</span>
-      <h2>Tell us about your team</h2>
-      <p className="muted" style={{ margin: 0 }}>For payment by invoice or bank transfer, teams of more than {TEAM_MAX_ONLINE.toLocaleString('en-GB')} people, or any questions before you buy. Raad replies personally within two working days.</p>
+      <h2>{uni ? 'Tell us about your students' : 'Tell us about your team'}</h2>
+      <p className="muted" style={{ margin: 0 }}>{uni
+        ? 'Tell us how many students need a seat and when your course or programme starts. We send a quote you can use for a purchase order, then set up your group once it is agreed. Raad replies personally within two working days.'
+        : `For payment by invoice or bank transfer, teams of more than ${TEAM_MAX_ONLINE.toLocaleString('en-GB')} people, or any questions before you buy. Raad replies personally within two working days.`}</p>
       <div className="quote-grid">
         <div className="field"><label htmlFor="q-name">Your name</label><input id="q-name" value={form.name} maxLength={120} onChange={set('name')} autoComplete="name" required /></div>
-        <div className="field"><label htmlFor="q-email">Work email</label><input id="q-email" type="email" value={form.email} maxLength={200} onChange={set('email')} autoComplete="email" required /></div>
-        <div className="field"><label htmlFor="q-company">Company</label><input id="q-company" value={form.company} maxLength={160} onChange={set('company')} autoComplete="organization" required /></div>
-        <div className="field"><label htmlFor="q-role">Your role {optional}</label><input id="q-role" value={form.role} maxLength={120} onChange={set('role')} placeholder="For example HR, L&D or team lead" autoComplete="organization-title" /></div>
-        <div className="field"><label htmlFor="q-people">Number of people</label><input id="q-people" type="number" inputMode="numeric" min="1" max="100000" value={form.people} onChange={set('people')} required /></div>
+        <div className="field"><label htmlFor="q-email">{uni ? 'University email' : 'Work email'}</label><input id="q-email" type="email" value={form.email} maxLength={200} onChange={set('email')} autoComplete="email" required /></div>
+        <div className="field"><label htmlFor="q-company">{uni ? 'University or school' : 'Company'}</label><input id="q-company" value={form.company} maxLength={160} onChange={set('company')} autoComplete="organization" required /></div>
+        <div className="field"><label htmlFor="q-role">Your role {optional}</label><input id="q-role" value={form.role} maxLength={120} onChange={set('role')} placeholder={uni ? 'For example lecturer or careers service' : 'For example HR, L&D or team lead'} autoComplete="organization-title" /></div>
+        <div className="field"><label htmlFor="q-people">{uni ? 'Number of students' : 'Number of people'}</label><input id="q-people" type="number" inputMode="numeric" min="1" max="100000" value={form.people} onChange={set('people')} required /></div>
         <div className="field"><label htmlFor="q-country">Country {optional}</label><input id="q-country" value={form.country} maxLength={80} onChange={set('country')} autoComplete="country-name" /></div>
-        <div className="field"><label htmlFor="q-start">Preferred start {optional}</label><input id="q-start" value={form.start} maxLength={80} onChange={set('start')} placeholder="For example February 2027" /></div>
+        <div className="field"><label htmlFor="q-start">Preferred start {optional}</label><input id="q-start" value={form.start} maxLength={80} onChange={set('start')} placeholder={uni ? 'For example summer semester 2027' : 'For example February 2027'} /></div>
         <div className="field"><label htmlFor="q-pay">How would you like to pay?</label>
           <select id="q-pay" value={form.payment} onChange={set('payment')}>
             <option value="">No preference</option>
@@ -415,7 +482,7 @@ function QuoteForm() {
           </select>
         </div>
       </div>
-      <div className="field"><label htmlFor="q-msg">Anything else? {optional}</label><textarea id="q-msg" value={form.message} maxLength={3000} onChange={set('message')} placeholder="Goals for the training, purchase order needs, questions" /></div>
+      <div className="field"><label htmlFor="q-msg">Anything else? {optional}</label><textarea id="q-msg" value={form.message} maxLength={3000} onChange={set('message')} placeholder={uni ? 'Course or programme, purchase order needs, questions' : 'Goals for the training, purchase order needs, questions'} /></div>
       <div className="quote-hp" aria-hidden="true"><label htmlFor="q-web">Website</label><input id="q-web" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></div>
       {err && <p className="error" role="alert" style={{ margin: 0 }}>{err}</p>}
       <div className="row" style={{ gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -687,11 +754,11 @@ function ArenaMock() {
 }
 
 // A picture of the manager page with made-up example people, so buyers can see what they get.
-function ManagerMock() {
+export function ManagerMock({ title = 'Your team', caption = 'Example of the manager page. Progress only: conversations stay private.' }) {
   const rows = [['Alex', 7, true], ['Priya', 5, false], ['Sam', 3, false], ['Jordan', 1, false]]
   return (
     <figure className="manager-mock" aria-label="Example of the manager page">
-      <div className="mm-head"><strong>Your team</strong><span className="mm-stats"><span><b>4/10</b> seats used</span><span><b>1</b> finished</span></span></div>
+      <div className="mm-head"><strong>{title}</strong><span className="mm-stats"><span><b>4/10</b> seats used</span><span><b>1</b> finished</span></span></div>
       {rows.map(([n, done, cert]) => (
         <div className="mm-row" key={n}>
           <span className="mm-avatar" aria-hidden="true">{n[0]}</span>
@@ -701,7 +768,7 @@ function ManagerMock() {
           {cert ? <span className="pill good">Certificate</span> : <span className="mm-gap" />}
         </div>
       ))}
-      <figcaption className="small">Example of the manager page. Progress only: conversations stay private.</figcaption>
+      <figcaption className="small">{caption}</figcaption>
     </figure>
   )
 }

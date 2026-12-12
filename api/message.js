@@ -1,7 +1,7 @@
 // A signed-in student sends Raad a message. It is saved for the control board and emailed to Raad.
 // POST { action: 'signup' }: called once after a student registers, so Raad gets an email about the
 // new sign-up (it lives here because the Vercel Hobby plan allows only 12 server functions).
-// POST { action: 'quote', ... }: the HIT Academy for Business quote form (#/teams). No sign-in needed; it only
+// POST { action: 'quote', ... }: the HIT Academy for Business quote form (#/teams) and the university one (#/universities, kind 'university'). No sign-in needed; it only
 // ever emails Raad (never the address typed in the form), so it can't be used to send mail to others.
 import { requireUser, db, readJson, notifyOwner, fail } from './_lib.js'
 
@@ -34,13 +34,15 @@ async function quoteRequest(req, body, res) {
     payment: clean(body.payment, 60), country: clean(body.country, 80),
     message: String(body.message ?? '').trim().slice(0, 3000),
   }
-  if (!q.name || !q.company) return res.status(400).json({ error: 'Please fill in your name and company.' })
-  if (!EMAIL_RE.test(q.email)) return res.status(400).json({ error: 'Please enter a valid work email.' })
-  if (!/^\d{1,6}$/.test(q.people) || Number(q.people) < 1) return res.status(400).json({ error: 'Please enter how many people need access.' })
-  const sent = await notifyOwner(`HIT Academy for Business quote request: ${q.company}, ${q.people} people`, [
-    'A new quote request from the HIT Academy for Business page.', '',
-    `Name: ${q.name}`, `Work email: ${q.email}`, `Company: ${q.company}`, q.role && `Role: ${q.role}`,
-    q.country && `Country: ${q.country}`, `Number of people: ${q.people}`, q.start && `Preferred start: ${q.start}`,
+  // kind 'university': the university page (#/universities), same form with university wording.
+  const uni = body.kind === 'university'
+  if (!q.name || !q.company) return res.status(400).json({ error: uni ? 'Please fill in your name and university.' : 'Please fill in your name and company.' })
+  if (!EMAIL_RE.test(q.email)) return res.status(400).json({ error: uni ? 'Please enter a valid email address.' : 'Please enter a valid work email.' })
+  if (!/^\d{1,6}$/.test(q.people) || Number(q.people) < 1) return res.status(400).json({ error: uni ? 'Please enter how many students need a place.' : 'Please enter how many people need access.' })
+  const sent = await notifyOwner(uni ? `University quote request: ${q.company}, ${q.people} students` : `HIT Academy for Business quote request: ${q.company}, ${q.people} people`, [
+    uni ? 'A new quote request from the university page. Set the group up on the admin board (Teams tab, type University) once it is agreed.' : 'A new quote request from the HIT Academy for Business page.', '',
+    `Name: ${q.name}`, `${uni ? 'Email' : 'Work email'}: ${q.email}`, `${uni ? 'University or school' : 'Company'}: ${q.company}`, q.role && `Role: ${q.role}`,
+    q.country && `Country: ${q.country}`, `${uni ? 'Number of students' : 'Number of people'}: ${q.people}`, q.start && `Preferred start: ${q.start}`,
     q.payment && `Payment preference: ${q.payment}`, '', q.message ? `Message:\n${q.message}` : '(no message)', '',
     'Reply to this email to answer them directly.',
   ].filter((l) => l !== '' ? Boolean(l) : true), { replyTo: q.email })

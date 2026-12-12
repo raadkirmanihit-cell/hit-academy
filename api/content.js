@@ -11,7 +11,7 @@ import { modules } from '../src/content/index.js'
 import { course } from '../src/content/course.js'
 import { ownedModules } from '../src/content/pricing.js'
 import { courseStats, emptyProgress } from '../src/platform/progress.js'
-import teamHandler, { teamSeat } from './_team.js'
+import teamHandler, { teamSeat, isUniversity } from './_team.js'
 import { companyModule } from '../src/content/company/index.js'
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status })
@@ -38,7 +38,9 @@ const newCertId = () => 'HIT-' + Array.from({ length: 8 }, () => ALPHABET[random
 // Raad (admin) can look at it with ?edition=company.
 async function editionOf(user, q) {
   if (isAdmin(user) && q.edition) return q.edition === 'company' ? 'company' : 'standard'
-  if (await teamSeat(user.id).catch(() => null)) return 'company'
+  // A university seat (database update 18) gives the standard course, like HIT Academy for individuals.
+  const seat = await teamSeat(user.id).catch(() => null)
+  if (seat) return isUniversity(seat.team) ? 'standard' : 'company'
   // A business login without a seat is on the free Business trial: only swaps the examples in what they
   // already own (the free module), never access. Accounts not yet sorted fall back to the trial switch.
   const side = user.app_metadata?.hit_account

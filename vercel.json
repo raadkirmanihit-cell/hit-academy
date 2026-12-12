@@ -45,6 +45,10 @@
     {
       "source": "/teams",
       "destination": "/index.html"
+    },
+    {
+      "source": "/universities",
+      "destination": "/index.html"
     }
   ]
 }

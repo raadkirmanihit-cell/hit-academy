@@ -2436,6 +2436,11 @@ table.data.seat-bands { min-width: 0; }
 .trial-note { border-left: 4px solid var(--orange); }
 @media (max-width: 640px) { .topbar .row, .topbar-inner > .menu:last-child { margin-left: auto; } }
 @media (max-width: 640px) { .topbar .nav-switch { margin-left: auto; } }
+/* The "For" menu that switches between Individuals, Business and Universities on phones (Topbar.jsx). */
+.site-switch { display: none; margin-left: auto; }
+.site-pop { right: auto; left: 0; min-width: 180px; width: auto; }
+.site-pop button[aria-current="page"] { font-weight: 700; color: var(--orange-ink); }
+@media (max-width: 640px) { .site-switch.show-phone { display: block; } }
 
 /* Dark mode: the home hero uses the same deep blue gradient + soft orange glow as the Business hero (Raad 2026-12-09). */
 @media (prefers-color-scheme: dark) {

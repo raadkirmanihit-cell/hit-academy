@@ -84,13 +84,15 @@ async function loadUser(authUser, side) {
     termsAcceptedAt: profile?.terms_accepted_at || authUser.user_metadata?.terms_accepted_at || null,
     // A seat in a company team unlocks the complete course, in the company edition.
     purchases: team?.membership?.seated ? [...own, { productId: BUNDLE_ID, status: 'paid', team: true }] : own,
-    membership: team?.membership || null, // { teamId, teamName, seated, joinedAt }
+    membership: team?.membership || null, // { teamId, teamName, kind, seated, joinedAt }
     managesTeam: !!team?.team,
+    teamKind: team?.team?.kind || team?.membership?.kind || null, // 'business' or 'university' (database update 18)
     account,
     // Business trial (Raad 2026-12-09): a business login without a team shows the free module in the
     // business edition plus a sample manager page. Only changes which examples are shown, never access.
     businessTrial: !team?.membership && !team?.team && business,
-    edition: team?.membership || (!team?.team && business) ? 'company' : 'standard',
+    // University seats (database update 18) get the standard course, like individuals.
+    edition: (team?.membership && team.membership.kind !== 'university') || (!team?.membership && !team?.team && business) ? 'company' : 'standard',
   }
 }
 
@@ -239,8 +241,8 @@ export const liveBackend = {
   // Sends the student to Stripe's payment page. They come back to /?checkout=success.
   // choice: 'bundle' (all 7 modules) or a module id like 'm3'.
   // choice 'team': { seats, teamName } for company seats (new team, or more seats for the manager's team).
-  async startCheckout(user, choice, { waiver, seats, teamName } = {}) {
-    const r = await api('/api/checkout', { waiver: !!waiver, choice, ...(choice === 'team' ? { seats, teamName } : {}) })
+  async startCheckout(user, choice, { waiver, seats, teamName, kind } = {}) {
+    const r = await api('/api/checkout', { waiver: !!waiver, choice, ...(choice === 'team' ? { seats, teamName, kind } : {}) })
     window.location.assign(r.url)
     return new Promise(() => {}) // the page is leaving
   },

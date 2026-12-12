@@ -1,7 +1,7 @@
 // PREVIEW backend: accounts, purchases and progress live in the learner's browser.
 // Nothing is sent anywhere and no payment is taken. Used when the Supabase settings are absent
 // (the claude.ai preview and local development).
-import { quote, teamQuote, LAUNCH_ON, CURRENCY, BUNDLE_ID } from '../content/pricing.js'
+import { quote, teamQuote, uniQuote, LAUNCH_ON, CURRENCY, BUNDLE_ID } from '../content/pricing.js'
 import { readJSON, writeJSON, remove } from './storage.js'
 import { TERMS_VERSION } from '../content/terms.js'
 import { previewForum } from './forum.preview.js'
@@ -23,7 +23,9 @@ function current() {
   previewTeams.claim(u)
   const t = previewTeams.membership(u)
   const own = (u.purchases || []).filter((p) => !p.team)
-  return { ...u, purchases: t?.seated ? [...own, { productId: BUNDLE_ID, status: 'paid', team: true }] : own, membership: t, managesTeam: !!previewTeams.managed(u), businessTrial: !t && !previewTeams.managed(u) && !!u.businessTrial, edition: t || (!previewTeams.managed(u) && u.businessTrial) ? 'company' : 'standard' }
+  const m = previewTeams.managed(u)
+  // University teams (kind 'university') get the standard course, like individuals.
+  return { ...u, purchases: t?.seated ? [...own, { productId: BUNDLE_ID, status: 'paid', team: true }] : own, membership: t, managesTeam: !!m, teamKind: m?.kind || t?.kind || null, businessTrial: !t && !m && !!u.businessTrial, edition: (t && t.kind !== 'university') || (!t && !m && u.businessTrial) ? 'company' : 'standard' }
 }
 
 // Company teams in the preview: same rules as api/_team.js, kept in this browser.
@@ -36,7 +38,7 @@ const previewTeams = {
   membership(u) {
     for (const t of previewTeams.all()) {
       const i = t.members.findIndex((m) => m.email === u.email && m.status === 'joined')
-      if (i >= 0) return { teamId: t.id, teamName: t.name, seated: i < t.seats, joinedAt: t.members[i].joinedAt }
+      if (i >= 0) return { teamId: t.id, teamName: t.name, kind: t.kind || 'business', seated: i < t.seats, joinedAt: t.members[i].joinedAt }
     }
     return null
   },
@@ -51,7 +53,7 @@ const previewTeams = {
   view(t) {
     const users = readJSON(K.users, {})
     return {
-      id: t.id, name: t.name, seats: t.seats, used: t.members.length, free: Math.max(0, t.seats - t.members.length), inviteCode: t.inviteCode, createdAt: t.createdAt,
+      id: t.id, name: t.name, kind: t.kind || 'business', seats: t.seats, used: t.members.length, free: Math.max(0, t.seats - t.members.length), inviteCode: t.inviteCode, createdAt: t.createdAt,
       members: t.members.map((m, i) => {
         const u = users[m.email]
         const prog = u ? readJSON(K.progress(u.id), null) : null
@@ -102,7 +104,8 @@ export const previewBackend = {
   async resendConfirmation() { await wait(400) },
   async setNewPassword() { await wait(300) },
   async refreshUser() { return current() },
-  // Company teams, kept in this browser. 'demo' sets up a 5-seat team with you as manager, to try the pages.
+  // Company teams, kept in this browser. 'demo' sets up a 5-seat team with you as manager, to try the pages
+  // ({ kind: 'university' } for a university team).
   async team() { await wait(120); return previewTeams.status(stored()) },
   async teamAction(action, p = {}) {
     await wait(200)
@@ -111,7 +114,7 @@ export const previewBackend = {
     const fail = (m) => { throw new Error(m) }
     if (action === 'demo') {
       if (previewTeams.managed(u) || previewTeams.membership(u)) fail('You already have a team in this preview.')
-      list.push({ id: 't_' + Date.now().toString(36), name: String(p.name || 'Demo company').trim(), managerEmail: u.email, seats: 5, inviteCode: code(), createdAt: new Date().toISOString(), members: [{ id: Date.now(), email: u.email, status: 'joined', invitedAt: new Date().toISOString(), joinedAt: new Date().toISOString() }] })
+      list.push({ id: 't_' + Date.now().toString(36), name: String(p.name || 'Demo company').trim(), kind: p.kind === 'university' ? 'university' : 'business', managerEmail: u.email, seats: 5, inviteCode: code(), createdAt: new Date().toISOString(), members: [{ id: Date.now(), email: u.email, status: 'joined', invitedAt: new Date().toISOString(), joinedAt: new Date().toISOString() }] })
     } else if (action === 'join') {
       const t = list.find((x) => x.inviteCode === String(p.code || '').toUpperCase()) || fail('This invite link is not valid any more. Please ask your team manager for a new one.')
       const back = t.members.find((m) => m.email === u.email && m.status === 'left')
@@ -168,10 +171,11 @@ export const previewBackend = {
       const u = stored()
       const list = previewTeams.all()
       const mine = list.find((t) => t.managerEmail === u.email)
-      const q = teamQuote(opts.seats, mine ? mine.seats : 0)
+      const uni = opts.kind === 'university'
+      const q = (uni ? uniQuote : teamQuote)(opts.seats, mine ? mine.seats : 0)
       if (q.error) throw new Error(q.error)
       if (mine) mine.seats += q.seats
-      else list.push({ id: 't_' + Date.now().toString(36), name: String(opts.teamName || '').trim() || 'My team', managerEmail: u.email, seats: q.seats, inviteCode: code(), createdAt: new Date().toISOString(), members: previewTeams.membership(u) ? [] : [{ id: Date.now(), email: u.email, status: 'joined', invitedAt: new Date().toISOString(), joinedAt: new Date().toISOString() }] })
+      else list.push({ id: 't_' + Date.now().toString(36), name: String(opts.teamName || '').trim() || 'My team', kind: uni ? 'university' : 'business', managerEmail: u.email, seats: q.seats, inviteCode: code(), createdAt: new Date().toISOString(), members: previewTeams.membership(u) ? [] : [{ id: Date.now(), email: u.email, status: 'joined', invitedAt: new Date().toISOString(), joinedAt: new Date().toISOString() }] })
       previewTeams.put(list)
       return current()
     }

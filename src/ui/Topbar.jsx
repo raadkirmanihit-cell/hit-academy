@@ -61,9 +61,7 @@ export default function Topbar() {
             </span>
           </button>
           <div className="spacer" />
-          {view.name === 'teams'
-            ? <button className="btn btn-ghost btn-sm nav-courses nav-switch" onClick={() => go('landing')}>Individuals</button>
-            : <button className="btn btn-ghost btn-sm nav-courses nav-switch" onClick={() => go('teams')}>Business</button>}
+          <SiteSwitch view={view} go={go} />
           <button className="btn btn-ghost btn-sm nav-courses hide-phone" onClick={showCourses}>Courses</button>
           {user && <button className="btn btn-ghost btn-sm nav-courses hide-phone" aria-current={view.name === 'community' ? 'page' : undefined} onClick={() => go('community')}>Community</button>}
           {stats && view.name !== 'dashboard' && (
@@ -141,4 +139,34 @@ async function requestDeletion(user, notify) {
     await backend.sendMessage({ subject: 'Account deletion request', body: `Please delete my account (${user.email}) and my personal data, as described in the Privacy Policy.` })
     notify('Request sent. We will delete your account within 30 days and confirm by email.', 6000)
   } catch (e) { notify(`The request could not be sent: ${e.message} Please email info@humaninteractionstranslated.com instead.`, 8000) }
+}
+
+// Switch between the three sales pages: individuals (home), Business and universities.
+// Desktop: two buttons for the other two pages. Phone: one "For" button with a small menu, so the top bar fits.
+const SITES = [['landing', 'Individuals'], ['teams', 'Business'], ['universities', 'Universities']]
+function SiteSwitch({ view, go }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', close); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc) }
+  }, [open])
+  const here = view.name === 'teams' || view.name === 'universities' ? view.name : 'landing'
+  const others = SITES.filter(([id]) => id !== here)
+  return (
+    <>
+      {others.map(([id, label]) => <button key={id} className="btn btn-ghost btn-sm nav-courses nav-switch hide-phone" onClick={() => go(id)}>{label}</button>)}
+      <div className="menu site-switch show-phone" ref={ref}>
+        <button className="btn btn-ghost btn-sm nav-courses nav-switch" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)}>For <span className="menu-caret" aria-hidden="true">▾</span></button>
+        {open && (
+          <div className="menu-pop site-pop" role="menu">
+            {SITES.map(([id, label]) => <button key={id} role="menuitem" aria-current={id === here ? 'page' : undefined} onClick={() => { setOpen(false); go(id) }}>{label}{id === here ? ' ✓' : ''}</button>)}
+          </div>
+        )}
+      </div>
+    </>
+  )
 }

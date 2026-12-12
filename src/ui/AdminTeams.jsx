@@ -7,7 +7,7 @@ const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'nu
 // Admin board: company teams (database update 16), and a switch to look at either course edition.
 export default function TeamsAdmin({ teams, act }) {
   const { editionView, setEditionView, user } = useApp()
-  const [form, setForm] = useState({ name: '', managerEmail: '', extraSeats: 5, note: '', managerSeat: true })
+  const [form, setForm] = useState({ name: '', managerEmail: '', extraSeats: 5, note: '', managerSeat: true, kind: 'business' })
   const [busy, setBusy] = useState(false)
   const edition = editionView || user?.edition || 'standard'
   return (
@@ -28,12 +28,18 @@ export default function TeamsAdmin({ teams, act }) {
         <form className="card team-card stack" onSubmit={async (e) => {
           e.preventDefault(); setBusy(true)
           await act('team-create', form, `Team ${form.name} created.`)
-          setBusy(false); setForm({ name: '', managerEmail: '', extraSeats: 5, note: '', managerSeat: true })
+          setBusy(false); setForm({ name: '', managerEmail: '', extraSeats: 5, note: '', managerSeat: true, kind: 'business' })
         }}>
           <h3>Set up a team by hand</h3>
-          <p className="small muted">For a company that pays by invoice. The manager needs an account first (free sign-up). They then invite their colleagues from their own Team page.</p>
+          <p className="small muted">For a company or university that pays by invoice. The manager needs an account first (free sign-up). They then invite their colleagues or students from their own Team page.</p>
+          <div className="row" role="radiogroup" aria-label="Type of team">
+            {[['business', 'Company (Business login, workplace examples)'], ['university', 'University (individual login, standard course)']].map(([id, label]) => (
+              <label key={id} className="row small"><input type="radio" name="t-kind" checked={form.kind === id} onChange={() => setForm({ ...form, kind: id })} /> {label}</label>
+            ))}
+          </div>
+          {form.kind === 'university' && <p className="small muted">University teams need database update 18 (<code>supabase/update-18-university-teams.sql</code>). The lecturer or careers office needs a HIT Academy login for individuals, ideally with their university email.</p>}
           <div className="cards-2">
-            <div className="field"><label htmlFor="t-name">Company or team name</label><input id="t-name" value={form.name} maxLength={80} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
+            <div className="field"><label htmlFor="t-name">{form.kind === 'university' ? 'University and group name' : 'Company or team name'}</label><input id="t-name" value={form.name} maxLength={80} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
             <div className="field"><label htmlFor="t-mgr">Manager's account email</label><input id="t-mgr" type="email" value={form.managerEmail} onChange={(e) => setForm({ ...form, managerEmail: e.target.value })} required /></div>
             <div className="field"><label htmlFor="t-seats">Seats</label><input id="t-seats" type="number" min="0" max="10000" value={form.extraSeats} onChange={(e) => setForm({ ...form, extraSeats: e.target.value })} /></div>
             <div className="field"><label htmlFor="t-note">Note (only you see it)</label><input id="t-note" value={form.note} maxLength={500} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="e.g. Invoice 2027-001, paid 5 Jan" /></div>
@@ -60,7 +66,7 @@ function TeamRow({ t, act }) {
     <div className="card team-card stack">
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div className="stack" style={{ gap: '.2rem' }}>
-          <h3>{t.name}</h3>
+          <h3>{t.name} {t.kind === 'university' && <span className="pill">University</span>}</h3>
           <span className="small muted">Manager: {t.manager ? `${t.manager.name || ''} <${t.manager.email}>` : 'none'} · created {day(t.createdAt)}</span>
         </div>
         <div className="team-stats">
@@ -68,7 +74,7 @@ function TeamRow({ t, act }) {
           <div><strong className="tnum">{t.members.filter((m) => m.status === 'joined').length}</strong><span className="small muted">joined</span></div>
         </div>
       </div>
-      <p className="small muted">Seats: {bought} bought online{t.purchases?.length ? ` (${t.purchases.filter((p) => p.status === 'paid').length} payments)` : ''}, {t.extraSeats} added by hand. Invite link: <code>{inviteLink(t.inviteCode)}</code></p>
+      <p className="small muted">Seats: {bought} bought online{t.purchases?.length ? ` (${t.purchases.filter((p) => p.status === 'paid').length} payments)` : ''}, {t.extraSeats} added by hand. Invite link: <code>{inviteLink(t.inviteCode, t.kind)}</code></p>
       <div className="row">
         <label className="small" htmlFor={'s' + t.id}>Seats added by hand</label>
         <input id={'s' + t.id} type="number" min="0" style={{ width: '6rem' }} value={seats} onChange={(e) => setSeats(e.target.value)} />
