@@ -111,7 +111,7 @@ export default function App() {
     loaded.current = true
     const joinCode = takeJoinCode() // they came from a team invite link and had to sign in first
     const bizTrial = !joinCode && takeBusinessTrial() // they pressed "Try it free" on the Business page
-    if (bizTrial && !u.membership && !u.managesTeam) {
+    if (bizTrial && !u.membership && !u.managesTeam && u.account !== 'individual') {
       const t = await backend.setBusinessTrial(true).catch(() => null)
       if (t) setUser(t)
     }

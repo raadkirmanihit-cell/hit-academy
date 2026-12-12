@@ -23,8 +23,14 @@ const PASSWORD_RULES = [
 ]
 export const passwordOk = (p) => PASSWORD_RULES.every(([, test]) => test(p))
 
+// One email, one edition (Raad 2026-12-12): HIT Academy and HIT Academy for Business have separate
+// logins. The side comes from the address (#/signin/business) and can be switched on the form.
+const SIDE_NAMES = { individual: 'HIT Academy for Individuals', business: 'HIT Academy for Business' }
+
 export default function AuthScreen({ mode }) {
-  const { signUp, signIn, requestPasswordReset, resendConfirmation, setNewPassword, socialProviders, signInWithProvider, go } = useApp()
+  const { signUp, signIn, requestPasswordReset, resendConfirmation, setNewPassword, socialProviders, signInWithProvider, go, view } = useApp()
+  const side = view?.side === 'business' ? 'business' : 'individual'
+  const sideExtra = side === 'business' ? { side } : {}
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [terms, setTerms] = useState(false)
   const [err, setErr] = useState('')
@@ -51,7 +57,7 @@ export default function AuthScreen({ mode }) {
     setErr('')
     setBusy(provider)
     // A ticked Terms box on the sign-up page is recorded once they come back; otherwise they are asked then.
-    try { await signInWithProvider(provider, { acceptTerms: isUp && terms }) } catch (x) { setErr(x.message); setBusy(false) }
+    try { await signInWithProvider(provider, { acceptTerms: isUp && terms, side }) } catch (x) { setErr(x.message); setBusy(false) }
   }
 
   async function submit(e) {
@@ -65,8 +71,8 @@ export default function AuthScreen({ mode }) {
     if (isUp && !terms) return setErr('Please tick the box to accept the Terms and Conditions.')
     setBusy(true)
     try {
-      if (mode === 'signup') await signUp({ ...form, acceptTerms: true })
-      else if (mode === 'signin') await signIn(form)
+      if (mode === 'signup') await signUp({ ...form, acceptTerms: true, side })
+      else if (mode === 'signin') await signIn({ ...form, side })
       else if (mode === 'reset') { await requestPasswordReset(form.email); setSent('reset'); setBusy(false) }
       else if (mode === 'newpass') await setNewPassword(form.password)
     } catch (x) {
@@ -114,6 +120,17 @@ export default function AuthScreen({ mode }) {
           <h2>{c.title}</h2>
           <p className="muted small">{c.sub}</p>
         </div>
+        {showSocial && (
+          <div className="stack" style={{ gap: '.45rem' }}>
+            <div className="voice-pick side-pick" role="radiogroup" aria-label={isUp ? 'Create an account for' : 'Sign in to'}>
+              {Object.entries(SIDE_NAMES).map(([k, label]) => (
+                <button key={k} type="button" role="radio" aria-checked={side === k} className={'voice-pick-opt' + (side === k ? ' on' : '')}
+                  onClick={() => { setErr(''); go(mode, k === 'business' ? { side: k } : {}, { replace: true }) }}>{label}</button>
+              ))}
+            </div>
+            <p className="small muted" style={{ margin: 0 }}>Each has its own login: an email address can be used for one of them only.</p>
+          </div>
+        )}
         {showSocial && providers.length > 0 && (
           <div className="social-auth">
             {providers.map((p) => (
@@ -168,7 +185,7 @@ export default function AuthScreen({ mode }) {
         {mode !== 'newpass' && (
           <p className="small muted" style={{ textAlign: 'center' }}>
             {isUp ? 'Already enrolled? ' : 'New here? '}
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => go(isUp ? 'signin' : 'signup')}>{isUp ? 'Sign in' : 'Create an account'}</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => go(isUp ? 'signin' : 'signup', sideExtra)}>{isUp ? 'Sign in' : 'Create an account'}</button>
           </p>
         )}
       </form>

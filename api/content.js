@@ -39,7 +39,10 @@ const newCertId = () => 'HIT-' + Array.from({ length: 8 }, () => ALPHABET[random
 async function editionOf(user, q) {
   if (isAdmin(user) && q.edition) return q.edition === 'company' ? 'company' : 'standard'
   if (await teamSeat(user.id).catch(() => null)) return 'company'
-  // Business trial: only swaps the examples in what they already own (the free module), never access.
+  // A business login without a seat is on the free Business trial: only swaps the examples in what they
+  // already own (the free module), never access. Accounts not yet sorted fall back to the trial switch.
+  const side = user.app_metadata?.hit_account
+  if (side) return side === 'business' ? 'company' : 'standard'
   return user.user_metadata?.business_trial ? 'company' : 'standard'
 }
 

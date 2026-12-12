@@ -5,7 +5,7 @@
 import Stripe from 'stripe'
 import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, invoiceData, launchStatus, coachAccess } from './_lib.js'
 import { quote, teamQuote, TEAM_PRICES_PLUS_VAT } from '../src/content/pricing.js'
-import { teamSeat, seatCount } from './_team.js'
+import { teamSeat, seatCount, requireSide } from './_team.js'
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
@@ -16,7 +16,10 @@ export default async function handler(req, res) {
     const user = await requireUser(req)
     const body = await readJson(req)
     if (!body.waiver) return res.status(400).json({ error: 'Please confirm the box about immediate access first.' })
-    if (body.choice === 'team') return await teamCheckout(req, res, user, body)
+    // One email, one edition: team seats only for business logins; the course, modules and the Arena
+    // only for individual logins. Extra Arena tokens are open to both.
+    if (body.choice === 'team') { await requireSide(user, 'business'); return await teamCheckout(req, res, user, body) }
+    if (body.choice !== 'practice') await requireSide(user, 'individual')
     const [purchases, launch] = await Promise.all([coursePurchases(user.id), launchStatus()])
     const q = quote(body.choice || 'bundle', purchases, { launch: launch.launch })
     if (q.error) return res.status(400).json({ error: q.error })
