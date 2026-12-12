@@ -77,9 +77,10 @@ export function teamPrice(seats, existing = 0) {
 }
 // University seat packs (Raad, 12 December 2026): same seats and manager page as company teams, but students get
 // the STANDARD course (the examples individuals see), not the company edition. A lecturer or careers office is
-// the manager and sees progress only. Sold by quote and invoice for now (universities buy through purchase
-// orders, and it keeps the low student price for real institutions): Raad sets each pack up by hand on the
-// admin board. Price chosen by Raad on 12 December 2026: €59 per student plus VAT, at least 20, €49 above 100.
+// the manager and sees progress only. Bought online like company seats (Raad, 12 December 2026): pick the
+// number of students, pay by card, invoice by email. Raad can still set a group up by hand on the admin board
+// for universities that pay by purchase order. Price chosen by Raad on 12 December 2026: €59 per student
+// plus VAT, at least 20 on the first purchase, €49 each once the group has more than 100.
 export const UNI_KIND = 'university'
 export const UNI_SEAT_PRICE = 59 // per student, plus VAT (Raad 2026-12-12)
 export const UNI_TIERS = [{ above: 100, off: 10 }] // more than 100 students: €49 each
@@ -87,6 +88,24 @@ export const UNI_MIN_SEATS = 20
 export const UNI_PRICES_PLUS_VAT = true
 export const uniSeatPrice = (students) => UNI_SEAT_PRICE - (UNI_TIERS.find((t) => students > t.above)?.off || 0)
 export const UNI_LOWEST = UNI_SEAT_PRICE - Math.max(0, ...UNI_TIERS.map((t) => t.off))
+export const UNI_CHECKOUT_ON = true
+export const UNI_MAX_ONLINE = 1000 // above this, by quote
+// The price of `seats` new student seats for a group that already has `existing` (rate by group size after purchase).
+export function uniPrice(seats, existing = 0) {
+  const n = Math.floor(Number(seats))
+  const perSeat = uniSeatPrice(existing + n)
+  return { seats: n, perSeat, total: n * perSeat, teamSize: existing + n }
+}
+// The server's price for university seats (same product as company seats; the kind travels in the metadata).
+export function uniQuote(seats, existing = 0) {
+  if (!UNI_CHECKOUT_ON) return { error: 'University seats are sold by invoice for now. Please ask us for a quote.' }
+  const n = Math.floor(Number(seats))
+  const min = existing ? 1 : UNI_MIN_SEATS
+  if (!Number.isFinite(n) || n < min) return { error: `Please choose at least ${min} ${min === 1 ? 'seat' : 'seats'}.` }
+  if (existing + n > UNI_MAX_ONLINE) return { error: `For more than ${UNI_MAX_ONLINE} students, please ask us for a quote.` }
+  const p = uniPrice(n, existing)
+  return { productId: TEAM_ID, cents: Math.round(p.total * 100), seats: n, perSeat: p.perSeat, name: `${n} student ${n === 1 ? 'seat' : 'seats'} (€${p.perSeat} per student): HIT Academy for universities, Negotiation & Conflict Resolution` }
+}
 export const BUNDLE_COACH_MONTHS = 3 // only for students who bought before 1 November 2026: the coach months they were given
 
 export const moduleProductId = (moduleId) => `hit-negotiation-${moduleId}`

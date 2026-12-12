@@ -10,7 +10,8 @@ import { HitLetter } from './HitMethod.jsx'
 import { TermsLink } from './Terms.jsx'
 import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
 import { pitch } from '../content/module-pitch.js'
-import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro } from '../content/pricing.js'
+import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro,
+  uniPrice, UNI_SEAT_PRICE, UNI_TIERS, UNI_MIN_SEATS, UNI_MAX_ONLINE, UNI_CHECKOUT_ON, UNI_PRICES_PLUS_VAT } from '../content/pricing.js'
 
 // Company teams (the company edition). Server side: api/_team.js.
 //   TeamPage   #/team        the manager's page (seats, invites, progress) and a member's team card
@@ -37,6 +38,7 @@ export function takeBusinessTrial() { const t = ss.get(TRIAL_KEY); ss.del(TRIAL_
 // One email, one edition (Raad 2026-12-12): Business sign-in and sign-up, and the message for an
 // individual HIT Academy login that tries the Business side.
 const BIZ = { side: 'business' }
+const BUSINESS_LOGIN = 'You are signed in with a HIT Academy for Business login. University seats are bought from a HIT Academy login for individuals: sign out, then sign up with a different email address (for example your university email).'
 const INDIVIDUAL_LOGIN = 'You are signed in with a HIT Academy account for individuals. HIT Academy for Business needs its own login: sign out, then sign up on this page with a different email address (for example your work email).'
 
 // The sample team shown on the manager page during a Business trial. Made-up people, nothing is sent.
@@ -211,13 +213,9 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
         </div>
       </div>
 
-      {!sample && uni && <div className="card team-card row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '.6rem' }}>
-        <span><strong>Need more seats?</strong> <span className="small muted">Your group has {team.seats}. Send us a message with how many more students need a seat and we add them to your invoice.</span></span>
-        <button className="btn btn-sm" onClick={() => go('contact')}>Message us</button>
-      </div>}
-      {!sample && !uni && <details key={team.seats} className="card team-card add-seats">
-        <summary><strong>Add seats</strong> <span className="small muted">Your team has {team.seats}. Bigger teams pay less per person.</span></summary>
-        <SeatPicker existing={team.seats} />
+      {!sample && <details key={team.seats} className="card team-card add-seats">
+        <summary><strong>Add seats</strong> <span className="small muted">Your {uni ? 'group' : 'team'} has {team.seats}. {uni ? 'Groups of more than 100 pay less per student.' : 'Bigger teams pay less per person.'}</span></summary>
+        <SeatPicker existing={team.seats} kind={team.kind} />
       </details>}
 
       <div className="card team-card stack">
@@ -249,7 +247,7 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
             </table>
           </div>
         )}
-        <p className="small muted">A seat is used for good once someone joins. You can withdraw an invite that nobody has accepted yet and use that seat for someone else. Removing someone who has joined ends their access through your company, but their seat stays used. Their own account and progress stay theirs.</p>
+        <p className="small muted">A seat is used for good once someone joins. You can withdraw an invite that nobody has accepted yet and use that seat for someone else. Removing someone who has joined ends their access through your {uni ? 'group' : 'company'}, but their seat stays used. Their own account and progress stay theirs.</p>
       </div>
     </>
   )
@@ -288,67 +286,94 @@ export const TEAM_BANDS = [
   { label: `1 to 25 people`, perSeat: TEAM_SEAT_PRICE },
   ...[...TEAM_TIERS].reverse().map((t, i, all) => ({ label: all[i + 1] ? `${t.above + 1} to ${all[i + 1].above} people` : `More than ${t.above} people`, perSeat: TEAM_SEAT_PRICE - t.off })),
 ]
+// University groups (Raad 2026-12-12): €59 per student plus VAT, less above 100.
+export const UNI_BANDS = [
+  { label: `${UNI_MIN_SEATS} to ${UNI_TIERS.length ? Math.min(...UNI_TIERS.map((t) => t.above)) : '…'} students`, perSeat: UNI_SEAT_PRICE },
+  ...[...UNI_TIERS].reverse().map((t, i, all) => ({ label: all[i + 1] ? `${t.above + 1} to ${all[i + 1].above} students` : `More than ${t.above} students`, perSeat: UNI_SEAT_PRICE - t.off })),
+]
 
-// existing: seats the manager's team already has (0 for a new team).
-export function SeatPicker({ existing = 0, onDone }) {
+// The seat picker for company teams, or for university groups (kind 'university').
+const PICKER = {
+  business: {
+    price: teamPrice, base: TEAM_SEAT_PRICE, min: TEAM_MIN_SEATS, max: TEAM_MAX_ONLINE, on: TEAM_CHECKOUT_ON, plusVat: TEAM_PRICES_PLUS_VAT, bands: TEAM_BANDS,
+    start: 10, count: 'Number of people', per: 'Per person', size: 'Team size', group: 'team', nameLabel: 'Company or team name', namePlaceholder: 'e.g. Acme GmbH, Sales team',
+    vatNote: (r) => `Prices are plus VAT, added at checkout (${r}% for companies in Germany). Companies in other EU countries can enter their VAT number and pay no German VAT (reverse charge).`,
+    quoteNote: `For more than ${TEAM_MAX_ONLINE} people, ask us for a quote.`,
+    managerNote: 'You become the team manager: you invite your colleagues and see their progress. You can take one of the seats yourself.',
+    access: 'I agree that access to the course starts as soon as each person joins, before any withdrawal period ends, and I understand that the right of withdrawal ends once access begins.',
+  },
+  university: {
+    price: uniPrice, base: UNI_SEAT_PRICE, min: UNI_MIN_SEATS, max: UNI_MAX_ONLINE, on: UNI_CHECKOUT_ON, plusVat: UNI_PRICES_PLUS_VAT, bands: UNI_BANDS,
+    start: 30, count: 'Number of students', per: 'Per student', size: 'Group size', group: 'group', nameLabel: 'University and group name', namePlaceholder: 'e.g. Goethe University, MBA class 2027',
+    vatNote: (r) => `Prices are plus VAT, added at checkout (${r}% in Germany). Institutions in other EU countries can enter their VAT number and pay no German VAT (reverse charge).`,
+    quoteNote: `To pay by purchase order or bank transfer, or for more than ${UNI_MAX_ONLINE} students, ask us for a quote.`,
+    managerNote: 'You become the manager of the group: you invite your students and see their progress. You can take one of the seats yourself.',
+    access: 'I agree that access to the course starts as soon as each student joins, before any withdrawal period ends, and I understand that the right of withdrawal ends once access begins.',
+  },
+}
+
+export function SeatPicker({ existing = 0, onDone, kind }) {
   const { user, go, purchase, isLive } = useApp()
-  const min = existing ? 1 : TEAM_MIN_SEATS
-  const [seats, setSeats] = useState(existing ? 5 : 10)
+  const uni = kind === 'university'
+  const k = PICKER[uni ? 'university' : 'business']
+  const min = existing ? 1 : k.min
+  const [seats, setSeats] = useState(existing ? 5 : k.start)
   const [name, setName] = useState('')
   const [waiver, setWaiver] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const n = Math.max(min, Math.min(TEAM_MAX_ONLINE - existing, Math.floor(Number(seats)) || min))
-  const p = teamPrice(n, existing)
-  const full = teamPrice(n, 0).perSeat === TEAM_SEAT_PRICE ? null : TEAM_SEAT_PRICE
+  const n = Math.max(min, Math.min(k.max - existing, Math.floor(Number(seats)) || min))
+  const p = k.price(n, existing)
+  const full = k.price(n, 0).perSeat === k.base ? null : k.base
+  const plus = k.plusVat ? ', plus VAT' : ''
+  // One email, one edition: company seats need a Business login, university seats an individual one.
+  const side = uni ? {} : BIZ
+  const wrongSide = uni ? user?.account === 'business' : user?.account === 'individual'
   return (
     <div className="seat-picker stack">
       <div className="seat-row">
-        <label htmlFor="seat-n" className="seat-label">{existing ? 'Seats to add' : 'Number of people'}</label>
+        <label htmlFor="seat-n" className="seat-label">{existing ? 'Seats to add' : k.count}</label>
         <div className="seat-input">
           <button type="button" className="btn btn-sm" aria-label="One fewer" onClick={() => setSeats(Math.max(min, n - 1))}>−</button>
-          <input id="seat-n" type="number" min={min} max={TEAM_MAX_ONLINE - existing} value={seats} onChange={(e) => setSeats(e.target.value)} onBlur={() => setSeats(n)} />
+          <input id="seat-n" type="number" min={min} max={k.max - existing} value={seats} onChange={(e) => setSeats(e.target.value)} onBlur={() => setSeats(n)} />
           <button type="button" className="btn btn-sm" aria-label="One more" onClick={() => setSeats(n + 1)}>+</button>
         </div>
-        <input type="range" className="seat-range" min={min} max={300} value={Math.min(n, 300)} onChange={(e) => setSeats(+e.target.value)} aria-label="Number of people" />
+        <input type="range" className="seat-range" min={min} max={300} value={Math.min(n, 300)} onChange={(e) => setSeats(+e.target.value)} aria-label={k.count} />
       </div>
       <div className="seat-price">
-        <div><span className="small muted">Per person{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</span><strong className="tnum">{euro(p.perSeat)}</strong>{full && full !== p.perSeat && <span className="small muted"><s>{euro(full)}</s></span>}</div>
-        <div><span className="small muted">Total for {n} {n === 1 ? 'seat' : 'seats'}{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</span><strong className="tnum">{euro(p.total)}</strong>{TEAM_PRICES_PLUS_VAT && <span className="small muted">{euro(withVat(p.total))} with {VAT_RATE}% German VAT</span>}</div>
+        <div><span className="small muted">{k.per}{plus}</span><strong className="tnum">{euro(p.perSeat)}</strong>{full && full !== p.perSeat && <span className="small muted"><s>{euro(full)}</s></span>}</div>
+        <div><span className="small muted">Total for {n} {n === 1 ? 'seat' : 'seats'}{plus}</span><strong className="tnum">{euro(p.total)}</strong>{k.plusVat && <span className="small muted">{euro(withVat(p.total))} with {VAT_RATE}% German VAT</span>}</div>
       </div>
-      {existing > 0 && <p className="small muted">Your team will have {p.teamSize} seats, so the new seats are priced at the {p.teamSize > 25 ? 'lower' : 'standard'} rate for a team of that size.</p>}
+      {existing > 0 && <p className="small muted">Your {k.group} will have {p.teamSize} seats, so the new seats are priced at the {p.perSeat < k.base ? 'lower' : 'standard'} rate for a {k.group} of that size.</p>}
       <table className="data seat-bands">
-        <thead><tr><th>Team size</th><th>Per person{TEAM_PRICES_PLUS_VAT ? ', plus VAT' : ''}</th></tr></thead>
-        <tbody>{TEAM_BANDS.map((b) => <tr key={b.label} className={b.perSeat === p.perSeat ? 'on' : ''}><td>{b.label}</td><td className="tnum">{euro(b.perSeat)}</td></tr>)}</tbody>
+        <thead><tr><th>{k.size}</th><th>{k.per}{plus}</th></tr></thead>
+        <tbody>{k.bands.map((b) => <tr key={b.label} className={b.perSeat === p.perSeat ? 'on' : ''}><td>{b.label}</td><td className="tnum">{euro(b.perSeat)}</td></tr>)}</tbody>
       </table>
-      <p className="small muted">{TEAM_PRICES_PLUS_VAT ? `Prices are plus VAT, added at checkout (${VAT_RATE}% for companies in Germany). Companies in other EU countries can enter their VAT number and pay no German VAT (reverse charge).` : 'Prices include VAT.'} The invoice is sent by email. For more than {TEAM_MAX_ONLINE} people, ask us for a quote.</p>
-      {!TEAM_CHECKOUT_ON ? null : !user ? (
-        <div className="row"><button className="btn btn-primary" onClick={() => go('signup', BIZ)}>Create a free account to buy</button><button className="btn" onClick={() => go('signin', BIZ)}>Sign in</button></div>
-      ) : user.account === 'individual' ? (
-        <p className="notice" role="note">{INDIVIDUAL_LOGIN}</p>
+      <p className="small muted">{k.plusVat ? k.vatNote(VAT_RATE) : 'Prices include VAT.'} The invoice is sent by email. {k.quoteNote}</p>
+      {!k.on ? null : !user ? (
+        <div className="row"><button className="btn btn-primary" onClick={() => go('signup', side)}>Create a free account to buy</button><button className="btn" onClick={() => go('signin', side)}>Sign in</button></div>
+      ) : wrongSide ? (
+        <p className="notice" role="note">{uni ? BUSINESS_LOGIN : INDIVIDUAL_LOGIN}</p>
       ) : (
         <form className="stack" style={{ gap: '.8rem' }} onSubmit={async (e) => {
           e.preventDefault(); setBusy(true); setErr('')
-          try { await purchase('team', { waiver, seats: n, teamName: name }); onDone?.() } catch (x) { setErr(x.message); setBusy(false) }
+          try { await purchase('team', { waiver, seats: n, teamName: name, kind: uni ? 'university' : undefined }); onDone?.() } catch (x) { setErr(x.message); setBusy(false) }
         }}>
-          {!existing && <div className="field"><label htmlFor="seat-team">Company or team name</label><input id="seat-team" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. Acme GmbH, Sales team" required /></div>}
+          {!existing && <div className="field"><label htmlFor="seat-team">{k.nameLabel}</label><input id="seat-team" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder={k.namePlaceholder} required /></div>}
           {!isLive && <div className="notice">Preview checkout: no payment is taken. In the live course this button opens a secure payment page.</div>}
           <label className="waiver">
             <input type="checkbox" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
-            <span>I agree that access to the course starts as soon as each person joins, before any withdrawal period ends, and I understand that the right of withdrawal ends once access begins.</span>
+            <span>{k.access}</span>
           </label>
           {err && <p className="error" role="alert">{err}</p>}
-          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}${TEAM_PRICES_PLUS_VAT ? ' plus VAT' : ''}`}</button></div>
-          <p className="small muted">You become the team manager: you invite your colleagues and see their progress. You can take one of the seats yourself.</p>
+          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}${k.plusVat ? ' plus VAT' : ''}`}</button></div>
+          <p className="small muted">{k.managerNote}</p>
         </form>
       )}
     </div>
   )
 }
 
-// ---- The invite link ------------------------------------------------------------------------
-
-// kind 'university' (links ending in /uni): student wording and the HIT Academy (individual) sign-up.
 export function JoinTeam({ code, kind }) {
   const { user, go, refreshUser } = useApp()
   const uni = kind === 'uni' || kind === 'university'

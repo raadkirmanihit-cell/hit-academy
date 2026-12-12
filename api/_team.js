@@ -373,9 +373,9 @@ async function act(req, res, user, body) {
 
 // ---- Purchases (called from the Stripe webhook) ----------------------------------------------
 
-// A paid team pack: creates the team on its first purchase (the buyer becomes its manager and takes
+// A paid team pack (company or university): creates the team on its first purchase (the buyer becomes its manager and takes
 // a seat), or adds seats to the buyer's team. Records the payment with the team and the seats.
-export async function teamPurchased({ userId, teamId, teamName, seats, row, extra }) {
+export async function teamPurchased({ userId, teamId, teamName, kind, seats, row, extra }) {
   let team = null
   if (teamId) team = (await db().from('teams').select('*').eq('id', teamId).maybeSingle()).data
   // Stripe can send the same event twice: if this payment is already recorded, use its team.
@@ -385,7 +385,9 @@ export async function teamPurchased({ userId, teamId, teamName, seats, row, extr
   }
   let created = false
   if (!team) {
-    const { data, error } = await db().from('teams').insert({ name: String(teamName || 'My team').slice(0, 80), manager_id: userId, invite_code: newInviteCode() }).select().single()
+    const fresh = { name: String(teamName || 'My team').slice(0, 80), manager_id: userId, invite_code: newInviteCode() }
+    if (kind === UNI_KIND) fresh.kind = UNI_KIND // a university group (database update 18)
+    const { data, error } = await db().from('teams').insert(fresh).select().single()
     if (error) throw error
     team = data; created = true
   }
@@ -395,6 +397,6 @@ export async function teamPurchased({ userId, teamId, teamName, seats, row, extr
     const { data: { user } } = await db().auth.admin.getUserById(userId)
     if (user) await seatUser(team, user).catch((e) => console.warn('Manager not seated', e.message))
   }
-  await notifyOwner(`New team purchase: ${team.name} (+${seats} seats)`, [`${team.name} bought ${seats} seats.`, `Amount: ${(row.amount / 100).toFixed(2)} ${String(row.currency).toUpperCase()}`, `Stripe session: ${row.stripe_session_id}`])
+  await notifyOwner(`New ${isUniversity(team) ? 'university' : 'team'} purchase: ${team.name} (+${seats} seats)`, [`${team.name} bought ${seats} seats.`, `Amount: ${(row.amount / 100).toFixed(2)} ${String(row.currency).toUpperCase()}`, `Stripe session: ${row.stripe_session_id}`])
   return team
 }

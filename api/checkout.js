@@ -4,7 +4,7 @@
 //   a module id like 'm3' (€62), or 'practice' (TOPUP_MESSAGES extra Arena tokens, TOPUP_PRICE). Module 1 is free.
 import Stripe from 'stripe'
 import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, invoiceData, launchStatus, coachAccess } from './_lib.js'
-import { quote, teamQuote, TEAM_PRICES_PLUS_VAT } from '../src/content/pricing.js'
+import { quote, teamQuote, uniQuote, TEAM_PRICES_PLUS_VAT, UNI_PRICES_PLUS_VAT, UNI_KIND } from '../src/content/pricing.js'
 import { teamSeat, seatCount, requireSide, isUniversity } from './_team.js'
 
 export default async function handler(req, res) {
@@ -18,7 +18,8 @@ export default async function handler(req, res) {
     if (!body.waiver) return res.status(400).json({ error: 'Please confirm the box about immediate access first.' })
     // One email, one edition: team seats only for business logins; the course, modules and the Arena
     // only for individual logins. Extra Arena tokens are open to both.
-    if (body.choice === 'team') { await requireSide(user, 'business'); return await teamCheckout(req, res, user, body) }
+    // University seats (kind 'university') are bought from a HIT Academy login for individuals.
+    if (body.choice === 'team') { await requireSide(user, body.kind === UNI_KIND ? 'individual' : 'business'); return await teamCheckout(req, res, user, body) }
     if (body.choice !== 'practice') await requireSide(user, 'individual')
     const [purchases, launch] = await Promise.all([coursePurchases(user.id), launchStatus()])
     const q = quote(body.choice || 'bundle', purchases, { launch: launch.launch })
@@ -54,28 +55,31 @@ export default async function handler(req, res) {
   } catch (e) { fail(res, e) }
 }
 
-// A pack of company seats. A new team needs its name; a manager adding seats sends addTo (their team).
+// A pack of company seats, or of university seats (body.kind 'university'). A new team needs its name;
+// a manager adding seats adds them to the team they manage.
 async function teamCheckout(req, res, user, body) {
+  const uni = body.kind === UNI_KIND
   if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Online payment isn\'t switched on yet. Please try again later.' })
   let teamId = '', teamName = String(body.teamName || '').trim().replace(/\s+/g, ' ').slice(0, 80), existing = 0
   const { data: managed, error } = await db().from('teams').select('*').eq('manager_id', user.id).order('created_at', { ascending: false }).limit(1)
   if (error) return res.status(503).json({ error: 'Company teams are being switched on. Please try again soon.' })
-  // University seats are sold by quote and invoice and added by hand on the admin board (pricing.js).
-  if (isUniversity(managed?.[0])) return res.status(400).json({ error: 'University seats are added by us. Please send us a message with how many more students need a seat.' })
+  // A manager adds seats of their own team's kind only.
+  if (managed?.[0] && isUniversity(managed[0]) !== uni) return res.status(400).json({ error: uni ? 'You already manage a company team. University seats need a separate HIT Academy login.' : 'You manage a university group. Add seats from your group page.' })
   if (managed?.[0]) { teamId = managed[0].id; teamName = managed[0].name; existing = await seatCount(managed[0]) }
   else {
-    if (teamName.length < 2) return res.status(400).json({ error: 'Type your company or team name.' })
+    if (teamName.length < 2) return res.status(400).json({ error: uni ? 'Type your university and group name.' : 'Type your company or team name.' })
     const seat = await teamSeat(user.id)
     if (seat) return res.status(400).json({ error: `You are already a member of ${seat.team.name}. Ask its manager to add seats.` })
   }
-  const q = teamQuote(body.seats, existing)
+  const q = uni ? uniQuote(body.seats, existing) : teamQuote(body.seats, existing)
   if (q.error) return res.status(400).json({ error: q.error })
   const stripe = new Stripe(env('STRIPE_SECRET_KEY'))
   const base = siteUrl(req)
-  const meta = { user_id: user.id, product_id: q.productId, seats: String(q.seats), team_id: teamId, team_name: teamName }
+  const meta = { user_id: user.id, product_id: q.productId, seats: String(q.seats), team_id: teamId, team_name: teamName, team_kind: uni ? UNI_KIND : 'business' }
+  const plusVat = uni ? UNI_PRICES_PLUS_VAT : TEAM_PRICES_PLUS_VAT
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
-    line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: q.cents, tax_behavior: TEAM_PRICES_PLUS_VAT ? 'exclusive' : 'inclusive', product_data: { name: q.name } } }],
+    line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: q.cents, tax_behavior: plusVat ? 'exclusive' : 'inclusive', product_data: { name: q.name } } }],
     customer_email: user.email,
     client_reference_id: user.id,
     metadata: { ...meta, withdrawal_waiver: 'yes', waiver_at: new Date().toISOString() },
@@ -85,7 +89,7 @@ async function teamCheckout(req, res, user, body) {
     billing_address_collection: 'required',
     automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
     ...(process.env.STRIPE_AUTOMATIC_TAX === 'true' ? { tax_id_collection: { enabled: true } } : {}),
-    invoice_creation: { enabled: true, invoice_data: invoiceData({ description: `Team: ${teamName}` }) },
+    invoice_creation: { enabled: true, invoice_data: invoiceData({ description: `${uni ? 'University group' : 'Team'}: ${teamName}` }) },
     allow_promotion_codes: true,
     success_url: `${base}/?checkout=success&item=team`,
     cancel_url: `${base}/?checkout=cancel`,

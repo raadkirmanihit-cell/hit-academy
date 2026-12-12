@@ -241,8 +241,8 @@ export const liveBackend = {
   // Sends the student to Stripe's payment page. They come back to /?checkout=success.
   // choice: 'bundle' (all 7 modules) or a module id like 'm3'.
   // choice 'team': { seats, teamName } for company seats (new team, or more seats for the manager's team).
-  async startCheckout(user, choice, { waiver, seats, teamName } = {}) {
-    const r = await api('/api/checkout', { waiver: !!waiver, choice, ...(choice === 'team' ? { seats, teamName } : {}) })
+  async startCheckout(user, choice, { waiver, seats, teamName, kind } = {}) {
+    const r = await api('/api/checkout', { waiver: !!waiver, choice, ...(choice === 'team' ? { seats, teamName, kind } : {}) })
     window.location.assign(r.url)
     return new Promise(() => {}) // the page is leaving
   },

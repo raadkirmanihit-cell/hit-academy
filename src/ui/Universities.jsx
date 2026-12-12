@@ -5,22 +5,17 @@ import { course } from '../content/course.js'
 import { Icon } from './icons.jsx'
 import { CertificateSample } from './Certificate.jsx'
 import { GOOGLE_REVIEWS, TrainerCard } from './Landing.jsx'
-import { QuoteForm, ManagerMock } from './Team.jsx'
+import { QuoteForm, ManagerMock, SeatPicker } from './Team.jsx'
 import { UNI_SEAT_PRICE, UNI_TIERS, UNI_MIN_SEATS, UNI_LOWEST, UNI_PRICES_PLUS_VAT, BUNDLE_PRICE, VAT_RATE, euro } from '../content/pricing.js'
 
 // University seat packs (Raad, 12 December 2026): #/universities (also at …/universities).
 // A university, business school or careers service buys seats for its students. Students get the standard
 // course (the same as HIT Academy for individuals, salary talks included), and a lecturer or the careers
-// office gets the manager page with progress only. Sold by quote and invoice: Raad sets each group up on the
-// admin board (Company teams, type University). Needs database update 18.
+// office gets the manager page with progress only. Bought online like company seats (seat picker, card payment,
+// invoice by email), or by quote for purchase orders: Raad then sets the group up on the admin board (Teams,
+// type University). Needs database update 18.
 
 const PLUS = UNI_PRICES_PLUS_VAT ? ', plus VAT' : ''
-
-// The price bands, smallest group first.
-const UNI_BANDS = [...UNI_TIERS].sort((a, b) => a.above - b.above).reduce((bands, t, i, all) => {
-  const from = i === 0 ? UNI_MIN_SEATS : all[i - 1].above + 1
-  return [...bands, { label: `${from} to ${t.above} students`, perSeat: UNI_SEAT_PRICE - (all[i - 1]?.off || 0) }]
-}, []).concat(UNI_TIERS.length ? [{ label: `More than ${Math.max(...UNI_TIERS.map((t) => t.above))} students`, perSeat: UNI_LOWEST }] : [{ label: `${UNI_MIN_SEATS} students or more`, perSeat: UNI_SEAT_PRICE }])
 
 const FEATURES = [
   { icon: 'award', title: 'The full course, not a cut-down version', text: `The same seven modules, quizzes and Arena that individuals buy for ${euro(BUNDLE_PRICE)}, including the salary and job offer talks students are about to face.` },
@@ -28,12 +23,12 @@ const FEATURES = [
   { icon: 'chart', title: 'Progress for the lecturer or careers office', text: 'See who has joined, modules finished, quizzes passed and certificates earned, all on one page.' },
   { icon: 'shield', title: 'Private by design', text: 'Students practise honestly because nobody reads their conversations. You see progress only.' },
   { icon: 'clock', title: 'About 15 hours, around the semester', text: 'Roughly 100 minutes per module. Progress saves automatically, on a laptop or a phone.' },
-  { icon: 'doc', title: 'Quote and invoice', text: 'We send a quote you can use for a purchase order and an invoice once your group is set up.' },
+  { icon: 'doc', title: 'Pay online or by purchase order', text: 'Pick the number of students and pay by card, with the invoice sent by email. Or ask for a quote you can use for a purchase order.' },
 ]
 
 const STEPS = [
-  { title: 'Ask for a quote', text: 'Tell us how many students and when your course or programme starts.' },
-  { title: 'We set up your group', text: 'Once the quote is agreed, we set up your group and send the invoice.' },
+  { title: 'Choose your seats', text: 'Pick the number of students and pay online. Your invoice arrives by email.' },
+  { title: 'Get your manager page', text: 'Your group is ready straight away. Prefer a purchase order? Ask for a quote and we set it up.' },
   { title: 'Invite your students', text: 'Type in their university email addresses, or share one invite link on your learning platform.' },
   { title: 'Follow progress, not conversations', text: 'See modules finished, quizzes passed and certificates on your manager page.' },
 ]
@@ -44,6 +39,7 @@ const FAQ = [
   { q: 'How does the price work?', a: `${euro(UNI_SEAT_PRICE)} per student for groups of ${UNI_MIN_SEATS} or more${UNI_TIERS.length ? `, ${euro(UNI_LOWEST)} per student above ${Math.max(...UNI_TIERS.map((t) => t.above))}` : ''}.${UNI_PRICES_PLUS_VAT ? ` Prices are plus VAT (${VAT_RATE}% in Germany). Institutions in other EU countries can give their VAT number and pay no German VAT.` : ' Prices include taxes.'} Each student would otherwise pay ${euro(BUNDLE_PRICE)}.` },
   { q: 'Does the course give ECTS credits?', a: 'No. Students earn a certificate of completion, not ECTS credits. Your university decides whether to recognise the course in a module or programme.' },
   { q: 'What happens when a student leaves?', a: 'You can remove their access on your manager page. Each seat is for one student, so once a student has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
+  { q: 'Can we pay by purchase order or bank transfer?', a: 'Yes. Ask for a quote with the form on this page and we set your group up by hand once it is agreed.' },
   { q: 'Do students need a separate login?', a: 'Students sign up for HIT Academy with the email address you invited, ideally their university email. It is a normal HIT Academy login, not a HIT Academy for Business one.' },
 ]
 
@@ -51,7 +47,7 @@ export function Universities() {
   const { user, go, notify, refreshUser } = useApp()
   const [demoBusy, setDemoBusy] = useState(false)
   const toQuote = () => document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' })
-  const toPrice = () => document.getElementById('uni-price')?.scrollIntoView({ behavior: 'smooth' })
+  const toSeats = () => document.getElementById('uni-price')?.scrollIntoView({ behavior: 'smooth' })
   return (
     <div className="teams-sales uni-sales">
       <section className="corp-hero">
@@ -62,13 +58,13 @@ export function Universities() {
             <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your students</span></h1>
             <p className="lede">Prepare bachelor's and master's students for the conversations that shape their first years at work: the first salary offer, an internship that asks too much, a group project that stalls, a manager who moves the deadline. The complete course, at a price per student your budget can carry.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
-              <button className="btn btn-primary" onClick={toQuote}>Ask for a quote <Icon.arrowR /></button>
-              <button className="btn btn-dark" onClick={toPrice}>See the price</button>
+              <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
+              <button className="btn btn-dark" onClick={toQuote}>Ask for a quote</button>
               {user && <button className="btn btn-outline" onClick={() => go('contact')}>Message us</button>}
             </div>
             <ul className="corp-chips">
               <li><Icon.shield width="16" height="16" /> Private by design</li>
-              <li><Icon.doc width="16" height="16" /> Quote and invoice{UNI_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
+              <li><Icon.doc width="16" height="16" /> Invoice by email{UNI_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
             </ul>
           </div>
           <div className="corp-visual">
@@ -132,14 +128,12 @@ export function Universities() {
         <div className="wrap">
           <div className="card teams-buy stack">
             <span className="eyebrow">University pricing</span>
-            <h2>One seat per student</h2>
-            <p className="muted" style={{ margin: 0 }}>Each student would otherwise pay {euro(BUNDLE_PRICE)} for the same course. Groups start at {UNI_MIN_SEATS} students.</p>
-            <table className="data seat-bands">
-              <thead><tr><th>Group size</th><th>Per student{PLUS}</th></tr></thead>
-              <tbody>{UNI_BANDS.map((b) => <tr key={b.label}><td>{b.label}</td><td className="tnum">{euro(b.perSeat)}</td></tr>)}</tbody>
-            </table>
-            <p className="small muted">{UNI_PRICES_PLUS_VAT ? `Prices are plus VAT (${VAT_RATE}% in Germany). Institutions in other EU countries can give their VAT number and pay no German VAT (reverse charge).` : 'Prices include taxes.'} Payment by invoice. Students can also try Module 1 free first with their own account.</p>
-            <div><button className="btn btn-primary" onClick={toQuote}>Ask for a quote <Icon.arrowR /></button></div>
+            <h2>Pick your group size and see the price</h2>
+            <p className="muted" style={{ margin: 0 }}>One seat per student. Each student would otherwise pay {euro(BUNDLE_PRICE)} for the same course. Groups start at {UNI_MIN_SEATS} students.</p>
+            {user?.managesTeam && user.teamKind === 'university'
+              ? <p className="notice">You already run a university group. Add seats from your <button className="linklike" onClick={() => go('team')}>group page</button>.</p>
+              : <SeatPicker kind="university" />}
+            <p className="small muted">Prefer to pay by purchase order or bank transfer? <button className="linklike" onClick={toQuote}>Ask for a quote</button>.</p>
           </div>
         </div>
       </section>

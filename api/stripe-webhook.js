@@ -41,7 +41,7 @@ export default async function handler(req, res) {
         const extra = { payment_intent: typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent?.id || null, livemode: !!event.livemode }
         // Company seats: create the team (or add seats to it) and record the payment with it.
         if (row.product_id === TEAM_ID) {
-          await teamPurchased({ userId, teamId: s.metadata?.team_id || null, teamName: s.metadata?.team_name, seats: Number(s.metadata?.seats || 0), row, extra })
+          await teamPurchased({ userId, teamId: s.metadata?.team_id || null, teamName: s.metadata?.team_name, kind: s.metadata?.team_kind, seats: Number(s.metadata?.seats || 0), row, extra })
           return res.status(200).json({ received: true })
         }
         let { error } = await db().from('purchases').upsert({ ...row, ...extra }, { onConflict: 'stripe_session_id' })
