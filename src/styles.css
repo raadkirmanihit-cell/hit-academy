@@ -2347,7 +2347,7 @@ table.data.seat-bands { min-width: 0; }
 .quote-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.2rem; }
 .quote-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 @media (max-width: 640px) { .quote-grid { grid-template-columns: minmax(0, 1fr); } }
-#quote, #buy-seats { scroll-margin-top: 80px; }
+#quote, #buy-seats, #request { scroll-margin-top: 96px; }
 
 /* Top bar switch between HIT Academy and HIT Academy for Business */
 .phone-only { display: none; }

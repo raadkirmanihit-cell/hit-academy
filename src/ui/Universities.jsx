@@ -8,7 +8,7 @@ import { CertificateSample } from './Certificate.jsx'
 import { GOOGLE_REVIEWS, TrainerCard, SEMINAR_RANGE } from './Landing.jsx'
 import { ArenaDetail } from './ArenaDetail.jsx'
 import { useReveal } from './useReveal.js'
-import { ManagerMock, SeatRequest, askCustom } from './Team.jsx'
+import { ManagerMock, SeatRequest, askCustom, askPrice } from './Team.jsx'
 import { UNI_TIERS, UNI_MIN_SEATS, UNI_PRICES_PLUS_VAT, VAT_RATE, maxDiscount, percent } from '../content/pricing.js'
 
 // University seat packs (Raad, 12 December 2026): #/universities (also at …/universities).
@@ -124,7 +124,6 @@ function InvitationPass() {
 export function Universities() {
   const { user, go, notify, refreshUser } = useApp()
   const [demoBusy, setDemoBusy] = useState(false)
-  const toSeats = () => document.getElementById('request')?.scrollIntoView({ behavior: 'smooth' })
   useReveal()
   return (
     <div className="teams-sales uni-sales home-premium">
@@ -137,7 +136,7 @@ export function Universities() {
             <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your students</span></h1>
             <p className="lede">Prepare bachelor's, master's and PhD students for the conversations that shape their first years at work: the first salary offer, an internship that asks too much, a group project that stalls, a manager who moves the deadline. The complete course, at a price per student your budget can carry.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
-              <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
+              <button className="btn btn-primary" onClick={askPrice}>Request your price <Icon.arrowR /></button>
               <button className="btn btn-dark" onClick={askCustom}>Ask about a custom course</button>
               {user && <button className="btn btn-outline" onClick={() => go('contact')}>Message us</button>}
             </div>
@@ -191,6 +190,7 @@ export function Universities() {
               <li key={st.title}><span className="corp-step-num">{k + 1}</span><h4>{st.title}</h4><p className="muted small">{st.text}</p></li>
             ))}
           </ol>
+          <div><button className="btn btn-primary" onClick={askPrice}>Request your price <Icon.arrowR /></button></div>
         </div>
       </section>
 

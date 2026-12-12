@@ -436,6 +436,12 @@ export function JoinTeam({ code, kind }) {
 const optional = <span className="muted" style={{ fontWeight: 400 }}>(optional)</span>
 // Buttons elsewhere on the page ("Ask about a custom course") switch the form to custom.
 export const CUSTOM_EVENT = 'hit:custom-course'
+export const PRICE_EVENT = 'hit:request-price'
+// "Request your price" buttons: the form on the ready-made course.
+export function askPrice() {
+  window.dispatchEvent(new Event(PRICE_EVENT))
+  document.getElementById('request')?.scrollIntoView({ behavior: 'smooth' })
+}
 export function askCustom() {
   window.dispatchEvent(new Event(CUSTOM_EVENT))
   document.getElementById('request')?.scrollIntoView({ behavior: 'smooth' })
@@ -472,8 +478,10 @@ export function SeatRequest({ kind }) {
   const [done, setDone] = useState(null)
   useEffect(() => {
     const on = () => { setType('custom'); setErr('') }
+    const std = () => { setType('standard'); setErr('') }
     window.addEventListener(CUSTOM_EVENT, on)
-    return () => window.removeEventListener(CUSTOM_EVENT, on)
+    window.addEventListener(PRICE_EVENT, std)
+    return () => { window.removeEventListener(CUSTOM_EVENT, on); window.removeEventListener(PRICE_EVENT, std) }
   }, [])
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
   const custom = type === 'custom'
@@ -605,7 +613,6 @@ export function SeatRequest({ kind }) {
 export function TeamsSales() {
   const { user, go, notify, refreshUser } = useApp()
   const [demoBusy, setDemoBusy] = useState(false)
-  const toSeats = () => document.getElementById('request')?.scrollIntoView({ behavior: 'smooth' })
   const [trialBusy, setTrialBusy] = useState(false)
   // "Try it free": one login with Module 1 in the business edition and a sample manager page.
   const startTrial = async () => {
@@ -627,7 +634,7 @@ export function TeamsSales() {
             <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your whole organisation</span></h1>
             <p className="lede">Give your people a proven way to handle the conversations that cost money when they go wrong: moved deadlines, budget reviews, supplier renewals, client price talks and difficult colleagues. A company edition built around the work they actually do.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
-              <button className="btn btn-primary" onClick={toSeats}>Choose your seats <Icon.arrowR /></button>
+              <button className="btn btn-primary" onClick={askPrice}>Request your price <Icon.arrowR /></button>
               <button className="btn btn-dark" onClick={askCustom}>Ask about a custom course</button>
               {user && <button className="btn btn-outline" onClick={() => go('contact')}>Message us</button>}
             </div>
@@ -679,6 +686,7 @@ export function TeamsSales() {
               <li key={st.title}><span className="corp-step-num">{k + 1}</span><h4>{st.title}</h4><p className="muted small">{st.text}</p></li>
             ))}
           </ol>
+          <div><button className="btn btn-primary" onClick={askPrice}>Request your price <Icon.arrowR /></button></div>
         </div>
       </section>
 
