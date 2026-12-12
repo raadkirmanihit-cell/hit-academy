@@ -12,6 +12,28 @@ import { ReviewCarousel } from './ReviewCarousel.jsx'
 import { pitch } from '../content/module-pitch.js'
 import { HitRoute, HitLetter } from './HitMethod.jsx'
 import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
+import { useEffect } from 'react'
+
+// Premium pass (Raad 2026-12-12): sections fade in softly as they scroll into view. Off for reduced motion.
+function useReveal() {
+  useEffect(() => {
+    const els = [...document.querySelectorAll('.home-premium .reveal')]
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      els.forEach((el) => el.classList.add('shown'))
+      return
+    }
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('shown'); io.unobserve(e.target) }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+}
+
+// Honest price anchor: published prices of open two-day negotiation seminars at two German business academies,
+// checked 2026-12-12 (Haufe Akademie "Grundlagentraining Verhandeln" €1,590 plus VAT, HHL Executive Education
+// "Verhandlungsführung" €1,750 plus VAT). Re-check before quoting these numbers again.
+const SEMINAR_RANGE = '€1,500 to €1,800'
 
 const features = [
   { icon: 'layers', title: 'Seven in-depth modules', text: 'From behaviour and strategy to empathy, body language, preparation, perception and objections.' },
@@ -29,25 +51,27 @@ export default function Landing() {
   const { course, modules, user, go, launch } = useApp()
   const cta = () => (user ? go('dashboard') : go('signup'))
   const bundle = launch.launch ? LAUNCH_PRICE : BUNDLE_PRICE
+  const rolePlays = rolePlaysFor(BUNDLE_PRACTICE_MESSAGES)
+  useReveal()
 
   return (
-    <>
+    <div className="home-premium">
       <section className="hero home-hero">
         <div className="home-backdrop" aria-hidden="true"><DeskArt /></div>
         <div className="wrap hero-grid hero-grid-video">
           <div className="stack" style={{ gap: '1.4rem' }}>
-            <span className="eyebrow">HIT Academy · by {course.org} · For individuals</span>
+            <span className="eyebrow">HIT Academy · by {course.org}</span>
             <a className="hero-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
             <h1>Master difficult conversations <em>when the stakes are high</em></h1>
             <p className="lede">When the stakes are high, do you react, or do you respond with intention?<br />HIT Academy is the online home of Human Interactions Translated: practical, self-paced courses for professionals and leaders who want to communicate with clarity, confidence and calm.</p>
-            <p className="hero-now"><span className="pill orange">Now open</span> Our first course: <strong>{course.title}</strong></p>
+            <p className="hero-now"><span className="hero-now-dot" aria-hidden="true" />Now open: <strong>{course.title}</strong></p>
             <div className="stack" style={{ gap: '.9rem' }}>
               <div className="row" style={{ gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
                 <button className="btn btn-primary" onClick={cta}>{user ? 'Go to my course' : 'Start the first module free'} <Icon.arrowR /></button>
                 {!user && <span className="hero-extra">Includes 10 HIT Mentor messages</span>}
               </div>
               {!user && <p className="hero-nocard">Sign up with your email, no card needed.</p>}
-              <div className="price-tag"><strong>{euro(bundle)}</strong><span className="muted">{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}complete course: all 7 modules + the Arena, our live AI role-play practice ({BUNDLE_PRACTICE_MESSAGES} tokens, at least {rolePlaysFor(BUNDLE_PRACTICE_MESSAGES)} complete role-plays) + certificate of completion once you finish both · or {euro(MODULE_PRICE)} per module · prices include taxes</span></div>
+              <div className="price-tag premium-price"><strong>{euro(bundle)}</strong><span className="muted">{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}<span className="pp-line">Complete course, paid once</span><span>7 modules, the Arena with at least {rolePlays} live AI role-plays and your certificate · prices include taxes</span></span></div>
               <GuaranteeBadge />
             </div>
           </div>
@@ -77,7 +101,16 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="section" id="courses">
+      <section className="proof-strip" aria-label="Why people trust HIT Academy">
+        <ul className="wrap">
+          <li><a href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><strong>5.0 <span className="ps-stars" aria-hidden="true">★★★★★</span></strong><span>25 Google reviews</span></a></li>
+          <li><strong>15 hours</strong><span>of hands-on training</span></li>
+          <li><strong>{rolePlays}+ role-plays</strong><span>live with an AI counterpart</span></li>
+          <li><strong>14 days</strong><span>money-back guarantee</span></li>
+        </ul>
+      </section>
+
+      <section className="section reveal" id="courses">
         <div className="wrap stack" style={{ gap: '1.5rem' }}>
           <div className="stack" style={{ gap: '.5rem', maxWidth: '62ch' }}>
             <span className="eyebrow">HIT Academy courses</span>
@@ -112,7 +145,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section reveal" style={{ paddingTop: 0 }}>
         <div className="wrap stack" style={{ gap: '1.5rem' }}>
           <span className="eyebrow">What our clients have to say</span>
           <ReviewCarousel />
@@ -125,7 +158,7 @@ export default function Landing() {
                   </div>
       </section>
 
-      <section className="section" id="course-details" style={{ paddingTop: 0 }}>
+      <section className="section reveal" id="course-details" style={{ paddingTop: 0 }}>
         <div className="wrap stack" style={{ gap: '2rem' }}>
           <div className="stack" style={{ gap: '.5rem', maxWidth: '60ch' }}>
             <span className="eyebrow">Inside {course.title}</span>
@@ -157,7 +190,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section reveal" style={{ paddingTop: 0 }}>
         <div className="wrap stack" style={{ gap: '1.5rem' }}>
           <div className="stack" style={{ gap: '.5rem' }}>
             <span className="eyebrow">Syllabus</span>
@@ -186,11 +219,34 @@ export default function Landing() {
               </li>
             )}
           </ol>
-          <div><button className="btn btn-dark" onClick={cta}>{user ? 'Go to my course' : 'Start the first module free'} <Icon.arrowR /></button></div>
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section reveal value-section" aria-labelledby="value-title">
+        <div className="wrap"><div className="value-card">
+          <div className="value-left stack" style={{ gap: '1rem' }}>
+            <span className="eyebrow">One price, everything included</span>
+            <h2 id="value-title">Workshop depth, <em>without the workshop price</em></h2>
+            <p className="muted" style={{ margin: 0 }}>A two-day open negotiation seminar at a German business academy typically costs {SEMINAR_RANGE} plus VAT per person, before travel and two days away from work. This course gives you the method, the practice and the certificate at your own pace, and you can go back to it whenever a real negotiation is coming up.</p>
+            <p className="value-note small">Seminar range from published 2026 prices of two well-known German business academies, open two-day negotiation seminars, checked December 2026.</p>
+          </div>
+          <div className="value-right">
+            <div className="value-price"><span className="value-amount">{euro(bundle)}</span><span className="value-terms">complete course · paid once · prices include taxes</span></div>
+            <ul className="value-list">
+              <li>Seven in-depth modules, about 100 minutes each</li>
+              <li>The Arena: at least {rolePlays} live AI role-plays, scored on five skills</li>
+              <li>Graded quizzes and a planning worksheet for every module</li>
+              <li>Certificate of completion with your name and a unique ID</li>
+              <li>14-day money-back guarantee, no questions asked</li>
+            </ul>
+            <button className="btn btn-primary value-cta" onClick={cta}>{user ? 'Go to my course' : 'Start the first module free'} <Icon.arrowR /></button>
+            <p className="small value-sub">Module 1 is free. Or buy single modules at {euro(MODULE_PRICE)} each.</p>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <section className="section reveal" style={{ paddingTop: 0 }}>
         <TrainerCard />
       </section>
 
@@ -198,7 +254,7 @@ export default function Landing() {
         <p className="small muted">© 2026 HIT Academy by Human Interactions Translated · Offenbach, Germany · All rights reserved · <button type="button" className="linklike" onClick={() => go('teams')}>HIT Academy for Business</button> · <button type="button" className="linklike" onClick={() => go('universities')}>For universities</button> · <LegalLinks /></p>
         <ThemeChoice />
       </footer>
-    </>
+    </div>
   )
 }
 
