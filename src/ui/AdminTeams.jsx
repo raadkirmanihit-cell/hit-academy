@@ -14,7 +14,7 @@ export default function TeamsAdmin({ teams, act }) {
     <div className="stack" style={{ gap: '1.2rem' }}>
       <div className="card team-card stack">
         <h3>Look at the course as</h3>
-        <p className="small muted">Company team members see the company edition: workplace examples instead of salary ones. Switch here to check either edition. Only you see this switch.</p>
+        <p className="small muted">Company team members see the company edition: workplace examples instead of salary ones. Switch here or on your dashboard to check either edition. Each edition keeps its own progress. Only you see this switch.</p>
         <div className="row">
           {[['standard', 'Standard edition'], ['company', 'Company edition']].map(([id, label]) => (
             <button key={id} className={'btn btn-sm' + (edition === id ? ' btn-dark' : '')} aria-pressed={edition === id} onClick={() => setEditionView(id)}>{label}</button>
