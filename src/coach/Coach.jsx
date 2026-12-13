@@ -20,7 +20,8 @@ import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap
 import { hasStyleProfile } from '../content/style-profile.js'
 import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL } from './voice.js'
 import { isEcho } from './echo.js'
-import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
+import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
+import { needsMicCheck } from '../activities/micAnalysis.js'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
@@ -75,7 +76,7 @@ const readingSecs = (line) => (String(line || '').match(/\S+/g) || []).length / 
 const HANDS_FREE_WAIT_MS = 60000
 // The first spoken turn in a browser starts with the microphone test (see activities/MicCheck.jsx).
 // onStop: what a tap does while listening (default: end the turn). verbatim: keep fillers and sounds.
-export function MicButton({ voice, onText, onFinal, disabled, measure = false, context, onStop, verbatim = false, stopLabel = 'Stop listening' }) {
+export function MicButton({ voice, onText, onFinal, disabled, measure = false, context, onStop, verbatim = false, stopLabel = 'Stop listening', glow = false }) {
   const [gate, micCheck] = useMicGate()
   if (!voice.canListen) return (
     <button type="button" className="btn btn-sm mic-btn off" disabled={disabled} aria-label="How to speak instead of typing" onClick={() => voice.dictationTip()}><MicIcon /></button>
@@ -83,7 +84,7 @@ export function MicButton({ voice, onText, onFinal, disabled, measure = false, c
   const go = () => voice.listen(onText, onFinal, undefined, { measure, verbatim, context: typeof context === 'function' ? context() : context })
   return (
     <>
-      <button type="button" className={'btn btn-sm mic-btn' + (voice.listening ? ' listening' : '')} disabled={disabled || voice.transcribing}
+      <button type="button" className={'btn btn-sm mic-btn' + (voice.listening ? ' listening' : '') + (glow ? ' glow' : '')} disabled={disabled || voice.transcribing}
         aria-label={voice.listening ? stopLabel : 'Speak instead of typing'} title={voice.listening ? stopLabel : undefined} aria-pressed={voice.listening}
         onClick={() => (voice.listening ? (onStop || go)() : gate(go))}><MicIcon /></button>
       {micCheck}
@@ -467,12 +468,46 @@ export function Spar({ scenarioId, compact }) {
     else { yourTurn(false, text); listenNext() }
   }
 
+  // Start (Raad, 13 December 2026): nothing is said until the learner is set up. With voice, a set-up card
+  // comes first (microphone test if due, hands-free or not, headphones and a quiet room); then a 3-2-1
+  // countdown, during which the character's voice is prepared so it starts as the first line appears;
+  // then a glowing pointer at the microphone shows it's the learner's turn (first line only).
+  const [setup, setSetup] = useState(false)
+  const [count, setCount] = useState(0)
+  const [cue, setCue] = useState('')
+  const cueTimer = useRef(0), countTimer = useRef(0), logRef = useRef(null)
+  useEffect(() => () => { clearTimeout(cueTimer.current); clearInterval(countTimer.current) }, [])
   function start() {
+    voice.stopSpeaking(); voice.cancelListen()
+    if (canHandsFree) return setSetup(true)
+    begin(null)
+  }
+  function begin(mode) {
+    setSetup(false)
+    if (mode === 'handsfree') { setHandsFree(true); hf.current = true }
+    else if (mode) { setHandsFree(false); hf.current = false }
+    if (mode === 'handsfree' || mode === 'mic') { voice.setVoiceOn(true); voiceOn.current = true }
     voice.stopSpeaking()
     session.current = null
-    setTurns([{ role: 'assistant', content: sc.opening }]); setEnded(false); setReport(null); setScore(null); setErr(''); setHint('')
-    if (voiceOn.current || hf.current) say(sc.opening)
-    else yourTurn(false, sc.opening)
+    setTurns([]); setEnded(false); endedRef.current = false; setReport(null); setScore(null); setErr(''); setHint(''); setDraft(''); setCue('')
+    let release
+    const hold = new Promise((r) => { release = r })
+    const cueFor = mode === 'handsfree' ? 'Your turn. Just speak: the microphone is on.' : mode === 'type' || !voice.canListen ? 'Your turn. Type your reply below.' : 'Your turn. Tap the microphone and speak.'
+    const showCue = () => { setCue(cueFor); clearTimeout(cueTimer.current); cueTimer.current = setTimeout(() => setCue(''), 7000) }
+    const speaking = voiceOn.current || hf.current
+    if (speaking) voice.speak(sc.opening, () => { afterSpeech(); showCue() }, { hold })
+    let n = 3
+    setCount(n)
+    setTimeout(() => logRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
+    clearInterval(countTimer.current)
+    countTimer.current = setInterval(() => {
+      n -= 1
+      if (n > 0) return setCount(n)
+      clearInterval(countTimer.current); setCount(0)
+      setTurns([{ role: 'assistant', content: sc.opening }])
+      release()
+      if (!speaking) { yourTurn(false, sc.opening); showCue() }
+    }, 1000)
   }
 
   // Picks up a saved, unfinished role-play where the learner left it.
@@ -509,6 +544,7 @@ export function Spar({ scenarioId, compact }) {
     if (!msg || busy || sending.current || ended || !sample) return
     sending.current = true
     spoken.current = null
+    setCue('')
     voice.cancelListen() // sent while the microphone was still open: stop it, so the words don't come back into the box
     setErr(''); setDraft(''); setHint('')
     const timed = waitOf(delivery)
@@ -599,6 +635,7 @@ export function Spar({ scenarioId, compact }) {
   return (
     <div className={'activity spar' + (compact ? ' compact' : '')}>
       {micCheck}
+      {setup && <ArenaSetup sc={sc} voice={voice} onCancel={() => setSetup(false)} onStart={begin} />}
       <span className="eyebrow" style={{ color: 'var(--orange-ink)' }}>Live sparring partner · AI role-play{isLive ? '' : ' (premium prototype)'} · {sc.level}</span>
       <h4>{sc.title}</h4>
       <div className="spar-brief">
@@ -626,13 +663,12 @@ export function Spar({ scenarioId, compact }) {
       {!ready ? <p className="small muted">Starting…</p> : !sample ? <Unavailable /> : locked && !report ? (arenaAccess ? <TopUpCard /> : <ArenaUnlockCard compact />) : !turns ? (
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
           <button className="btn btn-primary" onClick={start}>Start the negotiation</button>
-          <VoiceToggle voice={voice} />
-          {canHandsFree && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} />}
-          {voice.canListen && <MicTestButton />}
+          {!canHandsFree && <VoiceToggle voice={voice} />}
         </div>
       ) : (
         <>
-          <div className="spar-log" aria-live="polite">
+          <div className="spar-log" aria-live="polite" ref={logRef}>
+            {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{sc.counterpart.name} is about to speak</small></div>}
             {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} voice={voice} />)}
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
             <div ref={end} />
@@ -643,12 +679,13 @@ export function Spar({ scenarioId, compact }) {
           {handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
-          {!ended && (
+          {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
+          {!ended && count === 0 && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft, spoken.current) }}>
               <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => { if (!typedAt.current && readyAt.current) typedAt.current = performance.now(); if (!e.target.value.trim()) spoken.current = null; setDraft(e.target.value) }} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : `Your reply to ${sc.counterpart.name}…`}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(draft, spoken.current) } }} aria-label="Your reply" disabled={busy} />
               {!busy && (draft || voice.listening || voice.transcribing) && <ClearButton listening={voice.listening || voice.transcribing} onClick={clearTurn} />}
-              <MicButton voice={voice} disabled={busy} measure verbatim context={sttContext} onText={setDraft} onFinal={heard}
+              <MicButton voice={voice} disabled={busy} glow={!!cue && !cue.includes('Type')} measure verbatim context={sttContext} onText={(t) => { setCue(''); setDraft(t) }} onFinal={heard}
                 {...(handsFree ? { onStop: stopHandsFree, stopLabel: 'Stop hands-free' } : {})} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
                 : handsFree && voice.listening ? <button type="button" className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>
@@ -716,6 +753,60 @@ export function TokenGuide() {
         <p className="small"><strong>{ARENA_TOKENS} tokens</strong> with the Arena = at least <strong>{n} complete role-plays</strong></p>
         <span className="tg-plays" aria-hidden="true">{Array.from({ length: n }, (_, i) => <span key={i} className="tg-play"><Icon.chat /></span>)}</span>
         <p className="small muted">Use them on any role-play and any level you like. Shorter role-plays use fewer tokens, so you often get more.</p>
+      </div>
+    </div>
+  )
+}
+
+// The set-up card before a role-play (Raad, 13 December 2026): microphone test when it is due, then how to
+// talk (hands-free, tap the microphone, or type), then headphones and a quiet room, then Start.
+function ArenaSetup({ sc, voice, onCancel, onStart }) {
+  const [step, setStep] = useState(() => (needsMicCheck() ? 'mic' : 'ready'))
+  const [mode, setMode] = useState('handsfree')
+  const [phones, setPhones] = useState(false)
+  const [quiet, setQuiet] = useState(false)
+  const box = useRef(null)
+  useEffect(() => {
+    box.current?.focus()
+    const esc = (e) => { if (e.key === 'Escape') onCancel() }
+    document.addEventListener('keydown', esc)
+    return () => document.removeEventListener('keydown', esc)
+  }, [])
+  if (step === 'mic') return <MicCheck first onClose={onCancel} onContinue={() => setStep('ready')} />
+  const spoken = mode !== 'type'
+  const ok = !spoken || (phones && quiet)
+  const MODES = [
+    ['handsfree', 'Hands-free', `Like a phone call. You hear ${sc.counterpart.name}, then just speak: your turn is sent after a ${PAUSE_LABEL} pause.`],
+    ['mic', 'Tap the microphone', 'Tap the microphone for each reply, check the words, then send.'],
+    ['type', 'Type my replies', `You still hear ${sc.counterpart.name} if the voice is on.`],
+  ]
+  return (
+    <div className="mic-check-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel() }}>
+      <div className="mic-check card arena-setup" role="dialog" aria-modal="true" aria-labelledby="arena-setup-title" tabIndex={-1} ref={box}>
+        <div>
+          <span className="eyebrow">Before you start</span>
+          <h3 id="arena-setup-title" style={{ margin: '.2rem 0 0' }}>Ready to negotiate with {sc.counterpart.name}?</h3>
+        </div>
+        <fieldset className="setup-modes">
+          <legend className="small">Do you want to negotiate hands-free?</legend>
+          {MODES.map(([k, label, note]) => (
+            <label key={k} className={'setup-mode' + (mode === k ? ' on' : '')}>
+              <input type="radio" name="arena-mode" checked={mode === k} onChange={() => setMode(k)} />
+              <span><strong>{label}</strong>{k === 'handsfree' && <span className="setup-tag">Recommended</span>}<br /><span className="small muted">{note}</span></span>
+            </label>
+          ))}
+        </fieldset>
+        {spoken && (
+          <div className="stack" style={{ gap: '.45rem' }}>
+            <label className="waiver"><input type="checkbox" checked={phones} onChange={(e) => setPhones(e.target.checked)} /><span>My headphones or headset are on (or my speaker is turned down), so {sc.counterpart.name}'s voice doesn't come back through my microphone.</span></label>
+            <label className="waiver"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} /><span>I'm in a fairly quiet room.</span></label>
+          </div>
+        )}
+        <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <button type="button" className="btn btn-primary" disabled={!ok} onClick={() => onStart(mode)}>Start</button>
+          <button type="button" className="btn btn-ghost" onClick={onCancel}>Not now</button>
+          {spoken && <button type="button" className="linklike small" onClick={() => setStep('mic')}>Test my microphone again</button>}
+        </div>
       </div>
     </div>
   )
