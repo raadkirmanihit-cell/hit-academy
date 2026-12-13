@@ -59,8 +59,8 @@ export const deadline = {
     label: 'Assertive', color: 'var(--b-assertive)', ...audio('assertive'),
     gauge: { outcome: 75, relationship: 85 },
     lines: [
-      [A, 'Riley, your work on this launch has been excellent. Leadership now wants it three weeks earlier, so I need it ready by the end of next month.'],
-      [R, 'Thanks, Alex, I appreciate that. I want this launch to land well too. Before I commit to a new date, can I show you where we are?', 'Acknowledges, then asks to look at the facts before agreeing.'],
+      [A, 'Riley, a quick one. Leadership wants the launch three weeks earlier, so I need it ready by the end of next month. Same team, same scope.'],
+      [R, 'Okay, thanks for telling me early. I want this launch to land well too. Before I commit to a new date, can I show you where we are?', 'Acknowledges, then asks to look at the facts before agreeing.'],
       [A, 'Go ahead, but leadership is pretty set on the date.'],
       [R, 'Understood. The team of four is at full capacity, we have three open defects, and testing takes two weeks. Can you help me understand what\'s driving the new date?', 'Evidence, then a calibrated question.'],
       [A, 'A key client presentation. They want to demo the new features.'],

@@ -12,7 +12,7 @@ ALEX_MOOD = {
   'aggressive': 'You start matter-of-fact, then get visibly irritated and cool as Riley pushes, a bit clipped and defensive by the end.',
   'passive': 'Friendly and upbeat, a little rushed, relieved that Riley says yes.',
   'manipulative': 'Warm at first, then puzzled and slightly uneasy, the last lines hesitant and thoughtful.',
-  'assertive': 'Open and appreciative, a little firm about the date at first, then genuinely engaged and pleased.',
+  'assertive': 'Neutral and matter-of-fact at first, a little firm about the date, then genuinely engaged and pleased.',
 }
 RILEY = {
   'aggressive': ('You are Riley, a team lead who is fed up, sassy and openly hostile. Aggressive behaviour to the core: '
