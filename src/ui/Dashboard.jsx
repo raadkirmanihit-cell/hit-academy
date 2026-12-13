@@ -14,7 +14,7 @@ import { ProgressSummaryCard } from './Progress.jsx'
 import { TrialCard } from './Team.jsx'
 
 export default function Dashboard() {
-  const { course, modules, user, progress, openModule, go, view, owned, launch, practice } = useApp()
+  const { course, modules, user, progress, openModule, go, view, owned, launch, practice, edition, setEditionView } = useApp()
   const o = offers(user.purchases, { launch: launch.launch })
   const stats = courseStats(course, modules, progress, practice)
   const last = progress.last && modules[progress.last.moduleId] && owned.has(progress.last.moduleId) ? progress.last : null
@@ -27,9 +27,10 @@ export default function Dashboard() {
 
   return (
     <div className="wrap dash">
+      {user.account === 'both' && <EditionSwitch edition={edition} onPick={setEditionView} />}
       <div className="dash-head">
         <div className="stack dash-hello">
-          <span className="eyebrow">My learning</span>
+          <span className="eyebrow">{user.account === 'both' ? (edition === 'company' ? 'My learning · HIT Academy for Business' : 'My learning · HIT Academy for Individuals') : 'My learning'}</span>
           <h1>{view.welcome ? `Welcome aboard, ${first}` : last ? `Welcome back, ${first}` : `Let's begin, ${first}`}</h1>
           <p className="muted">
             {stats.doneSteps} of {stats.totalSteps} sections completed · {stats.completeCount} of {course.modules.length} modules complete
@@ -58,7 +59,8 @@ export default function Dashboard() {
         </div>
 
         {user.businessTrial && <TrialCard />}
-        {(user.managesTeam || user.membership) && (
+        {/* The admin sees the Business team card only on his Business dashboard, a university group only on Individuals. */}
+        {(user.managesTeam || user.membership) && (user.account !== 'both' || (user.teamKind === 'university') === (edition !== 'company')) && (
           <div className="card dash-team">
             <div className="stack" style={{ gap: '.25rem' }}>
               {user.teamKind === 'university'
@@ -241,6 +243,26 @@ function CourseBanner({ course, stats, owned }) {
       </div>
       <div className="ring course-banner-ring" style={{ '--p': stats.pctCert }} aria-label={`${name}: ${stats.pctCert}% complete, including the Arena`}>
         <div><span><strong className="tnum">{stats.pctCert}%</strong><br /><span className="small">done</span></span></div>
+      </div>
+    </div>
+  )
+}
+
+// Admin only (Raad 2026-12-13): his admin email can use both editions. Switches the dashboard between
+// HIT Academy for Individuals and HIT Academy for Business, each with its own progress. The server
+// decides who is admin (account 'both'), and only the admin may load the other edition's lessons.
+function EditionSwitch({ edition, onPick }) {
+  const opts = [['standard', 'HIT Academy for Individuals'], ['company', 'HIT Academy for Business']]
+  return (
+    <div className="card edition-switch">
+      <div className="stack" style={{ gap: '.2rem' }}>
+        <span className="eyebrow">Admin view · only you see this</span>
+        <span className="small muted">Switch between the two course dashboards. Each keeps its own progress. Arena results are shared.</span>
+      </div>
+      <div className="edition-switch-btns" role="radiogroup" aria-label="Course dashboard">
+        {opts.map(([id, label]) => (
+          <button key={id} role="radio" aria-checked={edition === id} className={'btn btn-sm' + (edition === id ? ' btn-dark' : '')} onClick={() => onPick(id)}>{label}</button>
+        ))}
       </div>
     </div>
   )

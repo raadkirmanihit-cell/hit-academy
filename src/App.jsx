@@ -5,6 +5,7 @@ import { overlays } from 'virtual:company-overlays'
 import { applyOverlay } from './content/company/apply.js'
 import { backend, isLive } from './platform/backend.js'
 import { emptyProgress, update } from './platform/progress.js'
+import { readJSON, writeJSON } from './platform/storage.js'
 import Topbar from './ui/Topbar.jsx'
 import Landing from './ui/Landing.jsx'
 import AuthScreen from './ui/Auth.jsx'
@@ -39,6 +40,9 @@ const hasAny = (u) => ownedOf(u).size > 0
 // After a Stripe payment: is the thing they just bought unlocked yet?
 const unlocked = (u, item) => (item === 'team' ? !!u?.managesTeam : item === 'arena' ? hasArena(u?.purchases) : item && item !== 'bundle' ? ownedOf(u).has(item) : ownedOf(u).size === 7)
 
+// The edition the admin last looked at, kept on this device.
+const ADMIN_EDITION_KEY = 'hit.admin-edition'
+
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
 
@@ -51,8 +55,9 @@ export default function App() {
   // lessons of each module the student owns are loaded from the server (api/content.js).
   const [loadedAll, setLoadedAll] = useState({}) // { [edition]: { [moduleId]: module } }
   // The company edition (workplace examples instead of salary ones) for members of a company team.
-  // Raad (admin) can switch between the two editions on the admin board to check them.
-  const [editionView, setEditionView] = useState(null)
+  // Raad (admin, account 'both') switches between the two editions on his dashboard (Raad 2026-12-13).
+  // Each edition keeps its own progress: see slots below.
+  const [editionView, setEditionViewState] = useState(null)
   const edition = editionView || user?.edition || 'standard'
   const loadedModules = useMemo(() => loadedAll[edition] || {}, [loadedAll, edition])
   const modules = useMemo(() => {
@@ -73,6 +78,23 @@ export default function App() {
   const toastTimer = useRef()
   const loaded = useRef(false) // progress is only saved after it has been loaded
   const lastSaved = useRef('') // skip saving when nothing changed
+  // Admin only: the progress of the edition not on screen. The saved row keeps the individual
+  // progress as before (so the certificate check is unchanged) and the Business progress under 'business'.
+  const otherSlot = useRef(null)
+  const progressRef = useRef(progress)
+  progressRef.current = progress
+  const viewRef = useRef('standard')
+  viewRef.current = edition
+  const bothSides = user?.account === 'both'
+  const bothRef = useRef(false)
+  bothRef.current = bothSides
+  // What goes into the database: the progress on screen, plus the other edition's for the admin.
+  const toStore = (p) => {
+    if (!bothRef.current) return p
+    const { business, ...shown } = p // eslint-disable-line no-unused-vars
+    const other = otherSlot.current || emptyProgress()
+    return viewRef.current === 'company' ? { ...other, business: shown } : { ...shown, business: other }
+  }
 
   const notify = useCallback((msg, ms = 2800) => {
     setToast(msg)
@@ -106,10 +128,22 @@ export default function App() {
   const enter = useCallback(async (u, { welcome = false } = {}) => {
     loaded.current = false
     setUser(u)
-    if (!u) { forgetLastChat(); setProgress(emptyProgress()); setPracticeLive([]); return }
+    if (!u) { forgetLastChat(); otherSlot.current = null; setEditionViewState(null); setProgress(emptyProgress()); setPracticeLive([]); return }
     const saved = await backend.loadProgress(u.id).catch(() => null)
-    const start = saved || emptyProgress()
-    lastSaved.current = JSON.stringify(start)
+    let start = saved || emptyProgress()
+    otherSlot.current = null
+    if (u.account === 'both') {
+      // The admin's two editions, each with its own progress. Picks up the edition he last looked at.
+      const { business, ...individual } = start
+      const ed = readJSON(ADMIN_EDITION_KEY) === 'company' ? 'company' : 'standard'
+      const indiv = Object.keys(individual).length ? individual : emptyProgress()
+      const biz = business && typeof business === 'object' && Object.keys(business).length ? business : emptyProgress()
+      start = ed === 'company' ? biz : indiv
+      otherSlot.current = ed === 'company' ? indiv : biz
+      viewRef.current = ed; bothRef.current = true
+      setEditionViewState(ed)
+    } else setEditionViewState(null)
+    lastSaved.current = JSON.stringify(toStore(start))
     setProgress(start)
     loaded.current = true
     const joinCode = takeJoinCode() // they came from a team invite link and had to sign in first
@@ -210,10 +244,11 @@ export default function App() {
   useEffect(() => {
     if (!user || !loaded.current) return
     clearTimeout(saveTimer.current)
-    const json = JSON.stringify(progress)
+    const data = toStore(progress)
+    const json = JSON.stringify(data)
     if (json === lastSaved.current) return
     saveTimer.current = setTimeout(() => {
-      backend.saveProgress(user.id, progress).then(() => { lastSaved.current = json }, () => {})
+      backend.saveProgress(user.id, data).then(() => { lastSaved.current = json }, () => {})
     }, isLive ? 1500 : 250)
     return () => clearTimeout(saveTimer.current)
   }, [progress, user])
@@ -231,6 +266,21 @@ export default function App() {
     backend.loadModules(want, editionView || undefined).then((got) => { if (on) setLoadedAll((all) => ({ ...all, [ed]: { ...(all[ed] || {}), ...got } })) }, () => { if (on) setContentError(true) })
     return () => { on = false }
   }, [user, owned, edition]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Admin only: switch the dashboard between HIT Academy for Individuals ('standard') and HIT Academy
+  // for Business ('company'). Saves the progress on screen, then shows the other edition's own progress.
+  const setEditionView = useCallback((next) => {
+    const ed = next === 'company' ? 'company' : 'standard'
+    if (!bothRef.current) { setEditionViewState(ed); return } // never reached by students: the switch is admin only
+    if (ed === viewRef.current) return
+    writeJSON(ADMIN_EDITION_KEY, ed)
+    const shown = otherSlot.current || emptyProgress()
+    otherSlot.current = progressRef.current
+    progressRef.current = shown
+    setProgress(shown)
+    viewRef.current = ed
+    setEditionViewState(ed)
+  }, [])
 
   const practice = isLive ? practiceLive : (progress.practice || [])
   const api = useMemo(() => ({
@@ -276,8 +326,15 @@ export default function App() {
       else if (choice === 'arena') { await refreshCoachPlan(); go('practice') } else if (choice !== 'bundle') go('module', { moduleId: choice }); else go('dashboard', { welcome: true })
     },
     async resetProgress() {
-      if (user) await backend.resetProgress(user.id)
       const fresh = emptyProgress()
+      if (bothSides) {
+        // The admin resets only the edition on screen; the other edition keeps its progress.
+        if (user) await backend.saveProgress(user.id, toStore(fresh))
+        lastSaved.current = JSON.stringify(toStore(fresh))
+        setProgress(fresh); notify(edition === 'company' ? 'Business progress reset' : 'Individuals progress reset'); go('dashboard')
+        return
+      }
+      if (user) await backend.resetProgress(user.id)
       lastSaved.current = JSON.stringify(fresh)
       setProgress(fresh); notify('Progress reset'); go('dashboard')
     },
@@ -317,7 +374,7 @@ export default function App() {
     completeModule(moduleId) {
       setProgress((p) => update(p, moduleId, (ms) => { if (!ms.completedAt) ms.completedAt = new Date().toISOString() }))
     },
-  }), [modules, user, paid, owned, launch, progress, view, go, notify, authorMode, admin, enter, practice, edition, editionView])
+  }), [modules, user, paid, owned, launch, progress, view, go, notify, authorMode, admin, enter, practice, edition, editionView, setEditionView, bothSides])
 
   if (!booted) return <div className="boot" aria-busy="true"><span className="boot-dot" /></div>
 

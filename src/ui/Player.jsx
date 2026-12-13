@@ -49,6 +49,7 @@ export default function Player({ module, initialStep }) {
   return (
     <div className="player">
       <aside className={'rail' + (railOpen ? ' open' : '')} aria-label="Module outline">
+        <div className="rail-back-bar"><button className="btn btn-sm" onClick={() => go('dashboard')}><Icon.arrowL /> Back to dashboard</button></div>
         <span className="eyebrow">Module {module.number}</span>
         <h4 style={{ marginTop: '.3rem' }}>{module.title}</h4>
         <div className="module-progress">
@@ -66,7 +67,6 @@ export default function Player({ module, initialStep }) {
             ))}
           </div>
         ))}
-        <div style={{ marginTop: '1.5rem' }}><button className="btn btn-sm" onClick={() => go('dashboard')}><Icon.arrowL /> Dashboard</button></div>
       </aside>
 
       <section className="stage">
