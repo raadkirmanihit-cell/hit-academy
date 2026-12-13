@@ -59,7 +59,8 @@ export default function Dashboard() {
         </div>
 
         {user.businessTrial && <TrialCard />}
-        {(user.managesTeam || user.membership) && (
+        {/* The admin sees the Business team card only on his Business dashboard, a university group only on Individuals. */}
+        {(user.managesTeam || user.membership) && (user.account !== 'both' || (user.teamKind === 'university') === (edition !== 'company')) && (
           <div className="card dash-team">
             <div className="stack" style={{ gap: '.25rem' }}>
               {user.teamKind === 'university'

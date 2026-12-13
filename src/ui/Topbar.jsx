@@ -6,7 +6,7 @@ import ThemeSwitch, { ThemeChoice } from './ThemeSwitch.jsx'
 import { markBusinessTrial } from './Team.jsx'
 
 export default function Topbar() {
-  const { course, modules, user, paid, progress, go, signOut, resetProgress, authorMode, setAuthorMode, view, admin, isLive, practice, notify } = useApp()
+  const { course, modules, user, paid, progress, go, signOut, resetProgress, authorMode, setAuthorMode, view, admin, isLive, practice, notify, edition } = useApp()
   const [open, setOpen] = useState(false)
   const [settings, setSettings] = useState(false)
   const ref = useRef()
@@ -94,7 +94,7 @@ export default function Topbar() {
                     {paid && <button role="menuitem" onClick={() => pick('dashboard')}>My dashboard</button>}
                     <button role="menuitem" onClick={() => pick('progress')}>My progress</button>
                     {paid && <button role="menuitem" onClick={() => pick('certificate')}>My certificate</button>}
-                    {(user.managesTeam || user.membership) && <button role="menuitem" onClick={() => pick('team')}>My team</button>}
+                    {(user.managesTeam || user.membership) && (user.account !== 'both' || (user.teamKind === 'university') === (edition !== 'company')) && <button role="menuitem" onClick={() => pick('team')}>My team</button>}
                     {user.businessTrial && <button role="menuitem" onClick={() => pick('team')}>Sample manager page</button>}
                     <button role="menuitem" onClick={() => pick('community')}>Community</button>
                   </div>
