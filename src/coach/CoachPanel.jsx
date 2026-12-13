@@ -250,7 +250,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
     if (!keepHint) setHint('')
     setQuiet(0)
     voice.listen(setDraft, (t) => latest.current.heard(t), () => setHint('I didn\'t catch that. Tap Hands-free to turn it on again, or type.'),
-      { nothingMs: 60000, onQuiet: setQuiet, context: lastReply().slice(-700), onStart: () => setHint(''), verbatim: true })
+      { auto: true, nothingMs: 60000, onQuiet: setQuiet, context: lastReply().slice(-700), onStart: () => setHint(''), verbatim: true })
   }
   // A spoken message: sent straight away in hands-free, else put in the box to check first. The other
   // side's own words coming back through the microphone (an echo) are never sent.

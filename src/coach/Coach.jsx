@@ -411,7 +411,7 @@ export function Spar({ scenarioId, compact }) {
     if (!hf.current || endedRef.current || !voice.canListen) return
     if (!keepHint) setHint('')
     setQuiet(0)
-    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
+    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
   }
   // A spoken turn goes into the box first, so the learner can fix or delete a slip before sending it
   // (in hands-free mode it is sent straight away, as the learner chose).

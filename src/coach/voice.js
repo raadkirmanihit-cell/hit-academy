@@ -164,7 +164,11 @@ export function useVoice({ alt = false, natural = null } = {}) {
   const setTranscribing = (v) => { transcribingRef.current = v; setTranscribingState(v) }
   const accurate = useRef(false)
   const [voiceOn, setVoiceOn] = useState(false)
-  const [speaking, setSpeaking] = useState(false)
+  const [speaking, setSpeakingState] = useState(false)
+  // The microphone is never on while the character speaks (Raad, 13 December 2026): kept in a ref so
+  // listen() sees it even when called from an older render.
+  const speakingRef = useRef(false)
+  const setSpeaking = (v) => { speakingRef.current = v; setSpeakingState(v) }
   const [micNote, setMicNote] = useState('')
   const rec = useRef(null)
   const mic = useRef(null) // the open microphone (a promise of the stream), reused between turns
@@ -224,6 +228,9 @@ export function useVoice({ alt = false, natural = null } = {}) {
   // so the character starts talking about a second after their first sentence appears.
   function speakStream(onEnd) {
     stopSpeaking()
+    // The character is about to speak: the warm microphone is closed, so it is never on while they talk
+    // (it reopens, a moment later, when the learner's turn starts).
+    clearTimeout(micIdle.current); closeMic()
     if (!(naturalRef.current && naturalOk.current)) {
       let full = ''
       return { push: (t) => { full = String(t) }, done: () => speakDevice(full, onEnd), cancel: stopSpeaking }
@@ -236,8 +243,9 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const u = new SpeechSynthesisUtterance(speakable(text))
     const v = pickVoice(alt); if (v) { u.voice = v; u.lang = v.lang } else u.lang = 'en-GB'
     u.rate = rateRef.current; u.pitch = alt ? 0.95 : 1
+    const id = speakId.current // stopped on purpose (a tap on the microphone): onEnd must not reopen hands-free
     u.onstart = () => setSpeaking(true)
-    u.onend = () => { setSpeaking(false); onEnd?.() }
+    u.onend = () => { setSpeaking(false); if (speakId.current === id) onEnd?.() }
     u.onerror = () => setSpeaking(false)
     s.speak(u)
   }
@@ -364,8 +372,11 @@ export function useVoice({ alt = false, natural = null } = {}) {
   // which helps the service get names and numbers right.
   // onQuiet(n): while the learner is silent after speaking, the whole seconds left before the turn is sent
   // (0 when they speak again). verbatim: fillers and sounds are written down too (The Arena).
-  function listen(onText, onFinal, onNothing, { pauseMs = PAUSE_MS, measure = false, context = '', nothingMs = NOTHING_MS, onStart, onQuiet, verbatim = false } = {}) {
+  // auto: opened by hands-free rather than a tap. It never starts while the character is speaking; a tap
+  // on the microphone does, and stops the character first.
+  function listen(onText, onFinal, onNothing, { pauseMs = PAUSE_MS, measure = false, context = '', nothingMs = NOTHING_MS, onStart, onQuiet, verbatim = false, auto = false } = {}) {
     if (transcribingRef.current) return
+    if (auto && speakingRef.current) return
     if (listeningRef.current || rec.current) { rec.current?.stop(); return } // a second tap ends the turn
     if (accurate.current && !sttOff) return listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart, onQuiet, verbatim })
     const R = Recognition(); if (!R) return
