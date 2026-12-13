@@ -23,7 +23,7 @@ import { isEcho } from './echo.js'
 import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY } from './scoring.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
 import { dropFragment } from './clip.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
@@ -950,63 +950,70 @@ function SparLine({ t, sc, typing, voice }) {
 
 const HANDLED = { well: ['Handled well', 'var(--b-assertive)'], partly: ['Partly handled', 'var(--orange)'], missed: ['Missed', 'var(--b-aggressive)'] }
 
-// How the learner sounded across their spoken turns, measured in the browser (the same readings as
-// the modules' "Say it out loud" exercises). Shown only when at least one turn was spoken.
-// How quickly the learner started each answer (measured in the browser, judged on the server).
+// How quickly the learner started each answer: a guide under "How you sounded", with a colour for the
+// range (Raad, 13 December 2026). It never changes the score. Reports from before then could have
+// lowered composure for slow answers, and say so.
 function ResponseTime({ rt }) {
   if (!rt) return null
-  const tone = rt.deduction ? 'warn' : 'good'
   // Reports from before 2026-12-03 have one median and no split by spoken and typed answers.
   const rows = rt.spoken || rt.typed
-    ? [rt.spoken && { label: 'Spoken answers: typical time to start, after the voice finished', ...rt.spoken },
-      rt.typed && { label: 'Typed answers: typical time to start typing, after reading time', ...rt.typed }].filter(Boolean)
-    : [{ label: 'Typical time to start answering', median: rt.median }]
+    ? [rt.spoken && { label: 'Spoken answers: typical time to start, after their voice finished', mode: 'voice', ...rt.spoken },
+      rt.typed && { label: 'Typed answers: typical time to start typing, after time to read', mode: 'text', ...rt.typed }].filter(Boolean)
+    : [{ label: 'Typical time to start answering', mode: 'voice', median: rt.median }]
   return (
     <div className="stack" style={{ gap: '.5rem' }}>
-      <h5>How quickly you answered ({rt.timed} timed {rt.timed === 1 ? 'reply' : 'replies'})</h5>
+      <h5>Response time ({rt.timed} timed {rt.timed === 1 ? 'reply' : 'replies'})</h5>
       <div className="metric-grid">
-        {rows.map((x) => (
-          <div key={x.label} className={'metric ' + tone}>
-            <span className="small muted">{x.label}{x.timed ? ` (${x.timed})` : ''}</span>
-            <strong className="tnum">{x.median} s</strong>
-          </div>
-        ))}
+        {rows.map((x) => {
+          const g = rtGuide(x.median, x.mode)
+          return (
+            <div key={x.label} className={'metric ' + g.tone}>
+              <span className="small muted">{x.label}{x.timed ? ` (${x.timed})` : ''}</span>
+              <strong className="tnum">{x.median} s</strong>
+              <span className="small">Good range: {g.range}. {g.note}</span>
+            </div>
+          )
+        })}
       </div>
-      <p className="small">{rt.deduction
-        ? `Slow for a live conversation: your composure score was lowered by ${rt.deduction}. Buy time the natural way: acknowledge what they said, or ask a "what" or "how" question while you think.`
-        : 'A natural pace for a live conversation.'}</p>
+      {rt.deduction > 0
+        ? <p className="small muted">This report is from before 13 December 2026, when slow answers still lowered the composure score (by {rt.deduction}). Response time no longer changes any score.</p>
+        : <p className="small muted">A guide only: it does not change your score or the pass. Microphone or set-up problems can make these numbers look slower than you really were.</p>}
     </div>
   )
 }
 
-// delivery: the Delivery rating (1 to 5) from the report: pace, pauses, tone and endings, fillers. It is
-// separate from the five skills and does not change the overall score or the pass.
-function VoiceReport({ turns, delivery }) {
+// How the learner sounded: the Delivery rating (1 to 5: pace, pauses, tone and endings, fillers), the
+// voice readings measured in the browser, and the response time. None of it changes the overall score
+// or the pass.
+function VoiceReport({ turns, delivery, rt }) {
   const v = combineVoice(turns.filter((t) => t.role === 'user').map((t) => t.delivery?.voice))
-  if (!v) return null
+  if (!v && !rt && !delivery?.score) return null
   return (
-    <div className="stack" style={{ gap: '.5rem' }}>
-      <h5>How you sounded ({v.turns} spoken {v.turns === 1 ? 'reply' : 'replies'})</h5>
+    <div className="stack voice-report" style={{ gap: '.75rem' }}>
+      <h5>How you sounded{v ? ` (${v.turns} spoken ${v.turns === 1 ? 'reply' : 'replies'})` : ''}</h5>
       {delivery?.score && (
         <div className="skill-bar delivery-rating">
           <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem' }}>
             <strong>Delivery</strong><strong>{delivery.score}/5</strong>
           </div>
           <div className="bar" aria-hidden="true"><span style={{ width: `${delivery.score * 20}%` }} className={delivery.score <= 2 ? 'low' : ''} /></div>
-          {delivery.reason && <p className="small">{dropFragment(delivery.reason)}</p>}
+          {delivery.reason && <p className="small">{delivery.reason}</p>}
           {delivery.tip && <p className="small"><strong>Next time:</strong> {delivery.tip}</p>}
           <p className="small muted">Pace, pauses, tone and endings, and filler words. A separate rating: it does not change your score or the pass.</p>
         </div>
       )}
-      <div className="metric-grid">
-        {readings(v, turns.filter((t) => t.role === 'user' && t.delivery?.voice).map((t) => t.content)).map((x) => (
-          <div key={x.k} className={'metric ' + x.tone}>
-            <span className="small muted">{x.k}</span>
-            <strong>{x.v}</strong>
-            <span className="small">{x.t}</span>
-          </div>
-        ))}
-      </div>
+      {v && (
+        <div className="metric-grid">
+          {readings(v, turns.filter((t) => t.role === 'user' && t.delivery?.voice).map((t) => t.content)).map((x) => (
+            <div key={x.k} className={'metric ' + x.tone}>
+              <span className="small muted">{x.k}</span>
+              <strong>{x.v}</strong>
+              <span className="small">{x.t}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      <ResponseTime rt={rt} />
     </div>
   )
 }
@@ -1084,8 +1091,7 @@ function Report({ r, sc, score, turns = [], past = false }) {
           <NextLetter skills={skills} />
         </div>
       )}
-      <VoiceReport turns={turns} delivery={r.delivery} />
-      <ResponseTime rt={r.responseTime} />
+      <VoiceReport turns={turns} delivery={r.delivery} rt={r.responseTime} />
       {list(r.flags).length > 0 && <p className="small report-flags"><strong>Noted:</strong> {list(r.flags).join(' ')}</p>}
       {list(r.tactics).length > 0 && (
         <div className="stack" style={{ gap: '.5rem' }}>
@@ -1219,7 +1225,7 @@ export function PracticeStudio() {
                     <li>Treat it like a real meeting and stay in your role.</li>
                     <li>Ask questions, listen, and use what the course teaches.</li>
                     <li>Say your full point in one message.</li>
-                    <li>Answer at the pace of a real conversation. A short pause to think is fine (hands-free waits for {PAUSE_MS / 1000} seconds of silence before sending), but if you usually take more than 8 seconds to start a spoken answer (counted from when the other side's voice finishes), or more than 16 seconds to start typing (after time to read their line), your composure score drops.</li>
+                    <li>Answer at the pace of a real conversation. A short pause to think is fine (hands-free waits for {PAUSE_MS / 1000} seconds of silence before sending). Your report shows how quickly you started each answer as a guide, in green, amber or red. It never changes your score, because microphone or set-up problems can affect it.</li>
                     <li>Speaking your answers? Your report also rates your delivery: pace, pauses, tone and endings, and filler words (um, uh, hmm). Fillers say little in passing, but many of them while you give a number, a limit or a no make you sound unsure and can cost a point on leverage. The delivery rating itself does not change your score or the pass.</li>
                   </ul>
                 </div>

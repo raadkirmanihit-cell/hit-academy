@@ -1,7 +1,7 @@
 // Save as PDF (Raad, 13 December 2026): one finished Arena role-play as a PDF file, made in the browser
 // (no server request, no token): the conversation, then the full feedback report.
 // jsPDF is loaded only when a learner asks for the file.
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, RANKS } from './scoring.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, RANKS, rtGuide } from './scoring.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
 
 const NAVY = [11, 26, 68], INK = [27, 37, 71], MUTED = [93, 104, 136], ORANGE = [247, 134, 27], LINE = [219, 224, 236]
@@ -120,14 +120,22 @@ export async function saveRolePlayPdf({ sc, turns = [], report, score, at, name 
       if (v) for (const x of readings(v, spoken.map((t) => t.content))) bullet(`${x.k}: ${x.v}${x.t ? `. ${x.t}` : ''}`)
     }
 
-    // Response time
+    // Response time, a guide only (part of "How you sounded")
     const rt = r.responseTime
     if (rt) {
-      heading(`How quickly you answered (${rt.timed} timed ${rt.timed === 1 ? 'reply' : 'replies'})`)
-      if (rt.spoken) bullet(`Spoken answers: typical time to start, after the voice finished: ${rt.spoken.median} s`)
-      if (rt.typed) bullet(`Typed answers: typical time to start typing, after reading time: ${rt.typed.median} s`)
-      if (!rt.spoken && !rt.typed) bullet(`Typical time to start answering: ${rt.median} s`)
-      text(rt.deduction ? `Slow for a live conversation: your composure score was lowered by ${rt.deduction}. Buy time the natural way: acknowledge what they said, or ask a "what" or "how" question while you think.` : 'A natural pace for a live conversation.', { size: 9.5 })
+      if (!v && !r.delivery?.score) heading('How you sounded')
+      sub(`Response time (${rt.timed} timed ${rt.timed === 1 ? 'reply' : 'replies'})`)
+      const rows = rt.spoken || rt.typed
+        ? [rt.spoken && ['Spoken answers: typical time to start, after their voice finished', 'voice', rt.spoken], rt.typed && ['Typed answers: typical time to start typing, after time to read', 'text', rt.typed]].filter(Boolean)
+        : [['Typical time to start answering', 'voice', { median: rt.median }]]
+      for (const [label, mode, x] of rows) {
+        const g = rtGuide(x.median, mode)
+        room(12)
+        const c = g.tone === 'good' ? GOOD : g.tone === 'bad' ? BAD : ORANGE
+        pdf.setFillColor(...c); pdf.circle(M + 1.6, y + 2.2, 1.4, 'F')
+        text(`${label}: ${x.median} s (good range: ${g.range}). ${g.note}`, { size: 9.5, x: M + 5, w: CW - 5 })
+      }
+      text(rt.deduction > 0 ? `This report is from before 13 December 2026, when slow answers still lowered the composure score (by ${rt.deduction}). Response time no longer changes any score.` : 'A guide only: it does not change your score or the pass. Microphone or set-up problems can make these numbers look slower than you really were.', { size: 8.5, color: MUTED, gap: 2 })
     }
 
     if (list(r.flags).length) text(`Noted: ${list(r.flags).join(' ')}`, { size: 9.5, color: MUTED })

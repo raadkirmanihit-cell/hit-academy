@@ -47,8 +47,9 @@ function voiceOf(v) {
 // never trusted for anything else.
 function deliveryOf(turns) {
   const spoken = turns.filter((t) => t.role === 'user' && t.delivery?.secs > 0)
-  const rt = responseTime(turns)
-  const timing = rt ? `\nRESPONSE TIME (seconds from the moment the learner could answer to the learner starting to answer, per reply${rt.spoken ? `; spoken answers: ${rt.spoken.waits.join(', ')} (typical ${rt.spoken.median} s, slow over ${LIMITS.voice[0]} s)` : ''}${rt.typed ? `; typed answers, after reading time: ${rt.typed.waits.join(', ')} (typical ${rt.typed.median} s, slow over ${LIMITS.text[0]} s)` : ''}). ${rt.deduction ? `This is slow for a live conversation, so the system lowers the empathy score by ${rt.deduction} after your scoring: do not lower it yourself for this, but say in the empathy reason that answers came slowly and how to keep composure while thinking (a short acknowledgement or a calibrated question buys time).` : 'This is a natural pace for a live conversation; do not mention it unless it helps.'}` : ''
+  // Response time is never sent to the AI and never changes a score (Raad, 13 December 2026): the
+  // measurement can be skewed by microphone or set-up problems. The report shows it as a guide only.
+  const timing = ''
   if (!spoken.length) return timing.trim()
   // Filler words per 100 spoken words, with the agreed bands (FILLER_BANDS in speechMetrics.js).
   const measured = spoken.filter((t) => t.delivery.voice)
@@ -65,8 +66,9 @@ function deliveryOf(turns) {
   }).join('\n') + '\nA calm, clear pace is roughly 120–160 words a minute; much faster can sound rushed or anxious. Falling endings on a position sound sure; rising ones can sound like asking permission (fine on a real question). A pause after a complete point lets it land; hedges soften a position.' + fillerLine + timing
 }
 
-// How quickly the learner answered. A short pause to think is fine; habitually taking long to start costs
-// composure points (Raad's rule, 2026-12-01). Spoken answers (clock from the end of the character's voice,
+// How quickly the learner answered. Since 13 December 2026 this is a guide only and never costs points
+// (Raad: microphone or set-up problems can skew it); the ranges shown are RT_RANGES in scoring.js.
+// The rule before (Raad, 2026-12-01): Spoken answers (clock from the end of the character's voice,
 // or from the microphone opening in hands-free): typical (median) over 8 s lowers empathy by 1, over 15 s
 // by 2. Typed answers (clock to the first key press, less reading time when the line was only shown as
 // text; Raad 2026-12-03): over 16 s lowers by 1, over 30 s by 2. Needs at least 3 timed replies; a mix of
@@ -252,7 +254,9 @@ async function score(req, res, user, body) {
   } catch (e) { return fail(res, e) }
 
   const k = knowledge()
-  const transcript = transcriptOf(sc, turns)
+  // Spoken lines are marked, so a garbled or cut-off line can be read as a microphone or transcription
+  // glitch rather than as the learner's choice (RUBRIC fairness rules).
+  const transcript = turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
   const excerpts = formatExcerpts(retrieve(k, sc.query + ' ' + transcript, {}, 12))
   const prompt = FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + '\n\nReply with the JSON object only, no other text.'
   let report
@@ -279,8 +283,12 @@ async function score(req, res, user, body) {
     const s = given.get(id) || {}
     const n = Math.round(Number(s.score))
     const evidence = clipSentences(s.evidence, 400)
-    // No evidence, no score (the guide's evidence rule, enforced here too).
-    return { id, score: n >= 1 && n <= 5 && evidence ? n : null, evidence, reason: clipSentences(s.reason, 400) }
+    const reason = clipSentences(s.reason, 400)
+    // No evidence, no credit (the guide's evidence rule, enforced here too): a score of 3 or more needs the
+    // learner's own words. A low score (1 or 2) is often about something the learner never did, so it is
+    // kept when the reason explains it; dropping it would raise the overall score instead.
+    const ok = n >= 1 && n <= 5 && (evidence || (n <= 2 && reason))
+    return { id, score: ok ? n : null, evidence, reason }
   })
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
   report.agreement = report.agreement === true
@@ -293,17 +301,12 @@ async function score(req, res, user, body) {
   report.delivery = measured >= 2 && dn >= 1 && dn <= 5
     ? { score: dn, reason: clipSentences(d.reason, 500), tip: clipSentences(d.tip, 300), turns: measured }
     : null
-  // Slow answers lower the empathy (composure) score; the report shows why.
+  // Response time: shown under "How you sounded" as a guide with a green, amber or red range. It never
+  // changes any score (Raad, 13 December 2026), because microphone or set-up problems can skew it.
   const rt = responseTime(turns)
   if (rt) {
     const part = (x) => (x ? { median: x.median, timed: x.timed } : null)
-    report.responseTime = { median: rt.median, timed: rt.timed, spoken: part(rt.spoken), typed: part(rt.typed), deduction: 0 }
-    const emp = report.skills.find((x) => x.id === 'empathy')
-    if (rt.deduction && emp?.score) {
-      const before = emp.score
-      emp.score = Math.max(1, emp.score - rt.deduction)
-      report.responseTime.deduction = before - emp.score
-    }
+    report.responseTime = { median: rt.median, timed: rt.timed, spoken: part(rt.spoken), typed: part(rt.typed), deduction: 0, guide: true }
   }
   const result = computeScore(report.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: report.conduct, agreement: report.agreement })
   // The whole report is kept with the role-play, score summary included, so the learner can read it
