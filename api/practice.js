@@ -12,7 +12,7 @@ import { SPAR_RULES, FEEDBACK_PROMPT, pacingNote } from '../src/coach/prompts.js
 import { scenarioById } from '../src/coach/scenarios.js'
 import { numberLedger } from '../src/coach/ledger.js'
 import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/knowledge.js'
-import { computeScore, SKILLS, LEVELS, LIMIT_TURNS } from '../src/coach/scoring.js'
+import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS, MIN_TURNS, REPORT_TOKENS, MIN_REPORT_TURNS } from '../src/coach/scoring.js'
 import { fillerRate, fillerBand } from '../src/activities/speechMetrics.js'
 import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { modules } from '../src/content/index.js'
@@ -39,6 +39,8 @@ function voiceOf(v) {
     wpm: Number.isInteger(v.wpm) && v.wpm > 0 && v.wpm < 600 ? v.wpm : null,
     up: count(v.up), down: count(v.down), level: count(v.level), pauses: count(v.pauses),
     strategic: count(v.strategic), hesitant: count(v.hesitant), hedges: count(v.hedges), fillers: count(v.fillers), long: count(v.long), wc: count(v.wc),
+    hz: Number(v.hz) > 50 && Number(v.hz) < 600 ? Math.round(Number(v.hz)) : null,
+    db: Number(v.db) > -100 && Number(v.db) <= 0 ? Math.round(Number(v.db) * 10) / 10 : null,
     hedgeWords: Array.isArray(v.hedgeWords) ? v.hedgeWords.filter((w) => typeof w === 'string').map((w) => w.slice(0, 20)).slice(0, 6) : [],
   }
 }
@@ -47,8 +49,9 @@ function voiceOf(v) {
 // never trusted for anything else.
 function deliveryOf(turns) {
   const spoken = turns.filter((t) => t.role === 'user' && t.delivery?.secs > 0)
-  const rt = responseTime(turns)
-  const timing = rt ? `\nRESPONSE TIME (seconds from the moment the learner could answer to the learner starting to answer, per reply${rt.spoken ? `; spoken answers: ${rt.spoken.waits.join(', ')} (typical ${rt.spoken.median} s, slow over ${LIMITS.voice[0]} s)` : ''}${rt.typed ? `; typed answers, after reading time: ${rt.typed.waits.join(', ')} (typical ${rt.typed.median} s, slow over ${LIMITS.text[0]} s)` : ''}). ${rt.deduction ? `This is slow for a live conversation, so the system lowers the empathy score by ${rt.deduction} after your scoring: do not lower it yourself for this, but say in the empathy reason that answers came slowly and how to keep composure while thinking (a short acknowledgement or a calibrated question buys time).` : 'This is a natural pace for a live conversation; do not mention it unless it helps.'}` : ''
+  // Response time is never sent to the AI and never changes a score (Raad, 13 December 2026): the
+  // measurement can be skewed by microphone or set-up problems. The report shows it as a guide only.
+  const timing = ''
   if (!spoken.length) return timing.trim()
   // Filler words per 100 spoken words, with the agreed bands (FILLER_BANDS in speechMetrics.js).
   const measured = spoken.filter((t) => t.delivery.voice)
@@ -65,8 +68,9 @@ function deliveryOf(turns) {
   }).join('\n') + '\nA calm, clear pace is roughly 120–160 words a minute; much faster can sound rushed or anxious. Falling endings on a position sound sure; rising ones can sound like asking permission (fine on a real question). A pause after a complete point lets it land; hedges soften a position.' + fillerLine + timing
 }
 
-// How quickly the learner answered. A short pause to think is fine; habitually taking long to start costs
-// composure points (Raad's rule, 2026-12-01). Spoken answers (clock from the end of the character's voice,
+// How quickly the learner answered. Since 13 December 2026 this is a guide only and never costs points
+// (Raad: microphone or set-up problems can skew it); the ranges shown are RT_RANGES in scoring.js.
+// The rule before (Raad, 2026-12-01): Spoken answers (clock from the end of the character's voice,
 // or from the microphone opening in hands-free): typical (median) over 8 s lowers empathy by 1, over 15 s
 // by 2. Typed answers (clock to the first key press, less reading time when the line was only shown as
 // text; Raad 2026-12-03): over 16 s lowers by 1, over 30 s by 2. Needs at least 3 timed replies; a mix of
@@ -85,6 +89,23 @@ export function responseTime(turns) {
   const deduction = scaled > VERY_SLOW_SECS ? 2 : scaled > SLOW_SECS ? 1 : 0
   const waits = timed.map((t) => t.wait)
   return { waits, timed: timed.length, spoken, typed, median: (spoken && !typed ? spoken : typed && !spoken ? typed : null)?.median ?? scaled, deduction }
+}
+
+// One marking from the AI, cleaned: only the five known skills, in order, with clean values.
+function cleanMarking(report) {
+  const given = new Map((Array.isArray(report?.skills) ? report.skills : []).map((s) => [s?.id, s]))
+  report.skills = SKILLS.map(({ id }) => {
+    const s = given.get(id) || {}
+    const n = Math.round(Number(s.score))
+    const evidence = clipSentences(s.evidence, 400)
+    const reason = clipSentences(s.reason, 400)
+    // No evidence, no credit (the guide's evidence rule, enforced here too): a score of 3 or more needs the
+    // learner's own words. A low score (1 or 2) is often about something the learner never did, so it is
+    // kept when the reason explains it; dropping it would raise the overall score instead.
+    const ok = n >= 1 && n <= 5 && (evidence || (n <= 2 && reason))
+    return { id, score: ok ? n : null, evidence, reason }
+  })
+  return report
 }
 
 async function loadSession(id, userId) {
@@ -106,7 +127,7 @@ export default async function handler(req, res) {
     if (error && missingTable(error)) return res.status(200).json({ sessions: [] })
     if (error) return fail(res, error)
     const ids = (data || []).filter((x) => x.scored).map((x) => x.id)
-    const { data: att } = ids.length ? await db().from('practice_attempts').select('session_id, overall, passed, report').eq('user_id', user.id).in('session_id', ids) : { data: [] }
+    const { data: att } = ids.length ? await db().from('practice_attempts').select('session_id, level, overall, passed, report, learner_turns, created_at').eq('user_id', user.id).in('session_id', ids) : { data: [] }
     const by = new Map((att || []).map((a) => [a.session_id, a]))
     return res.status(200).json({ sessions: (data || []).map((x) => ({ ...x, attempt: by.get(x.id) || null })) })
   }
@@ -244,44 +265,47 @@ async function score(req, res, user, body) {
   if (session.scored) return res.status(409).json({ error: 'This role-play already has its report.', code: 'finished' })
   const sc = scenarioById(session.scenario_id)
   const turns = session.turns || []
-  if (turns.filter((t) => t.role === 'user').length < 2) return res.status(400).json({ error: 'Reply at least twice before asking for your report.' })
+  if (turns.filter((t) => t.role === 'user').length < MIN_REPORT_TURNS) return res.status(400).json({ error: `Reply at least ${MIN_REPORT_TURNS} times before asking for your report.` })
 
   try {
-    const stop = await chargeCoach(user, { practice: true })
+    const stop = await chargeCoach(user, { practice: true, amount: REPORT_TOKENS })
     if (stop) return res.status(stop.status).json(stop.body)
   } catch (e) { return fail(res, e) }
 
   const k = knowledge()
-  const transcript = transcriptOf(sc, turns)
+  // Spoken lines are marked, so a garbled or cut-off line can be read as a microphone or transcription
+  // glitch rather than as the learner's choice (RUBRIC fairness rules).
+  const transcript = turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
   const excerpts = formatExcerpts(retrieve(k, sc.query + ' ' + transcript, {}, 12))
   const prompt = FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + '\n\nReply with the JSON object only, no other text.'
-  let report
-  try {
-    const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
+  // Each report is marked MARKINGS times, independently and in parallel, and the marks are averaged
+  // (Raad, 13 December 2026): one AI marking can differ by a point on a skill between identical
+  // role-plays, so the average of three takes the luck out. ARENA_MARKINGS=1 in Vercel goes back to one.
+  // Only a role-play long enough to pass is marked several times: a shorter one can't pass, so one marking
+  // is enough, and short role-plays can't multiply the cost.
+  const canPass = turns.filter((t) => t.role === 'user').length >= (MIN_TURNS[sc.level] || 0)
+  const MARKINGS = canPass ? Math.max(1, Math.min(5, Number(process.env.ARENA_MARKINGS) || 3)) : 1
+  const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
+  async function markOnce() {
     const stream = client.beta.messages.stream({
       model: MODEL, max_tokens: 16000,
       messages: [{ role: 'user', content: prompt }],
-      output_config: { effort: 'medium' },
+      // A single marking thinks harder (Raad, 13 December 2026: as accurate as possible); three run at medium.
+      output_config: { effort: MARKINGS === 1 ? 'high' : 'medium' },
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
     })
     const final = await stream.finalMessage()
     const text = final.content.filter((b) => b.type === 'text').map((b) => b.text).join('')
     const m = text.match(/\{[\s\S]*\}/)
-    report = JSON.parse(m ? m[0] : text)
-  } catch (e) {
-    console.error(e)
-    await refundCoach(user, { practice: true }) // no report, so the token comes back
+    return cleanMarking(JSON.parse(m ? m[0] : text))
+  }
+  const runs = (await Promise.allSettled(Array.from({ length: MARKINGS }, markOnce)))
+    .filter((x) => { if (x.status === 'rejected') console.error(x.reason); return x.status === 'fulfilled' }).map((x) => x.value)
+  if (!runs.length) {
+    await refundCoach(user, { practice: true, amount: REPORT_TOKENS }) // no report, so the tokens come back
     return res.status(502).json({ error: 'The feedback report could not be created. Please try again, no token was used.' })
   }
-  // Keep only the five known skills, in order, with clean values.
-  const given = new Map((Array.isArray(report.skills) ? report.skills : []).map((s) => [s?.id, s]))
-  report.skills = SKILLS.map(({ id }) => {
-    const s = given.get(id) || {}
-    const n = Math.round(Number(s.score))
-    const evidence = clipSentences(s.evidence, 400)
-    // No evidence, no score (the guide's evidence rule, enforced here too).
-    return { id, score: n >= 1 && n <= 5 && evidence ? n : null, evidence, reason: clipSentences(s.reason, 400) }
-  })
+  const report = combineMarkings(runs)
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
   report.agreement = report.agreement === true
   // Delivery (Raad, 2026-12-05): a separate rating of how the learner sounded, shown in the report but
@@ -289,23 +313,21 @@ async function score(req, res, user, body) {
   // least two spoken turns were measured.
   const measured = turns.filter((t) => t.role === 'user' && t.delivery?.voice).length
   const d = report.delivery || {}
-  const dn = Math.round(Number(d.score))
+  const dn = Number(d.score)
   report.delivery = measured >= 2 && dn >= 1 && dn <= 5
     ? { score: dn, reason: clipSentences(d.reason, 500), tip: clipSentences(d.tip, 300), turns: measured }
     : null
-  // Slow answers lower the empathy (composure) score; the report shows why.
+  // Response time: shown under "How you sounded" as a guide with a green, amber or red range. It never
+  // changes any score (Raad, 13 December 2026), because microphone or set-up problems can skew it.
   const rt = responseTime(turns)
   if (rt) {
     const part = (x) => (x ? { median: x.median, timed: x.timed } : null)
-    report.responseTime = { median: rt.median, timed: rt.timed, spoken: part(rt.spoken), typed: part(rt.typed), deduction: 0 }
-    const emp = report.skills.find((x) => x.id === 'empathy')
-    if (rt.deduction && emp?.score) {
-      const before = emp.score
-      emp.score = Math.max(1, emp.score - rt.deduction)
-      report.responseTime.deduction = before - emp.score
-    }
+    report.responseTime = { median: rt.median, timed: rt.timed, spoken: part(rt.spoken), typed: part(rt.typed), deduction: 0, guide: true }
   }
   const result = computeScore(report.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: report.conduct, agreement: report.agreement })
+  // The whole report is kept with the role-play, score summary included, so the learner can read it
+  // again before a retry (Raad, 13 December 2026).
+  report.score = { overall: result.overall, label: result.label, passed: result.passed, blocked: result.blocked || null, minTurns: result.minTurns, overtime: result.overtime || null }
   const attempt = {
     user_id: user.id, session_id: session.id, scenario_id: sc.id, level: sc.level,
     overall: result.overall, passed: result.passed, skills: report.skills, report,

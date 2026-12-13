@@ -156,8 +156,12 @@ export default function App() {
         }
         await enter(u)
         await refreshCoachPlan()
-        go('practice', {}, { replace: true })
-        notify(plan?.topups > had ? 'Payment received. Your new Arena tokens are ready.' : 'Payment received. Your tokens appear in a minute: please reload this page shortly.', 6000)
+        let back = ''
+        try { back = sessionStorage.getItem('hit-after-topup') || ''; sessionStorage.removeItem('hit-after-topup') } catch {}
+        const backView = back ? fromHash(back) : null
+        if (backView && backView.name !== 'landing') { const { name, ...rest } = backView; go(name, rest, { replace: true }) }
+        else go('practice', {}, { replace: true })
+        notify(plan?.topups > had ? 'Payment received. Your new tokens are ready.' : 'Payment received. Your tokens appear in a minute: please reload this page shortly.', 6000)
         off = backend.onRecovery(() => go('newpass')) || (() => {})
         setBooted(true)
         return

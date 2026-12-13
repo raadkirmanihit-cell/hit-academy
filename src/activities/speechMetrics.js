@@ -343,6 +343,10 @@ export function analyse(frames, transcript) {
   })
 
   const words = String(transcript).trim().split(/\s+/).filter(Boolean).length
+  // Typical loudness while speaking (dBFS, median of the speech frames): only ever compared with the same
+  // speaker's other lines on the same microphone (see raisedVoice).
+  const loud = median(frames.filter((f, i) => speech[i] && f.rms > 0).map((f) => f.rms))
+  const db = loud > 0 ? Math.round(20 * Math.log10(loud) * 10) / 10 : null
   const wpm = words && speechSec > 1 ? Math.round(words / speechSec * 60) : null
   return {
     ok: true,
@@ -361,6 +365,7 @@ export function analyse(frames, transcript) {
     up: endings.filter((e) => e.dir === 'up').length,
     level: endings.filter((e) => e.dir === 'level').length,
     medianPitch: Math.round(base),
+    db,
     contour: track.filter((x) => !x.creak).map((x) => [Math.round((x.t - frames[first].t) * 100) / 100, Math.round(x.sm * 10) / 10]), // creaky readings are left out: they are not a note
     hedges: countHedges(transcript),
   }
@@ -392,8 +397,51 @@ export function voiceSummary(m) {
     // Fillers and sounds only (a subset of the hedges), and silences of 2.5 s or more inside the turn.
     fillers: m.hedges.filter((h) => FILLERS.includes(h.word)).reduce((a, h) => a + h.n, 0), wc: m.words,
     long: (m.pauseList || []).filter((x) => x.len >= 2.5).length,
+    // Typical pitch (Hz) and loudness (dBFS) of this line, for the raised-voice guide.
+    hz: m.medianPitch > 0 ? m.medianPitch : null, db: Number.isFinite(m.db) ? m.db : null,
   }
 }
+
+// "Raised voice" guide (Raad 2026-12-13): each spoken line compared with the learner's OWN normal voice in
+// the same role-play (same person, microphone and room), never with a fixed standard. A line counts as
+// raised only when at least two signals jump together (pitch 2+ semitones higher, pace 15%+ faster,
+// 4+ dB louder), because loudness alone is unreliable (phones even out volume; leaning in changes it).
+// Needs 4+ measured spoken lines. A guide only: it never changes a score.
+export const RAISED = { minLines: 4, minWords: 5, semitones: 2, pace: 0.15, db: 4 }
+export function raisedVoice(turns) {
+  const lines = []
+  turns.forEach((t, i) => {
+    const v = t.role === 'user' && t.delivery?.voice
+    if (v && v.hz > 0 && (v.wc || 0) >= RAISED.minWords) lines.push({ i, v, before: turns[i - 1]?.role !== 'user' ? turns[i - 1]?.content : '' })
+  })
+  if (lines.length < RAISED.minLines) return null
+  const base = { hz: median(lines.map((l) => l.v.hz)), wpm: median(lines.map((l) => l.v.wpm).filter(Boolean)), db: median(lines.map((l) => l.v.db).filter(Number.isFinite)) }
+  const raised = []
+  for (const l of lines) {
+    const what = []
+    if (12 * Math.log2(l.v.hz / base.hz) >= RAISED.semitones) what.push('higher')
+    if (base.wpm && l.v.wpm && l.v.wpm / base.wpm - 1 >= RAISED.pace) what.push('faster')
+    if (Number.isFinite(base.db) && Number.isFinite(l.v.db) && l.v.db - base.db >= RAISED.db) what.push('louder')
+    if (what.length >= 2) raised.push({ i: l.i, what, after: excerpt(l.before) })
+  }
+  return { lines: lines.length, raised }
+}
+const excerpt = (t) => {
+  const w = String(t || '').replace(/\*[^*]*\*/g, ' ').trim().split(/\s+/).filter(Boolean)
+  return w.length ? w.slice(0, 9).join(' ') + (w.length > 9 ? '…' : '') : ''
+}
+const andList = (xs) => (xs.length > 1 ? xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1] : xs[0])
+// Plain sentences for the report and the PDF.
+export function raisedVoiceText(r) {
+  if (!r) return null
+  if (!r.raised.length) return { tone: 'good', v: 'Steady', t: 'Your voice stayed at your own normal level throughout.', items: [] }
+  return {
+    tone: 'warn', v: `Rose ${r.raised.length} ${r.raised.length === 1 ? 'time' : 'times'}`,
+    t: (r.raised.length === 1 ? 'A moment' : 'Moments') + ' where you may have sounded more heated. Worth listening for next time.',
+    items: r.raised.map((x) => `${x.after ? `After "${x.after}"` : 'One reply'}: ${andList(x.what)} than your normal voice`),
+  }
+}
+export const RAISED_NOTE = 'Compared with your own normal voice in this role-play. A guide only: microphones and phones can even out or exaggerate volume, so it never changes your score.'
 export const FILLERS = ['um', 'uh', 'erm', 'er', 'hmm', 'aah']
 // How many fillers is "a lot" (Raad, 2026-12-05), counted per 100 spoken words so long and short answers
 // compare fairly: up to 3 is natural, 4 to 6 is noticeable, 7 or more is a lot. At a key moment (the turn

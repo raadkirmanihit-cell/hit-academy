@@ -1,7 +1,7 @@
 // Shared helpers for the server functions in /api (files starting with _ are not routes).
 import { createClient } from '@supabase/supabase-js'
 import { teamSeat } from './_team.js'
-import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, LAUNCH_ON, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT } from '../src/content/pricing.js'
+import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, LAUNCH_ON, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, topupTokensAt, SAY_FREE_CHECKS, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT } from '../src/content/pricing.js'
 
 export const PRODUCT_ID = BUNDLE_ID // the complete course (all 7 modules); single modules are hit-negotiation-m1…m7
 
@@ -264,7 +264,7 @@ export async function coachAccess(user) {
   if (arenaBuy && !coursePack) batches.push({ kind: 'arena', tokens: ARENA_TOKENS, at: arenaBuy })
   const arenaAccess = !!(coursePack || arenaBuy)
   const topupRows = rows.filter((p) => p.product_id === TOPUP_ID)
-  for (const p of topupRows) batches.push({ kind: 'pack', tokens: TOPUP_MESSAGES, at: p.created_at })
+  for (const p of topupRows) batches.push({ kind: 'pack', tokens: topupTokensAt(p.created_at), at: p.created_at })
   const { data: usage, error: ue } = await db().from('practice_usage').select('day, count').eq('user_id', userId)
   const arena = arenaBalance(batches, ue ? [] : usage || []) // before update 5 the table is missing: count nothing
 
@@ -288,6 +288,9 @@ export async function coachAccess(user) {
     limit: subscribed ? COACH_MONTHLY_LIMIT : COACH_TASTER,
     left: Math.max(0, (subscribed ? COACH_MONTHLY_LIMIT : COACH_TASTER) - count),
     price: COACH_PRICE_CENTS,
+    // "Say it out loud": included feedback checks used, per exercise ('m3:blockId' -> count).
+    sayChecks: (typeof user === 'object' && user.app_metadata?.say_checks) || {},
+    sayFree: SAY_FREE_CHECKS,
   }
 }
 
@@ -329,14 +332,18 @@ export const COACH_DAILY_LIMIT = Number(process.env.COACH_DAILY_LIMIT || 80)
 // or { status, body } to send back when the student has nothing left.
 // practice: an Arena role-play turn or report, paid with one Arena token.
 // Otherwise a coach answer, paid with one coach message. The two are never mixed.
-export async function chargeCoach(user, { practice = false } = {}) {
+// amount: Arena tokens to use (a feedback report uses REPORT_TOKENS; everything else 1).
+export async function chargeCoach(user, { practice = false, amount = 1 } = {}) {
   const userId = typeof user === 'string' ? user : user.id
   const access = await coachAccess(user)
   let count, error
   if (practice) {
     if (!access.arenaAccess) return { status: 402, body: { error: 'The Arena comes with the complete course, or you can unlock it on its own.', code: 'needs_arena' } }
     if (access.arenaLeft <= 0) return { status: 402, body: { error: `You have no Arena tokens left. Buy ${TOPUP_MESSAGES} more to keep practising.`, code: 'needs_tokens' } }
+    if (access.arenaLeft < amount) return { status: 402, body: { error: `Your feedback report needs ${amount} Arena tokens and you have ${access.arenaLeft} left. Buy ${TOPUP_MESSAGES} more to get your report.`, code: 'needs_tokens' } }
     ;({ data: count, error } = await db().rpc('bump_practice_usage', { p_user: userId }))
+    // More than one token (a feedback report): the database counts one, the rest are added to today's row.
+    if (!error && amount > 1) count = await addUsage('practice_usage', userId, amount - 1, count)
   } else {
     if (access.left <= 0) return access.subscribed
       ? { status: 429, body: { error: `You have used this month's ${access.limit} HIT Mentor messages. ${access.periodEnd ? `They renew on ${new Date(access.periodEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.` : 'They renew with your next monthly payment.'}`, code: 'monthly_limit' } }
@@ -348,9 +355,59 @@ export async function chargeCoach(user, { practice = false } = {}) {
   return null
 }
 
+// One AI feedback check on a "Say it out loud" exercise. The first SAY_FREE_CHECKS per exercise are
+// included (counted in the account's app_metadata, which only the server can write: no SQL needed);
+// after that each check uses 1 token. HIT Mentor messages are never used here.
+// Returns { paid: 'free' | 'token' } or { stop: { status, body } }.
+export async function chargeSayCheck(user, key) {
+  const { data: got } = await db().auth.admin.getUserById(user.id)
+  const meta = got?.user?.app_metadata || user.app_metadata || {}
+  const checks = { ...(meta.say_checks || {}) }
+  const n = Number(checks[key]) || 0
+  if (n < SAY_FREE_CHECKS) {
+    checks[key] = n + 1
+    const { error } = await db().auth.admin.updateUserById(user.id, { app_metadata: { ...meta, say_checks: checks } })
+    if (error) throw error
+    return { paid: 'free' }
+  }
+  const access = await coachAccess(user)
+  if (access.arenaLeft <= 0) return { stop: { status: 402, body: { error: `You have used the ${SAY_FREE_CHECKS} included checks for this exercise. Each extra check uses 1 token: buy ${TOPUP_MESSAGES} tokens to keep going.`, code: 'needs_tokens' } } }
+  const { data: count, error } = await db().rpc('bump_practice_usage', { p_user: user.id })
+  if (error) throw error
+  if (count > COACH_DAILY_LIMIT) { await refundCoach(user, { practice: true }); return { stop: { status: 429, body: { error: 'You have reached today\'s AI limit. It resets at midnight.', code: 'rate_limited' } } } }
+  return { paid: 'token' }
+}
+
+// Gives back a check that could not be finished.
+export async function refundSayCheck(user, key, paid) {
+  if (paid === 'token') return refundCoach(user, { practice: true })
+  try {
+    const { data: got } = await db().auth.admin.getUserById(user.id)
+    const meta = got?.user?.app_metadata || {}
+    const checks = { ...(meta.say_checks || {}) }
+    if (!(checks[key] > 0)) return
+    checks[key] -= 1
+    await db().auth.admin.updateUserById(user.id, { app_metadata: { ...meta, say_checks: checks } })
+  } catch (e) { console.error('refundSayCheck', e) }
+}
+
+// Adds n to today's usage row (created by the bump just before), retrying if another request changed it
+// at the same moment. Returns the new count.
+async function addUsage(table, userId, n, fallback) {
+  const day = new Date().toISOString().slice(0, 10)
+  for (let i = 0; i < 5; i++) {
+    const { data, error } = await db().from(table).select('count').eq('user_id', userId).eq('day', day).maybeSingle()
+    if (error || !data) throw error || new Error('usage row missing')
+    const { data: upd, error: ue } = await db().from(table).update({ count: data.count + n }).eq('user_id', userId).eq('day', day).eq('count', data.count).select('count')
+    if (ue) throw ue
+    if (upd?.length) return upd[0].count
+  }
+  console.error('addUsage: gave up after 5 tries'); return fallback
+}
+
 // Gives back the message chargeCoach just counted, when the reply could not be finished
 // (cut off, AI error, or the connection dropped). Best effort: a failure here only logs.
-export async function refundCoach(user, { practice = false } = {}) {
+export async function refundCoach(user, { practice = false, amount = 1 } = {}) {
   const userId = typeof user === 'string' ? user : user.id
   const table = practice ? 'practice_usage' : 'coach_usage'
   const day = new Date().toISOString().slice(0, 10)
@@ -358,7 +415,7 @@ export async function refundCoach(user, { practice = false } = {}) {
     const { data, error } = await db().from(table).select('count').eq('user_id', userId).eq('day', day).maybeSingle()
     if (error) throw error
     if (!data || data.count <= 0) return
-    const { error: ue } = await db().from(table).update({ count: data.count - 1 }).eq('user_id', userId).eq('day', day).eq('count', data.count)
+    const { error: ue } = await db().from(table).update({ count: Math.max(0, data.count - amount) }).eq('user_id', userId).eq('day', day).eq('count', data.count)
     if (ue) throw ue
   } catch (e) { console.error('refundCoach', e) }
 }

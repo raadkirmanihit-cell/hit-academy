@@ -6,7 +6,7 @@
 // - Complete course (all 7 modules): €340 including taxes (Raad, 8 December 2026: same number as a team seat, which is €340 plus VAT). No launch price (Raad, 4 December 2026): LAUNCH_ON is false.
 //   If it is ever switched on: LAUNCH_PRICE for the first LAUNCH_BUYERS buyers (or until LAUNCH_PRICE_UNTIL). It includes a pack of Arena tokens
 //   for AI role-plays (valid 12 months).
-// - Arena tokens (1 token = 1 AI reply in the Arena) and AI coach messages are separate and never mixed.
+// - Arena tokens (1 token = 1 AI reply in the Arena; a feedback report uses REPORT_TOKENS) and AI coach messages are separate and never mixed.
 // - The complete course price is for people who buy it before any single module (Raad, 8 December 2026):
 //   once a student buys a single module, they continue module by module and buy the Arena on its own.
 //   Students who bought only the Arena can still upgrade and pay the difference (€78 credit).
@@ -35,19 +35,25 @@ export const MODULE_PRICE = 62 // Raad 2026-12-08, including taxes (six paid mod
 export const MODULE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']
 export const FREE_MODULES = ['m1']
 export const PAID_MODULES = MODULE_IDS.filter((m) => !FREE_MODULES.includes(m))
-// Arena tokens that come with the Arena (Raad, 8 December 2026): enough for ARENA_ROLEPLAYS complete role-plays even
-// at the 25-reply maximum (25 replies + 1 report each), 4 attempts for each of the three levels.
-export const ARENA_ROLEPLAYS = 12
-export const ARENA_TOKENS = ARENA_ROLEPLAYS * MAX_TOKENS_PER_ROLEPLAY // 312
+// Arena tokens that come with the Arena (Raad, 13 December 2026: 350, was 312). Enough for ARENA_ROLEPLAYS complete
+// role-plays even at the 25-reply maximum (25 replies + a 4-token report each), 4 attempts for each of the three levels.
+export const ARENA_TOKENS = 350
+export const ARENA_ROLEPLAYS = Math.floor(ARENA_TOKENS / MAX_TOKENS_PER_ROLEPLAY) // 12
 export const BUNDLE_PRACTICE_MESSAGES = ARENA_TOKENS // Arena tokens included with the complete course (valid 12 months)
 // Extra Arena tokens anyone signed in can buy, as often as they like (each pack valid 12 months).
 export const TOPUP_ID = 'hit-practice-topup'
-export const TOPUP_PRICE = 14 // Raad 2026-12-08, including taxes (was €12)
-export const TOPUP_MESSAGES = 160 // Raad 2026-12-09 (was 150): at least 6 complete role-plays
+export const TOPUP_PRICE = 18 // Raad 2026-12-13, including taxes (was €14, before that €12)
+export const TOPUP_MESSAGES = 120 // Raad 2026-12-13 (was 160, before that 150): at least 4 complete role-plays (29 tokens each at most)
+// Packs keep the size they were sold with: a pack bought before the change still counts as 160.
+// "Say it out loud" (one per module): AI feedback checks included per exercise, for everyone who can open
+// the module (the free module too). Each check after that uses 1 token. HIT Mentor messages are never used.
+export const SAY_FREE_CHECKS = 5 // Raad 2026-12-13
+export const TOPUP_CHANGED_ON = '2026-12-14T00:00:00Z'
+export const topupTokensAt = (at) => (at && at < TOPUP_CHANGED_ON ? 160 : TOPUP_MESSAGES)
 // The Arena (AI role-plays with a score) is a paid product of its own: included with the complete
 // course, or bought separately for ARENA_PRICE. Either way it comes with ARENA_TOKENS tokens (valid 12 months).
 // Buying the modules one by one does NOT include the Arena (Raad, 8 December 2026: the Arena comes only with
-// the complete course, a team seat or on its own). Extra token packs are for Arena owners only.
+// the complete course, a team seat or on its own). Extra token packs can be bought by anyone (Arena + extra "Say it out loud" checks).
 export const ARENA_ID = 'hit-arena'
 export const ARENA_PRICE = 78 // Raad 2026-12-08, including taxes
 // HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).

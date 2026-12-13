@@ -20,10 +20,11 @@ import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap
 import { hasStyleProfile } from '../content/style-profile.js'
 import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL } from './voice.js'
 import { isEcho } from './echo.js'
-import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
+import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
+import { needsMicCheck } from '../activities/micAnalysis.js'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
-import { combineVoice, readings } from '../activities/speechMetrics.js'
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY } from './scoring.js'
+import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
 import { dropFragment } from './clip.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
@@ -75,7 +76,7 @@ const readingSecs = (line) => (String(line || '').match(/\S+/g) || []).length / 
 const HANDS_FREE_WAIT_MS = 60000
 // The first spoken turn in a browser starts with the microphone test (see activities/MicCheck.jsx).
 // onStop: what a tap does while listening (default: end the turn). verbatim: keep fillers and sounds.
-export function MicButton({ voice, onText, onFinal, disabled, measure = false, context, onStop, verbatim = false, stopLabel = 'Stop listening' }) {
+export function MicButton({ voice, onText, onFinal, disabled, measure = false, context, onStop, verbatim = false, stopLabel = 'Stop listening', glow = false }) {
   const [gate, micCheck] = useMicGate()
   if (!voice.canListen) return (
     <button type="button" className="btn btn-sm mic-btn off" disabled={disabled} aria-label="How to speak instead of typing" onClick={() => voice.dictationTip()}><MicIcon /></button>
@@ -83,7 +84,7 @@ export function MicButton({ voice, onText, onFinal, disabled, measure = false, c
   const go = () => voice.listen(onText, onFinal, undefined, { measure, verbatim, context: typeof context === 'function' ? context() : context })
   return (
     <>
-      <button type="button" className={'btn btn-sm mic-btn' + (voice.listening ? ' listening' : '')} disabled={disabled || voice.transcribing}
+      <button type="button" className={'btn btn-sm mic-btn' + (voice.listening ? ' listening' : '') + (glow ? ' glow' : '')} disabled={disabled || voice.transcribing}
         aria-label={voice.listening ? stopLabel : 'Speak instead of typing'} title={voice.listening ? stopLabel : undefined} aria-pressed={voice.listening}
         onClick={() => (voice.listening ? (onStop || go)() : gate(go))}><MicIcon /></button>
       {micCheck}
@@ -402,6 +403,8 @@ export function Spar({ scenarioId, compact }) {
   useEffect(() => { if (turns) end.current?.scrollIntoView({ block: 'nearest' }) }, [turns, live])
   useEffect(() => () => ctl.current?.abort(), [])
   const history = practice.filter((a) => baseScenarioId(a.scenario_id) === baseScenarioId(sc.id))
+  const saved = useSavedRolePlays(sc, `${report ? 'r' : ''}${turns ? 't' : ''}`)
+  const lastScored = saved?.find((x) => x.attempt?.report)
 
   // Hands-free: after the counterpart has spoken, the microphone opens by itself, and the learner's
   // turn is sent as soon as they stop talking.
@@ -409,7 +412,7 @@ export function Spar({ scenarioId, compact }) {
     if (!hf.current || endedRef.current || !voice.canListen) return
     if (!keepHint) setHint('')
     setQuiet(0)
-    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
+    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
   }
   // A spoken turn goes into the box first, so the learner can fix or delete a slip before sending it
   // (in hands-free mode it is sent straight away, as the learner chose).
@@ -465,12 +468,46 @@ export function Spar({ scenarioId, compact }) {
     else { yourTurn(false, text); listenNext() }
   }
 
+  // Start (Raad, 13 December 2026): nothing is said until the learner is set up. With voice, a set-up card
+  // comes first (microphone test if due, hands-free or not, headphones and a quiet room); then a 3-2-1
+  // countdown, during which the character's voice is prepared so it starts as the first line appears;
+  // then a glowing pointer at the microphone shows it's the learner's turn (first line only).
+  const [setup, setSetup] = useState(false)
+  const [count, setCount] = useState(0)
+  const [cue, setCue] = useState('')
+  const cueTimer = useRef(0), countTimer = useRef(0), logRef = useRef(null)
+  useEffect(() => () => { clearTimeout(cueTimer.current); clearInterval(countTimer.current) }, [])
   function start() {
+    voice.stopSpeaking(); voice.cancelListen()
+    if (canHandsFree) return setSetup(true)
+    begin(null)
+  }
+  function begin(mode) {
+    setSetup(false)
+    if (mode === 'handsfree') { setHandsFree(true); hf.current = true }
+    else if (mode) { setHandsFree(false); hf.current = false }
+    if (mode === 'handsfree' || mode === 'mic') { voice.setVoiceOn(true); voiceOn.current = true }
     voice.stopSpeaking()
     session.current = null
-    setTurns([{ role: 'assistant', content: sc.opening }]); setEnded(false); setReport(null); setScore(null); setErr(''); setHint('')
-    if (voiceOn.current || hf.current) say(sc.opening)
-    else yourTurn(false, sc.opening)
+    setTurns([]); setEnded(false); endedRef.current = false; setReport(null); setScore(null); setErr(''); setHint(''); setDraft(''); setCue('')
+    let release
+    const hold = new Promise((r) => { release = r })
+    const cueFor = mode === 'handsfree' ? 'Your turn. Just speak: the microphone is on.' : mode === 'type' || !voice.canListen ? 'Your turn. Type your reply below.' : 'Your turn. Tap the microphone and speak.'
+    const showCue = () => { setCue(cueFor); clearTimeout(cueTimer.current); cueTimer.current = setTimeout(() => setCue(''), 7000) }
+    const speaking = voiceOn.current || hf.current
+    if (speaking) voice.speak(sc.opening, () => { afterSpeech(); showCue() }, { hold })
+    let n = 3
+    setCount(n)
+    setTimeout(() => logRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
+    clearInterval(countTimer.current)
+    countTimer.current = setInterval(() => {
+      n -= 1
+      if (n > 0) return setCount(n)
+      clearInterval(countTimer.current); setCount(0)
+      setTurns([{ role: 'assistant', content: sc.opening }])
+      release()
+      if (!speaking) { yourTurn(false, sc.opening); showCue() }
+    }, 1000)
   }
 
   // Picks up a saved, unfinished role-play where the learner left it.
@@ -507,6 +544,7 @@ export function Spar({ scenarioId, compact }) {
     if (!msg || busy || sending.current || ended || !sample) return
     sending.current = true
     spoken.current = null
+    setCue('')
     voice.cancelListen() // sent while the microphone was still open: stop it, so the words don't come back into the box
     setErr(''); setDraft(''); setHint('')
     const timed = waitOf(delivery)
@@ -580,7 +618,7 @@ export function Spar({ scenarioId, compact }) {
         r = await sample.json(FEEDBACK_PROMPT(sc, transcript, excerpts, kb.library), { cache: false, purpose: 'practice' })
         s = { ...computeScore(r?.skills, { turns: turns.filter((t) => inPlay(t) && t.role === 'user').length, level: sc.level, conduct: r?.conduct, agreement: r?.agreement === true }), level: sc.level, saved: true, at: new Date().toISOString() }
       }
-      usedOnePractice()
+      usedOnePractice(REPORT_TOKENS)
       if (!r || typeof r !== 'object') { setErr('The feedback report could not be created. Please try again.'); return }
       setReport(r); setScore(s)
       if (s?.saved) recordPractice({ scenario_id: sc.id, level: sc.level, overall: s.overall, passed: s.passed, skills: r.skills, created_at: s.at })
@@ -597,6 +635,7 @@ export function Spar({ scenarioId, compact }) {
   return (
     <div className={'activity spar' + (compact ? ' compact' : '')}>
       {micCheck}
+      {setup && <ArenaSetup sc={sc} voice={voice} onCancel={() => setSetup(false)} onStart={begin} />}
       <span className="eyebrow" style={{ color: 'var(--orange-ink)' }}>Live sparring partner · AI role-play{isLive ? '' : ' (premium prototype)'} · {sc.level}</span>
       <h4>{sc.title}</h4>
       <div className="spar-brief">
@@ -619,17 +658,17 @@ export function Spar({ scenarioId, compact }) {
         </div>
       )}
       {history.length > 0 && <ScoreHistory attempts={history} />}
-      {isLive && <SavedChats sc={sc} refresh={`${report ? 'r' : ''}${session.current || ''}`} busy={busy || reporting} onContinue={resume} />}
+      {lastScored && !report && !(turns || []).some((t) => t.role === 'user') && <LastAttempt x={lastScored} sc={sc} />}
+      {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}
       {!ready ? <p className="small muted">Starting…</p> : !sample ? <Unavailable /> : locked && !report ? (arenaAccess ? <TopUpCard /> : <ArenaUnlockCard compact />) : !turns ? (
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
           <button className="btn btn-primary" onClick={start}>Start the negotiation</button>
-          <VoiceToggle voice={voice} />
-          {canHandsFree && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} />}
-          {voice.canListen && <MicTestButton />}
+          {!canHandsFree && <VoiceToggle voice={voice} />}
         </div>
       ) : (
         <>
-          <div className="spar-log" aria-live="polite">
+          <div className="spar-log" aria-live="polite" ref={logRef}>
+            {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{sc.counterpart.name} is about to speak</small></div>}
             {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} voice={voice} />)}
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
             <div ref={end} />
@@ -640,12 +679,13 @@ export function Spar({ scenarioId, compact }) {
           {handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
-          {!ended && (
+          {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
+          {!ended && count === 0 && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft, spoken.current) }}>
               <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => { if (!typedAt.current && readyAt.current) typedAt.current = performance.now(); if (!e.target.value.trim()) spoken.current = null; setDraft(e.target.value) }} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : `Your reply to ${sc.counterpart.name}…`}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(draft, spoken.current) } }} aria-label="Your reply" disabled={busy} />
               {!busy && (draft || voice.listening || voice.transcribing) && <ClearButton listening={voice.listening || voice.transcribing} onClick={clearTurn} />}
-              <MicButton voice={voice} disabled={busy} measure verbatim context={sttContext} onText={setDraft} onFinal={heard}
+              <MicButton voice={voice} disabled={busy} glow={!!cue && !cue.includes('Type')} measure verbatim context={sttContext} onText={(t) => { setCue(''); setDraft(t) }} onFinal={heard}
                 {...(handsFree ? { onStop: stopHandsFree, stopLabel: 'Stop hands-free' } : {})} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
                 : handsFree && voice.listening ? <button type="button" className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>
@@ -654,7 +694,7 @@ export function Spar({ scenarioId, compact }) {
           )}
           {early && !report && !reporting && (
             <div className="early-end" role="alertdialog" aria-label="End the role-play early?">
-              <p className="small"><strong>You've given {learnerTurns} {learnerTurns === 1 ? 'reply' : 'replies'}.</strong> A {sc.level} role-play needs at least {MIN_TURNS[sc.level]} to qualify for passing, so this one can't clear the level. The report still uses 1 message.</p>
+              <p className="small"><strong>You've given {learnerTurns} {learnerTurns === 1 ? 'reply' : 'replies'}.</strong> A {sc.level} role-play needs at least {MIN_TURNS[sc.level]} to qualify for passing, so this one can't clear the level. The report still uses {REPORT_TOKENS} tokens.</p>
               <div className="row" style={{ gap: '.5rem' }}>
                 <button className="btn btn-primary btn-sm" onClick={() => setEarly(false)}>Keep negotiating</button>
                 <button className="btn btn-sm" onClick={() => { setEarly(false); feedback() }}>End anyway</button>
@@ -662,14 +702,15 @@ export function Spar({ scenarioId, compact }) {
             </div>
           )}
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
-            {!report && <button className="btn btn-dark" onClick={() => (!ended && learnerTurns < (MIN_TURNS[sc.level] || 0) ? setEarly(true) : feedback())} disabled={reporting || busy || learnerTurns < 2}>{reporting ? 'Writing your feedback and score…' : ended ? 'Get my feedback and score' : 'End and get feedback'}</button>}
+            {!report && <button className="btn btn-dark" onClick={() => (!ended && learnerTurns < (MIN_TURNS[sc.level] || 0) ? setEarly(true) : feedback())} disabled={reporting || busy || learnerTurns < MIN_REPORT_TURNS}>{reporting ? 'Writing your feedback and score…' : ended ? 'Get my feedback and score' : 'End and get feedback'}</button>}
             <button className="btn" onClick={start} disabled={busy || reporting}>Start again</button>
             <VoiceToggle voice={voice} />
             {canHandsFree && !ended && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} />}
             {voice.canListen && !ended && <MicTestButton />}
-            {learnerTurns < 2 && !report && <span className="small muted">Feedback unlocks after two of your replies.</span>}
+            {learnerTurns < MIN_REPORT_TURNS && !report && <span className="small muted">Feedback unlocks after {MIN_REPORT_TURNS} of your replies.</span>}
           </div>
           {report && <Report r={report} sc={sc} score={score} turns={turns} />}
+          {report && <div className="row"><SavePdf sc={sc} turns={turns.filter(inPlay)} report={report} score={score} at={score?.at} /></div>}
         </>
       )}
     </div>
@@ -703,15 +744,69 @@ export function TokenGuide() {
     <div className="token-guide">
       <div className="tg-row">
         <p className="small"><strong>1 role-play</strong> uses up to {MAX_TOKENS_PER_ROLEPLAY} tokens</p>
-        <div className="tg-dots" role="img" aria-label={`${TARGET_TURNS} messages, ${GRACE_TURNS} extra messages and 1 report`}>
-          {Array.from({ length: LIMIT_TURNS + 1 }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : i >= TARGET_TURNS ? ' extra' : '')} />)}
+        <div className="tg-dots" role="img" aria-label={`${TARGET_TURNS} messages, ${GRACE_TURNS} extra messages and ${REPORT_TOKENS} for the report`}>
+          {Array.from({ length: MAX_TOKENS_PER_ROLEPLAY }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : i >= TARGET_TURNS ? ' extra' : '')} />)}
         </div>
-        <p className="tg-legend small muted"><span><i className="tg-dot" /> {TARGET_TURNS} messages</span><span><i className="tg-dot extra" /> {GRACE_TURNS} extra (lower your score)</span><span><i className="tg-dot report" /> 1 report</span></p>
+        <p className="tg-legend small muted"><span><i className="tg-dot" /> {TARGET_TURNS} messages</span><span><i className="tg-dot extra" /> {GRACE_TURNS} extra (lower your score)</span><span><i className="tg-dot report" /> {REPORT_TOKENS} for the report</span></p>
       </div>
       <div className="tg-row">
         <p className="small"><strong>{ARENA_TOKENS} tokens</strong> with the Arena = at least <strong>{n} complete role-plays</strong></p>
         <span className="tg-plays" aria-hidden="true">{Array.from({ length: n }, (_, i) => <span key={i} className="tg-play"><Icon.chat /></span>)}</span>
         <p className="small muted">Use them on any role-play and any level you like. Shorter role-plays use fewer tokens, so you often get more.</p>
+      </div>
+    </div>
+  )
+}
+
+// The set-up card before a role-play (Raad, 13 December 2026): microphone test when it is due, then how to
+// talk (hands-free, tap the microphone, or type), then headphones and a quiet room, then Start.
+function ArenaSetup({ sc, voice, onCancel, onStart }) {
+  const [step, setStep] = useState(() => (needsMicCheck() ? 'mic' : 'ready'))
+  const [mode, setMode] = useState('handsfree')
+  const [phones, setPhones] = useState(false)
+  const [quiet, setQuiet] = useState(false)
+  const box = useRef(null)
+  useEffect(() => {
+    box.current?.focus()
+    const esc = (e) => { if (e.key === 'Escape') onCancel() }
+    document.addEventListener('keydown', esc)
+    return () => document.removeEventListener('keydown', esc)
+  }, [])
+  if (step === 'mic') return <MicCheck first onClose={onCancel} onContinue={() => setStep('ready')} />
+  const spoken = mode !== 'type'
+  const ok = !spoken || (phones && quiet)
+  const MODES = [
+    ['handsfree', 'Hands-free', `Like a phone call. You hear ${sc.counterpart.name}, then just speak: your turn is sent after a ${PAUSE_LABEL} pause. Your microphone is always off while ${sc.counterpart.name} talks.`],
+    ['mic', 'Tap the microphone', 'Tap the microphone for each reply, check the words, then send.'],
+    ['type', 'Type my replies', `You still hear ${sc.counterpart.name} if the voice is on.`],
+  ]
+  return (
+    <div className="mic-check-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel() }}>
+      <div className="mic-check card arena-setup" role="dialog" aria-modal="true" aria-labelledby="arena-setup-title" tabIndex={-1} ref={box}>
+        <div>
+          <span className="eyebrow">Before you start</span>
+          <h3 id="arena-setup-title" style={{ margin: '.2rem 0 0' }}>Ready to negotiate with {sc.counterpart.name}?</h3>
+        </div>
+        <fieldset className="setup-modes">
+          <legend className="small">Do you want to negotiate hands-free?</legend>
+          {MODES.map(([k, label, note]) => (
+            <label key={k} className={'setup-mode' + (mode === k ? ' on' : '')}>
+              <input type="radio" name="arena-mode" checked={mode === k} onChange={() => setMode(k)} />
+              <span><strong>{label}</strong>{k === 'handsfree' && <span className="setup-tag">Recommended</span>}<br /><span className="small muted">{note}</span></span>
+            </label>
+          ))}
+        </fieldset>
+        {spoken && (
+          <div className="stack" style={{ gap: '.45rem' }}>
+            <label className="waiver"><input type="checkbox" checked={phones} onChange={(e) => setPhones(e.target.checked)} /><span>My headphones or headset are on and connected.</span></label>
+            <label className="waiver"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} /><span>I'm in a fairly quiet room.</span></label>
+          </div>
+        )}
+        <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <button type="button" className="btn btn-primary" disabled={!ok} onClick={() => onStart(mode)}>Start</button>
+          <button type="button" className="btn btn-ghost" onClick={onCancel}>Not now</button>
+          {spoken && <button type="button" className="linklike small" onClick={() => setStep('mic')}>Test my microphone again</button>}
+        </div>
       </div>
     </div>
   )
@@ -727,16 +822,116 @@ export function HandsFreeToggle({ on, onClick, title = 'Talk it through like a p
 
 // Earlier scores for this scenario: best, latest and a small chart.
 // The learner's saved conversations for this scenario: read them again, or continue an unfinished one.
-function SavedChats({ sc, refresh, busy, onContinue }) {
+// The learner's saved role-plays for this scenario, newest first (only ones with at least one reply).
+function useSavedRolePlays(sc, refresh) {
   const [list, setList] = useState(null)
-  const [open, setOpen] = useState(null)
   useEffect(() => {
+    if (!isLive) return
     let on = true
     practiceSessions().then((all) => on && setList(all.filter((x) => x.scenario_id === sc.id && x.turns?.some((t) => t.role === 'user')))).catch(() => on && setList([]))
     return () => { on = false }
   }, [sc.id, refresh])
+  return list
+}
+
+// The score summary of a saved attempt. Reports saved from 13 December 2026 carry it; older ones are
+// worked out again from the saved skills, exactly as the server did.
+function savedScore(x, sc) {
+  const a = x.attempt
+  if (!a?.report) return null
+  if (a.report.score) return { ...a.report.score, level: a.level || sc.level }
+  const turns = a.learner_turns ?? x.turns.filter((t) => t.role === 'user').length
+  const s = computeScore(a.report.skills, { turns, level: a.level || sc.level, conduct: a.report.conduct, agreement: a.report.agreement === true })
+  return { ...s, ...(a.overall != null ? { overall: a.overall, passed: a.passed } : {}), level: a.level || sc.level }
+}
+
+const savedDate = (d) => new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+// Save as PDF (Raad, 13 December 2026): the whole role-play, the conversation and the full feedback
+// report, as a PDF file made in the browser. For every saved role-play as well as the one just played.
+function SavePdf({ sc, turns, report, score, at }) {
+  const { user } = useApp()
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  async function save() {
+    setBusy(true); setErr('')
+    try {
+      const { saveRolePlayPdf } = await import('./rolePlayPdf.js')
+      await saveRolePlayPdf({ sc, turns, report, score, at, name: user?.name })
+    } catch (e) { console.error(e); setErr('The PDF could not be made. Please try again.') }
+    finally { setBusy(false) }
+  }
+  return (
+    <>
+      <button type="button" className="btn btn-sm" onClick={save} disabled={busy}><Icon.download width="14" height="14" /> {busy ? 'Making your PDF…' : 'Save as PDF'}</button>
+      {err && <span className="small coach-err" role="alert">{err}</span>}
+    </>
+  )
+}
+
+// One saved role-play opened up: the conversation, then the full feedback report as it was given.
+function SavedRolePlay({ x, sc }) {
+  const a = x.attempt
+  return (
+    <div className="saved-open">
+      <details className="saved-transcript" open={!a?.report}>
+        <summary className="small"><strong>The conversation</strong></summary>
+        <div className="spar-log saved-log">
+          {x.turns.map((t, i) => <SparLine key={i} t={t} sc={sc} />)}
+        </div>
+      </details>
+      {a?.report && <Report r={a.report} sc={sc} score={savedScore(x, sc)} turns={x.turns} past />}
+    </div>
+  )
+}
+
+// Before a retry: the main points from the last feedback report, so the same mistakes aren't repeated.
+function LastAttempt({ x, sc }) {
+  const [open, setOpen] = useState(false)
+  const r = x.attempt.report
+  const score = savedScore(x, sc)
+  const list = (v) => (Array.isArray(v) ? v : [])
+  const weak = list(r.skills).filter((s) => s?.score && s.score <= 3).sort((p, q) => p.score - q.score).slice(0, 2)
+  const missed = list(r.tactics).filter((t) => t?.handled && t.handled !== 'well').slice(0, 2)
+  const tips = list(r.improve).slice(0, 3)
+  const name = (id) => SKILLS.find((k) => k.id === id)?.name || id
+  return (
+    <div className="last-attempt">
+      <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem', flexWrap: 'wrap', alignItems: 'baseline' }}>
+        <span className="eyebrow">Before you try again: your last attempt</span>
+        <span className="small muted">{savedDate(x.attempt.created_at || x.updated_at || x.created_at)}{score?.overall != null ? <> · Score <strong className="tnum">{score.overall}</strong>{score.passed ? ' · Passed' : ''}</> : ''}</span>
+      </div>
+      {r.outcome && <p className="small">{r.outcome}</p>}
+      {weak.length > 0 && (
+        <div className="stack" style={{ gap: '.3rem' }}>
+          <h5>Where you lost points</h5>
+          <ul className="small">{weak.map((s) => <li key={s.id}><strong>{name(s.id)} ({fmtScore(s.score)}/5).</strong> {s.reason}</li>)}</ul>
+        </div>
+      )}
+      {missed.length > 0 && (
+        <div className="stack" style={{ gap: '.3rem' }}>
+          <h5>Tactics to watch for</h5>
+          <ul className="small">{missed.map((t, i) => <li key={i}><strong>{t.tactic}</strong>{t.note ? `: ${t.note}` : ''}</li>)}</ul>
+        </div>
+      )}
+      {tips.length > 0 && (
+        <div className="stack" style={{ gap: '.3rem' }}>
+          <h5>Try this time</h5>
+          <ul className="small">{tips.map((s, i) => <li key={i}>{s.tip}{s.say && <><br /><strong>"{String(s.say).replace(/^"|"$/g, '')}"</strong></>}</li>)}</ul>
+        </div>
+      )}
+      <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Hide the full report' : 'Read the full report and conversation'}</button>
+        <SavePdf sc={sc} turns={x.turns} report={r} score={score} at={x.attempt.created_at || x.updated_at} />
+      </div>
+      {open && <SavedRolePlay x={x} sc={sc} />}
+    </div>
+  )
+}
+
+function SavedChats({ sc, list, busy, onContinue }) {
+  const [open, setOpen] = useState(null)
   if (!list?.length) return null
-  const date = (d) => new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
   return (
     <details className="saved-chats">
       <summary><span className="eyebrow">Your saved role-plays</span> <span className="small muted">({list.length})</span></summary>
@@ -747,18 +942,14 @@ function SavedChats({ sc, refresh, busy, onContinue }) {
           return (
             <li key={x.id}>
               <div className="row saved-row">
-                <span className="small"><strong>{date(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : 'Not finished'}</span>
+                <span className="small"><strong>{savedDate(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : 'Not finished'}</span>
                 <span className="row" style={{ gap: '.4rem' }}>
-                  <button type="button" className="btn btn-sm" onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id}>{open === x.id ? 'Hide' : 'Read'}</button>
+                  <button type="button" className="btn btn-sm" onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id}>{open === x.id ? 'Hide' : a?.report ? 'Read the report' : 'Read'}</button>
+                  <SavePdf sc={sc} turns={x.turns} report={a?.report} score={savedScore(x, sc)} at={a?.created_at || x.updated_at || x.created_at} />
                   {!x.scored && <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => { setOpen(null); onContinue(x) }}>Continue</button>}
                 </span>
               </div>
-              {open === x.id && (
-                <div className="spar-log saved-log">
-                  {x.turns.map((t, i) => <SparLine key={i} t={t} sc={sc} />)}
-                  {a?.report?.outcome && <p className="small"><strong>Outcome:</strong> {a.report.outcome}</p>}
-                </div>
-              )}
+              {open === x.id && <SavedRolePlay x={x} sc={sc} />}
             </li>
           )
         })}
@@ -850,63 +1041,86 @@ function SparLine({ t, sc, typing, voice }) {
 
 const HANDLED = { well: ['Handled well', 'var(--b-assertive)'], partly: ['Partly handled', 'var(--orange)'], missed: ['Missed', 'var(--b-aggressive)'] }
 
-// How the learner sounded across their spoken turns, measured in the browser (the same readings as
-// the modules' "Say it out loud" exercises). Shown only when at least one turn was spoken.
-// How quickly the learner started each answer (measured in the browser, judged on the server).
+// How quickly the learner started each answer: a guide under "How you sounded", with a colour for the
+// range (Raad, 13 December 2026). It never changes the score. Reports from before then could have
+// lowered composure for slow answers, and say so.
 function ResponseTime({ rt }) {
   if (!rt) return null
-  const tone = rt.deduction ? 'warn' : 'good'
   // Reports from before 2026-12-03 have one median and no split by spoken and typed answers.
   const rows = rt.spoken || rt.typed
-    ? [rt.spoken && { label: 'Spoken answers: typical time to start, after the voice finished', ...rt.spoken },
-      rt.typed && { label: 'Typed answers: typical time to start typing, after reading time', ...rt.typed }].filter(Boolean)
-    : [{ label: 'Typical time to start answering', median: rt.median }]
+    ? [rt.spoken && { label: 'Spoken answers: typical time to start, after their voice finished', mode: 'voice', ...rt.spoken },
+      rt.typed && { label: 'Typed answers: typical time to start typing, after time to read', mode: 'text', ...rt.typed }].filter(Boolean)
+    : [{ label: 'Typical time to start answering', mode: 'voice', median: rt.median }]
   return (
     <div className="stack" style={{ gap: '.5rem' }}>
-      <h5>How quickly you answered ({rt.timed} timed {rt.timed === 1 ? 'reply' : 'replies'})</h5>
+      <h5>Response time ({rt.timed} timed {rt.timed === 1 ? 'reply' : 'replies'})</h5>
       <div className="metric-grid">
-        {rows.map((x) => (
-          <div key={x.label} className={'metric ' + tone}>
-            <span className="small muted">{x.label}{x.timed ? ` (${x.timed})` : ''}</span>
-            <strong className="tnum">{x.median} s</strong>
-          </div>
-        ))}
+        {rows.map((x) => {
+          const g = rtGuide(x.median, x.mode)
+          return (
+            <div key={x.label} className={'metric ' + g.tone}>
+              <span className="small muted">{x.label}{x.timed ? ` (${x.timed})` : ''}</span>
+              <strong className="tnum">{x.median} s</strong>
+              <span className="small">Good range: {g.range}. {g.note}</span>
+            </div>
+          )
+        })}
       </div>
-      <p className="small">{rt.deduction
-        ? `Slow for a live conversation: your composure score was lowered by ${rt.deduction}. Buy time the natural way: acknowledge what they said, or ask a "what" or "how" question while you think.`
-        : 'A natural pace for a live conversation.'}</p>
+      {rt.deduction > 0
+        ? <p className="small muted">This report is from before 13 December 2026, when slow answers still lowered the composure score (by {rt.deduction}). Response time no longer changes any score.</p>
+        : <p className="small muted">A guide only: it does not change your score or the pass. Microphone or set-up problems can make these numbers look slower than you really were.</p>}
     </div>
   )
 }
 
-// delivery: the Delivery rating (1 to 5) from the report: pace, pauses, tone and endings, fillers. It is
-// separate from the five skills and does not change the overall score or the pass.
-function VoiceReport({ turns, delivery }) {
+// How the learner sounded: the Delivery rating (1 to 5: pace, pauses, tone and endings, fillers), the
+// voice readings measured in the browser, and the response time. None of it changes the overall score
+// or the pass.
+function VoiceReport({ turns, delivery, rt }) {
   const v = combineVoice(turns.filter((t) => t.role === 'user').map((t) => t.delivery?.voice))
-  if (!v) return null
+  if (!v && !rt && !delivery?.score) return null
   return (
-    <div className="stack" style={{ gap: '.5rem' }}>
-      <h5>How you sounded ({v.turns} spoken {v.turns === 1 ? 'reply' : 'replies'})</h5>
+    <div className="stack voice-report" style={{ gap: '.75rem' }}>
+      <h5>How you sounded{v ? ` (${v.turns} spoken ${v.turns === 1 ? 'reply' : 'replies'})` : ''}</h5>
       {delivery?.score && (
         <div className="skill-bar delivery-rating">
           <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem' }}>
-            <strong>Delivery</strong><strong>{delivery.score}/5</strong>
+            <strong>Delivery</strong><strong>{fmtScore(delivery.score)}/5</strong>
           </div>
           <div className="bar" aria-hidden="true"><span style={{ width: `${delivery.score * 20}%` }} className={delivery.score <= 2 ? 'low' : ''} /></div>
-          {delivery.reason && <p className="small">{dropFragment(delivery.reason)}</p>}
+          {delivery.reason && <p className="small">{delivery.reason}</p>}
           {delivery.tip && <p className="small"><strong>Next time:</strong> {delivery.tip}</p>}
           <p className="small muted">Pace, pauses, tone and endings, and filler words. A separate rating: it does not change your score or the pass.</p>
         </div>
       )}
-      <div className="metric-grid">
-        {readings(v, turns.filter((t) => t.role === 'user' && t.delivery?.voice).map((t) => t.content)).map((x) => (
-          <div key={x.k} className={'metric ' + x.tone}>
-            <span className="small muted">{x.k}</span>
-            <strong>{x.v}</strong>
-            <span className="small">{x.t}</span>
-          </div>
-        ))}
-      </div>
+      {v && (
+        <div className="metric-grid">
+          {readings(v, turns.filter((t) => t.role === 'user' && t.delivery?.voice).map((t) => t.content)).map((x) => (
+            <div key={x.k} className={'metric ' + x.tone}>
+              <span className="small muted">{x.k}</span>
+              <strong>{x.v}</strong>
+              <span className="small">{x.t}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      <RaisedVoice turns={turns} />
+      <ResponseTime rt={rt} />
+    </div>
+  )
+}
+
+// Whether the learner's voice rose under pressure, against their own normal voice (a guide only).
+function RaisedVoice({ turns }) {
+  const r = raisedVoiceText(raisedVoice(turns))
+  if (!r) return null
+  return (
+    <div className={'metric ' + r.tone}>
+      <span className="small muted">Raised voice</span>
+      <strong>{r.v}</strong>
+      <span className="small">{r.t}</span>
+      {r.items.length > 0 && <ul className="small" style={{ margin: '.3rem 0 0', paddingLeft: '1.1rem' }}>{r.items.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+      <span className="small muted">{RAISED_NOTE}</span>
     </div>
   )
 }
@@ -946,7 +1160,7 @@ function LevelUp({ level }) {
   )
 }
 
-function Report({ r, sc, score, turns = [] }) {
+function Report({ r, sc, score, turns = [], past = false }) {
   const list = (x) => (Array.isArray(x) ? x : [])
   const skills = new Map(list(r.skills).map((s) => [s?.id, s]))
   const hasSkills = skills.size > 0
@@ -958,12 +1172,12 @@ function Report({ r, sc, score, turns = [] }) {
           <div className="score-num"><strong className="tnum">{score.overall}</strong><span>/100</span></div>
           <div>
             <h4>{score.label}{score.passed ? ' · Passed' : ' · Not passed yet'}</h4>
-            <p className="small muted">{score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>
+            <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>
             {score.overtime && <p className="small overtime-note">Includes {score.overtime.points} {score.overtime.points === 1 ? 'point' : 'points'} off for extra time ({score.overtime.turns} {score.overtime.turns === 1 ? 'exchange' : 'exchanges'} past {TARGET_TURNS}{score.overtime.agreement ? ', reduced because you closed with an agreement' : ''}). Score before: {score.overtime.before}.</p>}
           </div>
         </div>
       ) : hasSkills && <p className="small muted">This role-play was too short for an overall score: at least {MIN_SKILLS} of the 5 skills need to come up. Play it a little longer next time.</p>}
-      {score?.passed && RANKS[sc.level] && <LevelUp level={sc.level} />}
+      {score?.passed && !past && RANKS[sc.level] && <LevelUp level={sc.level} />}
       <h4>{!hasSkills && r.rating ? `${r.rating}: ` : ''}{r.outcome}</h4>
       {hasSkills && (
         <div className="skill-bars">
@@ -973,7 +1187,7 @@ function Report({ r, sc, score, turns = [] }) {
               <div key={k.id} className="skill-bar">
                 <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem' }}>
                   <strong>{k.name}<span className="hit-skill-letters">{(SKILL_LETTERS[k.id] || []).map((l) => <HitLetter key={l} l={l} size="s" />)}</span></strong>
-                  <span className="tnum small">{s.score ? `${s.score} / 5` : 'Not shown'}</span>
+                  <span className="tnum small">{s.score ? `${fmtScore(s.score)} / 5` : 'Not shown'}</span>
                 </div>
                 <div className="bar" aria-hidden="true"><span style={{ width: `${(s.score || 0) * 20}%` }} className={s.score && s.score < PASS_MIN_SKILL ? 'low' : ''} /></div>
                 {s.reason && <p className="small">{dropFragment(s.reason)}</p>}
@@ -982,10 +1196,10 @@ function Report({ r, sc, score, turns = [] }) {
             )
           })}
           <NextLetter skills={skills} />
+          {r.markings > 1 && <p className="small muted">Marked independently {r.markings} times and averaged, so your score doesn't depend on a single reading.</p>}
         </div>
       )}
-      <VoiceReport turns={turns} delivery={r.delivery} />
-      <ResponseTime rt={r.responseTime} />
+      <VoiceReport turns={turns} delivery={r.delivery} rt={r.responseTime} />
       {list(r.flags).length > 0 && <p className="small report-flags"><strong>Noted:</strong> {list(r.flags).join(' ')}</p>}
       {list(r.tactics).length > 0 && (
         <div className="stack" style={{ gap: '.5rem' }}>
@@ -1107,7 +1321,7 @@ export function PracticeStudio() {
               <li><strong>Clear a level</strong> by passing one of its role-plays: score {PASS_SCORE} points or more out of 100, with no skill rated below {PASS_MIN_SKILL} out of 5. Retry as often as you like.</li>
               <li><strong>Advanced role-plays</strong> put you opposite a counterpart whose communication style differs from yours, based on your style quiz. Spot the style and adapt your delivery, not your position.</li>
               <li><strong>Complete the negotiation within {TARGET_TURNS} messages.</strong> You get a reminder at {WARN_TURNS}. If you need more, you get {GRACE_TURNS} extra messages to conclude, but extra time lowers your score: {OVERTIME_PENALTY} points off, or {OVERTIME_PENALTY_AGREED} if you still reach a proper agreement. The role-play ends at {LIMIT_TURNS} messages.</li>
-              <li><strong>Arena tokens:</strong> each message you send uses 1 token, and your feedback report uses 1. Here's what that means:</li>
+              <li><strong>Arena tokens:</strong> each message you send uses 1 token, and your feedback report uses {REPORT_TOKENS}. You can ask for a report after {MIN_REPORT_TURNS} of your replies. Here's what that means:</li>
             </ul>
             <TokenGuide />
             <details className="full-rules">
@@ -1119,7 +1333,7 @@ export function PracticeStudio() {
                     <li>Treat it like a real meeting and stay in your role.</li>
                     <li>Ask questions, listen, and use what the course teaches.</li>
                     <li>Say your full point in one message.</li>
-                    <li>Answer at the pace of a real conversation. A short pause to think is fine (hands-free waits for {PAUSE_MS / 1000} seconds of silence before sending), but if you usually take more than 8 seconds to start a spoken answer (counted from when the other side's voice finishes), or more than 16 seconds to start typing (after time to read their line), your composure score drops.</li>
+                    <li>Answer at the pace of a real conversation. A short pause to think is fine (hands-free waits for {PAUSE_MS / 1000} seconds of silence before sending). Your report shows how quickly you started each answer as a guide, in green, amber or red. It never changes your score, because microphone or set-up problems can affect it.</li>
                     <li>Speaking your answers? Your report also rates your delivery: pace, pauses, tone and endings, and filler words (um, uh, hmm). Fillers say little in passing, but many of them while you give a number, a limit or a no make you sound unsure and can cost a point on leverage. The delivery rating itself does not change your score or the pass.</li>
                   </ul>
                 </div>
