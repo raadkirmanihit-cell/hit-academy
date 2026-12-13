@@ -1,7 +1,7 @@
 // Shared helpers for the server functions in /api (files starting with _ are not routes).
 import { createClient } from '@supabase/supabase-js'
 import { teamSeat } from './_team.js'
-import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, LAUNCH_ON, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, topupTokensAt, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT } from '../src/content/pricing.js'
+import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, LAUNCH_ON, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, topupTokensAt, SAY_FREE_CHECKS, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT } from '../src/content/pricing.js'
 
 export const PRODUCT_ID = BUNDLE_ID // the complete course (all 7 modules); single modules are hit-negotiation-m1…m7
 
@@ -288,6 +288,9 @@ export async function coachAccess(user) {
     limit: subscribed ? COACH_MONTHLY_LIMIT : COACH_TASTER,
     left: Math.max(0, (subscribed ? COACH_MONTHLY_LIMIT : COACH_TASTER) - count),
     price: COACH_PRICE_CENTS,
+    // "Say it out loud": included feedback checks used, per exercise ('m3:blockId' -> count).
+    sayChecks: (typeof user === 'object' && user.app_metadata?.say_checks) || {},
+    sayFree: SAY_FREE_CHECKS,
   }
 }
 
@@ -350,6 +353,42 @@ export async function chargeCoach(user, { practice = false, amount = 1 } = {}) {
   if (error) throw error
   if (count > COACH_DAILY_LIMIT) return { status: 429, body: { error: 'You have reached today\'s AI limit. It resets at midnight.', code: 'rate_limited' } }
   return null
+}
+
+// One AI feedback check on a "Say it out loud" exercise. The first SAY_FREE_CHECKS per exercise are
+// included (counted in the account's app_metadata, which only the server can write: no SQL needed);
+// after that each check uses 1 token. HIT Mentor messages are never used here.
+// Returns { paid: 'free' | 'token' } or { stop: { status, body } }.
+export async function chargeSayCheck(user, key) {
+  const { data: got } = await db().auth.admin.getUserById(user.id)
+  const meta = got?.user?.app_metadata || user.app_metadata || {}
+  const checks = { ...(meta.say_checks || {}) }
+  const n = Number(checks[key]) || 0
+  if (n < SAY_FREE_CHECKS) {
+    checks[key] = n + 1
+    const { error } = await db().auth.admin.updateUserById(user.id, { app_metadata: { ...meta, say_checks: checks } })
+    if (error) throw error
+    return { paid: 'free' }
+  }
+  const access = await coachAccess(user)
+  if (access.arenaLeft <= 0) return { stop: { status: 402, body: { error: `You have used the ${SAY_FREE_CHECKS} included checks for this exercise. Each extra check uses 1 token: buy ${TOPUP_MESSAGES} tokens to keep going.`, code: 'needs_tokens' } } }
+  const { data: count, error } = await db().rpc('bump_practice_usage', { p_user: user.id })
+  if (error) throw error
+  if (count > COACH_DAILY_LIMIT) { await refundCoach(user, { practice: true }); return { stop: { status: 429, body: { error: 'You have reached today\'s AI limit. It resets at midnight.', code: 'rate_limited' } } } }
+  return { paid: 'token' }
+}
+
+// Gives back a check that could not be finished.
+export async function refundSayCheck(user, key, paid) {
+  if (paid === 'token') return refundCoach(user, { practice: true })
+  try {
+    const { data: got } = await db().auth.admin.getUserById(user.id)
+    const meta = got?.user?.app_metadata || {}
+    const checks = { ...(meta.say_checks || {}) }
+    if (!(checks[key] > 0)) return
+    checks[key] -= 1
+    await db().auth.admin.updateUserById(user.id, { app_metadata: { ...meta, say_checks: checks } })
+  } catch (e) { console.error('refundSayCheck', e) }
 }
 
 // Adds n to today's usage row (created by the bump just before), retrying if another request changed it

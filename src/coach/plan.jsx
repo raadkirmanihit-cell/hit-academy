@@ -7,7 +7,7 @@ import { backend, isLive } from '../platform/backend.js'
 import { TermsLink } from '../ui/Terms.jsx'
 import { LEGAL } from '../content/terms.js'
 import { rolePlaysFor, rolePlaysAtTarget, TARGET_TURNS, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS } from './scoring.js'
-import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, COACH_MONTHLY_PRICE, hasArena, offers } from '../content/pricing.js'
+import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, COACH_MONTHLY_PRICE, SAY_FREE_CHECKS, hasArena, offers } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 
 export const COACH_PRICE = String(COACH_MONTHLY_PRICE) // € per month, shown on the page (Stripe holds the real price)
@@ -34,6 +34,14 @@ export function usedOnePractice(n = 1) {
   const p = state.plan
   if (!p || !Number.isFinite(p.arenaLeft)) return
   set({ plan: { ...p, arenaLeft: Math.max(0, p.arenaLeft - n), arenaUsed: (p.arenaUsed || 0) + n } })
+}
+// After a "Say it out loud" check: one included check for that exercise, or one token after those.
+export function usedSayCheck(key) {
+  const p = state.plan
+  if (!p) return
+  const n = (p.sayChecks || {})[key] || 0
+  if (n < (p.sayFree ?? SAY_FREE_CHECKS)) set({ plan: { ...p, sayChecks: { ...(p.sayChecks || {}), [key]: n + 1 } } })
+  else usedOnePractice(1)
 }
 export function coachLocked() {
   if (state.plan) set({ plan: { ...state.plan, left: 0 } })
@@ -303,7 +311,7 @@ export function TopUpCard({ onClose }) {
       <ul className="small">
         <li>Enough for at least {rolePlaysFor(TOPUP_MESSAGES)} complete role-plays with feedback reports, about {rolePlaysAtTarget(TOPUP_MESSAGES)} if you close each within {TARGET_TURNS} messages</li>
         <li>Valid for 12 months from today, added to what you have left</li>
-        <li>For the Arena only: HIT Mentor has its own messages</li>
+        <li>For Arena role-plays and extra "Say it out loud" checks (1 token each); HIT Mentor has its own messages</li>
         <li>No subscription: you pay once</li>
         <li>Refundable within 14 days only if unused: once you use even one Arena token after buying, the pack can't be refunded</li>
       </ul>
@@ -317,6 +325,8 @@ export function TopUpCard({ onClose }) {
       <div className="row" style={{ gap: '.5rem' }}>
         <button className="btn btn-primary" disabled={busy || !consent || !isLive} onClick={async () => {
           setBusy(true); setErr('')
+          // Come back to this page after paying (an exercise, or the Arena).
+          try { sessionStorage.setItem('hit-after-topup', window.location.hash || '') } catch {}
           try { await backend.startCheckout(null, 'practice', { waiver: consent }) } catch (x) { setErr(x.message); setBusy(false) }
         }}>{busy ? 'Opening secure payment…' : `Buy ${TOPUP_MESSAGES} tokens · €${TOPUP_PRICE}`}</button>
         {onClose && <button className="btn btn-ghost" onClick={onClose}>Not now</button>}

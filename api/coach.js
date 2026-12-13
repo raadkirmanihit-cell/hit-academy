@@ -3,7 +3,7 @@
 // Coach messages and Arena tokens are separate: see chargeCoach in _lib.js.
 // Subscribers have a monthly fair-use cap, and everyone has a daily limit.
 import Anthropic from '@anthropic-ai/sdk'
-import { env, requireUser, readJson, fail, chargeCoach, refundCoach, coursePurchases } from './_lib.js'
+import { env, requireUser, readJson, fail, chargeCoach, refundCoach, chargeSayCheck, refundSayCheck, coursePurchases } from './_lib.js'
 import { MENTOR_KINDS, buildMentorInput, MAX_PROMPT } from '../src/coach/mentorInput.js'
 import { buildChunks, library } from '../src/coach/knowledge.js'
 import { modules } from '../src/content/index.js'
@@ -54,7 +54,7 @@ export default async function handler(req, res) {
     user = await requireUser(req)
   } catch (e) { return fail(res, e) }
 
-  let messages, tier, practice
+  let messages, tier, practice, sayKey = null, sayPaid = null
   try {
     const body = await readJson(req)
     // A thumbs up or down on a coach plan (Vercel's plan limits the number of API files, so it lives here).
@@ -67,7 +67,13 @@ export default async function handler(req, res) {
     // The browser sends only the learner's words and the kind of reply; HIT Mentor's rules are added
     // here (src/coach/mentorInput.js), so they can't be replaced with someone's own instructions.
     if (!MENTOR_KINDS.includes(body.kind)) return res.status(400).json({ error: 'Please reload the page to get the latest version of HIT Mentor.', code: 'reload' })
-    const owned = body.kind === 'coach' ? ownedModules(await coursePurchases(user.id)) : new Set()
+    const owned = body.kind === 'coach' || body.kind === 'voice' ? ownedModules(await coursePurchases(user.id)) : new Set()
+    // "Say it out loud": only in a module the learner can open; paid with included checks or tokens (below).
+    if (body.kind === 'voice') {
+      const m = String(body.data?.moduleId || ''), b = String(body.data?.blockId || '')
+      if (!owned.has(m)) return res.status(403).json({ error: 'This exercise is in a module you haven\'t unlocked yet.' })
+      sayKey = `${m}:${b}`.slice(0, 80)
+    }
     const built = buildMentorInput(body.kind, body.data || {}, { modules, kb: knowledge(), owned })
     if (built.error) return res.status(400).json({ error: built.error })
     messages = built.messages || [{ role: 'user', content: built.prompt }]
@@ -83,8 +89,14 @@ export default async function handler(req, res) {
   }
 
   try {
-    const stop = await chargeCoach(user, { practice })
-    if (stop) return res.status(stop.status).json(stop.body)
+    if (sayKey) {
+      const r = await chargeSayCheck(user, sayKey)
+      if (r.stop) return res.status(r.stop.status).json(r.stop.body)
+      sayPaid = r.paid
+    } else {
+      const stop = await chargeCoach(user, { practice })
+      if (stop) return res.status(stop.status).json(stop.body)
+    }
   } catch (e) { return fail(res, e) }
 
   const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
@@ -129,7 +141,8 @@ export default async function handler(req, res) {
   clearTimeout(timer)
   // Not finished (still cut off, AI error, time limit or the learner's connection dropped): give the message back.
   if (!done) {
-    await refundCoach(user, { practice })
+    if (sayKey) await refundSayCheck(user, sayKey, sayPaid)
+    else await refundCoach(user, { practice })
     if (!closed) res.write(INCOMPLETE)
   }
   res.end()

@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
 import { useMentor, noteError, errorText } from '../coach/Coach.jsx'
-import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from '../coach/plan.jsx'
+import { useCoachPlan, usedSayCheck, TopUpCard } from '../coach/plan.jsx'
+import { SAY_FREE_CHECKS } from '../content/pricing.js'
+import { isLive } from '../platform/backend.js'
 import { startCapture, analyse, readings, wordTimes } from './speechMetrics.js'
 import { isPhoneOrTablet, isAppleWebKit } from './audioShared.js'
 import { speakable, sttReady, transcribeClip } from '../coach/voice.js'
@@ -39,7 +41,14 @@ export default function SayItAloud({ b, module }) {
   const cap = useRef(null), tick = useRef(null)
   const { ready, mentor } = useMentor()
   const sample = mentor // truthy when HIT Mentor can answer here
-  const { locked } = useCoachPlan()
+  // AI feedback: SAY_FREE_CHECKS included checks per exercise, then 1 token each (never HIT Mentor messages).
+  const { plan } = useCoachPlan()
+  const sayKey = `${module.id}:${b.id}`
+  const counted = isLive && plan && !plan.preview && plan.sayChecks
+  const freeLeft = counted ? Math.max(0, (plan.sayFree ?? SAY_FREE_CHECKS) - (plan.sayChecks[sayKey] || 0)) : SAY_FREE_CHECKS
+  const tokensLeft = counted && Number.isFinite(plan.arenaLeft) ? plan.arenaLeft : 0
+  const needsTokens = !!counted && freeLeft === 0 && tokensLeft <= 0
+  const [showPack, setShowPack] = useState(false)
   const canRecord = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window.MediaRecorder !== 'undefined'
   const [gate, micCheck] = useMicGate()
   // On the course website the recording is written down by our speech service (far more accurate than the
@@ -100,7 +109,7 @@ export default function SayItAloud({ b, module }) {
     try {
       // The server adds the exercise and HIT Mentor's rules (see coach/mentorInput.js).
       const r = await mentor('voice', { moduleId: module.id, blockId: b.id, transcript: text.trim(), metrics: metrics ? strip(metrics) : null }, { cache: false })
-      usedOneMessage()
+      usedSayCheck(sayKey)
       if (!r || typeof r !== 'object') throw Object.assign(new Error(), { code: 'invalid_json' })
       setFb(r)
       saveActivity(module.id, b.id, { transcript: text, feedback: r, done: true })
@@ -188,13 +197,22 @@ export default function SayItAloud({ b, module }) {
 
       <div className="stack" style={{ gap: '.6rem' }}>
         {!ready ? null : !sample ? <p className="small muted">AI feedback on your wording works on the course website.</p>
-          : locked && !fb ? <CoachPaywall compact /> : (
+          : needsTokens ? (
+          <>
+            <p className="small">You have used the {SAY_FREE_CHECKS} included AI checks for this exercise. Each extra check uses 1 token{plan?.arenaAccess ? ' from your Arena tokens (the same ones you use for role-plays in the Arena)' : ''}. Recording and the voice readings above stay free.</p>
+            {showPack ? <TopUpCard onClose={() => setShowPack(false)} /> : <div><button className="btn btn-dark" onClick={() => setShowPack(true)}>Get more tokens</button></div>}
+          </>
+        ) : (
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
-            <button className="btn btn-dark" disabled={!text.trim() || asking || phase === 'recording'} onClick={getFeedback}>{asking ? 'Listening to your words…' : fb ? 'Check my new wording' : 'Get AI feedback on my wording'}</button>
-            <span className="small muted">Uses one HIT Mentor message.</span>
+            <button className="btn btn-dark" disabled={!text.trim() || asking || phase === 'recording'} onClick={getFeedback}>{asking ? 'Listening to your words…' : `${fb ? 'Check my new wording' : 'Get AI feedback on my wording'}${counted && freeLeft === 0 ? ' (1 token)' : ''}`}</button>
+            {counted && <span className="small muted">{freeLeft > 0 ? `${freeLeft} of ${SAY_FREE_CHECKS} included checks left for this exercise` : `Uses 1 Arena token · ${tokensLeft} left`}</span>}
           </div>
         )}
-        {sample && !locked && <PlanNote />}
+        {ready && sample && counted && !needsTokens && (freeLeft === 0 || freeLeft <= 2) && (
+          <p className="small muted" style={{ margin: 0 }}>{plan.arenaAccess
+            ? `${freeLeft > 0 ? 'After the included checks, each' : 'Each'} extra check uses 1 of your Arena tokens: the same tokens you use for role-plays in the Arena, so each check here leaves one less for the Arena.`
+            : `${freeLeft > 0 ? 'After the included checks, each' : 'Each'} extra check uses 1 token.`}</p>
+        )}
       </div>
 
       {fb && (
