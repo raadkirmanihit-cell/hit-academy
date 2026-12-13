@@ -1,8 +1,9 @@
 // Company edition overlay for Module 1 (see apply.js).
 // The pay rise conversation becomes a moved launch date: same people (Alex and Riley), same lessons.
-// Audio: Raad records the four versions himself (scripts: "Company edition: Module 1 voice scripts").
-// When the files arrive, put them in public/audio/m1/ and set AUDIO below to true.
-const AUDIO = false
+// Audio: AI voices (Kokoro, American: Alex = am_michael, Riley = af_heart), generated from the lines below
+// in the same style as the individual salary clips. Files: public/audio/m1/deadline-*.mp4.
+// If the lines change, regenerate the clips so they still match the text.
+const AUDIO = true
 const A = 'Alex', R = 'Riley'
 const audio = (k) => (AUDIO ? { audio: `audio/m1/deadline-${k}.mp4` } : { audio: undefined })
 
