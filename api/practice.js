@@ -12,7 +12,7 @@ import { SPAR_RULES, FEEDBACK_PROMPT, pacingNote } from '../src/coach/prompts.js
 import { scenarioById } from '../src/coach/scenarios.js'
 import { numberLedger } from '../src/coach/ledger.js'
 import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/knowledge.js'
-import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS, MIN_TURNS } from '../src/coach/scoring.js'
+import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS, MIN_TURNS, REPORT_TOKENS, MIN_REPORT_TURNS } from '../src/coach/scoring.js'
 import { fillerRate, fillerBand } from '../src/activities/speechMetrics.js'
 import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { modules } from '../src/content/index.js'
@@ -263,10 +263,10 @@ async function score(req, res, user, body) {
   if (session.scored) return res.status(409).json({ error: 'This role-play already has its report.', code: 'finished' })
   const sc = scenarioById(session.scenario_id)
   const turns = session.turns || []
-  if (turns.filter((t) => t.role === 'user').length < 2) return res.status(400).json({ error: 'Reply at least twice before asking for your report.' })
+  if (turns.filter((t) => t.role === 'user').length < MIN_REPORT_TURNS) return res.status(400).json({ error: `Reply at least ${MIN_REPORT_TURNS} times before asking for your report.` })
 
   try {
-    const stop = await chargeCoach(user, { practice: true })
+    const stop = await chargeCoach(user, { practice: true, amount: REPORT_TOKENS })
     if (stop) return res.status(stop.status).json(stop.body)
   } catch (e) { return fail(res, e) }
 
@@ -288,7 +288,8 @@ async function score(req, res, user, body) {
     const stream = client.beta.messages.stream({
       model: MODEL, max_tokens: 16000,
       messages: [{ role: 'user', content: prompt }],
-      output_config: { effort: 'medium' },
+      // A single marking thinks harder (Raad, 13 December 2026: as accurate as possible); three run at medium.
+      output_config: { effort: MARKINGS === 1 ? 'high' : 'medium' },
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
     })
     const final = await stream.finalMessage()
@@ -299,7 +300,7 @@ async function score(req, res, user, body) {
   const runs = (await Promise.allSettled(Array.from({ length: MARKINGS }, markOnce)))
     .filter((x) => { if (x.status === 'rejected') console.error(x.reason); return x.status === 'fulfilled' }).map((x) => x.value)
   if (!runs.length) {
-    await refundCoach(user, { practice: true }) // no report, so the token comes back
+    await refundCoach(user, { practice: true, amount: REPORT_TOKENS }) // no report, so the tokens come back
     return res.status(502).json({ error: 'The feedback report could not be created. Please try again, no token was used.' })
   }
   const report = combineMarkings(runs)

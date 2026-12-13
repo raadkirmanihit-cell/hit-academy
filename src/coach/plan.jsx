@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { backend, isLive } from '../platform/backend.js'
 import { TermsLink } from '../ui/Terms.jsx'
 import { LEGAL } from '../content/terms.js'
-import { rolePlaysFor, rolePlaysAtTarget, TARGET_TURNS, MAX_TOKENS_PER_ROLEPLAY } from './scoring.js'
+import { rolePlaysFor, rolePlaysAtTarget, TARGET_TURNS, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS } from './scoring.js'
 import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, COACH_MONTHLY_PRICE, hasArena, offers } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 
@@ -30,10 +30,10 @@ export function usedOneMessage() {
   if (state.plan && Number.isFinite(state.plan.left)) set({ plan: { ...state.plan, left: Math.max(0, state.plan.left - 1), used: (state.plan.used || 0) + 1 } })
 }
 // The same for an Arena role-play message: one Arena token.
-export function usedOnePractice() {
+export function usedOnePractice(n = 1) {
   const p = state.plan
   if (!p || !Number.isFinite(p.arenaLeft)) return
-  set({ plan: { ...p, arenaLeft: Math.max(0, p.arenaLeft - 1), arenaUsed: (p.arenaUsed || 0) + 1 } })
+  set({ plan: { ...p, arenaLeft: Math.max(0, p.arenaLeft - n), arenaUsed: (p.arenaUsed || 0) + n } })
 }
 export function coachLocked() {
   if (state.plan) set({ plan: { ...state.plan, left: 0 } })
@@ -250,7 +250,7 @@ export function ArenaTile({ onOpen, onBuy }) {
           <strong>{plural(plan.arenaLeft, 'token')} left</strong>
           <Meter left={plan.arenaLeft} total={plan.arenaTokens} tone="good" />
           <span className="small muted">{plan.arenaLeft > 0 && plan.arenaExpires ? (plan.arenaExpiresLeft < plan.arenaLeft ? `${plan.arenaExpiresLeft} run out on ${day(plan.arenaExpires)}` : `Valid until ${day(plan.arenaExpires)}`) : `${TOPUP_MESSAGES} tokens for €${TOPUP_PRICE}, valid for 12 months.`}</span>
-        </> : <span className="small muted">1 token = 1 AI reply. A role-play with its report uses at most {MAX_TOKENS_PER_ROLEPLAY}, so {ARENA_TOKENS} tokens are at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays.</span>}
+        </> : <span className="small muted">1 token = 1 AI reply; a feedback report uses {REPORT_TOKENS}. A role-play with its report uses at most {MAX_TOKENS_PER_ROLEPLAY}, so {ARENA_TOKENS} tokens are at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays.</span>}
       </div>
       <div className="tile-actions">
         <button className="btn btn-primary btn-sm" onClick={onOpen}>{access ? 'Enter the Arena' : 'Look inside'}</button>

@@ -23,7 +23,7 @@ import { isEcho } from './echo.js'
 import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY } from './scoring.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
 import { dropFragment } from './clip.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
@@ -582,7 +582,7 @@ export function Spar({ scenarioId, compact }) {
         r = await sample.json(FEEDBACK_PROMPT(sc, transcript, excerpts, kb.library), { cache: false, purpose: 'practice' })
         s = { ...computeScore(r?.skills, { turns: turns.filter((t) => inPlay(t) && t.role === 'user').length, level: sc.level, conduct: r?.conduct, agreement: r?.agreement === true }), level: sc.level, saved: true, at: new Date().toISOString() }
       }
-      usedOnePractice()
+      usedOnePractice(REPORT_TOKENS)
       if (!r || typeof r !== 'object') { setErr('The feedback report could not be created. Please try again.'); return }
       setReport(r); setScore(s)
       if (s?.saved) recordPractice({ scenario_id: sc.id, level: sc.level, overall: s.overall, passed: s.passed, skills: r.skills, created_at: s.at })
@@ -657,7 +657,7 @@ export function Spar({ scenarioId, compact }) {
           )}
           {early && !report && !reporting && (
             <div className="early-end" role="alertdialog" aria-label="End the role-play early?">
-              <p className="small"><strong>You've given {learnerTurns} {learnerTurns === 1 ? 'reply' : 'replies'}.</strong> A {sc.level} role-play needs at least {MIN_TURNS[sc.level]} to qualify for passing, so this one can't clear the level. The report still uses 1 message.</p>
+              <p className="small"><strong>You've given {learnerTurns} {learnerTurns === 1 ? 'reply' : 'replies'}.</strong> A {sc.level} role-play needs at least {MIN_TURNS[sc.level]} to qualify for passing, so this one can't clear the level. The report still uses {REPORT_TOKENS} tokens.</p>
               <div className="row" style={{ gap: '.5rem' }}>
                 <button className="btn btn-primary btn-sm" onClick={() => setEarly(false)}>Keep negotiating</button>
                 <button className="btn btn-sm" onClick={() => { setEarly(false); feedback() }}>End anyway</button>
@@ -665,12 +665,12 @@ export function Spar({ scenarioId, compact }) {
             </div>
           )}
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
-            {!report && <button className="btn btn-dark" onClick={() => (!ended && learnerTurns < (MIN_TURNS[sc.level] || 0) ? setEarly(true) : feedback())} disabled={reporting || busy || learnerTurns < 2}>{reporting ? 'Writing your feedback and score…' : ended ? 'Get my feedback and score' : 'End and get feedback'}</button>}
+            {!report && <button className="btn btn-dark" onClick={() => (!ended && learnerTurns < (MIN_TURNS[sc.level] || 0) ? setEarly(true) : feedback())} disabled={reporting || busy || learnerTurns < MIN_REPORT_TURNS}>{reporting ? 'Writing your feedback and score…' : ended ? 'Get my feedback and score' : 'End and get feedback'}</button>}
             <button className="btn" onClick={start} disabled={busy || reporting}>Start again</button>
             <VoiceToggle voice={voice} />
             {canHandsFree && !ended && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} />}
             {voice.canListen && !ended && <MicTestButton />}
-            {learnerTurns < 2 && !report && <span className="small muted">Feedback unlocks after two of your replies.</span>}
+            {learnerTurns < MIN_REPORT_TURNS && !report && <span className="small muted">Feedback unlocks after {MIN_REPORT_TURNS} of your replies.</span>}
           </div>
           {report && <Report r={report} sc={sc} score={score} turns={turns} />}
           {report && <div className="row"><SavePdf sc={sc} turns={turns.filter(inPlay)} report={report} score={score} at={score?.at} /></div>}
@@ -707,10 +707,10 @@ export function TokenGuide() {
     <div className="token-guide">
       <div className="tg-row">
         <p className="small"><strong>1 role-play</strong> uses up to {MAX_TOKENS_PER_ROLEPLAY} tokens</p>
-        <div className="tg-dots" role="img" aria-label={`${TARGET_TURNS} messages, ${GRACE_TURNS} extra messages and 1 report`}>
-          {Array.from({ length: LIMIT_TURNS + 1 }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : i >= TARGET_TURNS ? ' extra' : '')} />)}
+        <div className="tg-dots" role="img" aria-label={`${TARGET_TURNS} messages, ${GRACE_TURNS} extra messages and ${REPORT_TOKENS} for the report`}>
+          {Array.from({ length: MAX_TOKENS_PER_ROLEPLAY }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : i >= TARGET_TURNS ? ' extra' : '')} />)}
         </div>
-        <p className="tg-legend small muted"><span><i className="tg-dot" /> {TARGET_TURNS} messages</span><span><i className="tg-dot extra" /> {GRACE_TURNS} extra (lower your score)</span><span><i className="tg-dot report" /> 1 report</span></p>
+        <p className="tg-legend small muted"><span><i className="tg-dot" /> {TARGET_TURNS} messages</span><span><i className="tg-dot extra" /> {GRACE_TURNS} extra (lower your score)</span><span><i className="tg-dot report" /> {REPORT_TOKENS} for the report</span></p>
       </div>
       <div className="tg-row">
         <p className="small"><strong>{ARENA_TOKENS} tokens</strong> with the Arena = at least <strong>{n} complete role-plays</strong></p>
@@ -1214,7 +1214,7 @@ export function PracticeStudio() {
               <li><strong>Clear a level</strong> by passing one of its role-plays: score {PASS_SCORE} points or more out of 100, with no skill rated below {PASS_MIN_SKILL} out of 5. Retry as often as you like.</li>
               <li><strong>Advanced role-plays</strong> put you opposite a counterpart whose communication style differs from yours, based on your style quiz. Spot the style and adapt your delivery, not your position.</li>
               <li><strong>Complete the negotiation within {TARGET_TURNS} messages.</strong> You get a reminder at {WARN_TURNS}. If you need more, you get {GRACE_TURNS} extra messages to conclude, but extra time lowers your score: {OVERTIME_PENALTY} points off, or {OVERTIME_PENALTY_AGREED} if you still reach a proper agreement. The role-play ends at {LIMIT_TURNS} messages.</li>
-              <li><strong>Arena tokens:</strong> each message you send uses 1 token, and your feedback report uses 1. Here's what that means:</li>
+              <li><strong>Arena tokens:</strong> each message you send uses 1 token, and your feedback report uses {REPORT_TOKENS}. You can ask for a report after {MIN_REPORT_TURNS} of your replies. Here's what that means:</li>
             </ul>
             <TokenGuide />
             <details className="full-rules">

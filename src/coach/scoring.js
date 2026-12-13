@@ -36,12 +36,16 @@ export const GRACE_TURNS = 5
 export const LIMIT_TURNS = TARGET_TURNS + GRACE_TURNS
 export const OVERTIME_PENALTY = 10
 export const OVERTIME_PENALTY_AGREED = 5
-// Most Arena tokens one role-play can use: one per learner reply plus one for the feedback report.
-export const MAX_TOKENS_PER_ROLEPLAY = LIMIT_TURNS + 1
+// Tokens a feedback report uses (Raad, 13 December 2026: 4, was 1). A report needs at least
+// MIN_REPORT_TURNS replies from the learner (Raad, 13 December 2026: 3, so 6 messages in all; was 2).
+export const REPORT_TOKENS = 4
+export const MIN_REPORT_TURNS = 3
+// Most Arena tokens one role-play can use: one per learner reply plus the feedback report.
+export const MAX_TOKENS_PER_ROLEPLAY = LIMIT_TURNS + REPORT_TOKENS
 // Complete role-plays a number of tokens is always enough for, even when every one runs to the limit.
 export const rolePlaysFor = (tokens) => Math.floor(tokens / MAX_TOKENS_PER_ROLEPLAY)
 // Role-plays when each one closes within the target length.
-export const rolePlaysAtTarget = (tokens) => Math.floor(tokens / (TARGET_TURNS + 1))
+export const rolePlaysAtTarget = (tokens) => Math.floor(tokens / (TARGET_TURNS + REPORT_TOKENS))
 // Extra exchanges past the target.
 export const overtimeOf = (turns) => Math.max(0, Math.min(GRACE_TURNS, (Number(turns) || 0) - TARGET_TURNS))
 

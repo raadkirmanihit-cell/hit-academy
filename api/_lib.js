@@ -329,14 +329,18 @@ export const COACH_DAILY_LIMIT = Number(process.env.COACH_DAILY_LIMIT || 80)
 // or { status, body } to send back when the student has nothing left.
 // practice: an Arena role-play turn or report, paid with one Arena token.
 // Otherwise a coach answer, paid with one coach message. The two are never mixed.
-export async function chargeCoach(user, { practice = false } = {}) {
+// amount: Arena tokens to use (a feedback report uses REPORT_TOKENS; everything else 1).
+export async function chargeCoach(user, { practice = false, amount = 1 } = {}) {
   const userId = typeof user === 'string' ? user : user.id
   const access = await coachAccess(user)
   let count, error
   if (practice) {
     if (!access.arenaAccess) return { status: 402, body: { error: 'The Arena comes with the complete course, or you can unlock it on its own.', code: 'needs_arena' } }
     if (access.arenaLeft <= 0) return { status: 402, body: { error: `You have no Arena tokens left. Buy ${TOPUP_MESSAGES} more to keep practising.`, code: 'needs_tokens' } }
+    if (access.arenaLeft < amount) return { status: 402, body: { error: `Your feedback report needs ${amount} Arena tokens and you have ${access.arenaLeft} left. Buy ${TOPUP_MESSAGES} more to get your report.`, code: 'needs_tokens' } }
     ;({ data: count, error } = await db().rpc('bump_practice_usage', { p_user: userId }))
+    // More than one token (a feedback report): the database counts one, the rest are added to today's row.
+    if (!error && amount > 1) count = await addUsage('practice_usage', userId, amount - 1, count)
   } else {
     if (access.left <= 0) return access.subscribed
       ? { status: 429, body: { error: `You have used this month's ${access.limit} HIT Mentor messages. ${access.periodEnd ? `They renew on ${new Date(access.periodEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.` : 'They renew with your next monthly payment.'}`, code: 'monthly_limit' } }
@@ -348,9 +352,23 @@ export async function chargeCoach(user, { practice = false } = {}) {
   return null
 }
 
+// Adds n to today's usage row (created by the bump just before), retrying if another request changed it
+// at the same moment. Returns the new count.
+async function addUsage(table, userId, n, fallback) {
+  const day = new Date().toISOString().slice(0, 10)
+  for (let i = 0; i < 5; i++) {
+    const { data, error } = await db().from(table).select('count').eq('user_id', userId).eq('day', day).maybeSingle()
+    if (error || !data) throw error || new Error('usage row missing')
+    const { data: upd, error: ue } = await db().from(table).update({ count: data.count + n }).eq('user_id', userId).eq('day', day).eq('count', data.count).select('count')
+    if (ue) throw ue
+    if (upd?.length) return upd[0].count
+  }
+  console.error('addUsage: gave up after 5 tries'); return fallback
+}
+
 // Gives back the message chargeCoach just counted, when the reply could not be finished
 // (cut off, AI error, or the connection dropped). Best effort: a failure here only logs.
-export async function refundCoach(user, { practice = false } = {}) {
+export async function refundCoach(user, { practice = false, amount = 1 } = {}) {
   const userId = typeof user === 'string' ? user : user.id
   const table = practice ? 'practice_usage' : 'coach_usage'
   const day = new Date().toISOString().slice(0, 10)
@@ -358,7 +376,7 @@ export async function refundCoach(user, { practice = false } = {}) {
     const { data, error } = await db().from(table).select('count').eq('user_id', userId).eq('day', day).maybeSingle()
     if (error) throw error
     if (!data || data.count <= 0) return
-    const { error: ue } = await db().from(table).update({ count: data.count - 1 }).eq('user_id', userId).eq('day', day).eq('count', data.count)
+    const { error: ue } = await db().from(table).update({ count: Math.max(0, data.count - amount) }).eq('user_id', userId).eq('day', day).eq('count', data.count)
     if (ue) throw ue
   } catch (e) { console.error('refundCoach', e) }
 }
