@@ -1,7 +1,7 @@
 // Save as PDF (Raad, 13 December 2026): one finished Arena role-play as a PDF file, made in the browser
 // (no server request, no token): the conversation, then the full feedback report.
 // jsPDF is loaded only when a learner asks for the file.
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, RANKS, rtGuide } from './scoring.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, RANKS, rtGuide, fmtScore } from './scoring.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
 
 const NAVY = [11, 26, 68], INK = [27, 37, 71], MUTED = [93, 104, 136], ORANGE = [247, 134, 27], LINE = [219, 224, 236]
@@ -95,7 +95,7 @@ export async function saveRolePlayPdf({ sc, turns = [], report, score, at, name 
         const s = skills.get(k.id) || {}
         room(18)
         font(10.5, 'bold', NAVY); pdf.text(clean(k.name), M, y + 4)
-        font(10, 'bold', s.score && s.score < PASS_MIN_SKILL ? BAD : NAVY); pdf.text(s.score ? `${s.score} / 5` : 'Not shown', W - M, y + 4, { align: 'right' })
+        font(10, 'bold', s.score && s.score < PASS_MIN_SKILL ? BAD : NAVY); pdf.text(s.score ? `${fmtScore(s.score)} / 5` : 'Not shown', W - M, y + 4, { align: 'right' })
         y += 6
         pdf.setFillColor(...LINE); pdf.roundedRect(M, y, CW, 2, 1, 1, 'F')
         if (s.score) { pdf.setFillColor(...(s.score < PASS_MIN_SKILL ? BAD : TEAL)); pdf.roundedRect(M, y, CW * s.score / 5, 2, 1, 1, 'F') }
@@ -106,13 +106,15 @@ export async function saveRolePlayPdf({ sc, turns = [], report, score, at, name 
       }
     }
 
+    if (r.markings > 1) text(`Marked independently ${r.markings} times and averaged, so your score doesn't depend on a single reading.`, { size: 8.5, color: MUTED, gap: 2 })
+
     // How you sounded
     const spoken = turns.filter((t) => t.role === 'user' && t.delivery?.voice)
     const v = combineVoice(spoken.map((t) => t.delivery.voice))
     if (v || r.delivery?.score) {
       heading(`How you sounded${v ? ` (${v.turns} spoken ${v.turns === 1 ? 'reply' : 'replies'})` : ''}`)
       if (r.delivery?.score) {
-        sub(`Delivery: ${r.delivery.score}/5`)
+        sub(`Delivery: ${fmtScore(r.delivery.score)}/5`)
         if (r.delivery.reason) text(r.delivery.reason, { size: 9.5, gap: 0.8 })
         if (r.delivery.tip) text(`Next time: ${r.delivery.tip}`, { size: 9.5, gap: 0.8 })
         text('Pace, pauses, tone and endings, and filler words. A separate rating: it does not change your score or the pass.', { size: 8.5, color: MUTED, gap: 2 })

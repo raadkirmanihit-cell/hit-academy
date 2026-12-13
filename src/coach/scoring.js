@@ -59,6 +59,9 @@ export function rtGuide(median, mode) {
   return { tone: 'bad', range, note: 'Slow for a live conversation. If the microphone or set-up was the cause, ignore this. Otherwise, a short acknowledgement or a calibrated question buys you time.' }
 }
 
+// A skill or delivery score for display: whole numbers as they are, averages with one decimal (3.7).
+export const fmtScore = (n) => (n == null ? '' : Number.isInteger(Number(n)) ? String(n) : Number(n).toFixed(1))
+
 export function band(overall) {
   if (overall == null) return null
   if (overall >= 85) return 'Strong'
@@ -73,7 +76,8 @@ export function band(overall) {
 export function computeScore(skills, { turns = Infinity, level, conduct, agreement = false } = {}) {
   const byId = new Map((Array.isArray(skills) ? skills : []).map((s) => [s?.id, s]))
   const scored = SKILLS.map((k) => {
-    const n = Math.round(Number(byId.get(k.id)?.score))
+    // Averaged markings keep decimals (3.67); a single marking is a whole number.
+    const n = Math.round(Number(byId.get(k.id)?.score) * 100) / 100
     return n >= 1 && n <= 5 ? n : null
   }).filter((n) => n != null)
   if (scored.length < MIN_SKILLS) return { overall: null, label: null, passed: false, scoredCount: scored.length }
@@ -88,6 +92,37 @@ export function computeScore(skills, { turns = Infinity, level, conduct, agreeme
   const blocked = conduct === 'abusive' ? 'conduct' : turns < minTurns ? 'short' : null
   const passed = !blocked && overall >= PASS_SCORE && scored.every((n) => n >= PASS_MIN_SKILL)
   return { overall, label: band(overall), passed, scoredCount: scored.length, blocked, minTurns, overtime }
+}
+
+// Several independent markings of one role-play -> one report (Raad, 13 December 2026).
+// Each skill is the average of the markings that scored it, with two decimals; it is "not shown" only
+// when most markings left it unscored. conduct and agreement follow the majority. The written feedback
+// comes from the marking closest to the average, and each skill's reason and quote from a marking whose
+// own score is closest to that skill's average, so the words match the number.
+export function combineMarkings(runs) {
+  const list = (Array.isArray(runs) ? runs : []).filter((r) => r && Array.isArray(r.skills))
+  if (list.length <= 1) return list[0] || null
+  const avg = (xs) => Math.round((xs.reduce((a, n) => a + n, 0) / xs.length) * 100) / 100
+  const skillOf = (r, id) => r.skills.find((s) => s?.id === id) || {}
+  const skills = SKILLS.map(({ id }) => {
+    const scored = list.map((r) => skillOf(r, id)).filter((s) => s.score >= 1 && s.score <= 5)
+    if (scored.length * 2 <= list.length) return { ...skillOf(list[0], id), id, score: null }
+    const mean = avg(scored.map((s) => s.score))
+    const best = [...scored].sort((a, b) => Math.abs(a.score - mean) - Math.abs(b.score - mean))[0]
+    return { id, score: mean, evidence: best.evidence, reason: best.reason, markings: scored.map((s) => s.score) }
+  })
+  const distance = (r) => skills.reduce((a, s) => a + (s.score == null ? 0 : Math.abs((skillOf(r, s.id).score || 0) - s.score)), 0)
+  const primary = [...list].sort((a, b) => distance(a) - distance(b))[0]
+  const majority = (f) => list.filter(f).length * 2 > list.length
+  const deliveries = list.map((r) => Number(r.delivery?.score)).filter((n) => n >= 1 && n <= 5)
+  return {
+    ...primary,
+    skills,
+    conduct: majority((r) => r.conduct === 'abusive') ? 'abusive' : 'ok',
+    agreement: majority((r) => r.agreement === true),
+    delivery: primary.delivery && deliveries.length ? { ...primary.delivery, score: Math.round(avg(deliveries) * 10) / 10 } : primary.delivery,
+    markings: list.length,
+  }
 }
 
 // The rubric the AI scores against. Kept here so the guide and the prompt never drift apart.

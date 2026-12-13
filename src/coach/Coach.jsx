@@ -23,7 +23,7 @@ import { isEcho } from './echo.js'
 import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY } from './scoring.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
 import { dropFragment } from './clip.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
@@ -814,7 +814,7 @@ function LastAttempt({ x, sc }) {
       {weak.length > 0 && (
         <div className="stack" style={{ gap: '.3rem' }}>
           <h5>Where you lost points</h5>
-          <ul className="small">{weak.map((s) => <li key={s.id}><strong>{name(s.id)} ({s.score}/5).</strong> {s.reason}</li>)}</ul>
+          <ul className="small">{weak.map((s) => <li key={s.id}><strong>{name(s.id)} ({fmtScore(s.score)}/5).</strong> {s.reason}</li>)}</ul>
         </div>
       )}
       {missed.length > 0 && (
@@ -994,7 +994,7 @@ function VoiceReport({ turns, delivery, rt }) {
       {delivery?.score && (
         <div className="skill-bar delivery-rating">
           <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem' }}>
-            <strong>Delivery</strong><strong>{delivery.score}/5</strong>
+            <strong>Delivery</strong><strong>{fmtScore(delivery.score)}/5</strong>
           </div>
           <div className="bar" aria-hidden="true"><span style={{ width: `${delivery.score * 20}%` }} className={delivery.score <= 2 ? 'low' : ''} /></div>
           {delivery.reason && <p className="small">{delivery.reason}</p>}
@@ -1080,7 +1080,7 @@ function Report({ r, sc, score, turns = [], past = false }) {
               <div key={k.id} className="skill-bar">
                 <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem' }}>
                   <strong>{k.name}<span className="hit-skill-letters">{(SKILL_LETTERS[k.id] || []).map((l) => <HitLetter key={l} l={l} size="s" />)}</span></strong>
-                  <span className="tnum small">{s.score ? `${s.score} / 5` : 'Not shown'}</span>
+                  <span className="tnum small">{s.score ? `${fmtScore(s.score)} / 5` : 'Not shown'}</span>
                 </div>
                 <div className="bar" aria-hidden="true"><span style={{ width: `${(s.score || 0) * 20}%` }} className={s.score && s.score < PASS_MIN_SKILL ? 'low' : ''} /></div>
                 {s.reason && <p className="small">{dropFragment(s.reason)}</p>}
@@ -1089,6 +1089,7 @@ function Report({ r, sc, score, turns = [], past = false }) {
             )
           })}
           <NextLetter skills={skills} />
+          {r.markings > 1 && <p className="small muted">Marked independently {r.markings} times and averaged, so your score doesn't depend on a single reading.</p>}
         </div>
       )}
       <VoiceReport turns={turns} delivery={r.delivery} rt={r.responseTime} />

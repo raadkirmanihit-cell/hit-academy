@@ -12,7 +12,7 @@ import { SPAR_RULES, FEEDBACK_PROMPT, pacingNote } from '../src/coach/prompts.js
 import { scenarioById } from '../src/coach/scenarios.js'
 import { numberLedger } from '../src/coach/ledger.js'
 import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/knowledge.js'
-import { computeScore, SKILLS, LEVELS, LIMIT_TURNS } from '../src/coach/scoring.js'
+import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS } from '../src/coach/scoring.js'
 import { fillerRate, fillerBand } from '../src/activities/speechMetrics.js'
 import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { modules } from '../src/content/index.js'
@@ -87,6 +87,23 @@ export function responseTime(turns) {
   const deduction = scaled > VERY_SLOW_SECS ? 2 : scaled > SLOW_SECS ? 1 : 0
   const waits = timed.map((t) => t.wait)
   return { waits, timed: timed.length, spoken, typed, median: (spoken && !typed ? spoken : typed && !spoken ? typed : null)?.median ?? scaled, deduction }
+}
+
+// One marking from the AI, cleaned: only the five known skills, in order, with clean values.
+function cleanMarking(report) {
+  const given = new Map((Array.isArray(report?.skills) ? report.skills : []).map((s) => [s?.id, s]))
+  report.skills = SKILLS.map(({ id }) => {
+    const s = given.get(id) || {}
+    const n = Math.round(Number(s.score))
+    const evidence = clipSentences(s.evidence, 400)
+    const reason = clipSentences(s.reason, 400)
+    // No evidence, no credit (the guide's evidence rule, enforced here too): a score of 3 or more needs the
+    // learner's own words. A low score (1 or 2) is often about something the learner never did, so it is
+    // kept when the reason explains it; dropping it would raise the overall score instead.
+    const ok = n >= 1 && n <= 5 && (evidence || (n <= 2 && reason))
+    return { id, score: ok ? n : null, evidence, reason }
+  })
+  return report
 }
 
 async function loadSession(id, userId) {
@@ -259,9 +276,12 @@ async function score(req, res, user, body) {
   const transcript = turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
   const excerpts = formatExcerpts(retrieve(k, sc.query + ' ' + transcript, {}, 12))
   const prompt = FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + '\n\nReply with the JSON object only, no other text.'
-  let report
-  try {
-    const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
+  // Each report is marked MARKINGS times, independently and in parallel, and the marks are averaged
+  // (Raad, 13 December 2026): one AI marking can differ by a point on a skill between identical
+  // role-plays, so the average of three takes the luck out. ARENA_MARKINGS=1 in Vercel goes back to one.
+  const MARKINGS = Math.max(1, Math.min(5, Number(process.env.ARENA_MARKINGS) || 3))
+  const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
+  async function markOnce() {
     const stream = client.beta.messages.stream({
       model: MODEL, max_tokens: 16000,
       messages: [{ role: 'user', content: prompt }],
@@ -271,25 +291,15 @@ async function score(req, res, user, body) {
     const final = await stream.finalMessage()
     const text = final.content.filter((b) => b.type === 'text').map((b) => b.text).join('')
     const m = text.match(/\{[\s\S]*\}/)
-    report = JSON.parse(m ? m[0] : text)
-  } catch (e) {
-    console.error(e)
+    return cleanMarking(JSON.parse(m ? m[0] : text))
+  }
+  const runs = (await Promise.allSettled(Array.from({ length: MARKINGS }, markOnce)))
+    .filter((x) => { if (x.status === 'rejected') console.error(x.reason); return x.status === 'fulfilled' }).map((x) => x.value)
+  if (!runs.length) {
     await refundCoach(user, { practice: true }) // no report, so the token comes back
     return res.status(502).json({ error: 'The feedback report could not be created. Please try again, no token was used.' })
   }
-  // Keep only the five known skills, in order, with clean values.
-  const given = new Map((Array.isArray(report.skills) ? report.skills : []).map((s) => [s?.id, s]))
-  report.skills = SKILLS.map(({ id }) => {
-    const s = given.get(id) || {}
-    const n = Math.round(Number(s.score))
-    const evidence = clipSentences(s.evidence, 400)
-    const reason = clipSentences(s.reason, 400)
-    // No evidence, no credit (the guide's evidence rule, enforced here too): a score of 3 or more needs the
-    // learner's own words. A low score (1 or 2) is often about something the learner never did, so it is
-    // kept when the reason explains it; dropping it would raise the overall score instead.
-    const ok = n >= 1 && n <= 5 && (evidence || (n <= 2 && reason))
-    return { id, score: ok ? n : null, evidence, reason }
-  })
+  const report = combineMarkings(runs)
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
   report.agreement = report.agreement === true
   // Delivery (Raad, 2026-12-05): a separate rating of how the learner sounded, shown in the report but
@@ -297,7 +307,7 @@ async function score(req, res, user, body) {
   // least two spoken turns were measured.
   const measured = turns.filter((t) => t.role === 'user' && t.delivery?.voice).length
   const d = report.delivery || {}
-  const dn = Math.round(Number(d.score))
+  const dn = Number(d.score)
   report.delivery = measured >= 2 && dn >= 1 && dn <= 5
     ? { score: dn, reason: clipSentences(d.reason, 500), tip: clipSentences(d.tip, 300), turns: measured }
     : null
