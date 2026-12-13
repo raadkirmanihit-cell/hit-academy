@@ -673,6 +673,7 @@ export function Spar({ scenarioId, compact }) {
             {learnerTurns < 2 && !report && <span className="small muted">Feedback unlocks after two of your replies.</span>}
           </div>
           {report && <Report r={report} sc={sc} score={score} turns={turns} />}
+          {report && <div className="row"><SavePdf sc={sc} turns={turns.filter(inPlay)} report={report} score={score} at={score?.at} /></div>}
         </>
       )}
     </div>
@@ -755,6 +756,28 @@ function savedScore(x, sc) {
 
 const savedDate = (d) => new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
+// Save as PDF (Raad, 13 December 2026): the whole role-play, the conversation and the full feedback
+// report, as a PDF file made in the browser. For every saved role-play as well as the one just played.
+function SavePdf({ sc, turns, report, score, at }) {
+  const { user } = useApp()
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  async function save() {
+    setBusy(true); setErr('')
+    try {
+      const { saveRolePlayPdf } = await import('./rolePlayPdf.js')
+      await saveRolePlayPdf({ sc, turns, report, score, at, name: user?.name })
+    } catch (e) { console.error(e); setErr('The PDF could not be made. Please try again.') }
+    finally { setBusy(false) }
+  }
+  return (
+    <>
+      <button type="button" className="btn btn-sm" onClick={save} disabled={busy}><Icon.download width="14" height="14" /> {busy ? 'Making your PDF…' : 'Save as PDF'}</button>
+      {err && <span className="small coach-err" role="alert">{err}</span>}
+    </>
+  )
+}
+
 // One saved role-play opened up: the conversation, then the full feedback report as it was given.
 function SavedRolePlay({ x, sc }) {
   const a = x.attempt
@@ -806,7 +829,10 @@ function LastAttempt({ x, sc }) {
           <ul className="small">{tips.map((s, i) => <li key={i}>{s.tip}{s.say && <><br /><strong>"{String(s.say).replace(/^"|"$/g, '')}"</strong></>}</li>)}</ul>
         </div>
       )}
-      <button type="button" className="btn btn-sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Hide the full report' : 'Read the full report and conversation'}</button>
+      <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Hide the full report' : 'Read the full report and conversation'}</button>
+        <SavePdf sc={sc} turns={x.turns} report={r} score={score} at={x.attempt.created_at || x.updated_at} />
+      </div>
       {open && <SavedRolePlay x={x} sc={sc} />}
     </div>
   )
@@ -828,6 +854,7 @@ function SavedChats({ sc, list, busy, onContinue }) {
                 <span className="small"><strong>{savedDate(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : 'Not finished'}</span>
                 <span className="row" style={{ gap: '.4rem' }}>
                   <button type="button" className="btn btn-sm" onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id}>{open === x.id ? 'Hide' : a?.report ? 'Read the report' : 'Read'}</button>
+                  <SavePdf sc={sc} turns={x.turns} report={a?.report} score={savedScore(x, sc)} at={a?.created_at || x.updated_at || x.created_at} />
                   {!x.scored && <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => { setOpen(null); onContinue(x) }}>Continue</button>}
                 </span>
               </div>
