@@ -776,7 +776,7 @@ function ArenaSetup({ sc, voice, onCancel, onStart }) {
   const spoken = mode !== 'type'
   const ok = !spoken || (phones && quiet)
   const MODES = [
-    ['handsfree', 'Hands-free', `Like a phone call. You hear ${sc.counterpart.name}, then just speak: your turn is sent after a ${PAUSE_LABEL} pause.`],
+    ['handsfree', 'Hands-free', `Like a phone call. You hear ${sc.counterpart.name}, then just speak: your turn is sent after a ${PAUSE_LABEL} pause. Your microphone is always off while ${sc.counterpart.name} talks.`],
     ['mic', 'Tap the microphone', 'Tap the microphone for each reply, check the words, then send.'],
     ['type', 'Type my replies', `You still hear ${sc.counterpart.name} if the voice is on.`],
   ]
@@ -798,7 +798,7 @@ function ArenaSetup({ sc, voice, onCancel, onStart }) {
         </fieldset>
         {spoken && (
           <div className="stack" style={{ gap: '.45rem' }}>
-            <label className="waiver"><input type="checkbox" checked={phones} onChange={(e) => setPhones(e.target.checked)} /><span>My headphones or headset are on (or my speaker is turned down), so {sc.counterpart.name}'s voice doesn't come back through my microphone.</span></label>
+            <label className="waiver"><input type="checkbox" checked={phones} onChange={(e) => setPhones(e.target.checked)} /><span>My headphones or headset are on and connected.</span></label>
             <label className="waiver"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} /><span>I'm in a fairly quiet room.</span></label>
           </div>
         )}
