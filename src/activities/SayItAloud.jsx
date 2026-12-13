@@ -208,7 +208,7 @@ export default function SayItAloud({ b, module }) {
           </>
         ) : pushPack ? (
           <div className="card stack" style={{ gap: '.5rem' }}>
-            <p className="small" style={{ margin: 0 }}><strong>You have used the {SAY_FREE_CHECKS} included AI checks for this exercise.</strong> Keep your Arena tokens for what they do best: live role-plays with a scored report, the practice that gets you ready for the real conversation. Get an extra pack of {TOPUP_MESSAGES} tokens for these checks instead. Any you don't use here work in the Arena too.</p>
+            <p className="small" style={{ margin: 0 }}><strong>Included checks used.</strong> Save your Arena tokens for role-plays: get {TOPUP_MESSAGES} extra tokens for these checks. Leftovers work in the Arena too.</p>
             {showPack ? <TopUpCard onClose={() => setShowPack(false)} /> : (
               <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
                 <button className="btn btn-primary" onClick={() => setShowPack(true)}>Get {TOPUP_MESSAGES} extra tokens · €{TOPUP_PRICE}</button>
@@ -223,7 +223,7 @@ export default function SayItAloud({ b, module }) {
           </div>
         )}
         {ready && sample && counted && !needsTokens && !pushPack && freeLeft === 0 && plan.arenaAccess && !(plan.topups > 0) && (
-          <p className="small muted" style={{ margin: 0 }}>This check comes out of your Arena tokens, so each one leaves one less for role-plays. <button className="linklike" onClick={() => { setUseArena(false); setShowPack(true) }}>Get extra tokens instead</button></p>
+          <p className="small muted" style={{ margin: 0 }}>Each check uses 1 Arena token. <button className="linklike" onClick={() => { setUseArena(false); setShowPack(true) }}>Get extra tokens instead</button></p>
         )}
       </div>
 
