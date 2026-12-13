@@ -12,7 +12,7 @@ import { SPAR_RULES, FEEDBACK_PROMPT, pacingNote } from '../src/coach/prompts.js
 import { scenarioById } from '../src/coach/scenarios.js'
 import { numberLedger } from '../src/coach/ledger.js'
 import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/knowledge.js'
-import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS } from '../src/coach/scoring.js'
+import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS, MIN_TURNS } from '../src/coach/scoring.js'
 import { fillerRate, fillerBand } from '../src/activities/speechMetrics.js'
 import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { modules } from '../src/content/index.js'
@@ -279,7 +279,10 @@ async function score(req, res, user, body) {
   // Each report is marked MARKINGS times, independently and in parallel, and the marks are averaged
   // (Raad, 13 December 2026): one AI marking can differ by a point on a skill between identical
   // role-plays, so the average of three takes the luck out. ARENA_MARKINGS=1 in Vercel goes back to one.
-  const MARKINGS = Math.max(1, Math.min(5, Number(process.env.ARENA_MARKINGS) || 3))
+  // Only a role-play long enough to pass is marked several times: a shorter one can't pass, so one marking
+  // is enough, and short role-plays can't multiply the cost.
+  const canPass = turns.filter((t) => t.role === 'user').length >= (MIN_TURNS[sc.level] || 0)
+  const MARKINGS = canPass ? Math.max(1, Math.min(5, Number(process.env.ARENA_MARKINGS) || 3)) : 1
   const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
   async function markOnce() {
     const stream = client.beta.messages.stream({
