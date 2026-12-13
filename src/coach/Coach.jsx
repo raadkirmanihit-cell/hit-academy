@@ -401,6 +401,8 @@ export function Spar({ scenarioId, compact }) {
   useEffect(() => { if (turns) end.current?.scrollIntoView({ block: 'nearest' }) }, [turns, live])
   useEffect(() => () => ctl.current?.abort(), [])
   const history = practice.filter((a) => baseScenarioId(a.scenario_id) === baseScenarioId(sc.id))
+  const saved = useSavedRolePlays(sc, `${report ? 'r' : ''}${turns ? 't' : ''}`)
+  const lastScored = saved?.find((x) => x.attempt?.report)
 
   // Hands-free: after the counterpart has spoken, the microphone opens by itself, and the learner's
   // turn is sent as soon as they stop talking.
@@ -618,7 +620,8 @@ export function Spar({ scenarioId, compact }) {
         </div>
       )}
       {history.length > 0 && <ScoreHistory attempts={history} />}
-      {isLive && <SavedChats sc={sc} refresh={`${report ? 'r' : ''}${session.current || ''}`} busy={busy || reporting} onContinue={resume} />}
+      {lastScored && !report && !(turns || []).some((t) => t.role === 'user') && <LastAttempt x={lastScored} sc={sc} />}
+      {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}
       {!ready ? <p className="small muted">Starting…</p> : !sample ? <Unavailable /> : locked && !report ? (arenaAccess ? <TopUpCard /> : <ArenaUnlockCard compact />) : !turns ? (
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
           <button className="btn btn-primary" onClick={start}>Start the negotiation</button>
@@ -726,16 +729,91 @@ export function HandsFreeToggle({ on, onClick, title = 'Talk it through like a p
 
 // Earlier scores for this scenario: best, latest and a small chart.
 // The learner's saved conversations for this scenario: read them again, or continue an unfinished one.
-function SavedChats({ sc, refresh, busy, onContinue }) {
+// The learner's saved role-plays for this scenario, newest first (only ones with at least one reply).
+function useSavedRolePlays(sc, refresh) {
   const [list, setList] = useState(null)
-  const [open, setOpen] = useState(null)
   useEffect(() => {
+    if (!isLive) return
     let on = true
     practiceSessions().then((all) => on && setList(all.filter((x) => x.scenario_id === sc.id && x.turns?.some((t) => t.role === 'user')))).catch(() => on && setList([]))
     return () => { on = false }
   }, [sc.id, refresh])
+  return list
+}
+
+// The score summary of a saved attempt. Reports saved from 13 December 2026 carry it; older ones are
+// worked out again from the saved skills, exactly as the server did.
+function savedScore(x, sc) {
+  const a = x.attempt
+  if (!a?.report) return null
+  if (a.report.score) return { ...a.report.score, level: a.level || sc.level }
+  const turns = a.learner_turns ?? x.turns.filter((t) => t.role === 'user').length
+  const s = computeScore(a.report.skills, { turns, level: a.level || sc.level, conduct: a.report.conduct, agreement: a.report.agreement === true })
+  return { ...s, ...(a.overall != null ? { overall: a.overall, passed: a.passed } : {}), level: a.level || sc.level }
+}
+
+const savedDate = (d) => new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+// One saved role-play opened up: the conversation, then the full feedback report as it was given.
+function SavedRolePlay({ x, sc }) {
+  const a = x.attempt
+  return (
+    <div className="saved-open">
+      <details className="saved-transcript" open={!a?.report}>
+        <summary className="small"><strong>The conversation</strong></summary>
+        <div className="spar-log saved-log">
+          {x.turns.map((t, i) => <SparLine key={i} t={t} sc={sc} />)}
+        </div>
+      </details>
+      {a?.report && <Report r={a.report} sc={sc} score={savedScore(x, sc)} turns={x.turns} past />}
+    </div>
+  )
+}
+
+// Before a retry: the main points from the last feedback report, so the same mistakes aren't repeated.
+function LastAttempt({ x, sc }) {
+  const [open, setOpen] = useState(false)
+  const r = x.attempt.report
+  const score = savedScore(x, sc)
+  const list = (v) => (Array.isArray(v) ? v : [])
+  const weak = list(r.skills).filter((s) => s?.score && s.score <= 3).sort((p, q) => p.score - q.score).slice(0, 2)
+  const missed = list(r.tactics).filter((t) => t?.handled && t.handled !== 'well').slice(0, 2)
+  const tips = list(r.improve).slice(0, 3)
+  const name = (id) => SKILLS.find((k) => k.id === id)?.name || id
+  return (
+    <div className="last-attempt">
+      <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem', flexWrap: 'wrap', alignItems: 'baseline' }}>
+        <span className="eyebrow">Before you try again: your last attempt</span>
+        <span className="small muted">{savedDate(x.attempt.created_at || x.updated_at || x.created_at)}{score?.overall != null ? <> · Score <strong className="tnum">{score.overall}</strong>{score.passed ? ' · Passed' : ''}</> : ''}</span>
+      </div>
+      {r.outcome && <p className="small">{r.outcome}</p>}
+      {weak.length > 0 && (
+        <div className="stack" style={{ gap: '.3rem' }}>
+          <h5>Where you lost points</h5>
+          <ul className="small">{weak.map((s) => <li key={s.id}><strong>{name(s.id)} ({s.score}/5).</strong> {s.reason}</li>)}</ul>
+        </div>
+      )}
+      {missed.length > 0 && (
+        <div className="stack" style={{ gap: '.3rem' }}>
+          <h5>Tactics to watch for</h5>
+          <ul className="small">{missed.map((t, i) => <li key={i}><strong>{t.tactic}</strong>{t.note ? `: ${t.note}` : ''}</li>)}</ul>
+        </div>
+      )}
+      {tips.length > 0 && (
+        <div className="stack" style={{ gap: '.3rem' }}>
+          <h5>Try this time</h5>
+          <ul className="small">{tips.map((s, i) => <li key={i}>{s.tip}{s.say && <><br /><strong>"{String(s.say).replace(/^"|"$/g, '')}"</strong></>}</li>)}</ul>
+        </div>
+      )}
+      <button type="button" className="btn btn-sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Hide the full report' : 'Read the full report and conversation'}</button>
+      {open && <SavedRolePlay x={x} sc={sc} />}
+    </div>
+  )
+}
+
+function SavedChats({ sc, list, busy, onContinue }) {
+  const [open, setOpen] = useState(null)
   if (!list?.length) return null
-  const date = (d) => new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
   return (
     <details className="saved-chats">
       <summary><span className="eyebrow">Your saved role-plays</span> <span className="small muted">({list.length})</span></summary>
@@ -746,18 +824,13 @@ function SavedChats({ sc, refresh, busy, onContinue }) {
           return (
             <li key={x.id}>
               <div className="row saved-row">
-                <span className="small"><strong>{date(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : 'Not finished'}</span>
+                <span className="small"><strong>{savedDate(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : 'Not finished'}</span>
                 <span className="row" style={{ gap: '.4rem' }}>
-                  <button type="button" className="btn btn-sm" onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id}>{open === x.id ? 'Hide' : 'Read'}</button>
+                  <button type="button" className="btn btn-sm" onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id}>{open === x.id ? 'Hide' : a?.report ? 'Read the report' : 'Read'}</button>
                   {!x.scored && <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => { setOpen(null); onContinue(x) }}>Continue</button>}
                 </span>
               </div>
-              {open === x.id && (
-                <div className="spar-log saved-log">
-                  {x.turns.map((t, i) => <SparLine key={i} t={t} sc={sc} />)}
-                  {a?.report?.outcome && <p className="small"><strong>Outcome:</strong> {a.report.outcome}</p>}
-                </div>
-              )}
+              {open === x.id && <SavedRolePlay x={x} sc={sc} />}
             </li>
           )
         })}
@@ -945,7 +1018,7 @@ function LevelUp({ level }) {
   )
 }
 
-function Report({ r, sc, score, turns = [] }) {
+function Report({ r, sc, score, turns = [], past = false }) {
   const list = (x) => (Array.isArray(x) ? x : [])
   const skills = new Map(list(r.skills).map((s) => [s?.id, s]))
   const hasSkills = skills.size > 0
@@ -957,12 +1030,12 @@ function Report({ r, sc, score, turns = [] }) {
           <div className="score-num"><strong className="tnum">{score.overall}</strong><span>/100</span></div>
           <div>
             <h4>{score.label}{score.passed ? ' · Passed' : ' · Not passed yet'}</h4>
-            <p className="small muted">{score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>
+            <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>
             {score.overtime && <p className="small overtime-note">Includes {score.overtime.points} {score.overtime.points === 1 ? 'point' : 'points'} off for extra time ({score.overtime.turns} {score.overtime.turns === 1 ? 'exchange' : 'exchanges'} past {TARGET_TURNS}{score.overtime.agreement ? ', reduced because you closed with an agreement' : ''}). Score before: {score.overtime.before}.</p>}
           </div>
         </div>
       ) : hasSkills && <p className="small muted">This role-play was too short for an overall score: at least {MIN_SKILLS} of the 5 skills need to come up. Play it a little longer next time.</p>}
-      {score?.passed && RANKS[sc.level] && <LevelUp level={sc.level} />}
+      {score?.passed && !past && RANKS[sc.level] && <LevelUp level={sc.level} />}
       <h4>{!hasSkills && r.rating ? `${r.rating}: ` : ''}{r.outcome}</h4>
       {hasSkills && (
         <div className="skill-bars">

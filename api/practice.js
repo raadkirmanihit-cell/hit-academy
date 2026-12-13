@@ -105,7 +105,7 @@ export default async function handler(req, res) {
     if (error && missingTable(error)) return res.status(200).json({ sessions: [] })
     if (error) return fail(res, error)
     const ids = (data || []).filter((x) => x.scored).map((x) => x.id)
-    const { data: att } = ids.length ? await db().from('practice_attempts').select('session_id, overall, passed, report').eq('user_id', user.id).in('session_id', ids) : { data: [] }
+    const { data: att } = ids.length ? await db().from('practice_attempts').select('session_id, level, overall, passed, report, learner_turns, created_at').eq('user_id', user.id).in('session_id', ids) : { data: [] }
     const by = new Map((att || []).map((a) => [a.session_id, a]))
     return res.status(200).json({ sessions: (data || []).map((x) => ({ ...x, attempt: by.get(x.id) || null })) })
   }
@@ -305,6 +305,9 @@ async function score(req, res, user, body) {
     }
   }
   const result = computeScore(report.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: report.conduct, agreement: report.agreement })
+  // The whole report is kept with the role-play, score summary included, so the learner can read it
+  // again before a retry (Raad, 13 December 2026).
+  report.score = { overall: result.overall, label: result.label, passed: result.passed, blocked: result.blocked || null, minTurns: result.minTurns, overtime: result.overtime || null }
   const attempt = {
     user_id: user.id, session_id: session.id, scenario_id: sc.id, level: sc.level,
     overall: result.overall, passed: result.passed, skills: report.skills, report,
