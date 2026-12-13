@@ -234,6 +234,7 @@ html.menu-open .coach-fab { display: none; }
 
 /* dashboard */
 .dash { padding-bottom: 4rem; }
+.rail-back { display: flex; width: fit-content; margin-bottom: 1rem; }
 .edition-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin-top: 1.25rem; padding: .9rem 1.1rem; border-left: 3px solid var(--orange); }
 .edition-switch-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
 @media (max-width: 640px) { .edition-switch-btns { width: 100%; } .edition-switch-btns .btn { flex: 1 1 auto; } }
