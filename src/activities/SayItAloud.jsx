@@ -3,7 +3,7 @@ import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
 import { useMentor, noteError, errorText } from '../coach/Coach.jsx'
 import { useCoachPlan, usedSayCheck, TopUpCard } from '../coach/plan.jsx'
-import { SAY_FREE_CHECKS } from '../content/pricing.js'
+import { SAY_FREE_CHECKS, TOPUP_MESSAGES, TOPUP_PRICE } from '../content/pricing.js'
 import { isLive } from '../platform/backend.js'
 import { startCapture, analyse, readings, wordTimes } from './speechMetrics.js'
 import { isPhoneOrTablet, isAppleWebKit } from './audioShared.js'
@@ -49,6 +49,10 @@ export default function SayItAloud({ b, module }) {
   const tokensLeft = counted && Number.isFinite(plan.arenaLeft) ? plan.arenaLeft : 0
   const needsTokens = !!counted && freeLeft === 0 && tokensLeft <= 0
   const [showPack, setShowPack] = useState(false)
+  // Arena owners who run out of included checks are first offered an extra pack, so their Arena tokens stay
+  // for role-plays; they can still choose to use an Arena token (remembered for this visit).
+  const [useArena, setUseArena] = useState(false)
+  const pushPack = !!counted && freeLeft === 0 && tokensLeft > 0 && !!plan.arenaAccess && !(plan.topups > 0) && (!useArena || showPack)
   const canRecord = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window.MediaRecorder !== 'undefined'
   const [gate, micCheck] = useMicGate()
   // On the course website the recording is written down by our speech service (far more accurate than the
@@ -199,19 +203,27 @@ export default function SayItAloud({ b, module }) {
         {!ready ? null : !sample ? <p className="small muted">AI feedback on your wording works on the course website.</p>
           : needsTokens ? (
           <>
-            <p className="small">You have used the {SAY_FREE_CHECKS} included AI checks for this exercise. Each extra check uses 1 token{plan?.arenaAccess ? ' from your Arena tokens (the same ones you use for role-plays in the Arena)' : ''}. Recording and the voice readings above stay free.</p>
+            <p className="small">You have used the {SAY_FREE_CHECKS} included AI checks for this exercise. Each extra check uses 1 token. Recording and the voice readings above stay free.</p>
             {showPack ? <TopUpCard onClose={() => setShowPack(false)} /> : <div><button className="btn btn-dark" onClick={() => setShowPack(true)}>Get more tokens</button></div>}
           </>
+        ) : pushPack ? (
+          <div className="card stack" style={{ gap: '.5rem' }}>
+            <p className="small" style={{ margin: 0 }}><strong>You have used the {SAY_FREE_CHECKS} included AI checks for this exercise.</strong> Keep your Arena tokens for what they do best: live role-plays with a scored report, the practice that gets you ready for the real conversation. Get an extra pack of {TOPUP_MESSAGES} tokens for these checks instead. Any you don't use here work in the Arena too.</p>
+            {showPack ? <TopUpCard onClose={() => setShowPack(false)} /> : (
+              <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <button className="btn btn-primary" onClick={() => setShowPack(true)}>Get {TOPUP_MESSAGES} extra tokens · €{TOPUP_PRICE}</button>
+                <button className="linklike small" onClick={() => setUseArena(true)}>Use 1 of my Arena tokens instead ({tokensLeft} left)</button>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
             <button className="btn btn-dark" disabled={!text.trim() || asking || phase === 'recording'} onClick={getFeedback}>{asking ? 'Listening to your words…' : `${fb ? 'Check my new wording' : 'Get AI feedback on my wording'}${counted && freeLeft === 0 ? ' (1 token)' : ''}`}</button>
-            {counted && <span className="small muted">{freeLeft > 0 ? `${freeLeft} of ${SAY_FREE_CHECKS} included checks left for this exercise` : `Uses 1 Arena token · ${tokensLeft} left`}</span>}
+            {counted && <span className="small muted">{freeLeft > 0 ? `${freeLeft} of ${SAY_FREE_CHECKS} included checks left for this exercise` : `Uses 1 token · ${tokensLeft} left`}</span>}
           </div>
         )}
-        {ready && sample && counted && !needsTokens && (freeLeft === 0 || freeLeft <= 2) && (
-          <p className="small muted" style={{ margin: 0 }}>{plan.arenaAccess
-            ? `${freeLeft > 0 ? 'After the included checks, each' : 'Each'} extra check uses 1 of your Arena tokens: the same tokens you use for role-plays in the Arena, so each check here leaves one less for the Arena.`
-            : `${freeLeft > 0 ? 'After the included checks, each' : 'Each'} extra check uses 1 token.`}</p>
+        {ready && sample && counted && !needsTokens && !pushPack && freeLeft === 0 && plan.arenaAccess && !(plan.topups > 0) && (
+          <p className="small muted" style={{ margin: 0 }}>This check comes out of your Arena tokens, so each one leaves one less for role-plays. <button className="linklike" onClick={() => { setUseArena(false); setShowPack(true) }}>Get extra tokens instead</button></p>
         )}
       </div>
 
