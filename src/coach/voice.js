@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { startCapture, openMic, analyse, voiceSummary, joinResults, addSegment } from '../activities/speechMetrics.js'
 import { isLive, backend } from '../platform/backend.js'
+import { turnEnd } from './turnEnd.js'
+import { isPhoneOrTablet, isAppleWebKit, speechFile, recordingType } from '../activities/audioShared.js'
 
 const synth = () => (typeof window !== 'undefined' ? window.speechSynthesis : null)
 const Recognition = () => (typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null)
@@ -29,7 +31,7 @@ function pickVoice(alt) {
 
 // Voice measurements need a second use of the microphone next to speech recognition. Phones often
 // allow only one, so they get pace only.
-const canMeasureVoice = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window.MediaRecorder !== 'undefined' && !/Android|iPhone|iPad/i.test(navigator.userAgent || '')
+const canMeasureVoice = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window.MediaRecorder !== 'undefined' && !isPhoneOrTablet()
 
 const micAllowedByPage = () => {
   try { return document.featurePolicy?.allowsFeature ? document.featurePolicy.allowsFeature('microphone') : true } catch { return true }
@@ -61,7 +63,8 @@ const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+A
 const MAX_TURN_MS = 150000
 const MIC_IDLE_MS = 45000 // how long the microphone stays open after a turn, ready for the next one // one spoken turn is at most 2.5 minutes
 
-const isPhone = () => /Android|iPhone|iPad/i.test(navigator.userAgent || '')
+// Phones and tablets (iPads say they are Macs, so they are recognised by touch).
+const isPhone = isPhoneOrTablet
 const canRecord = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window.MediaRecorder !== 'undefined'
 
 // Is our speech service set up (live site, OPENAI_API_KEY present)? Asked once per page load.
@@ -86,8 +89,9 @@ export async function transcribeClip(blob, context = '', { verbatim = false } = 
   try {
     const token = await backend.getToken()
     if (!token) return { text: '', code: 'signed_out' }
+    blob = await speechFile(blob) // iPhone, iPad and Safari recordings (MP4) become WAV, which the service reads reliably
     const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob) })
-    const r = await fetch('/api/practice?stt=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: blob.type, context: String(context || '').slice(-700), verbatim }) })
+    const r = await fetch('/api/practice?stt=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: await recordingType(blob), context: String(context || '').slice(-700), verbatim }) })
     if (!r.ok) {
       const code = r.status === 403 || r.status === 429 ? (await r.json().catch(() => ({}))).code : ''
       return { text: '', code: code === 'voice_access' || code === 'voice_limit' ? code : 'error' }
@@ -263,7 +267,9 @@ export function useVoice({ alt = false, natural = null } = {}) {
     // The first part streams straight into the player (sound starts with the first audio the service makes);
     // later parts are fetched whole in the background while the earlier ones play, so there are no gaps.
     // A streamed part can't be kept, so on a replay it is fetched whole once and kept from then on.
-    const streamUrl = (t) => (streamedLines.has(keyOf(t)) ? get(t)
+    // Safari, iPhone and iPad don't play a stream of unknown length (they first ask for a byte range), which
+    // held the voice back for about 5 seconds; there the first part is fetched whole like the others.
+    const streamUrl = (t) => (streamedLines.has(keyOf(t)) || isAppleWebKit() ? get(t)
       : ticketP.then((k) => (k ? (streamedLines.add(keyOf(t)), '/api/practice?' + new URLSearchParams({
         tts: '1', k, text: t, v: voiceName(), s: nat.style || '', tone,
       })) : get(t))))
@@ -412,43 +418,22 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const turn = { stop: () => finish() } // stands in rec.current while this turn runs
     rec.current = turn
     setMicNote('')
-    let c = null, done = false, frames = 0, speechMs = 0, first = 0, last = 0, timer = 0, run = 0, quietShown = -1
-    const recent = [] // the last few seconds of microphone levels, to learn the background noise
+    let c = null, done = false, timer = 0, quietShown = -1
     const t0 = performance.now()
-    // Turn end by microphone level. The background noise is learnt from the quietest moments of the last
-    // eight seconds (so a fan, traffic or a boosted microphone can't keep the turn open for ever), and only
-    // sound that lasts at least 90 ms counts as speech (a click, a tap on the desk or a breath doesn't
-    // restart the pause).
+    const te = turnEnd({ pauseMs, nothingMs, maxMs: MAX_TURN_MS, t0 }) // see turnEnd.js
     const onLevel = (lv) => {
       if (done) return
-      const now = performance.now(); frames++
-      recent.push(lv); if (recent.length > 270) recent.shift()
-      if (frames <= 3) return // the first readings of a fresh recording can be silent
-      const sorted = [...recent].sort((a, b) => a - b)
-      const floor = sorted[Math.floor(sorted.length * 0.1)]
-      const voiced = lv > Math.max(0.05, Math.min(0.3, floor * 2.5 + 0.02))
-      run = voiced ? run + 1 : 0
-      if (run >= 3) {
-        if (!first) { first = now - 90; speechMs = 90 } else speechMs += 30
-        last = now
-      }
-      // A blip under a quarter of a second, then silence: a cough or a knock, not a turn. Forget it.
-      if (first && speechMs < 250 && now - last > 1500) { first = 0; speechMs = 0; last = 0 }
-      const quiet = first ? now - last : 0
-      if (onQuiet) {
-        const left = first && quiet > 1000 ? Math.max(1, Math.ceil((pauseMs - quiet) / 1000)) : 0
-        if (left !== quietShown) { quietShown = left; onQuiet(left) }
-      }
-      if (first && speechMs >= 250 && quiet > pauseMs) finish()
-      else if (!first && now - t0 > nothingMs) finish() // nothing was said
-      else if (now - t0 > MAX_TURN_MS) finish()
+      const { end, left } = te.step(lv, performance.now())
+      if (onQuiet && left !== quietShown) { quietShown = left; onQuiet(left) }
+      if (end) finish()
     }
     const preview = (t) => { if (!done && rec.current === turn) onText(t) }
     // The microphone stays open between turns for a short while, so the next turn records from the very
     // first word (opening it takes up to half a second, which used to cut off the start of a sentence).
     clearTimeout(micIdle.current)
     const streamP = mic.current ||= openMic(!canMeasureVoice()).catch((e) => { mic.current = null; throw e })
-    streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, recognise: !isPhone(), bits: 48000 })).then((x) => {
+    // (No live preview from Safari's own recogniser: running next to the recording, it can stop the recording.)
+    streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, recognise: !isPhone() && !isAppleWebKit(), bits: 48000 })).then((x) => {
       if (done || rec.current !== turn) { x.stop().catch(() => {}); return }
       c = x; cap.current = x
       setListening(true); onStart?.() // shown only once recording really runs: "speak now" is then true
@@ -465,7 +450,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       setListening(false)
       if (!c) return
       if (cap.current === c) cap.current = null
-      const heard = !!first && speechMs >= 250
+      const heard = te.heard()
       if (!heard) { c.stop().catch(() => {}); missed(nothingMs); return onNothing?.() }
       setTranscribing(true); onText('')
       let r = null, text = ''
@@ -487,10 +472,10 @@ export function useVoice({ alt = false, natural = null } = {}) {
       if (!text) text = (r?.transcript || '').trim() // service unreachable: the browser's own words
       if (!text) { missed(nothingMs); return onNothing?.() }
       heardOk()
-      const secs = Math.max(0.5, (last - first) / 1000)
+      const secs = Math.max(0.5, (te.last - te.first) / 1000)
       let voice = null
       try { voice = measure && r ? voiceSummary(analyse(r.frames, text)) : null } catch { voice = null }
-      onFinal(text, { secs, startedAt: first, ...(voice ? { voice } : {}) })
+      onFinal(text, { secs, startedAt: te.first, ...(voice ? { voice } : {}) })
     }
     turn.cancel = () => { turn.cancelled = true; done = true; onQuiet?.(0); closeMicLater(); clearTimeout(timer); if (rec.current === turn) rec.current = null; setListening(false); setTranscribing(false); c?.stop().catch(() => {}) }
   }

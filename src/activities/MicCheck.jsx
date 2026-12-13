@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { openMic, micInput } from './speechMetrics.js'
+import { wakeAudio, recorderOptions } from './audioShared.js'
 import {
   browserInfo, browserProblems, explainMicError, permissionHelp, frameStats, quietSummary, speechSummary, wordAccuracy,
   judge, TEST_SENTENCES, getMicPrefs, setMicPrefs, saveMicResult, skipMicCheck, needsMicCheck, MAX_GAIN,
@@ -80,7 +81,7 @@ export default function MicCheck({ onClose, onContinue, first = false }) {
     try { if (r.rec?.state === 'recording') r.rec.stop() } catch { /* stopped */ }
     try { r.sr?.abort() } catch { /* stopped */ }
     r.stream?.getTracks().forEach((t) => t.stop())
-    r.ctx?.close().catch(() => {})
+    for (const n of r.nodes || []) { try { n.disconnect() } catch { /* done */ } } // the shared sound engine stays on
   }
   function close() { stopRun(); onClose?.() }
   function change(p) { stopRun(); setPrefs(setMicPrefs(p)); setResult(null); setPhase('intro') }
@@ -103,10 +104,11 @@ export default function MicCheck({ onClose, onContinue, first = false }) {
     r.label = track?.label || ''
     // Remember which microphone this is, so a later change of microphone asks for a new test.
     if (r.label && r.label !== getMicPrefs().label) setPrefs(setMicPrefs({ label: r.label, ...(getMicPrefs().label ? { gain: 1 } : {}) })) // a boost was for the old microphone
-    const AC = window.AudioContext || window.webkitAudioContext
-    r.ctx = new AC()
-    if (r.ctx.state === 'suspended') await r.ctx.resume().catch(() => {})
-    const { an, recordStream } = micInput(r.ctx, r.stream)
+    r.ctx = await wakeAudio() // the page's shared sound engine (iPhone and iPad allow only a few)
+    if (r.cancelled) { r.stream.getTracks().forEach((t) => t.stop()); return }
+    if (!r.ctx) { setErr(explainMicError(new Error('no-audio'), browser)); setPhase('error'); run.current = null; return }
+    const { an, recordStream, nodes } = micInput(r.ctx, r.stream)
+    r.nodes = nodes
     an.smoothingTimeConstant = 0
     const time = new Float32Array(an.fftSize), freq = new Float32Array(an.frequencyBinCount)
     r.recordStream = recordStream
@@ -140,13 +142,13 @@ export default function MicCheck({ onClose, onContinue, first = false }) {
     r.speaking = true; r.t1 = performance.now(); r.voiced = 0; r.lastVoice = 0
     r.noise = quietSummary(r.quiet).noise
     try {
-      r.rec = new MediaRecorder(r.recordStream, { audioBitsPerSecond: 48000 })
+      try { r.rec = new MediaRecorder(r.recordStream, recorderOptions(48000)) } catch { r.rec = new MediaRecorder(r.recordStream) }
       r.rec.ondataavailable = (e) => e.data.size && r.chunks.push(e.data)
       r.rec.start()
     } catch { r.rec = null }
     // The browser's own recognition, as a second opinion (phones allow only one use of the microphone).
     const R = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (R && !browser.phone) {
+    if (R && !browser.phone && browser.name !== 'Safari') { // Safari's own recognition can stop the recording
       try {
         const sr = new R(); sr.lang = 'en-US'; sr.continuous = true; sr.interimResults = false
         r.words = ''
@@ -165,7 +167,7 @@ export default function MicCheck({ onClose, onContinue, first = false }) {
     setPhase('working'); setLevel(-120)
     const blob = await new Promise((res) => {
       if (!r.rec || r.rec.state === 'inactive') return res(null)
-      r.rec.onstop = () => res(new Blob(r.chunks, { type: r.rec.mimeType || 'audio/webm' }))
+      r.rec.onstop = () => res(new Blob(r.chunks, r.chunks[0]?.type || r.rec.mimeType ? { type: r.chunks[0]?.type || r.rec.mimeType } : undefined))
       r.rec.stop()
     })
     const deviceWords = await new Promise((res) => {
