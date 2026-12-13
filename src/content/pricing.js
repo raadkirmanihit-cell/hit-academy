@@ -42,8 +42,11 @@ export const ARENA_ROLEPLAYS = Math.floor(ARENA_TOKENS / MAX_TOKENS_PER_ROLEPLAY
 export const BUNDLE_PRACTICE_MESSAGES = ARENA_TOKENS // Arena tokens included with the complete course (valid 12 months)
 // Extra Arena tokens anyone signed in can buy, as often as they like (each pack valid 12 months).
 export const TOPUP_ID = 'hit-practice-topup'
-export const TOPUP_PRICE = 14 // Raad 2026-12-08, including taxes (was €12)
-export const TOPUP_MESSAGES = 160 // Raad 2026-12-09 (was 150): at least 5 complete role-plays (29 tokens each at most)
+export const TOPUP_PRICE = 18 // Raad 2026-12-13, including taxes (was €14, before that €12)
+export const TOPUP_MESSAGES = 120 // Raad 2026-12-13 (was 160, before that 150): at least 4 complete role-plays (29 tokens each at most)
+// Packs keep the size they were sold with: a pack bought before the change still counts as 160.
+export const TOPUP_CHANGED_ON = '2026-12-14T00:00:00Z'
+export const topupTokensAt = (at) => (at && at < TOPUP_CHANGED_ON ? 160 : TOPUP_MESSAGES)
 // The Arena (AI role-plays with a score) is a paid product of its own: included with the complete
 // course, or bought separately for ARENA_PRICE. Either way it comes with ARENA_TOKENS tokens (valid 12 months).
 // Buying the modules one by one does NOT include the Arena (Raad, 8 December 2026: the Arena comes only with

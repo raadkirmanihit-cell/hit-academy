@@ -1,7 +1,7 @@
 // Shared helpers for the server functions in /api (files starting with _ are not routes).
 import { createClient } from '@supabase/supabase-js'
 import { teamSeat } from './_team.js'
-import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, LAUNCH_ON, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT } from '../src/content/pricing.js'
+import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, LAUNCH_ON, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, topupTokensAt, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT } from '../src/content/pricing.js'
 
 export const PRODUCT_ID = BUNDLE_ID // the complete course (all 7 modules); single modules are hit-negotiation-m1…m7
 
@@ -264,7 +264,7 @@ export async function coachAccess(user) {
   if (arenaBuy && !coursePack) batches.push({ kind: 'arena', tokens: ARENA_TOKENS, at: arenaBuy })
   const arenaAccess = !!(coursePack || arenaBuy)
   const topupRows = rows.filter((p) => p.product_id === TOPUP_ID)
-  for (const p of topupRows) batches.push({ kind: 'pack', tokens: TOPUP_MESSAGES, at: p.created_at })
+  for (const p of topupRows) batches.push({ kind: 'pack', tokens: topupTokensAt(p.created_at), at: p.created_at })
   const { data: usage, error: ue } = await db().from('practice_usage').select('day, count').eq('user_id', userId)
   const arena = arenaBalance(batches, ue ? [] : usage || []) // before update 5 the table is missing: count nothing
 
