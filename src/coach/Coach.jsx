@@ -22,7 +22,7 @@ import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL } from './voice.js'
 import { isEcho } from './echo.js'
 import { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
-import { combineVoice, readings } from '../activities/speechMetrics.js'
+import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
 import { dropFragment } from './clip.js'
@@ -1013,7 +1013,23 @@ function VoiceReport({ turns, delivery, rt }) {
           ))}
         </div>
       )}
+      <RaisedVoice turns={turns} />
       <ResponseTime rt={rt} />
+    </div>
+  )
+}
+
+// Whether the learner's voice rose under pressure, against their own normal voice (a guide only).
+function RaisedVoice({ turns }) {
+  const r = raisedVoiceText(raisedVoice(turns))
+  if (!r) return null
+  return (
+    <div className={'metric ' + r.tone}>
+      <span className="small muted">Raised voice</span>
+      <strong>{r.v}</strong>
+      <span className="small">{r.t}</span>
+      {r.items.length > 0 && <ul className="small" style={{ margin: '.3rem 0 0', paddingLeft: '1.1rem' }}>{r.items.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+      <span className="small muted">{RAISED_NOTE}</span>
     </div>
   )
 }

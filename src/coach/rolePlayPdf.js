@@ -2,7 +2,7 @@
 // (no server request, no token): the conversation, then the full feedback report.
 // jsPDF is loaded only when a learner asks for the file.
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, RANKS, rtGuide, fmtScore } from './scoring.js'
-import { combineVoice, readings } from '../activities/speechMetrics.js'
+import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
 
 const NAVY = [11, 26, 68], INK = [27, 37, 71], MUTED = [93, 104, 136], ORANGE = [247, 134, 27], LINE = [219, 224, 236]
 const SOFT = [243, 245, 250], GOOD = [23, 132, 90], BAD = [192, 58, 43], TEAL = [20, 138, 122]
@@ -120,6 +120,12 @@ export async function saveRolePlayPdf({ sc, turns = [], report, score, at, name 
         text('Pace, pauses, tone and endings, and filler words. A separate rating: it does not change your score or the pass.', { size: 8.5, color: MUTED, gap: 2 })
       }
       if (v) for (const x of readings(v, spoken.map((t) => t.content))) bullet(`${x.k}: ${x.v}${x.t ? `. ${x.t}` : ''}`)
+      const rv = raisedVoiceText(raisedVoice(turns))
+      if (rv) {
+        bullet(`Raised voice: ${rv.v}. ${rv.t}`)
+        for (const it of rv.items) bullet(it)
+        text(RAISED_NOTE, { size: 8.5, color: MUTED, gap: 2 })
+      }
     }
 
     // Response time, a guide only (part of "How you sounded")

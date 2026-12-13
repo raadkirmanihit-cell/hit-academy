@@ -39,6 +39,8 @@ function voiceOf(v) {
     wpm: Number.isInteger(v.wpm) && v.wpm > 0 && v.wpm < 600 ? v.wpm : null,
     up: count(v.up), down: count(v.down), level: count(v.level), pauses: count(v.pauses),
     strategic: count(v.strategic), hesitant: count(v.hesitant), hedges: count(v.hedges), fillers: count(v.fillers), long: count(v.long), wc: count(v.wc),
+    hz: Number(v.hz) > 50 && Number(v.hz) < 600 ? Math.round(Number(v.hz)) : null,
+    db: Number(v.db) > -100 && Number(v.db) <= 0 ? Math.round(Number(v.db) * 10) / 10 : null,
     hedgeWords: Array.isArray(v.hedgeWords) ? v.hedgeWords.filter((w) => typeof w === 'string').map((w) => w.slice(0, 20)).slice(0, 6) : [],
   }
 }
