@@ -25,6 +25,7 @@ import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings } from '../activities/speechMetrics.js'
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
+import { dropFragment } from './clip.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
 
 const MicIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
@@ -965,7 +966,7 @@ function VoiceReport({ turns, delivery }) {
             <strong>Delivery</strong><strong>{delivery.score}/5</strong>
           </div>
           <div className="bar" aria-hidden="true"><span style={{ width: `${delivery.score * 20}%` }} className={delivery.score <= 2 ? 'low' : ''} /></div>
-          {delivery.reason && <p className="small">{delivery.reason}</p>}
+          {delivery.reason && <p className="small">{dropFragment(delivery.reason)}</p>}
           {delivery.tip && <p className="small"><strong>Next time:</strong> {delivery.tip}</p>}
           <p className="small muted">Pace, pauses, tone and endings, and filler words. A separate rating: it does not change your score or the pass.</p>
         </div>
@@ -1048,7 +1049,7 @@ function Report({ r, sc, score, turns = [], past = false }) {
                   <span className="tnum small">{s.score ? `${s.score} / 5` : 'Not shown'}</span>
                 </div>
                 <div className="bar" aria-hidden="true"><span style={{ width: `${(s.score || 0) * 20}%` }} className={s.score && s.score < PASS_MIN_SKILL ? 'low' : ''} /></div>
-                {s.reason && <p className="small">{s.reason}</p>}
+                {s.reason && <p className="small">{dropFragment(s.reason)}</p>}
                 {s.evidence && <p className="small muted">"{String(s.evidence).replace(/^"|"$/g, '')}"</p>}
               </div>
             )

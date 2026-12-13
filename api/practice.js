@@ -16,6 +16,7 @@ import { computeScore, SKILLS, LEVELS, LIMIT_TURNS } from '../src/coach/scoring.
 import { fillerRate, fillerBand } from '../src/activities/speechMetrics.js'
 import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { modules } from '../src/content/index.js'
+import { clipSentences } from '../src/coach/clip.js'
 import { transcribeHandler, speechHandler } from './_transcribe.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
@@ -277,9 +278,9 @@ async function score(req, res, user, body) {
   report.skills = SKILLS.map(({ id }) => {
     const s = given.get(id) || {}
     const n = Math.round(Number(s.score))
-    const evidence = String(s.evidence || '').trim().slice(0, 400)
+    const evidence = clipSentences(s.evidence, 400)
     // No evidence, no score (the guide's evidence rule, enforced here too).
-    return { id, score: n >= 1 && n <= 5 && evidence ? n : null, evidence, reason: String(s.reason || '').slice(0, 400) }
+    return { id, score: n >= 1 && n <= 5 && evidence ? n : null, evidence, reason: clipSentences(s.reason, 400) }
   })
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
   report.agreement = report.agreement === true
@@ -290,7 +291,7 @@ async function score(req, res, user, body) {
   const d = report.delivery || {}
   const dn = Math.round(Number(d.score))
   report.delivery = measured >= 2 && dn >= 1 && dn <= 5
-    ? { score: dn, reason: String(d.reason || '').slice(0, 500), tip: String(d.tip || '').slice(0, 300), turns: measured }
+    ? { score: dn, reason: clipSentences(d.reason, 500), tip: clipSentences(d.tip, 300), turns: measured }
     : null
   // Slow answers lower the empathy (composure) score; the report shows why.
   const rt = responseTime(turns)
