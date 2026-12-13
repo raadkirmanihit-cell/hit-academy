@@ -1,6 +1,7 @@
 // Delivery measurements for "say it out loud" practice, all computed in the browser.
 // Nothing is uploaded: the recording and the measurements stay on the learner's device.
 import { micConstraints, getMicPrefs } from './micAnalysis.js'
+import { wakeAudio, recorderOptions } from './audioShared.js'
 const FRAME_MS = 30
 
 // Joins the browser recogniser's results into one text. Rebuilt from the start each time, because
@@ -42,13 +43,15 @@ export function micInput(ctx, stream, gain = getMicPrefs().gain) {
   const an = ctx.createAnalyser()
   an.fftSize = 2048
   let out = stream
+  const nodes = [src, an]
   if (gain > 1 && ctx.state === 'running' && ctx.createMediaStreamDestination) {
     const g = ctx.createGain(); g.gain.value = gain
     src.connect(g); g.connect(an)
     const dest = ctx.createMediaStreamDestination(); g.connect(dest)
     out = dest.stream
+    nodes.push(g)
   } else src.connect(an)
-  return { an, recordStream: out }
+  return { an, recordStream: out, nodes }
 }
 
 const pairOf = ([pitch, g]) => ({ pitch, g })
@@ -57,10 +60,11 @@ const pairOf = ([pitch, g]) => ({ pitch, g })
 // stream: an open microphone to reuse (it is then left open on stop), so recording starts instantly.
 export async function startCapture({ onLevel, onWords, recognise = true, bits, stream: given } = {}) {
   const stream = given || await openMic()
-  const AC = window.AudioContext || window.webkitAudioContext
-  const ctx = new AC()
-  if (ctx.state === 'suspended') await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 300))])
-  const { an, recordStream } = micInput(ctx, stream)
+  // The page's one shared sound engine, started by the learner's tap (see audioShared.js). A new engine per
+  // turn stayed switched off on iPhone and iPad, so the microphone level read zero there.
+  const ctx = await wakeAudio()
+  if (!ctx) throw new Error('no-audio')
+  const { an, recordStream, nodes } = micInput(ctx, stream)
   const buf = new Float32Array(an.fftSize)
   const frames = []
   const t0 = performance.now()
@@ -75,7 +79,7 @@ export async function startCapture({ onLevel, onWords, recognise = true, bits, s
 
   let rec = null, chunks = []
   try {
-    rec = new MediaRecorder(recordStream, bits ? { audioBitsPerSecond: bits } : undefined)
+    try { rec = new MediaRecorder(recordStream, recorderOptions(bits)) } catch { rec = new MediaRecorder(recordStream) }
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
     rec.start()
   } catch { rec = null }
@@ -102,7 +106,7 @@ export async function startCapture({ onLevel, onWords, recognise = true, bits, s
       clearInterval(timer)
       const blob = await new Promise((res) => {
         if (!rec || rec.state === 'inactive') return res(null)
-        rec.onstop = () => res(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }))
+        rec.onstop = () => res(new Blob(chunks, chunks[0]?.type || rec.mimeType ? { type: chunks[0]?.type || rec.mimeType } : undefined))
         rec.stop()
       })
       // Give the recogniser a moment to deliver its last words.
@@ -125,7 +129,7 @@ export async function startCapture({ onLevel, onWords, recognise = true, bits, s
           if (tracked.length > 20) out = tracked
         }
       } catch { /* keep the live frames */ }
-      ctx.close().catch(() => {})
+      for (const n of nodes) { try { n.disconnect() } catch { /* already disconnected */ } } // the shared engine stays on
       return { blob, frames: out, transcript: text }
     },
   }

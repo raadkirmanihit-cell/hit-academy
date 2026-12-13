@@ -79,7 +79,24 @@ async function withinDailyVoice(userId, secs, admin = false) {
 }
 // Seconds of speech: recordings are made at 48 kbit/s (6,000 bytes a second); a line of text is
 // read at about 15 characters a second.
-const recordedSecs = (bytes) => bytes / 6000
+// iPhone, iPad and Safari turns arrive as WAV (16 kHz, 16-bit mono: 32,000 bytes a second), read from its header.
+const recordedSecs = (bytes, buf) => {
+  if (buf && buf.length > 44 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WAVE') {
+    const rate = buf.readUInt32LE(28)
+    if (rate > 0) return (bytes - 44) / rate
+  }
+  return bytes / 6000
+}
+// The real format, from the file's first bytes (a browser can label a recording wrongly or not at all).
+export function sniffType(buf, said) {
+  if (buf.length >= 12) {
+    if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WAVE') return 'audio/wav'
+    if (buf.toString('ascii', 4, 8) === 'ftyp') return 'audio/mp4'
+    if (buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) return 'audio/webm'
+    if (buf.toString('ascii', 0, 4) === 'OggS') return 'audio/ogg'
+  }
+  return String(said || 'audio/webm').split(';')[0].trim().toLowerCase()
+}
 const spokenSecs = (text) => text.length / 15
 
 const EXT = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'mp4', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-m4a': 'm4a', 'audio/aac': 'm4a' }
@@ -130,8 +147,8 @@ export async function transcribeHandler(req, res) {
     const buf = Buffer.from(String(audio || ''), 'base64')
     if (buf.length > MAX_BYTES) return res.status(413).json({ error: 'That recording is too long. Please speak in shorter turns.' })
     if (buf.length < 800) return res.status(200).json({ text: '' })
-    if (!await withinDailyVoice(user.id, recordedSecs(buf.length), isAdmin(user))) return res.status(429).json(LIMIT)
-    const mime = String(type || 'audio/webm').split(';')[0].trim().toLowerCase()
+    if (!await withinDailyVoice(user.id, recordedSecs(buf.length, buf), isAdmin(user))) return res.status(429).json(LIMIT)
+    const mime = sniffType(buf, type)
     const form = new FormData()
     form.append('file', new Blob([buf], { type: mime }), `turn.${EXT[mime] || 'webm'}`)
     form.append('model', MODEL())

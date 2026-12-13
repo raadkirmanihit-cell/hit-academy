@@ -4,6 +4,7 @@ import { moduleState } from '../platform/progress.js'
 import { useMentor, noteError, errorText } from '../coach/Coach.jsx'
 import { useCoachPlan, usedOneMessage, CoachPaywall, PlanNote } from '../coach/plan.jsx'
 import { startCapture, analyse, readings, wordTimes } from './speechMetrics.js'
+import { isPhoneOrTablet, isAppleWebKit } from './audioShared.js'
 import { speakable, sttReady, transcribeClip } from '../coach/voice.js'
 import { MicTestButton, useMicGate } from './MicCheck.jsx'
 
@@ -52,7 +53,7 @@ export default function SayItAloud({ b, module }) {
   async function record() {
     setErr(''); setFb(null); setText(''); setMetrics(null); setFrames(null); setAudioUrl(null)
     try {
-      cap.current = await startCapture({ onLevel: setLevel, onWords: setText, bits: 48000 })
+      cap.current = await startCapture({ onLevel: setLevel, onWords: setText, bits: 48000, recognise: !(service && (isPhoneOrTablet() || isAppleWebKit())) }) // with our service, no second use of the microphone where it can break the recording
     } catch {
       setErr('The microphone could not be opened. Please allow microphone access in your browser, or type your line below instead.')
       return
