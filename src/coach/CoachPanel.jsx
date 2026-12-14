@@ -1,5 +1,6 @@
 // The AI coach window: saved chats, a short profile, quick diagnosis questions with tap answers,
-// "Rehearse it now" (the coach plays the other side) and a one-page prep sheet.
+// sparring ("Rehearse it now": a "Who you're facing" card, then HIT Mentor plays the other side, then a debrief)
+// and a one-page prep sheet.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { isLive, backend } from '../platform/backend.js'
@@ -17,6 +18,7 @@ import { useMentor, noteError, errorText, Rich, MovesContext, VoiceToggle, MicBu
 import { PrepSheet } from './PrepSheet.jsx'
 import { CoachGuide } from './Guide.jsx'
 import { ChatExport } from './ChatExport.jsx'
+import { SparSetup, SparDebrief, cardFrom, cardFromPrep, cleanDebrief, debriefText } from './Spar.jsx'
 import { Icon } from '../ui/icons.jsx'
 
 // HIT Mentor's natural voice (live site, when the voice service is set up).
@@ -167,7 +169,7 @@ function NextStep({ busy, hasPrep, prepOld, onRehearse, onPrep, onAsk }) {
       </button>
       {open && (
         <ul className="coach-next-menu">
-          <li><button type="button" onClick={() => pick(onRehearse)}><strong>Rehearse it now</strong><span>HIT Mentor plays the other side, then gives you a debrief.</span></button></li>
+          <li><button type="button" onClick={() => pick(onRehearse)}><strong>Rehearse it now</strong><span>Spar with the other side: check who you'll face and how tough they play, then get a debrief.</span></button></li>
           <li><button type="button" onClick={() => pick(onPrep)}><strong>{prepOld ? 'Update my prep sheet' : hasPrep ? 'Open my prep sheet' : 'Make my prep sheet'}</strong><span>{prepOld ? 'Your plan changed since the last sheet. This makes a new one.' : 'A one-page plan to take into the meeting.'}</span></button></li>
           <li><button type="button" onClick={() => pick(onAsk)}><strong>Ask something else</strong><span>Follow up on this plan or add a detail.</span></button></li>
         </ul>
@@ -185,6 +187,10 @@ export function caseOf(t) {
 }
 // The messages the model may see, as plain { role, content }.
 const chatMsgs = (chat) => chat.messages.filter(say).map((m) => ({ role: m.role, content: m.content }))
+// Rehearsal turns for the debrief: spoken turns keep their delivery measurements.
+const turnsWithDelivery = (chat) => chat.messages.filter(say).map((m) => ({ role: m.role, content: m.content, ...(m.delivery ? { delivery: m.delivery } : {}) }))
+// A rehearsal keeps its "Who you're facing" card in the chat's prep field (rehearsals have no prep sheet).
+const setupOf = (chat) => (chat?.kind === 'rehearsal' ? chat.prep?.setup || null : null)
 const isPlan = (text) => /\*\*What to say\*\*/i.test(text)
 const titleOf = (q) => { const t = q.replace(/\s+/g, ' ').trim(); return t.length > 60 ? t.slice(0, 57).trim() + '…' : t }
 const when = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
@@ -196,6 +202,12 @@ function historyText(chats, currentId) {
     const rehearsed = chats.some((r) => r.parentId === c.id)
     return `- ${when(c.updatedAt)}: "${first}"${c.prep?.goal ? ` Goal: ${c.prep.goal}.` : ''}${rehearsed ? ' They rehearsed it with you.' : ''}`
   }).join('\n')
+}
+
+// A prep sheet made before the chat's latest plan is out of date (sheets from before this check count as current).
+function prepOldOf(chat) {
+  const lastPlan = chat.messages.map((m, i) => (m.role === 'assistant' && isPlan(m.content) ? i : -1)).filter((i) => i >= 0).at(-1) ?? -1
+  return !!chat.prep?.upTo && lastPlan >= chat.prep.upTo
 }
 
 const FULL_KEY = 'hit.coach.full'
@@ -213,7 +225,8 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
   const [activeId, setActiveId] = useState(null)
   const [fresh, setFresh] = useState(() => blank()) // a new chat, saved once it has a message
   const [profile, setProfile] = useState(null)
-  const [screen, setScreen] = useState('chat') // chat | list | profile | prep | guide
+  const [screen, setScreen] = useState('chat') // chat | list | profile | prep | guide | spar
+  const [spar, setSpar] = useState(null) // the setup card being edited: { from, card, loading }
   const [full, setFull] = useState(() => !!readJSON(FULL_KEY, false))
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState('') // '' | 'reply' | 'prep' | 'debrief'
@@ -249,20 +262,22 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
     if (!hf.current || busyRef.current || chatRef.current?.ended || !voice.canListen) return
     if (!keepHint) setHint('')
     setQuiet(0)
-    voice.listen(setDraft, (t) => latest.current.heard(t), () => setHint('I didn\'t catch that. Tap Hands-free to turn it on again, or type.'),
-      { auto: true, nothingMs: 60000, onQuiet: setQuiet, context: lastReply().slice(-700), onStart: () => setHint(''), verbatim: true })
+    voice.listen(setDraft, (t, meta) => latest.current.heard(t, meta), () => setHint('I didn\'t catch that. Tap Hands-free to turn it on again, or type.'),
+      { auto: true, nothingMs: 60000, onQuiet: setQuiet, context: lastReply().slice(-700), onStart: () => setHint(''), verbatim: true, measure: chatRef.current?.kind === 'rehearsal' })
   }
   // A spoken message: sent straight away in hands-free, else put in the box to check first. The other
   // side's own words coming back through the microphone (an echo) are never sent.
-  function heard(t) {
+  const spoken = useRef(null) // delivery measurements of the spoken message in the box (rehearsals)
+  function heard(t, meta) {
     voice.setVoiceOn(true); voiceOn.current = true
+    spoken.current = meta?.secs > 0 ? { text: String(t).trim(), delivery: { secs: meta.secs, ...(meta.voice ? { voice: meta.voice } : {}) } } : null
     if (isEcho(t, lastReply())) {
       setDraft('')
       setHint('That sounded like the reply being read aloud coming back through your microphone, so it wasn\'t sent. Please say it again.')
       if (hf.current) setTimeout(() => latest.current.listenNext(true), 50)
       return
     }
-    if (hf.current) return latest.current.ask(t)
+    if (hf.current) return latest.current.ask(t, spoken.current?.delivery)
     setDraft(t); setTimeout(() => inputRef.current?.focus(), 0)
   }
   function toggleHandsFree() {
@@ -381,20 +396,23 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
   }
 
   // A coach message (or a rehearsal turn, in a rehearsal chat).
-  async function ask(q) {
+  async function ask(q, delivery = null) {
     q = q.trim()
     if (!q || busy || !sample) return
+    // Delivery is kept only for a spoken rehearsal line that was sent as heard (not edited first).
+    if (!delivery && spoken.current && q === spoken.current.text) delivery = spoken.current.delivery
+    spoken.current = null
     voice.cancelListen() // sent while the microphone was still open: stop it, so the words don't come back into the box
     setErr(''); setDraft('')
     const base = chat
-    const mine = { role: 'user', content: q, at: new Date().toISOString() }
+    const mine = { role: 'user', content: q, at: new Date().toISOString(), ...(base.kind === 'rehearsal' && delivery ? { delivery } : {}) }
     let cur = store({ ...base, title: base.title || titleOf(q), messages: [...base.messages, mine] })
     scrollMode.current = 'start'; userScrolled.current = false; setScrollTick((n) => n + 1)
     setBusy('reply'); setLive('')
     let req
     if (cur.kind === 'rehearsal') {
       const p = chatsRef.current.find((c) => c.id === cur.parentId)
-      req = ['rehearse', { parent: p ? chatMsgs(p) : [], messages: chatMsgs(cur), profile }]
+      req = ['rehearse', { parent: p ? chatMsgs(p) : [], messages: chatMsgs(cur), profile, setup: setupOf(cur) }]
     } else {
       req = ['coach', { messages: chatMsgs(cur), where: ctx.where, moduleId: ctx.moduleId, stepId: ctx.stepId, profile, history: historyText(chatsRef.current, cur.id) }]
     }
@@ -430,23 +448,61 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
   }
   const latest = useRef({}); latest.current = { ask, heard, listenNext }
 
-  // "Rehearse it now": a new chat in which the coach plays the other side.
-  async function rehearse(from) {
+  // "Rehearse it now": first the "Who you're facing" card. It comes free from an earlier rehearsal of this
+  // chat or from the prep sheet; otherwise HIT Mentor drafts it from the chat (one message).
+  async function rehearse(from, base = null) {
     if (busy || !sample) return
-    setErr('')
-    const r = store(blank({ kind: 'rehearsal', parentId: from.id, title: from.title || 'My conversation' }))
+    stopHandsFree(); setErr('')
+    const earlier = chatsRef.current.filter((c) => c.parentId === from.id && setupOf(c)).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))[0]
+    const free = base || setupOf(earlier) || (!prepOldOf(from) && cardFromPrep(from.prep))
+    setScreen('spar')
+    if (free) { setSpar({ from, card: { ...free, focus: base?.focus || 'whole', moment: base?.moment || '' } }); return }
+    setSpar({ from, loading: true })
+    setBusy('setup')
+    ctl.current = new AbortController()
+    try {
+      const card = await mentor('setup', { parent: chatMsgs(from), profile }, { cache: false, signal: ctl.current.signal })
+      usedOneMessage()
+      setSpar({ from, card: cardFrom(card || {}) })
+    } catch (e) {
+      noteError(e)
+      // No card: the learner can still fill it in themselves.
+      if (e?.code !== 'cancelled') setErr(e?.code === 'invalid_json' ? 'HIT Mentor could not draft the card this time. Fill it in yourself, or go back and try again.' : errorText(e))
+      setSpar({ from, card: cardFrom({}) })
+    }
+    setBusy('')
+  }
+
+  // Starts the sparring session with the card the learner checked.
+  async function beginSpar(from, setup) {
+    if (busy || !sample) return
+    setErr(''); setSpar(null)
+    const r = store(blank({ kind: 'rehearsal', parentId: from.id, title: setup.title || from.title || 'My conversation', prep: { setup } }))
     setScreen('chat'); scrollMode.current = 'end'
     setBusy('reply'); setLive('')
-    const text = await call('rehearse', { parent: chatMsgs(from), profile }, { onText: ({ text }) => setLive(text) })
+    const text = await call('rehearse', { parent: chatMsgs(from), profile, setup }, { onText: ({ text }) => setLive(text.replace('[END]', '')) })
     if (typeof text === 'string' && text) store({ ...r, messages: [{ role: 'assistant', content: text.replace('[END]', '').trim(), at: new Date().toISOString() }] })
     setBusy(''); setLive('')
   }
 
   async function debrief() {
     if (busy || !parent) return
-    setErr(''); setBusy('debrief')
-    const text = await call('debrief', { parent: chatMsgs(parent), rehearsal: chatMsgs(chat) })
-    if (typeof text === 'string' && text) store({ ...chat, ended: true, messages: [...chat.messages, { role: 'debrief', content: text.trim(), at: new Date().toISOString() }] })
+    stopHandsFree(); setErr(''); setBusy('debrief')
+    // The last debrief of this conversation, so HIT Mentor can say what changed since then.
+    const prev = chatsRef.current.filter((c) => c.parentId === parent.id && c.id !== chat.id)
+      .flatMap((c) => c.messages.filter((m) => m.role === 'debrief').map((m) => ({ at: m.at || c.updatedAt, text: m.content })))
+      .sort((a, b) => (a.at < b.at ? 1 : -1))[0]
+    ctl.current = new AbortController()
+    try {
+      const raw = await mentor('debrief', { parent: chatMsgs(parent), rehearsal: turnsWithDelivery(chat), setup: setupOf(chat), previous: prev?.text?.slice(0, 1800) || '' }, { cache: false, signal: ctl.current.signal })
+      usedOneMessage()
+      const report = cleanDebrief(raw)
+      if (!report) throw Object.assign(new Error('empty'), { code: 'invalid_json' })
+      store({ ...chat, ended: true, messages: [...chat.messages, { role: 'debrief', content: debriefText(report), report, at: new Date().toISOString() }] })
+    } catch (e) {
+      noteError(e)
+      if (e?.code !== 'cancelled') setErr(e?.code === 'invalid_json' ? 'The debrief could not be written this time. Please try again.' : errorText(e))
+    }
     scrollMode.current = 'end'; setScrollTick((n) => n + 1)
     setBusy('')
   }
@@ -492,7 +548,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
   const lastAssistant = msgs.map((m) => m.role).lastIndexOf('assistant')
   const lastPlan = chat.kind === 'coach' ? msgs.map((m, i) => (m.role === 'assistant' && isPlan(m.content) ? i : -1)).filter((i) => i >= 0).at(-1) : -1
   // A prep sheet made before the latest plan is out of date (sheets from before this check count as current).
-  const prepOld = !!chat.prep?.upTo && lastPlan >= chat.prep.upTo
+  const prepOld = chat.kind === 'coach' && !!chat.prep?.upTo && lastPlan >= chat.prep.upTo
   const lastUserIdx = msgs.map((m) => m.role).lastIndexOf('user')
   const rehearsing = chat.kind === 'rehearsal'
   const learnerTurns = msgs.filter((m) => m.role === 'user').length
@@ -516,7 +572,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
                 <>
                   <button type="button" className="coach-list-item" onClick={() => openChat(c.id)}>
                     <span className="coach-list-title">{c.kind === 'rehearsal' && <span className="coach-tag">Rehearsal</span>}{c.title || 'New chat'}</span>
-                    <span className="coach-list-date">{when(c.updatedAt)}{c.prep ? ' · prep sheet' : ''}</span>
+                    <span className="coach-list-date">{when(c.updatedAt)}{c.prep && c.kind !== 'rehearsal' ? ' · prep sheet' : ''}</span>
                   </button>
                   <button type="button" className="coach-list-del" aria-label={`Delete "${c.title || 'chat'}"`} onClick={() => setConfirmDel(c.id)}>×</button>
                 </>
@@ -531,13 +587,14 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
   const body = screen === 'guide' ? <CoachGuide onStart={() => { setScreen('chat'); setTimeout(() => inputRef.current?.focus(), 0) }} />
     : !ready ? <p className="small muted">Starting HIT Mentor…</p> : !sample ? <Unavailable /> : showPaywall ? <CoachPaywall compact />
     : screen === 'profile' ? <ProfileForm profile={profile} onSave={keepProfile} onCancel={() => setScreen('chat')} />
-    : screen === 'prep' && chat.prep ? <PrepSheet sheet={chat.prep} user={user} onBack={() => setScreen('chat')} onRehearse={() => rehearse(chat)} />
+    : screen === 'spar' && spar ? <SparSetup key={spar.from.id + (spar.loading ? '-l' : '')} card={spar.card} loading={spar.loading} onStart={(setup) => beginSpar(spar.from, setup)} onCancel={() => { ctl.current?.abort(); setSpar(null); setBusy(''); openChat(spar.from.id) }} />
+    : screen === 'prep' && chat.prep && chat.kind !== 'rehearsal' ? <PrepSheet sheet={chat.prep} user={user} onBack={() => setScreen('chat')} onRehearse={() => rehearse(chat)} />
     : screen === 'list' ? list
     : (
       <>
         {msgs.length === 0 && !rehearsing && (
           <div className="coach-intro">
-            <p>Tell me about a negotiation or a conflict you're facing, in your own words. What happened, who's involved, and what you'd like to come out of it: the more you share, the better your plan fits. I'll ask a few quick questions first, then you get a game plan, the exact words to say, and how to answer their pushback.</p>
+            <p>Tell me about a negotiation or a conflict you're facing, in your own words. What happened, who's involved, and what you'd like to come out of it: the more you share, the better your plan fits. I'll ask a few quick questions first, then you get a game plan, the exact words to say, and how to answer their pushback. When you're ready, I'll play the other side so you can spar before the real thing.</p>
             {ctx.where && <p className="small muted">I can see you're on {ctx.where}.</p>}
             <p className="small"><button type="button" className="linklike" onClick={() => setScreen('guide')}>New to HIT Mentor? Read the 2-minute guide</button></p>
             <div className="coach-sugs">{suggestionsFor(edition).map((s) => <button key={s} className="coach-sug" onClick={() => ask(s)}>{s}</button>)}</div>
@@ -545,14 +602,14 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
         )}
         {rehearsing && (
           <div className="coach-rehearse-note small">
-            <strong>Rehearsal.</strong> HIT Mentor now plays the other side of your situation. Answer as you would in the real conversation. Each reply uses one HIT Mentor message.
+            <strong>Sparring{setupOf(chat)?.name ? ` with ${setupOf(chat).name}` : ''}.</strong> HIT Mentor now plays the other side of your situation. Answer as you would in the real conversation, out loud if you can, and end whenever you like. Each reply uses one HIT Mentor message.
             {parent && <> <button type="button" className="linklike" onClick={() => openChat(parent.id)}>Back to the HIT Mentor chat</button></>}
           </div>
         )}
         {msgs.map((t, i) => {
           if (t.role === 'user') return <div key={i} ref={i === lastUserIdx ? lastUser : null} className="coach-msg user"><p>{t.content}</p></div>
           if (t.role === 'safety') return <div key={i} className="coach-msg assistant safety"><Rich text={t.content} /></div>
-          if (t.role === 'debrief') return <div key={i} className="coach-msg assistant debrief"><span className="eyebrow">Your debrief</span><Rich text={t.content} /></div>
+          if (t.role === 'debrief') return <div key={i} className="coach-msg assistant debrief"><span className="eyebrow">Your debrief</span>{t.report ? <SparDebrief d={t.report} /> : <Rich text={t.content} />}</div>
           const { qs, text } = rehearsing ? { qs: [], text: t.content } : splitQuestions(stripCase(t.content))
           return (
             <div key={i} className={'coach-msg assistant' + (rehearsing ? ' counterpart' : '')}>
@@ -578,12 +635,17 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
             <button type="button" className="btn btn-primary btn-sm" onClick={debrief}>{chat.ended ? 'Get my debrief' : 'End and get my debrief'}</button>
           </div>
         )}
-        {rehearsing && hasDebrief && parent && (
-          <div className="coach-actions">
-            <button type="button" className="btn btn-primary btn-sm" disabled={!!busy} onClick={() => rehearse(parent)}>Rehearse again</button>
-            <button type="button" className="btn btn-sm" onClick={() => openChat(parent.id)}>Back to the HIT Mentor chat</button>
-          </div>
-        )}
+        {rehearsing && hasDebrief && parent && (() => {
+          const replay = msgs.filter((m) => m.role === 'debrief').at(-1)?.report?.replay
+          return (
+            <div className="coach-actions">
+              {replay && <button type="button" className="btn btn-primary btn-sm" disabled={!!busy} title={replay.why || undefined} onClick={() => beginSpar(parent, { ...setupOf(chat), focus: 'moment', moment: replay.moment })}>Practise this moment again</button>}
+              <button type="button" className={'btn btn-sm' + (replay ? '' : ' btn-primary')} disabled={!!busy} onClick={() => rehearse(parent, setupOf(chat))}>Spar again</button>
+              <button type="button" className="btn btn-sm" onClick={() => openChat(parent.id)}>Back to the HIT Mentor chat</button>
+              {replay && <p className="small muted" style={{ margin: 0, flexBasis: '100%' }}>Moment to practise: {replay.moment}</p>}
+            </div>
+          )
+        })()}
         {err && <p className="small coach-err" role="alert">{err}</p>}
         {!busy && learnerTurns > 0 && <ChatExport chat={chat} modules={modules} user={user} />}
         <MicNote voice={voice} />
@@ -626,7 +688,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
               <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : rehearsing ? 'Your reply to the other side…' : 'Ask about a negotiation or a conflict…'}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(draft) } }} aria-label={rehearsing ? 'Your reply' : 'Your question'} />
               {!busy && (draft || voice.listening || voice.transcribing) && <ClearButton listening={voice.listening || voice.transcribing} onClick={() => { voice.cancelListen(); setDraft('') }} />}
-              <MicButton voice={voice} disabled={!!busy} onText={setDraft} onFinal={heard} verbatim
+              <MicButton voice={voice} disabled={!!busy} onText={setDraft} onFinal={heard} verbatim measure={rehearsing}
                 {...(handsFree ? { onStop: stopHandsFree, stopLabel: 'Stop hands-free' } : {})} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
                 : handsFree && voice.listening ? <button type="button" className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>

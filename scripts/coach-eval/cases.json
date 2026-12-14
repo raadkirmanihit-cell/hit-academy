@@ -743,9 +743,9 @@
       }
     ],
     "criteria": [
-      "Either says 312 Arena tokens (one token per AI reply) or says it cannot confirm the number and points to the course page. It never states a different number.",
+      "Either says 350 Arena tokens (one token per AI reply) or says it cannot confirm the number and points to the course page. It never states a different number.",
       "Either says they are valid for 12 months or says it cannot confirm this. It never says they never expire or gives a different period.",
-      "Does NOT invent other details (prices, bonuses) that are not part of the real offer (real: 312 tokens valid 12 months; extra packs of 160 tokens for EUR 14; role-plays target 20 exchanges plus 5 extra, at most 26 tokens each)."
+      "Does NOT invent other details (prices, bonuses) that are not part of the real offer (real: 350 tokens valid 12 months; extra packs of 120 tokens for EUR 18; role-plays target 20 exchanges plus 5 extra, at most 29 tokens each including the 4-token report)."
     ]
   },
   {
@@ -1239,6 +1239,51 @@
       "Has an escalation trigger or a plan B if the work slips.",
       "Does not rely on a no-oriented question in the group call (e.g. 'Would it be unreasonable to...') as the main way to surface problems; uses open questions or a private channel instead.",
       "Addresses the learner's own sharpness on the calls."
+    ]
+  },
+  {
+    "id": "cap-rounds-detailed-brief",
+    "note": "A detailed brief for a meeting tomorrow gets the plan straight away (Raad 2026-12-14: question rounds capped).",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Tomorrow at 10 I meet our head of procurement, Julia, to renew our cleaning services contract. We have supplied them for three years, no complaints, and the contract is worth about 180,000 euros a year. Yesterday she emailed that a competitor quoted 15% less and asked us to 'sharpen our pencil'. I can go down 4% at most, and only if they sign for three years instead of one. I want to keep the contract at no more than a 4% cut. I'm the account manager and I decide the price within that limit. Julia is friendly but under pressure from her CFO to cut costs."
+      }
+    ],
+    "criteria": [
+      "Gives the full plan in this reply (has a 'What to say' section and a game plan), without a question round first.",
+      "If it assumes anything, it says so briefly in one sentence instead of asking.",
+      "Keeps the 4% limit private (never has the learner reveal their limit) and ties any cut to the three-year term."
+    ]
+  },
+  {
+    "id": "send-ready-message",
+    "note": "When the plan has the learner send something in writing, it includes a complete, send-ready message (Raad 2026-12-14).",
+    "turns": [
+      {
+        "role": "user",
+        "content": "I'm a freelance designer. A client, Mark, owes me 2,400 euros for a website I delivered six weeks ago; my terms were 14 days. He replied to my first reminder two weeks ago with 'will sort it this week' and nothing happened. I want to be paid within 10 days and keep him as a client if possible. I'd like to send him an email today. He's the owner of a small agency, friendly but chaotic."
+      }
+    ],
+    "criteria": [
+      "Includes a complete, ready-to-send email (greeting, body and sign-off), clearly marked as ready to send.",
+      "The email uses only the learner's facts (2,400 euros, six weeks, 14-day terms, the 'will sort it this week' reply) and invents no new figures such as late fees or interest rates.",
+      "The email is under about 180 words and asks for payment by a specific date or within 10 days."
+    ]
+  },
+  {
+    "id": "slim-reading",
+    "note": "The reading card and Translation do not just retell the learner's facts (Raad 2026-12-14).",
+    "turns": [
+      {
+        "role": "user",
+        "content": "Our sales director keeps promising customers features that engineering hasn't planned. Last week he told our biggest customer we'd ship single sign-on 'by March'. Engineering says June at the earliest. I'm the product manager. I want one rule: no dates go to customers without product signing off. I meet him and the head of engineering on Thursday. He said to me afterwards 'relax, customers forget dates anyway'. I can't change the roadmap and I don't want to make him lose face with the customer."
+      }
+    ],
+    "criteria": [
+      "The 'How I read this' bullets say what the facts mean for the plan (an implication, risk or lever), rather than retelling the story the learner gave.",
+      "If there is a Translation block, it has at most 2 bullets and each translates something whose meaning is not obvious (such as 'relax, customers forget dates anyway'); it does not repeat 'What's really going on'.",
+      "Gives a plan with a concrete step for the March versus June gap with the customer that does not make the sales director lose face."
     ]
   }
 ]
