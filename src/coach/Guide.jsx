@@ -8,13 +8,13 @@ const STEPS = [
   ['Tell your story', 'What happened, who is involved and what you want to come out of it. Typed or spoken.'],
   ['Answer a few questions', 'HIT Mentor asks up to two at a time. Tap an answer or use your own words.'],
   ['Get your plan', 'A reading of the situation, a step-by-step plan, the exact words to say and answers to their pushback.'],
-  ['Make it fit, then practise', 'Tell it what does not fit, rehearse the conversation out loud, and take a one-page prep sheet into the meeting.'],
+  ['Make it fit, then spar', 'Tell it what does not fit, then rehearse: HIT Mentor plays the other person, as tough as you choose, and debriefs you. Take a one-page prep sheet into the meeting.'],
 ]
 
 const PLAN = [
   ['How I read this', 'A short card: the people, the problem, the setting, and where to start.'],
   ["What's really going on", 'The situation in plain words, and the pattern behind it.'],
-  ['Translation', 'What the other side says, what it may mean, and what they may need. These are readings to check, not facts.'],
+  ['Translation', 'When the other side said something that needs reading: what it may mean, and what they may need. These are readings to check, not facts.'],
   ['Your game plan', 'Numbered steps for your situation, with a test question to check the reading in the real conversation.'],
   ['What to say', 'Ready-to-use lines, each with a note on how to say it: tone, pace and where to pause.'],
   ['If they push back', 'Their most likely replies, and calm answers that end with a question.'],
@@ -29,7 +29,7 @@ const TIPS = [
   ['Be honest about your side too', 'If you are nervous, angry or tempted to give in, say so. That often decides where the plan starts.'],
   ['Answer both questions in one go', 'Short or vague answers lead to more questions. One full answer saves you messages and gets you to your plan sooner.'],
   ['Push back on the plan', 'Tap "Not quite" or "They\'d react differently", or say "that line doesn\'t sound like me". You always get one complete, updated plan.'],
-  ['Say it out loud before the real thing', 'Rehearse it now: HIT Mentor plays the other side, then gives you a debrief. Rehearse again until it feels natural.'],
+  ['Spar before the real thing', 'Tap Rehearse it now. Check who you\'ll face, pick how tough they play and the moment to practise (the opening, their pushback, the close or one moment of your own). Speak out loud if you can, end when you like, and get a debrief: how ready you are on five skills, the line to say instead, and one moment to practise again.'],
   ['Come back afterwards', 'Open the same chat and tell HIT Mentor how it went. It helps you with the next step.'],
 ]
 
@@ -49,7 +49,7 @@ export function CoachGuide({ onStart }) {
       <header>
         <span className="eyebrow">User guide</span>
         <h4>How to get the most from HIT Mentor</h4>
-        <p className="small muted">HIT Mentor helps you prepare for a real negotiation or conflict at work before it happens. It works like a good mentor: it listens first, asks what matters, then gives you a plan you can use. You don't need to have taken the course.</p>
+        <p className="small muted">HIT Mentor is your sparring partner for real negotiations and conflicts at work. It works like a good mentor: it listens first, asks what matters and gives you a plan you can use. Then it plays the other side, so you can practise before the real conversation. You don't need to have taken the course.</p>
       </header>
 
       <section>
@@ -92,7 +92,7 @@ export function CoachGuide({ onStart }) {
           <li>Tap the microphone to speak instead of typing. Your words appear in the box first, written down word for word (um and hmm included), so you can correct them before you send. The first time, a short microphone test checks that your words will come through clearly; you can run it again any time from "Test your microphone first" under the box.</li>
           <li>Turn the voice on to hear HIT Mentor's replies, choose a male or female voice and the speed. In a rehearsal, the voice plays the other side.</li>
           <li>Hands-free (the switch under the box) works like a phone call: HIT Mentor's reply is read aloud, questions included, then the microphone opens by itself and your message is sent after a 2-second pause. Tap Send now to send sooner, or tap the microphone to stop hands-free (anything you said stays in the box, unsent). Each spoken message counts as one HIT Mentor message, like a typed one.</li>
-          <li>Rehearsing out loud is the closest thing to the real conversation. Notice where you rush or hesitate.</li>
+          <li>Rehearsing out loud is the closest thing to the real conversation. When you speak, the debrief also rates your delivery: pace, pauses and filler words.</li>
         </ul>
       </details>
 
@@ -118,7 +118,7 @@ export function CoachGuide({ onStart }) {
       <details>
         <summary>Messages and your plan</summary>
         <ul className="coach-guide-list">
-          <li>Each message you send uses one HIT Mentor message. So does each turn in a rehearsal, the debrief, and a new prep sheet.</li>
+          <li>Each message you send uses one HIT Mentor message. So does each turn in a rehearsal, the debrief, a new prep sheet, and the "Who you're facing" card when HIT Mentor drafts it (it is free when it comes from your prep sheet or an earlier rehearsal).</li>
           <li>Every account can try HIT Mentor with a few free messages. With the subscription (€{COACH_PRICE} a month, cancel any time) you get up to {COACH_MONTHLY} messages a month.</li>
           <li>To make them go further, put several details in one message and answer both questions together.</li>
           <li>Long chats keep working. Once a chat gets very long, HIT Mentor works from a shortened version of the oldest messages and keeps going.</li>

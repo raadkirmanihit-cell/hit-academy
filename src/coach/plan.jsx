@@ -99,8 +99,8 @@ export function CoachPaywall({ compact }) {
       {included && <p className="small muted">HIT Mentor is included until {day(plan.periodEnd)}. If you subscribe now, the first payment is taken on that day, not before.</p>}
       <p className="coach-price"><strong className="tnum">€{COACH_PRICE}</strong> <span className="muted">per month · cancel any time</span></p>
       <ul className="small">
-        <li>Ask about any negotiation or conflict you're facing</li>
-        <li>Talk through your real situations before they happen</li>
+        <li>Prepare any negotiation or conflict you're facing at work: a plan, your lines and answers to their pushback</li>
+        <li>Spar with the other side before the real conversation, as tough as you choose, with a debrief after each round</li>
         <li>Up to {COACH_MONTHLY} HIT Mentor messages a month (fair use)</li>
         <li>For HIT Mentor only: role-plays in the Arena use Arena tokens</li>
         <li>14-day money-back guarantee on your first month, as long as you have used less than half of that month's messages</li>

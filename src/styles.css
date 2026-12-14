@@ -1188,6 +1188,18 @@ html.coach-open-full, html.coach-open-full body { overflow: hidden; }
 .coach-profile p { margin: 0; }
 .coach-profile fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .4rem; }
 .coach-profile-field { display: grid; gap: .35rem; }
+/* Sparring: the "Who you're facing" card and the sparring debrief */
+.spar-setup textarea, .spar-setup fieldset > input { width: 100%; padding: .45rem .6rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 400 .88rem/1.35 var(--f-body); }
+.spar-row { display: grid; grid-template-columns: 1fr 2fr; gap: .6rem; }
+.spar-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .45rem; }
+.spar-choice { display: grid; gap: .15rem; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--surface); }
+.spar-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.spar-choice.on { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange) inset; background: var(--orange-soft); }
+.spar-choice:focus-within { outline: 2px solid var(--orange); outline-offset: 2px; }
+.spar-choice strong { font-size: .88rem; }
+.spar-list { margin: .2rem 0 0; padding-left: 1.1rem; display: grid; gap: .25rem; }
+.spar-compare, .spar-remember { padding: .5rem .65rem; border-radius: 10px; background: var(--surface-2); }
+@media (max-width: 640px) { .spar-row { grid-template-columns: 1fr; } }
 .coach-profile-label { font-weight: 650; font-size: .9rem; color: var(--ink); }
 .coach-profile-hint { font-weight: 400; font-size: .78rem; color: var(--muted); margin-left: .35rem; }
 .coach-profile legend { font-weight: 650; font-size: .9rem; margin-bottom: .35rem; }
@@ -2896,3 +2908,8 @@ table.data.seat-bands { min-width: 0; }
 .mic-btn.glow { animation: mic-glow 1.1s ease-in-out infinite; border-color: var(--orange); }
 @keyframes mic-glow { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 140 0 / 55%); } 50% { box-shadow: 0 0 0 9px rgb(255 140 0 / 0%); } }
 @media (prefers-reduced-motion: reduce) { .spar-countdown span, .turn-cue, .mic-btn.glow { animation: none; } .mic-btn.glow { box-shadow: 0 0 0 3px var(--orange); } }
+
+/* Home page: HIT Mentor as a sparring partner */
+.spar-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.spar-step-num { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 99px; background: var(--orange-soft); color: var(--orange); font-weight: 700; }
+@media (max-width: 760px) { .spar-steps { grid-template-columns: 1fr; } }

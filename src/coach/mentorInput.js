@@ -5,19 +5,22 @@
 //
 // kinds:
 //   coach     { messages, where?, moduleId?, stepId?, profile?, history? }  -> chat messages (rules first)
-//   rehearse  { parent, messages?, profile? }                             -> chat messages (rules first)
-//   debrief   { parent, rehearsal }                                       -> one prompt (text)
+//   setup     { parent, profile? }                                        -> one prompt asking for JSON (the "Who you're facing" card)
+//   rehearse  { parent, messages?, profile?, setup? }                     -> chat messages (rules first)
+//   debrief   { parent, rehearsal, setup?, previous? }                    -> one prompt asking for JSON (rehearsal turns may carry delivery)
 //   prep      { chat, profile? }                                          -> one prompt asking for JSON
 //   voice     { moduleId, blockId, transcript, metrics? }                 -> one prompt asking for JSON
 import { retrieve, formatExcerpts } from './knowledge.js'
 import { insightLibrary } from './insights.js'
-import { COACH_RULES, REHEARSE_RULES, REHEARSE_FEEDBACK, PREP_PROMPT } from './prompts.js'
+import { COACH_RULES, REHEARSE_RULES, REHEARSE_FEEDBACK, PREP_PROMPT, SETUP_PROMPT, SPAR_TOUGHNESS, SPAR_FOCUS, rehearseNote } from './prompts.js'
+import { numberLedger } from './ledger.js'
+import { voiceOf, deliveryOf } from './delivery.js'
 import { VOICE_PROMPT } from './practicePrompts.js'
 import { lessonList } from './lessons.js'
 import { movesAsText } from './moves.js'
 
-export const MENTOR_KINDS = ['coach', 'rehearse', 'debrief', 'prep', 'voice']
-export const JSON_KINDS = new Set(['prep', 'voice'])
+export const MENTOR_KINDS = ['coach', 'setup', 'rehearse', 'debrief', 'prep', 'voice']
+export const JSON_KINDS = new Set(['prep', 'voice', 'setup', 'debrief'])
 export const JSON_ONLY = '\n\nReply with the JSON object only, no other text.'
 
 // Size limits for what the browser may send (generous: real chats are far smaller).
@@ -70,7 +73,7 @@ export function chatText(messages) {
   return messages.filter(say).map((m) => `${m.role === 'user' ? 'LEARNER' : 'COACH'}: ${movesAsText(stripCase(m.content))}`).join('\n\n').slice(-14000)
 }
 export function rehearsalText(messages) {
-  return messages.filter(say).map((m) => `${m.role === 'user' ? 'LEARNER' : 'OTHER SIDE'}: ${m.content}`).join('\n').slice(-12000)
+  return messages.filter(say).map((m) => `${m.role === 'user' ? (m.delivery?.secs > 0 ? 'LEARNER (spoken)' : 'LEARNER') : 'OTHER SIDE'}: ${m.content}`).join('\n').slice(-12000)
 }
 
 // Older profiles stored some answers as lists of tapped options; show and send them as text.
@@ -90,6 +93,30 @@ export function cleanMessages(list) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MESSAGE) }))
 }
 const field = (x) => String(x || '').slice(0, MAX_FIELD)
+const short = (x, n = 300) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n)
+
+// The "Who you're facing" card as the learner left it: short text fields and known choices only.
+export function cleanSetup(st) {
+  if (!st || typeof st !== 'object') return null
+  return {
+    name: short(st.name, 40), role: short(st.role, 160), wants: short(st.wants), pressure: short(st.pressure), style: short(st.style, 160),
+    pushback: (Array.isArray(st.pushback) ? st.pushback : []).map((p) => short(p, 200)).filter(Boolean).slice(0, 5),
+    notes: short(st.notes, 400),
+    level: SPAR_TOUGHNESS.some((t) => t.id === st.level) ? st.level : 'Intermediate',
+    focus: st.focus === 'moment' || SPAR_FOCUS.some((f) => f.id === st.focus) ? st.focus : 'whole',
+    moment: short(st.moment, 240),
+  }
+}
+
+// Rehearsal turns for the debrief: like cleanMessages, but spoken turns keep their measurements (numbers only).
+function cleanTurns(list) {
+  const src = (Array.isArray(list) ? list : []).filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim()).slice(-MAX_MESSAGES)
+  return src.map((m) => {
+    const secs = Number(m.delivery?.secs)
+    const voice = voiceOf(m.delivery?.voice)
+    return { role: m.role, content: m.content.slice(0, MAX_MESSAGE), ...(m.role === 'user' && secs > 0 && secs < 600 ? { delivery: { secs, ...(voice ? { voice } : {}) } } : {}) }
+  })
+}
 const ident = (x) => (/^[a-z0-9-]{1,40}$/i.test(String(x || '')) ? String(x) : undefined)
 
 function findBlock(modules, moduleId, blockId) {
@@ -114,17 +141,31 @@ export function buildMentorInput(kind, data = {}, { modules, kb, owned }) {
     const { list, shortened } = fitChat(forModel(messages).slice(-16), Math.max(8_000, room))
     return { messages: [{ role: 'user', content: shortened ? rules + SHORTENED_NOTE : rules }, ...list] }
   }
+  if (kind === 'setup') {
+    const chat = cleanMessages(data.parent)
+    if (!chat.length) return { error: 'Nothing to rehearse yet.' }
+    return { prompt: SETUP_PROMPT(chatText(chat), profileText(data.profile)) + JSON_ONLY, json: true }
+  }
   if (kind === 'rehearse') {
-    const rules = { role: 'user', content: REHEARSE_RULES(chatText(cleanMessages(data.parent)), profileText(data.profile)) }
-    const turns = cleanMessages(data.messages).slice(-30)
+    const setup = cleanSetup(data.setup)
+    const rules = { role: 'user', content: REHEARSE_RULES(chatText(cleanMessages(data.parent)), profileText(data.profile), setup) }
+    // The whole rehearsal (no time limit, Raad 14 Dec 2026), shortened from the oldest end only if it gets very long.
+    const turns = cleanMessages(data.messages)
     if (turns.length && turns[turns.length - 1].role !== 'user') return { error: 'Nothing to answer.' }
-    return { messages: [rules, ...turns] }
+    if (turns.length) {
+      const last = turns[turns.length - 1]
+      turns[turns.length - 1] = { ...last, content: last.content + rehearseNote(numberLedger(turns, setup?.name || 'Other side')) }
+    }
+    const room = MAX_PROMPT - SAFETY_MARGIN - JSON.stringify(rules).length
+    return { messages: [rules, ...fitChat(turns, Math.max(8_000, room)).list] }
   }
   if (kind === 'debrief') {
-    const reh = rehearsalText(cleanMessages(data.rehearsal))
+    const turns = cleanTurns(data.rehearsal)
+    const reh = rehearsalText(turns)
     if (!reh) return { error: 'Nothing to review yet.' }
     const excerpts = formatExcerpts(retrieve(kb, reh, {}, 6))
-    return { prompt: REHEARSE_FEEDBACK(chatText(cleanMessages(data.parent)), reh, excerpts) }
+    const opts = { setup: cleanSetup(data.setup), delivery: deliveryOf(turns), previous: field(data.previous) }
+    return { prompt: REHEARSE_FEEDBACK(chatText(cleanMessages(data.parent)), reh, excerpts, opts) + JSON_ONLY, json: true }
   }
   if (kind === 'prep') {
     const chat = cleanMessages(data.chat)

@@ -1,6 +1,6 @@
 import { CertificateSample } from './Certificate.jsx'
 import { rolePlaysFor } from '../coach/scoring.js'
-import { MODULE_PRICE, euro, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, ARENA_PRICE } from '../content/pricing.js'
+import { MODULE_PRICE, euro, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, ARENA_PRICE, COACH_MONTHLY_PRICE } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 import { LegalLinks } from './Terms.jsx'
 import { ThemeChoice } from './ThemeSwitch.jsx'
@@ -34,6 +34,13 @@ const features = [
   { icon: 'doc', title: 'Worksheets', text: 'A downloadable planning worksheet for every module to use before real negotiations.' },
   { icon: 'device', title: 'Any device', text: 'Learn on your laptop at work or your phone on the train.' },
   { icon: 'award', wide: true, title: 'Certificate of completion', text: 'Included with the complete course. To earn it, finish all seven modules, pass each module quiz and pass the three levels of the Arena, our live AI role-play practice where you negotiate with an AI counterpart who answers back. Your certificate carries your name and a unique ID.' },
+]
+
+// HIT Mentor as a sparring partner (Raad, 13 December 2026: professional situations only).
+const SPAR_STEPS = [
+  { title: 'Prepare', text: 'Describe your real situation in your own words. HIT Mentor asks a few sharp questions, then gives you a plan, your lines and answers to their pushback.' },
+  { title: 'Spar', text: 'Check who you\'ll face and choose how tough they play. HIT Mentor plays them, by voice or text, for the whole conversation or just the moment you dread.' },
+  { title: 'Debrief', text: 'See how ready you are on five skills, the line to say instead, and the one moment worth practising again. Then go again.' },
 ]
 
 export const GOOGLE_REVIEWS = 'https://www.google.com/search?hl=en-DE&q=human+interactions+translated+reviews&uds=AJ5uw1_a2D0D09lxm8gpKKOTUn4rroxomuMMUq4TL01afLYbLYTGJTCwJBttE7EAUtqS7M1aSAZ4IWT2caGTJcBh38e1ba0um6AOxqeTu4b8W2r0P9q6UHGeDKLbbuRvn9S7ldp_NcG85hie7zP-hXGc8cY_P-SxnaB0dr2xelUR4hKL7JWMFNp0PiQVPP-4U187VeE_iIJg&si=APenkKm7iecQ4G6P-TsbSMFKIQtv3EFIqRAFw-i8uEbk55Z-_4t2CVO9nnawaUR0K28fQryOQFqUeZ_9xiSZKejFYGP84ZpGz4SKlJgvDV0I7peLkJxuGNHUOidZ2hAyg1KNEpdOOcBFOZL33iNSSh4L_3wuPnI_RA%3D%3D'
@@ -194,6 +201,27 @@ export default function Landing() {
               </li>
             )}
           </ol>
+        </div>
+      </section>
+
+      <section className="section reveal mentor-spar" aria-labelledby="spar-title" style={{ paddingTop: 0 }}>
+        <div className="wrap stack" style={{ gap: '1.5rem' }}>
+          <div className="stack" style={{ gap: '.5rem', maxWidth: '64ch' }}>
+            <span className="eyebrow">HIT Mentor · your sparring partner</span>
+            <h2 id="spar-title">Rehearse the real conversation, <em>before it happens</em></h2>
+            <p className="muted" style={{ margin: 0 }}>The Arena trains you on our scenarios. HIT Mentor works on yours. Tell it about a negotiation or a conflict you're facing at work, and it asks the questions an experienced coach would ask, then builds your plan and the exact words to say. Then it steps into the other person's shoes, so you can spar until the real conversation feels familiar.</p>
+          </div>
+          <ol className="spar-steps">
+            {SPAR_STEPS.map((x, i) => (
+              <li className="feature" key={x.title}>
+                <span className="spar-step-num">{i + 1}</span>
+                <h4>{x.title}</h4>
+                <p className="muted small">{x.text}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="small muted" style={{ margin: 0 }}>For professional situations: pay and job offers, clients, suppliers, managers and teams. Every account can try it with a few free HIT Mentor messages. After that, €{COACH_MONTHLY_PRICE} a month, cancel any time.</p>
+          <div><button className="btn btn-primary" onClick={cta}>{user ? 'Go to my course' : 'Try HIT Mentor free'} <Icon.arrowR /></button></div>
         </div>
       </section>
 
