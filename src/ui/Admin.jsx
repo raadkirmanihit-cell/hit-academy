@@ -5,6 +5,7 @@ import { backend } from '../platform/backend.js'
 import { flatSteps } from '../platform/progress.js'
 import { scenarios as SCENARIOS, STYLE_PLAY } from '../coach/scenarios.js'
 import { SKILLS, LEVELS, band } from '../coach/scoring.js'
+import { SIGNALS } from '../coach/feedback.js'
 import { SIM_VERSION, PATTERN_MIN, LENGTH_BUCKETS, weakestSkills } from '../coach/simNotes.js'
 import { REMOVAL_REASONS } from '../content/forum.js'
 import { REJECT_REASONS, topicLabel } from '../content/reviews.js'
@@ -619,9 +620,14 @@ function FbBreakdown({ title, items, empty }) {
     </div>
   )
 }
-function CoachFeedback({ rows, notify }) {
+function CoachFeedback({ rows: all, notify }) {
   const [only, setOnly] = useState('all')
-  if (!rows) return <p className="muted">Run database update 12 (supabase/update-12-coach-feedback.sql) in Supabase to see HIT Mentor feedback here.</p>
+  if (!all) return <p className="muted">Run database update 12 (supabase/update-12-coach-feedback.sql) in Supabase to see HIT Mentor feedback here.</p>
+  // Quiet signals (agreed the plan fits, rehearsed, made a prep sheet, saved the chat) are kept apart from
+  // the thumbs the learners tapped, so the "helpful" rate stays a rate of real ratings.
+  const rows = all.filter((r) => !r.signal)
+  const signals = all.filter((r) => r.signal)
+  const sigLabel = (k) => SIGNALS[k] || k
   const ups = rows.filter((r) => r.rating === 'up').length
   const recent = rows.filter((r) => Date.now() - new Date(r.created_at) < 30 * 864e5)
   const downs = rows.filter((r) => r.rating === 'down')
@@ -631,8 +637,8 @@ function CoachFeedback({ rows, notify }) {
   })
   const reasons = countBy(downs, 'reason')
   const areas = countBy(downs, 'area')
-  const counts = { all: rows.length, down: downs.length, up: ups }
-  const list = rows.filter((r) => only === 'all' || r.rating === only).slice(0, 60)
+  const counts = { all: rows.length, down: downs.length, up: ups, signals: signals.length }
+  const list = (only === 'signals' ? signals : rows.filter((r) => only === 'all' || r.rating === only)).slice(0, 60)
   const date = (d) => new Date(d).toLocaleDateString('en-GB')
   function copy() {
     const text = [
@@ -642,10 +648,12 @@ function CoachFeedback({ rows, notify }) {
       `Thumbs-down areas: ${areas.map(([k, n]) => `${k} ${n}`).join(', ')}`,
       '', 'Lessons (thumbs down):', ...downs.slice(0, 80).map((r) => `- [${r.situation}, ${r.area}] ${r.lesson || ''}${r.went_wrong?.length ? ` (wrong: ${r.went_wrong.join('; ')})` : ''}`),
       '', 'Lessons (thumbs up, keep doing):', ...rows.filter((r) => r.rating === 'up').slice(0, 40).map((r) => `- [${r.situation}] ${r.lesson || ''}`),
+      '', `Quiet signals (${signals.length}): ${countBy(signals, 'signal').map(([k, n]) => `${sigLabel(k)} ${n}`).join(', ') || 'none'}`,
+      ...signals.slice(0, 40).map((r) => `- [${sigLabel(r.signal)}, ${r.situation}] ${r.lesson || ''}${r.went_well?.length ? ` (worked: ${r.went_well.join('; ')})` : ''}`),
     ].join('\n')
     navigator.clipboard.writeText(text).then(() => notify?.('Copied. Paste it into a chat with Claude for the rule review.'), () => {})
   }
-  if (rows.length === 0) {
+  if (all.length === 0) {
     return (
       <div className="card fb-card fb-empty">
         <h3>No ratings yet</h3>
@@ -684,26 +692,39 @@ function CoachFeedback({ rows, notify }) {
       </section>
 
       <section className="card fb-card">
+        <header className="fb-head">
+          <h3>Quiet signals</h3>
+          <p className="small muted">What learners did after a plan, each counted once per chat: said it fits, chose to rehearse, made a prep sheet or saved the chat. Each gets the same anonymous note as a thumbs up. They show what makes a plan worth acting on, and are kept apart from the helpful rate above.</p>
+        </header>
+        <div className="fb-breakdowns">
+          <FbBreakdown title="By step" items={countBy(signals, 'signal').map(([k, n]) => [sigLabel(k), n])} empty="No quiet signals yet." />
+          <FbBreakdown title="By version of the rules" items={countBy(signals, 'version')} empty="No quiet signals yet." />
+          <FbBreakdown title="Situations" items={countBy(signals, 'situation')} empty="No quiet signals yet." />
+        </div>
+      </section>
+
+      <section className="card fb-card">
         <header className="fb-head fb-head-row">
           <h3>Notes</h3>
           <div className="row" style={{ gap: '.4rem' }}>
             <div className="fb-filter" role="group" aria-label="Show notes">
-              {[['all', 'All'], ['up', 'Thumbs up'], ['down', 'Thumbs down']].map(([k, l]) => <button key={k} aria-pressed={only === k} onClick={() => setOnly(k)}>{l} <span className="tnum">{counts[k]}</span></button>)}
+              {[['all', 'All'], ['up', 'Thumbs up'], ['down', 'Thumbs down'], ['signals', 'Quiet signals']].map(([k, l]) => <button key={k} aria-pressed={only === k} onClick={() => setOnly(k)}>{l} <span className="tnum">{counts[k]}</span></button>)}
             </div>
             <button className="btn btn-sm" onClick={copy}>Copy notes for a rule review</button>
           </div>
         </header>
-        {list.length === 0 ? <p className="small muted">{only === 'down' ? 'No thumbs-down notes yet.' : 'No thumbs-up notes yet.'}</p> : (
+        {list.length === 0 ? <p className="small muted">{only === 'down' ? 'No thumbs-down notes yet.' : only === 'signals' ? 'No quiet signals yet.' : 'No thumbs-up notes yet.'}</p> : (
           <ul className="fb-notes">
             {list.map((r) => (
               <li key={r.id} className={r.rating === 'up' ? 'up' : 'down'}>
                 <div className="fb-note-top">
-                  <span className={'pill ' + (r.rating === 'up' ? 'good' : 'bad')}>{r.rating === 'up' ? 'Helpful' : 'Not helpful'}</span>
+                  <span className={'pill ' + (r.rating === 'up' ? 'good' : 'bad')}>{r.signal ? sigLabel(r.signal) : r.rating === 'up' ? 'Helpful' : 'Not helpful'}</span>
                   {r.reason && <strong className="small">{r.reason}</strong>}
                   <span className="small muted">{[r.situation, r.area, date(r.created_at), r.version].filter(Boolean).join(' · ')}</span>
                 </div>
                 {r.summary && <p className="small muted">{r.summary}</p>}
                 {r.lesson && <p className="small"><span className="fb-label">Lesson</span>{r.lesson}</p>}
+                {r.signal && r.went_well?.length > 0 && <p className="small"><span className="fb-label">Worked</span>{r.went_well.join('; ')}</p>}
                 {r.went_wrong?.length > 0 && <p className="small"><span className="fb-label">Missed</span>{r.went_wrong.join('; ')}</p>}
               </li>
             ))}

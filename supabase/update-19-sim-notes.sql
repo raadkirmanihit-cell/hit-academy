@@ -1,4 +1,4 @@
--- H.I.T. Academy update 19: anonymous notes on how well the Arena role-plays work.
+-- H.I.T. Academy update 19: anonymous notes on how well the Arena role-plays work, and HIT Mentor quiet signals.
 -- Run once in Supabase (SQL Editor -> New query -> paste -> Run). Safe to re-run.
 --
 -- After a role-play has its feedback report, the AI writes a short, anonymous note on the SIMULATION
@@ -27,3 +27,8 @@ create table if not exists public.sim_notes (
 create index if not exists sim_notes_created on public.sim_notes (created_at desc);
 alter table public.sim_notes enable row level security;
 -- No policies on purpose: students can't read or write this table; the server uses the service role.
+
+-- HIT Mentor quiet signals (Raad, 14 December 2026): agreeing the plan fits, choosing to rehearse,
+-- making a prep sheet or saving the chat counts as a quiet thumbs up, with the same anonymous note.
+-- This column says which step it was; ratings the learner tapped have no signal.
+alter table public.coach_feedback add column if not exists signal text;

@@ -133,7 +133,7 @@ async function copyText(text) {
   } catch { return false }
 }
 
-export function ChatExport({ chat, modules, user }) {
+export function ChatExport({ chat, modules, user, onSaved }) {
   const [copied, setCopied] = useState('')
   async function copy() {
     const ok = await copyText(chatAsText(chat, modules, user))
@@ -144,8 +144,8 @@ export function ChatExport({ chat, modules, user }) {
     <div className="coach-export" role="group" aria-label="Keep a copy of this chat">
       <span className="small muted">Keep a copy:</span>
       <button type="button" className="btn btn-sm" onClick={copy}>{copied === 'Copied' ? 'Copied' : 'Copy chat'}</button>
-      <button type="button" className="btn btn-sm" onClick={() => downloadChat(chat, modules, user)}><Icon.download width="15" height="15" /> Download</button>
-      <button type="button" className="btn btn-sm" onClick={() => printChat(chat, modules, user)}>Save as PDF or print</button>
+      <button type="button" className="btn btn-sm" onClick={() => { downloadChat(chat, modules, user); onSaved?.() }}><Icon.download width="15" height="15" /> Download</button>
+      <button type="button" className="btn btn-sm" onClick={() => { printChat(chat, modules, user); onSaved?.() }}>Save as PDF or print</button>
       {copied && copied !== 'Copied' && <span className="small coach-err" role="status">{copied}</span>}
       {copied === 'Copied' && <span className="sr-only" role="status">Chat copied</span>}
     </div>

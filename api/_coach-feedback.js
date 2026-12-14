@@ -3,7 +3,7 @@
 // without the learner's id and without the chat. Files starting with "_" are not API routes.
 import Anthropic from '@anthropic-ai/sdk'
 import { env, db } from './_lib.js'
-import { feedbackPrompt, scrub, SITUATIONS, AREAS, DOWN_REASONS } from '../src/coach/feedback.js'
+import { feedbackPrompt, scrub, SITUATIONS, AREAS, DOWN_REASONS, SIGNALS } from '../src/coach/feedback.js'
 
 const MODEL = process.env.COACH_FEEDBACK_MODEL || 'claude-sonnet-5-5'
 const MAX_CHARS = 60_000
@@ -17,8 +17,10 @@ export async function feedback(req, res, user, body) {
 }
 
 async function rate(res, user, body) {
-  const rating = body.rating === 'up' ? 'up' : body.rating === 'down' ? 'down' : null
-  const reason = DOWN_REASONS.includes(body.reason) ? body.reason : null
+  // A quiet signal (agreed the plan fits, rehearsed, made a prep sheet, saved the chat) counts as a thumbs up.
+  const signal = Object.hasOwn(SIGNALS, body.signal) ? body.signal : null
+  const rating = signal ? 'up' : body.rating === 'up' ? 'up' : body.rating === 'down' ? 'down' : null
+  const reason = signal ? null : DOWN_REASONS.includes(body.reason) ? body.reason : null
   const turns = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
   if (!rating || turns.length < 2) return res.status(400).json({ error: 'Nothing to rate.' })
@@ -30,13 +32,13 @@ async function rate(res, user, body) {
   let a = {}
   try {
     const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
-    const r = await client.messages.create({ model: MODEL, max_tokens: 800, messages: [{ role: 'user', content: feedbackPrompt({ rating, reason, transcript }) }] })
+    const r = await client.messages.create({ model: MODEL, max_tokens: 800, messages: [{ role: 'user', content: feedbackPrompt({ rating, reason, transcript, signal }) }] })
     const text = r.content.map((b) => b.text || '').join('')
     a = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1))
   } catch (e) { console.error('coach feedback analysis', e) }
 
   const row = {
-    rating, reason,
+    rating, reason, ...(signal ? { signal } : {}),
     version: String(body.version || '').slice(0, 20) || null,
     situation: SITUATIONS.includes(a.situation) ? a.situation : 'other',
     summary: scrub(a.summary).slice(0, 120) || null,
@@ -47,6 +49,7 @@ async function rate(res, user, body) {
     lesson: scrub(a.lesson) || null,
   }
   const { error } = await db().from('coach_feedback').insert(row)
-  if (error) console.error('coach feedback save', error.message) // e.g. database update 12 not run yet
+  // Until database update 19 adds the signal column, a signal is not saved (never mixed into the ratings).
+  if (error) console.error('coach feedback save', error.message) // e.g. database update 12 or 19 not run yet
   res.status(200).json({ ok: true })
 }
