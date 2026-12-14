@@ -5,6 +5,7 @@ import { backend } from '../platform/backend.js'
 import { flatSteps } from '../platform/progress.js'
 import { scenarios as SCENARIOS, STYLE_PLAY } from '../coach/scenarios.js'
 import { SKILLS, LEVELS, band } from '../coach/scoring.js'
+import { SIM_VERSION, PATTERN_MIN, LENGTH_BUCKETS, weakestSkills } from '../coach/simNotes.js'
 import { REMOVAL_REASONS } from '../content/forum.js'
 import { REJECT_REASONS, topicLabel } from '../content/reviews.js'
 
@@ -49,7 +50,7 @@ export default function AdminPage() {
         <button className="btn btn-ghost btn-sm" onClick={() => { setData(null); load() }}>Refresh</button>
       </div>
       <div className="tabs" role="tablist">
-        {[['overview', 'Overview'], ['students', `Students (${data.students.length})`], ['payments', 'Payments & refunds'], ['coach', 'HIT Mentor'], ['feedback', 'HIT Mentor feedback'], ['practice', 'The Arena'], ['teams', `Teams${data.teams ? ` (${data.teams.length})` : ''}`], ['community', 'Community'], ['reviews', 'Reviews'], ['messages', `Messages${unread ? ` (${unread} new)` : ''}`]].map(([id, label]) => (
+        {[['overview', 'Overview'], ['students', `Students (${data.students.length})`], ['payments', 'Payments & refunds'], ['coach', 'HIT Mentor'], ['feedback', 'HIT Mentor feedback'], ['practice', 'The Arena'], ['arena-feedback', 'Arena feedback'], ['teams', `Teams${data.teams ? ` (${data.teams.length})` : ''}`], ['community', 'Community'], ['reviews', 'Reviews'], ['messages', `Messages${unread ? ` (${unread} new)` : ''}`]].map(([id, label]) => (
           <button key={id} className="tab" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -59,6 +60,7 @@ export default function AdminPage() {
       {tab === 'coach' && <CoachSubs data={data} />}
       {tab === 'feedback' && <CoachFeedback rows={data.coachFeedback} notify={notify} />}
       {tab === 'practice' && <Practice data={data} />}
+      {tab === 'arena-feedback' && <ArenaFeedback notes={data.simNotes ?? null} practice={data.practice} notify={notify} />}
       {tab === 'teams' && <TeamsAdmin teams={data.teams ?? null} act={act} />}
       {tab === 'community' && <CommunityAdmin />}
       {tab === 'reviews' && <ReviewsAdmin notify={notify} />}
@@ -708,6 +710,165 @@ function CoachFeedback({ rows, notify }) {
           </ul>
         )}
       </section>
+    </div>
+  )
+}
+
+// Arena feedback (Raad, 14 December 2026): how to improve the role-plays without reading them.
+// Two sources, neither with any learner's words: counts from the scores and lengths of role-plays, and the
+// AI's anonymous notes on the simulation (src/coach/simNotes.js). One note is a hint; a rule only changes
+// after PATTERN_MIN matching notes on the current version, and the change must then pass the test sets.
+function ArenaFeedback({ notes, practice, notify }) {
+  const [only, setOnly] = useState('all')
+  const attempts = practice?.attempts || []
+  const open = practice?.open || []
+  const date = (d) => new Date(d).toLocaleDateString('en-GB')
+  const avg = (xs) => (xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null)
+
+  // Counts only.
+  const started = attempts.length + open.length
+  const lengths = attempts.map((a) => a.turns).filter((n) => Number.isFinite(n))
+  const overtime = lengths.filter((n) => n > 20).length
+  const weak = weakestSkills(attempts, SKILLS)
+  const stops = LENGTH_BUCKETS.map(([a, b]) => [`${a}–${b} replies`, open.filter((x) => x.turns >= a && x.turns <= b).length, attempts.filter((x) => x.turns >= a && x.turns <= b).length])
+  const maxStop = Math.max(1, ...stops.map(([, o, f]) => o + f))
+  const byScenario = SCENARIOS.map((sc) => {
+    const is = (x) => String(x.scenario || '').split('@')[0] === sc.id
+    const f = attempts.filter(is), o = open.filter(is), nn = (notes || []).filter((x) => String(x.scenario_id || '').split('@')[0] === sc.id)
+    const real = avg(nn.map((x) => x.realism).filter(Boolean))
+    const top = countBy(nn.flatMap((x) => (x.issues || []).map((i) => ({ area: i.area }))), 'area')[0]
+    return { sc, started: f.length + o.length, finished: f.length, len: avg(f.map((x) => x.turns).filter(Number.isFinite)), deals: f.filter((x) => x.agreement).length, real, top, notes: nn.length }
+  }).filter((r) => r.started || r.notes)
+
+  // The notes.
+  const rows = notes || []
+  const current = rows.filter((r) => r.version === SIM_VERSION)
+  const issues = rows.flatMap((r) => (r.issues || []).map((i) => ({ ...i, version: r.version })))
+  const areas = countBy(issues, 'area')
+  const patterns = countBy(issues.filter((i) => i.version === SIM_VERSION), 'area').filter(([, n]) => n >= PATTERN_MIN)
+  const verdicts = countBy(rows.filter((r) => r.scoring), 'scoring')
+  const off = countBy(rows.flatMap((r) => (r.skills_off || []).map((x) => ({ k: `${x.skill.split(' ')[0]} ${x.direction}` }))), 'k')
+  const versions = [...new Set(rows.map((r) => r.version || 'unknown'))].map((v) => {
+    const vr = rows.filter((r) => (r.version || 'unknown') === v)
+    return [v, vr.length, avg(vr.map((r) => r.realism).filter(Boolean)), vr.filter((r) => r.scoring === 'fair').length, vr.filter((r) => r.scoring).length, vr.at(-1)?.created_at]
+  })
+  const flagged = (r) => (r.issues || []).length > 0 || (r.scoring && r.scoring !== 'fair')
+  const counts = { all: rows.length, issues: rows.filter((r) => (r.issues || []).length).length, marking: rows.filter((r) => r.scoring && !['fair', 'unsure'].includes(r.scoring)).length }
+  const list = rows.filter((r) => only === 'all' || (only === 'issues' ? (r.issues || []).length : r.scoring && !['fair', 'unsure'].includes(r.scoring))).slice(0, 60)
+  const fmt = (x) => (x != null ? x.toFixed(1) : '–')
+
+  function copy() {
+    const text = [
+      `Arena simulation notes: ${rows.length} notes (${current.length} on the current version ${SIM_VERSION}).`,
+      `By version: ${versions.map(([v, n, r, f, s]) => `${v}: ${n} notes, realism ${fmt(r)}/5, marking fair ${pct(f, s)}`).join('; ')}`,
+      `Issues: ${areas.map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`,
+      `Marking verdicts: ${verdicts.map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}; skills that looked off: ${off.map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`,
+      `Counts: ${started} role-plays started, ${attempts.length} with a report, ${open.length} ended without one. Weakest skill most often: ${weak.counts.map(([k, n]) => `${k} ${n}`).join(', ')}.`,
+      '', 'Notes with issues:', ...rows.filter(flagged).slice(0, 80).map((r) => `- [${scenarioName(r.scenario_id)}, ${r.level || ''}, ${r.version}] ${(r.issues || []).map((i) => `${i.area}: ${i.note}`).join(' | ')}${r.scoring && r.scoring !== 'fair' ? ` | marking ${r.scoring}${r.skills_off?.length ? ` (${r.skills_off.map((x) => `${x.skill} ${x.direction}`).join(', ')})` : ''}` : ''}${r.lesson ? ` | lesson: ${r.lesson}` : ''}`),
+      '', 'Keep doing:', ...rows.flatMap((r) => r.went_well || []).slice(0, 30).map((x) => `- ${x}`),
+    ].join('\n')
+    navigator.clipboard.writeText(text).then(() => notify?.('Copied. Paste it into a chat with Claude for the role-play review.'), () => {})
+  }
+
+  return (
+    <div className="stack" style={{ gap: '1.25rem' }}>
+      <p className="small muted" style={{ maxWidth: '84ch' }}>How to improve the role-plays without reading them. The counts come from scores and lengths only. After each report, the AI writes a short, anonymous note on the simulation itself: did the character feel real, keep its rules, and was the marking fair. Only that note is stored: no role-play, no learner's words, no names, no learner id. Change a rule only when {PATTERN_MIN} or more notes on the current version point the same way, and only if the change then passes the test sets.</p>
+
+      <section className="card fb-card">
+        <header className="fb-head"><h3>Counts</h3><p className="small muted">From every role-play, with or without a note.</p></header>
+        <div className="admin-stats">
+          <Stat label="Role-plays started" value={started} sub={`${attempts.length} with a report, ${open.length} without`} />
+          <Stat label="Finished with a report" value={pct(attempts.length, started)} />
+          <Stat label="Average length" value={lengths.length ? `${fmt(avg(lengths))} replies` : '–'} sub={`${pct(overtime, lengths.length)} went past 20`} />
+          <Stat label="Ended in a deal" value={pct(attempts.filter((a) => a.agreement).length, attempts.length)} sub="of role-plays with a report" />
+        </div>
+        <div className="fb-breakdowns">
+          <FbBreakdown title={`Weakest skill (in ${weak.attempts} reports)`} items={weak.counts.filter(([, n]) => n)} empty="No reports yet." />
+          <div className="fb-breakdown">
+            <h4>Where role-plays end</h4>
+            <ul>
+              {stops.map(([k, o, f]) => (
+                <li key={k}>
+                  <span className="fb-bar-label"><span>{k}</span><span className="tnum">{o} without report · {f} with</span></span>
+                  <span className="fb-bar fb-bar-split"><span style={{ width: `${(o / maxStop) * 100}%` }} className="fb-bar-open" /><span style={{ width: `${(f / maxStop) * 100}%` }} /></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {byScenario.length > 0 && (
+          <div className="admin-scroll">
+            <table className="admin-table"><thead><tr><th>Scenario</th><th>Started</th><th>With report</th><th>Average length</th><th>Deals</th><th>Realism</th><th>Most noted issue</th></tr></thead>
+              <tbody>{byScenario.map(({ sc, started: st, finished, len, deals, real, top }) => (
+                <tr key={sc.id}><td>{sc.title}<br /><span className="small muted">{sc.level}</span></td><td className="tnum">{st}</td><td className="tnum">{pct(finished, st)}</td><td className="tnum">{fmt(len)}</td><td className="tnum">{pct(deals, finished)}</td><td className="tnum">{real != null ? `${fmt(real)}/5` : '–'}</td><td className="small">{top ? `${top[0]} (${top[1]})` : '–'}</td></tr>
+              ))}</tbody></table>
+          </div>
+        )}
+      </section>
+
+      {!notes ? <p className="muted">Run database update 19 (supabase/update-19-sim-notes.sql) in Supabase to collect the anonymous simulation notes.</p> : rows.length === 0 ? (
+        <div className="card fb-card fb-empty">
+          <h3>No simulation notes yet</h3>
+          <p className="small muted">A note is written after each Arena report. They will appear here, with patterns once {PATTERN_MIN} notes point the same way.</p>
+        </div>
+      ) : (
+        <>
+          <div className="admin-stats">
+            <Stat label="Simulation notes" value={rows.length} sub={`${current.length} on version ${SIM_VERSION}`} />
+            <Stat label="Realism" value={`${fmt(avg(current.map((r) => r.realism).filter(Boolean)))}/5`} sub="current version" />
+            <Stat label="Marking looked fair" value={pct(current.filter((r) => r.scoring === 'fair').length, current.filter((r) => r.scoring).length)} sub="current version" />
+            <div className="card"><span className="small muted">Ready for review</span>{patterns[0] ? <><strong className="fb-stat-text">{patterns[0][0]}</strong><span className="small muted">{patterns[0][1]} notes on this version</span></> : <span className="fb-stat-none">No pattern of {PATTERN_MIN} yet</span>}</div>
+          </div>
+
+          <section className="card fb-card">
+            <header className="fb-head">
+              <h3>By version of the characters and marking</h3>
+              <p className="small muted">After a change, the new version should feel at least as real and mark at least as fairly as the one before. If it is clearly worse, undo the change.</p>
+            </header>
+            <div className="admin-scroll">
+              <table className="admin-table"><thead><tr><th>Version</th><th>Notes</th><th>Realism</th><th>Marking fair</th><th>Since</th></tr></thead>
+                <tbody>{versions.map(([v, n, r, f, sN, since]) => <tr key={v}><td>{v}</td><td className="tnum">{n}</td><td className="tnum">{fmt(r)}/5</td><td className="tnum">{pct(f, sN)}</td><td>{since ? date(since) : ''}</td></tr>)}</tbody></table>
+            </div>
+          </section>
+
+          <section className="card fb-card">
+            <header className="fb-head"><h3>What the notes are about</h3></header>
+            <div className="fb-breakdowns">
+              <FbBreakdown title="Issues" items={areas} empty="No issues noted." />
+              <FbBreakdown title="Marking" items={verdicts} empty="No marking verdicts yet." />
+              <FbBreakdown title="Skills that looked off" items={off} empty="None so far." />
+            </div>
+          </section>
+
+          <section className="card fb-card">
+            <header className="fb-head fb-head-row">
+              <h3>Notes</h3>
+              <div className="row" style={{ gap: '.4rem' }}>
+                <div className="fb-filter" role="group" aria-label="Show notes">
+                  {[['all', 'All'], ['issues', 'With issues'], ['marking', 'Marking questioned']].map(([k, l]) => <button key={k} aria-pressed={only === k} onClick={() => setOnly(k)}>{l} <span className="tnum">{counts[k]}</span></button>)}
+                </div>
+                <button className="btn btn-sm" onClick={copy}>Copy notes for a review</button>
+              </div>
+            </header>
+            {list.length === 0 ? <p className="small muted">No notes in this view.</p> : (
+              <ul className="fb-notes">
+                {list.map((r) => (
+                  <li key={r.id} className={flagged(r) ? 'down' : 'up'}>
+                    <div className="fb-note-top">
+                      {r.realism && <span className={'pill ' + (r.realism >= 4 ? 'good' : r.realism <= 2 ? 'bad' : '')}>Realism {r.realism}/5</span>}
+                      {r.scoring && <span className={'pill ' + (r.scoring === 'fair' ? 'good' : r.scoring === 'unsure' ? '' : 'bad')}>Marking {r.scoring}</span>}
+                      <span className="small muted">{[scenarioName(r.scenario_id), r.level, r.outcome, r.learner_turns ? `${r.learner_turns} replies` : '', r.stalled_at ? `stalled after ${r.stalled_at}` : '', r.difficulty !== 'about right' ? r.difficulty : '', date(r.created_at), r.version, r.source === 'rehearse' ? 'Rehearse' : ''].filter(Boolean).join(' · ')}</span>
+                    </div>
+                    {(r.issues || []).map((i, k) => <p key={k} className="small"><span className="fb-label">{i.area}</span>{i.note}</p>)}
+                    {r.skills_off?.length > 0 && <p className="small"><span className="fb-label">Off</span>{r.skills_off.map((x) => `${x.skill} ${x.direction}`).join('; ')}</p>}
+                    {r.lesson && <p className="small"><span className="fb-label">Lesson</span>{r.lesson}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
     </div>
   )
 }

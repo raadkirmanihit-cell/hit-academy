@@ -18,6 +18,7 @@ import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety
 import { modules } from '../src/content/index.js'
 import { clipSentences } from '../src/coach/clip.js'
 import { transcribeHandler, speechHandler } from './_transcribe.js'
+import { writeSimNote } from './_sim-notes.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const MAX_MESSAGE = 2000 // characters in one learner turn
@@ -142,7 +143,40 @@ export default async function handler(req, res) {
 
   let body
   try { body = await readJson(req) } catch { return res.status(400).json({ error: 'Bad request.' }) }
+  if (body.action === 'note') return note(res, user, body)
   return body.action === 'score' ? score(req, res, user, body) : turn(req, res, user, body)
+}
+
+// The anonymous simulation note for a role-play that has its report (see src/coach/simNotes.js).
+// Called by the browser after the report is shown, so it never slows down a reply or the report.
+// Free for the learner, written once per role-play, and any failure is silent.
+async function note(res, user, body) {
+  try {
+    const id = String(body.sessionId || '')
+    if (!id) return res.status(200).json({ ok: false })
+    const session = await loadSession(id, user.id)
+    if (!session?.scored) return res.status(200).json({ ok: false })
+    const { data: att } = await db().from('practice_attempts').select('id, report, learner_turns').eq('user_id', user.id).eq('session_id', id).maybeSingle()
+    if (!att?.report || att.report.noted) return res.status(200).json({ ok: false })
+    // Marked first, so a second call can't write a second note.
+    const { error } = await db().from('practice_attempts').update({ report: { ...att.report, noted: true } }).eq('id', att.id)
+    if (error) throw error
+    const sc = scenarioById(session.scenario_id)
+    if (!sc) return res.status(200).json({ ok: false })
+    const turns = session.turns || []
+    const r = att.report
+    const outcome = r.agreement ? 'deal agreed' : r.score?.overtime || att.learner_turns >= LIMIT_TURNS ? 'cut off at the limit' : null
+    await writeSimNote({
+      source: 'arena', scenarioId: sc.id, level: sc.level, title: sc.title, counterpart: `${sc.counterpart.name}, ${sc.counterpart.role}`,
+      tactics: sc.tactics, hidden: sc.hidden, transcript: transcriptOf(sc, turns), outcome,
+      scores: SKILLS.map((k) => { const s = (r.skills || []).find((x) => x.id === k.id) || {}; return { name: k.name, score: s.score ?? null, reason: s.reason || '' } }),
+      skillNames: SKILLS.map((k) => k.name), learnerTurns: att.learner_turns ?? turns.filter((t) => t.role === 'user').length,
+    })
+    return res.status(200).json({ ok: true })
+  } catch (e) {
+    console.error('simulation note', e?.message || e)
+    return res.status(200).json({ ok: false })
+  }
 }
 
 // One learner turn: append it, let the counterpart answer (streamed), save both.

@@ -27,16 +27,21 @@ export default async function handler(req, res) {
     const user = await requireUser(req)
     if (req.query?.check !== undefined || /[?&]check\b/.test(req.url || '')) return res.status(200).json({ admin: isAdmin(user) })
     if (!isAdmin(user)) return res.status(403).json({ error: 'Admins only.' })
-    const [profiles, purchases, progress, messages, coachSubs, coachPays, attempts, feedback, teamRows] = await Promise.all([
+    const [profiles, purchases, progress, messages, coachSubs, coachPays, attempts, feedback, teamRows, simNotes, openRows] = await Promise.all([
       db().from('profiles').select('*').order('created_at', { ascending: false }).limit(5000),
       db().from('purchases').select('*').order('created_at', { ascending: false }),
       db().from('progress').select('user_id, data, updated_at'),
       db().from('messages').select('*').order('created_at', { ascending: false }).limit(500),
       db().from('coach_subscriptions').select('*').order('started_at', { ascending: false }),
       db().from('coach_payments').select('*').order('paid_at', { ascending: false }),
-      db().from('practice_attempts').select('id, user_id, scenario_id, level, overall, passed, skills, learner_turns, created_at').order('created_at', { ascending: false }).limit(5000),
+      db().from('practice_attempts').select('id, user_id, scenario_id, level, overall, passed, skills, learner_turns, created_at, agreement:report->agreement').order('created_at', { ascending: false }).limit(5000),
       db().from('coach_feedback').select('*').order('created_at', { ascending: false }).limit(2000),
       db().from('teams').select('*').order('created_at', { ascending: false }),
+      db().from('sim_notes').select('*').order('created_at', { ascending: false }).limit(2000),
+      // Role-plays that ended without a report, for counts only: the server turns each into a scenario
+      // and a number of replies, and no text leaves this function.
+      db().from('practice_sessions').select('scenario_id, turns, updated_at').eq('scored', false)
+        .lt('updated_at', new Date(Date.now() - 2 * 3600e3).toISOString()).order('updated_at', { ascending: false }).limit(2000),
     ])
     for (const r of [profiles, purchases, progress]) if (r.error) throw r.error
     const people = new Map(profiles.data.map((p) => [p.id, p]))
@@ -80,11 +85,12 @@ export default async function handler(req, res) {
     // The Arena scores need database update 6; until then the list is empty.
     const practice = {
       ready: !attempts.error,
-      attempts: tries.map((a) => ({ ...who(a.user_id), scenario: a.scenario_id, level: a.level, overall: a.overall, passed: a.passed, skills: a.skills, turns: a.learner_turns, at: a.created_at })),
+      attempts: tries.map((a) => ({ ...who(a.user_id), scenario: a.scenario_id, level: a.level, overall: a.overall, passed: a.passed, skills: a.skills, turns: a.learner_turns, agreement: a.agreement === true, at: a.created_at })),
+      open: openRows.error ? [] : openRows.data.map((x) => ({ scenario: x.scenario_id, turns: (x.turns || []).filter((t) => t?.role === 'user').length, at: x.updated_at })).filter((x) => x.turns > 0),
     }
     // Messages need database update 2; until then the inbox is simply empty.
     // Company teams need database update 16; until then the list is null.
     const teams = teamRows.error ? null : await Promise.all(teamRows.data.map((t) => teamView(t, { forAdmin: true })))
-    res.status(200).json({ teams, students, payments, coach, practice, messages: messages.error ? [] : messages.data, messagesReady: !messages.error, coachFeedback: feedback.error ? null : feedback.data })
+    res.status(200).json({ teams, students, payments, coach, practice, messages: messages.error ? [] : messages.data, messagesReady: !messages.error, coachFeedback: feedback.error ? null : feedback.data, simNotes: simNotes.error ? null : simNotes.data })
   } catch (e) { fail(res, e) }
 }

@@ -48,7 +48,11 @@ export async function practiceTurn({ scenarioId, sessionId, message, delivery, t
 
 export async function practiceScore({ sessionId, scenarioId, turns }) {
   const r = await call('POST', { action: 'score', sessionId, scenarioId, turns })
-  return r.json()
+  const data = await r.json()
+  // Once the report is in, ask for the anonymous simulation note (src/coach/simNotes.js) in the
+  // background. Nothing waits for it and nothing the learner sees depends on it.
+  if (data?.score?.saved && sessionId) setTimeout(() => { call('POST', { action: 'note', sessionId }).catch(() => {}) }, 1500)
+  return data
 }
 
 export async function practiceHistory() {
