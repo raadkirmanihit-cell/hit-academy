@@ -24,6 +24,9 @@ export const course = {
     // (never claim it before). When granted, put the official logo file in public/img/brand/ and fill in:
     // { logo: 'img/brand/accreditation.webp', title: 'CPD accredited', detail: 'Provider no. 00000 · 15 CPD hours' }
     accreditation: null,
+    // Address printed in every certificate's QR code, so it keeps working wherever the app is hosted.
+    // Test and preview sites (localhost, vercel.app previews) use their own address instead.
+    verifyDomain: 'https://academy.humaninteractionstranslated.com',
   },
   modules: [
     { id: 'm1', number: 1, title: "The Negotiator's Blueprint", subtitle: 'Behaviour, Style vs Strategies & Adaptability' },

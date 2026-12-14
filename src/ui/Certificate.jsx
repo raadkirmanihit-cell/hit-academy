@@ -5,6 +5,7 @@ import { useApp } from '../App.jsx'
 import { courseStats } from '../platform/progress.js'
 import { Icon } from './icons.jsx'
 import { saveFile } from '../platform/files.js'
+import { course as courseData } from '../content/course.js'
 import { W, H, SEAL, drawCertificate, drawSeal, loadFonts } from './certificateArt.js'
 import { EvalChart, SelfEvalPending, afterAnswers, selfEvalOf } from './SelfEval.jsx'
 
@@ -29,7 +30,14 @@ function loadAcc(course) {
   return new Promise((resolve) => { const i = new Image(); i.onload = () => resolve(i.naturalWidth ? i : null); i.onerror = () => resolve(null); i.src = src })
 }
 
-const verifyUrlOf = (id) => `${window.location.origin}${window.location.pathname}#/verify/${id}`
+// The QR code opens the official domain (course.certificate.verifyDomain). Test and preview sites
+// keep their own address so the QR can be tried there.
+function verifyBase() {
+  const h = window.location.hostname
+  const testSite = h === 'localhost' || h === '127.0.0.1' || (h.endsWith('.vercel.app') && h !== 'hit-academy.vercel.app')
+  return testSite || !courseData.certificate.verifyDomain ? window.location.origin + window.location.pathname : courseData.certificate.verifyDomain.replace(/\/$/, '') + '/'
+}
+const verifyUrlOf = (id) => `${verifyBase()}#/verify/${id}`
 
 // The seal, drawn on its own canvas over the certificate so it can be "released" with an animation.
 // It is only ever shown on a released certificate.
@@ -81,7 +89,7 @@ export default function CertificatePage() {
   const dates = Object.values(progress.modules).map((m) => m.completedAt).filter(Boolean).sort()
   const date = new Date((isLive && server?.issuedAt) || dates[dates.length - 1] || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
   const id = isLive ? server?.id || 'HIT-PENDING' : certId(user)
-  const verifyAt = isLive && server?.id ? `${window.location.host}/#/verify/${server.id}` : ''
+  const verifyAt = isLive && server?.id ? verifyUrlOf(server.id).replace(/^https?:\/\//, '') : ''
 
   const released = !!stats.eligible && !checking
   // The seal drops onto the certificate once per visit to this page (not for reduced motion).
