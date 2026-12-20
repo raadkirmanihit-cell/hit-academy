@@ -17,6 +17,11 @@ export const Icon = {
   device: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><rect x="3" y="5" width="13" height="10" rx="1.5" /><rect x="17" y="9" width="4.5" height="10" rx="1" /><path d="M7 19h6" /></svg>,
   clock: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>,
   shield: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z" /><path d="M8.5 12.2l2.4 2.4 4.6-4.8" /></svg>,
+  // Line icons for the "Why assertiveness is your anchor" list (Module 1).
+  fence: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><path d="M5 20V7l2-2.5L9 7v13M15 20V7l2-2.5L19 7v13" /><path d="M3 10.5h18M3 16h18" /></svg>,
+  speech: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z" /><path d="M8.5 10.5h7" /></svg>,
+  balance: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><path d="M12 4v16M7.5 20h9M5 7h14" /><path d="M5 7l-2.5 6h5L5 7zM19 7l-2.5 6h5L19 7z" /></svg>,
+  calm: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M8.5 10h.01M15.5 10h.01" /><path d="M8.5 14.5c2 1.3 5 1.3 7 0" /></svg>,
   users: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><circle cx="9" cy="8" r="3.2" /><path d="M3 19c.7-3.2 3-5 6-5s5.3 1.8 6 5" /><circle cx="17" cy="9" r="2.5" /><path d="M16.5 14c2.4.2 4 1.8 4.5 4.5" /></svg>,
   chart: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><path d="M4 4v16h16" /><path d="M8 15v-3M12 15V8M16 15v-5" /></svg>,
   briefcase: (p) => <svg viewBox="0 0 24 24" {...P} {...p}><rect x="3" y="7" width="18" height="12" rx="1.5" /><path d="M9 7V5h6v2M3 12h18" /></svg>,

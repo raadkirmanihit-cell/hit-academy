@@ -2896,3 +2896,5 @@ table.data.seat-bands { min-width: 0; }
 .mic-btn.glow { animation: mic-glow 1.1s ease-in-out infinite; border-color: var(--orange); }
 @keyframes mic-glow { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 140 0 / 55%); } 50% { box-shadow: 0 0 0 9px rgb(255 140 0 / 0%); } }
 @media (prefers-reduced-motion: reduce) { .spar-countdown span, .turn-cue, .mic-btn.glow { animation: none; } .mic-btn.glow { box-shadow: 0 0 0 3px var(--orange); } }
+/* Icon in a "checks" list item (Module 1 anchor list): orange line icon in a soft circle. */
+.check-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--orange-soft); color: var(--orange-ink, var(--orange)); }

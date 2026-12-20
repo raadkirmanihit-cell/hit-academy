@@ -44,7 +44,16 @@ function Block({ b, module }) {
     case 'list': return <ul className="prose" style={{ paddingLeft: '1.2rem', margin: 0 }}>{b.items.map((t, i) => <li key={i}><Md text={t} /></li>)}</ul>
     case 'checks': return (
       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-        {b.items.map((t) => <li key={t} className="card" style={{ padding: '.85rem 1rem', display: 'flex', gap: '.6rem', boxShadow: 'none', borderRadius: 'var(--r-m)' }}><span style={{ color: 'var(--good)' }}><Icon.check /></span>{t}</li>)}
+        {b.items.map((t, i) => {
+          // Optional icons: one Icon name per item (b.icons); otherwise a tick.
+          const Ic = b.icons && Icon[b.icons[i]]
+          return (
+            <li key={t} className="card" style={{ padding: '.85rem 1rem', display: 'flex', gap: '.7rem', alignItems: Ic ? 'center' : undefined, boxShadow: 'none', borderRadius: 'var(--r-m)' }}>
+              {Ic ? <span className="check-icon" aria-hidden="true"><Ic width="20" height="20" /></span> : <span style={{ color: 'var(--good)' }}><Icon.check /></span>}
+              {t}
+            </li>
+          )
+        })}
       </ul>
     )
     case 'quote': return <blockquote className="quote-block" style={{ margin: 0 }}><p>"{b.text}"</p><span className="small muted">{b.by}</span></blockquote>

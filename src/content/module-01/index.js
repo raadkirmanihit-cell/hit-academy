@@ -221,7 +221,7 @@ const m1 = {
           id: 'l3-anchor', title: 'Why assertiveness is your anchor',
           blocks: [
             { t: 'p', text: 'Assertiveness is the most balanced behaviour and serves as the default position in most negotiations, because it:' },
-            { t: 'checks', items: ['Sets clear boundaries', 'Communicates with respect and confidence', 'Enables both collaboration and control', 'Avoids emotional overreaction'] },
+            { t: 'checks', items: ['Sets clear boundaries', 'Communicates with respect and confidence', 'Enables both collaboration and control', 'Avoids emotional overreaction'], icons: ['fence', 'speech', 'balance', 'calm'] },
             { t: 'callout', tone: 'key', title: 'Adjust tone, not values', text: 'Assertiveness is your most adaptable and effective default. Even assertiveness needs to be adjusted in tone and intensity depending on the other party.' },
             P.checks.anchor,
             { t: 'research', added: true, title: 'Evidence: there is such a thing as too much, and too little', text: 'In studies of workplace leaders, Ames and Flynn found an inverted-U pattern: colleagues saw both low and very high assertiveness as weaknesses. Low assertiveness cost leaders results; very high assertiveness cost them relationships. The most effective leaders sat in the moderate, balanced middle, which is exactly the "anchor" position this module recommends.', cite: ['ames2007'] },
