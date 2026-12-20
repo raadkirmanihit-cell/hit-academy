@@ -1,5 +1,6 @@
 // Dialogues from Raad's module, with short coaching notes (`note`) on Riley's lines.
 const A = 'Alex', R = 'Riley'
+// Spoken lines in `salary` match the recordings word for word, so they say "raise" (Raad, 20 Dec 2026: the only exception to British English). Notes stay British.
 export const cast = { Alex: { initials: 'AL', role: 'Manager' }, Riley: { initials: 'RI', role: 'Employee', side: 'right' } }
 
 export const salary = {
@@ -8,10 +9,10 @@ export const salary = {
     audio: 'audio/m1/salary-aggressive.mp4',
     gauge: { outcome: 55, relationship: 15 },
     lines: [
-      [A, 'Riley, thanks for your hard work this year. We\'re offering a 5% pay rise based on company policy and performance.'],
+      [A, 'Riley, thanks for your hard work this year. We\'re offering a 5% raise based on company policy and performance.'],
       [R, 'Honestly, Alex, that\'s not acceptable. I\'ve carried even more than my share this year, and 5% just doesn\'t reflect what I deserve.', 'Opens by rejecting, before any discussion.'],
       [A, 'I understand you\'ve contributed a lot, but this is in line with what we\'re offering across the board.'],
-      [R, 'Well, that might be fine for others, but not for me. I\'ve led major projects and covered for the team, and I need at least a 15% pay rise if you want to keep me.', 'Good evidence, delivered as an ultimatum.'],
+      [R, 'Well, that might be fine for others, but not for me. I\'ve led major projects and covered for the team, and I need at least a 15% raise if you want to keep me.', 'Good evidence, delivered as an ultimatum.'],
       [A, 'Riley, I hear you, but threatening to walk away really isn\'t the best way to approach this.', 'The tone has become the topic, not the pay rise.'],
       [R, 'I\'m just being honest. I know my worth, and I\'m not going to stay somewhere I\'m undervalued. If this isn\'t addressed, I\'ll have to look at other options.'],
       [A, 'I\'ll bring your concerns to HR, but I can\'t make any promises.'],
@@ -24,8 +25,8 @@ export const salary = {
     audio: 'audio/m1/salary-passive.mp4',
     gauge: { outcome: 10, relationship: 70 },
     lines: [
-      [A, 'Riley, thanks again for a solid year. We\'re offering you a 5% pay rise based on your performance and company standards.'],
-      [R, 'Oh, okay. Thank you. I appreciate the pay rise.'],
+      [A, 'Riley, thanks again for a solid year. We\'re offering you a 5% raise based on your performance and company standards.'],
+      [R, 'Oh, okay. Thank you. I appreciate the raise.'],
       [A, 'Of course. You\'ve been doing great work.'],
       [R, 'I was… kind of hoping for a little more, I guess. I\'ve taken on a few extra tasks lately, but maybe it\'s just not the right time to ask.', 'Raises the need, then withdraws it in the same breath.'],
       [A, 'I see. Well, the 5% is standard, but if you have any concerns, I\'m happy to hear them.', 'Alex opens the door…'],
@@ -40,7 +41,7 @@ export const salary = {
     audio: 'audio/m1/salary-manipulative.mp4',
     gauge: { outcome: 40, relationship: 25 },
     lines: [
-      [A, 'Thanks again for your contributions this year. We\'re offering you a 5% pay rise, which reflects your performance and aligns with our policy.'],
+      [A, 'Thanks again for your contributions this year. We\'re offering you a 5% raise, which reflects your performance and aligns with our policy.'],
       [R, 'Oh, thank you, Alex. I mean, 5% is totally fine. I wouldn\'t want to make things difficult for you at all. Of course, I\'ve taken on a lot more work, but I\'m not the type to fuss.', 'Says "fine" while signalling it is not.'],
       [A, 'I\'m glad you understand. We really do value you.'],
       [R, 'Oh, absolutely. I know you do. And I mean, sure, I basically kept the whole launch from falling apart, but I wouldn\'t want that to be a factor or anything.', 'A complaint disguised as modesty.'],
@@ -58,9 +59,9 @@ export const salary = {
     audio: 'audio/m1/salary-assertive.mp4',
     gauge: { outcome: 75, relationship: 85 },
     lines: [
-      [A, 'Riley, your performance this past year has been excellent. Your leadership on the product launch really stood out. Based on our standard adjustment, we\'re offering a 5% pay rise.'],
-      [R, 'Thanks, Alex. I really appreciate the positive feedback. I\'ve loved contributing to the team. That said, I\'d like to talk about that pay rise a bit more, because based on my added responsibilities, I believe something closer to 10% would really reflect the value I\'m bringing.', 'Acknowledges, then states a clear, reasoned request.'],
-      [A, 'I understand where you\'re coming from. That 10% pay rise is above our usual range. Can you help me understand how you arrived at that number?'],
+      [A, 'Riley, your performance this past year has been excellent. Your leadership on the product launch really stood out. Based on our standard adjustment, we\'re offering a 5% raise.'],
+      [R, 'Thanks, Alex. I really appreciate the positive feedback. I\'ve loved contributing to the team. That said, I\'d like to talk about that raise a bit more, because based on my added responsibilities, I believe something closer to 10% would really reflect the value I\'m bringing.', 'Acknowledges, then states a clear, reasoned request.'],
+      [A, 'I understand where you\'re coming from. That 10% raise is above our usual range. Can you help me understand how you arrived at that number?'],
       [R, 'Absolutely. Over the past year, I\'ve taken on a lot of extra responsibilities, things like project management, mentoring new hires and even cutting down development time. I\'ve also looked at market rates, and typically someone in my role would see about an 8 to 12% increase. That\'s where I\'m coming from.', 'Evidence: contribution plus market data.'],
       [A, 'That\'s a strong case. I\'ll need to discuss it with HR, but I can advocate for a higher adjustment. If we can\'t meet 10% right away, would other forms of compensation interest you?'],
       [R, 'I\'d definitely be open to discussing that. My main priority is having a salary that reflects my contributions, but I\'m open to seeing what else might be on the table after you chat with HR. Thanks for being willing to advocate.', 'Open to options without dropping the priority.'],
