@@ -48,7 +48,7 @@ export const adaptationDrill = {
   id: 'a-adapt',
   kind: 'scenarios',
   title: 'Adaptation drill: same anchor, different tone',
-  prompt: 'You are leading a project review. Each counterpart reacts differently. Pick the response that best adapts your assertiveness.',
+  prompt: 'You lead the product team and are presenting next quarter\'s product plan: what is in, what is left out, the budget and the launch date. Each counterpart reacts differently. Pick the response that best adapts your assertiveness.',
   items: [
     {
       who: 'Dana, Finance', type: 'Aggressive', scene: '"This budget is a joke. Cut it by half or don\'t bother coming back."',
@@ -67,7 +67,7 @@ export const adaptationDrill = {
       ],
     },
     {
-      who: 'Lee, Sales', type: 'Manipulative', scene: '"I thought we were a team. I guess I\'ll just tell my clients that Product doesn\'t care about them."',
+      who: 'Lee, Sales', type: 'Manipulative', scene: '"I thought we were a team. I guess I\'ll just tell my clients that the product team doesn\'t care about them."',
       options: [
         { t: '"Of course we care about your clients! Okay, okay, we\'ll add your feature to the plan, and we\'ll work out the rest later."', fb: 'Guilt worked, so expect it again next time.' },
         { t: '"Honestly, tell your clients whatever you want. I\'m not going to change the plan just because you\'ve made it personal."', fb: 'Dismissive. It ends the tactic but damages the relationship.' },
