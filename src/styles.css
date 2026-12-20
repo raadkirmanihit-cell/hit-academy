@@ -352,7 +352,7 @@ table.data tr:last-child td { border-bottom: 0; }
 .token.correct { border-color: var(--good); background: var(--good-soft); }
 .token.wrong { border-color: var(--bad); background: var(--bad-soft); }
 .token.dragging { opacity: .35; }
-.drag-ghost { position: fixed; z-index: 100; pointer-events: none; transform: rotate(-2deg); box-shadow: var(--shadow); }
+.drag-ghost { position: fixed; z-index: 100; margin: 0; pointer-events: none; transform: rotate(-2deg); box-shadow: var(--shadow); }
 .buckets { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: .75rem; }
 .bucket { border: 2px dashed var(--line); border-radius: var(--r-m); padding: .75rem; display: grid; gap: .5rem; align-content: start; min-height: 130px; transition: border-color .15s, background .15s; cursor: pointer; }
 .bucket.over { border-color: var(--orange); background: var(--orange-soft); }
