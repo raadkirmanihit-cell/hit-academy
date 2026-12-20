@@ -27,7 +27,12 @@ export default async function handler(req, res) {
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
       const s = event.data.object
       if (s.mode === 'subscription') await coachCheckoutDone(stripe, s)
-      else if (s.payment_status === 'paid') {
+      // Only payments started by this app carry a student id and a product. The main website shares the
+      // Stripe account (coaching bookings): without this check, a coaching payment would be saved here as
+      // a "complete course" purchase with no student, show on the control board and send a purchase email.
+      else if (s.payment_status === 'paid' && !(s.metadata?.user_id && s.metadata?.product_id)) {
+        console.warn('Checkout not started by HIT Academy, ignored', s.id)
+      } else if (s.payment_status === 'paid') {
         const userId = s.client_reference_id || s.metadata?.user_id
         const row = {
           user_id: userId,

@@ -267,10 +267,21 @@ async function score(req, res, user, body) {
   const turns = session.turns || []
   if (turns.filter((t) => t.role === 'user').length < MIN_REPORT_TURNS) return res.status(400).json({ error: `Reply at least ${MIN_REPORT_TURNS} times before asking for your report.` })
 
+  // Claim the role-play for this report first, so two report requests sent at the same moment can't both
+  // be marked (each would cost tokens and record its own attempt: a second chance at a pass). Given back
+  // below if the report can't be made.
+  const claim = async (scored) => {
+    if (!saved) return true
+    const { data, error } = await db().from('practice_sessions').update({ scored }).eq('id', session.id).eq('user_id', user.id).eq('scored', !scored).select('id')
+    if (error) { console.error(error); return true } // the database didn't answer: carry on as before
+    return !!data?.length
+  }
+  if (!(await claim(true))) return res.status(409).json({ error: 'This role-play already has its report.', code: 'finished' })
+
   try {
     const stop = await chargeCoach(user, { practice: true, amount: REPORT_TOKENS })
-    if (stop) return res.status(stop.status).json(stop.body)
-  } catch (e) { return fail(res, e) }
+    if (stop) { await claim(false); return res.status(stop.status).json(stop.body) }
+  } catch (e) { await claim(false); return fail(res, e) }
 
   const k = knowledge()
   // Spoken lines are marked, so a garbled or cut-off line can be read as a microphone or transcription
@@ -303,6 +314,7 @@ async function score(req, res, user, body) {
     .filter((x) => { if (x.status === 'rejected') console.error(x.reason); return x.status === 'fulfilled' }).map((x) => x.value)
   if (!runs.length) {
     await refundCoach(user, { practice: true, amount: REPORT_TOKENS }) // no report, so the tokens come back
+    await claim(false)
     return res.status(502).json({ error: 'The feedback report could not be created. Please try again, no token was used.' })
   }
   const report = combineMarkings(runs)
