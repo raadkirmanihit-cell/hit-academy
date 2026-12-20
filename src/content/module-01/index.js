@@ -179,7 +179,7 @@ const m1 = {
             { t: 'traits', key: 'assertive', name: 'Assertive negotiating behaviour', images: [img('assertive-1'), img('assertive-2'), img('assertive-3')],
               characteristics: ['Clarity and directness', 'Respect for both sides', 'Problem-solving orientation'],
               benefits: ['Builds trust and long-term relationships.', 'Helps achieve balanced agreements.', 'Reduces misunderstandings.'],
-              risks: ['If the other party is highly aggressive or non-cooperative, assertiveness may be mistaken for weakness.'] },
+              risks: ['Overdone, it tips into aggression and starts to cost you the relationship.', 'Directness can sound blunt in cultures or teams that prefer indirect communication.', 'With a very aggressive counterpart, a soft delivery can be read as weakness, so state your limits firmly and without apology.'] },
             P.checks.assertive,
           ],
         },

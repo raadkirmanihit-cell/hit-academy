@@ -102,9 +102,9 @@ export const checks = {
     { t: 'It erodes trust, because the other side senses they aren\'t hearing the real message.', correct: true, fb: 'Right. It can create a temporary advantage, but it damages relationships through perceived dishonesty.' },
     { t: 'It ends negotiations too quickly, before both sides have had time to explore the options.', fb: 'It usually prolongs them, by disrupting communication.' },
   ]),
-  assertive: qc('qc-assertive', 'When might assertiveness be mistaken for weakness?', [
+  assertive: qc('qc-assertive', 'When can assertive behaviour backfire?', [
     { t: 'When the other side is also assertive and states their needs clearly.', fb: 'Two assertive negotiators usually understand each other well.' },
-    { t: 'When the other party is highly aggressive or non-cooperative.', correct: true, fb: 'Right. That is why Lesson 3 shows how to adjust the tone of your assertiveness to the counterpart.' },
+    { t: 'When it is pushed so far that it tips into aggression.', correct: true, fb: 'Right. Too much assertiveness costs you the relationship. Lesson 3 shows how to adjust its tone to the person in front of you.' },
     { t: 'When you give reasons for your request.', fb: 'Reasons make an assertive request stronger, not weaker.' },
   ]),
   situation: qc('qc-situation', 'You will work with a peer for years. You need clear expectations about who owns which tasks, without a fight. Which behaviour fits best?', [
