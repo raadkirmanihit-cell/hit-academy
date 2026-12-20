@@ -23,7 +23,7 @@ export const LETTERS = {
     question: 'Where do I stand, and am I steady?',
     about: 'you',
     covers: 'Your state, your behaviour, your chosen strategy, your goals, priorities, limits and alternatives. Decided by you, not pulled out of you by pressure.',
-    not: 'Hold is not stubbornness. Before the pressure starts, you know what matters most to you, where your limit is and what you will do if there is no deal. When the pressure comes, you notice it, slow down and keep that line. You can still move, but every move is your choice: you give something only to get something back, never just to make the tension stop.',
+    not: 'Hold is not stubbornness. You know your priorities, your limit and your plan if there is no deal, and you keep that line under pressure. You can still move, but only by choice: you give something to get something, never to make the tension stop.',
   },
   I: {
     word: 'Inquire',
@@ -39,7 +39,7 @@ export const LETTERS = {
     question: 'What do I say and propose so we can both say a real yes?',
     about: 'the deal',
     covers: 'What you propose (options, criteria, anchors, frames, trades), the words you put it in, and how you make it stick (commitment, counters to tactics, closing).',
-    not: 'Translate turns what you learned into something both sides can agree to. You take the needs and interests you uncovered, theirs and yours, and shape them into an offer they can see the value in, then turn their yes into a commitment. It is not spin: you present the value honestly, and every persuasion tool in this course comes with an integrity rule.',
+    not: 'Translate turns what you learned into agreement. You shape both sides\' interests into an offer they can see the value in, then turn their yes into a commitment. It is not spin: the value you show is real.',
   },
 }
 
