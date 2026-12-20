@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
 
@@ -10,7 +11,7 @@ export default function Classify({ a, module }) {
   const [place, setPlace] = useState(saved?.place || {})
   const [checked, setChecked] = useState(!!saved?.checked)
   const [sel, setSel] = useState(null)
-  const [drag, setDrag] = useState(null) // {id, x, y, w}
+  const [drag, setDrag] = useState(null) // {id, x, y, w, dx, dy}
   const [over, setOver] = useState(null)
 
   const unplaced = a.items.filter((it) => !place[it.id])
@@ -27,12 +28,15 @@ export default function Classify({ a, module }) {
   function onDown(e, it) {
     if (checked || e.button > 0) return
     const w = e.currentTarget.offsetWidth
+    // Where the card was grabbed, so it stays under the cursor at that same spot while moving.
+    const r = e.currentTarget.getBoundingClientRect()
+    const dx = e.clientX - r.left, dy = e.clientY - r.top
     const s0 = { x: e.clientX, y: e.clientY }
     let dragging = false
     const findDrop = (ev) => document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-drop]')?.dataset.drop ?? null
     const move = (ev) => {
       if (!dragging && Math.hypot(ev.clientX - s0.x, ev.clientY - s0.y) > 6) dragging = true
-      if (dragging) { ev.preventDefault(); setDrag({ id: it.id, x: ev.clientX, y: ev.clientY, w }); setOver(findDrop(ev)) }
+      if (dragging) { ev.preventDefault(); setDrag({ id: it.id, x: ev.clientX, y: ev.clientY, w, dx: Math.min(dx, 320), dy }); setOver(findDrop(ev)) }
     }
     const up = (ev) => {
       window.removeEventListener('pointermove', move)
@@ -116,8 +120,10 @@ export default function Classify({ a, module }) {
           <button className="btn btn-dark" disabled={!allPlaced} onClick={check}>{a.open ? 'Compare' : 'Check answers'}</button>
         </div>
       )}
-      {drag && dragged && (
-        <div className="token drag-ghost" style={{ left: drag.x - 20, top: drag.y - 18, width: Math.min(drag.w, 320) }}>{dragged.text}</div>
+      {/* Rendered on <body>: a transformed page container would otherwise shift a fixed element away from the cursor. */}
+      {drag && dragged && createPortal(
+        <div className="token drag-ghost" style={{ left: drag.x - drag.dx, top: drag.y - drag.dy, width: Math.min(drag.w, 320) }}>{dragged.text}</div>,
+        document.body,
       )}
     </section>
   )
