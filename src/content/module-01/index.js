@@ -103,7 +103,7 @@ const m1 = {
             { t: 'diagram', name: 'Criteria' },
             { t: 'list', items: [
               '**A wise agreement**, if an agreement is feasible. It meets the key interests of both sides and lasts.',
-              '**Efficiency.** It gets there without wasting significant time, money or energy.',
+              '**Efficiency.** It gets there without spending unnecessary time, money or energy.',
               '**The relationship.** The process should improve, or at the very least preserve, the relationship between the parties.',
             ] },
             { t: 'research', added: true, title: 'Four principles behind "wise agreements"', text: 'Fisher, Ury and Patton\'s method of *principled negotiation* gives four practical rules for meeting these tests: **separate the people from the problem**; **focus on interests, not positions**; **invent options for mutual gain** before deciding; and **insist on objective criteria** such as market data or precedent. You will see these ideas again in Module 4, "Break the Stalemate".', cite: ['fisher2011'] },
