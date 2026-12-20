@@ -104,7 +104,7 @@ export const checks = {
   ]),
   assertive: qc('qc-assertive', 'When can assertive behaviour backfire?', [
     { t: 'When the other side is also assertive and states their needs clearly.', fb: 'Two assertive negotiators usually understand each other well.' },
-    { t: 'When it is pushed so far that it tips into aggression.', correct: true, fb: 'Right. Too much assertiveness costs you the relationship. The pages "Why assertiveness is your anchor" and "Adapting to your counterpart", coming up shortly, show how to keep it balanced and adjust its tone to the person in front of you.' },
+    { t: 'When it is pushed so far that it tips into aggression.', correct: true, fb: 'Right. Too much assertiveness costs you the relationship. Section 3 shows how to keep it balanced.' },
     { t: 'When you give reasons for your request.', fb: 'Reasons make an assertive request stronger, not weaker.' },
   ]),
   situation: qc('qc-situation', 'You will work with a peer for years. You need clear expectations about who owns which tasks, without a fight. Which behaviour fits best?', [
