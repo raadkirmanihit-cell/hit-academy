@@ -234,7 +234,7 @@ export const planner = {
     { id: 'p5', title: 'After-action review', hint: 'Come back after the negotiation and score it on the three tests from Lesson 1.', fields: [
       ta('agreed', 'What was agreed?', '', 2),
       scale('t1', 'A wise agreement: does it meet the key interests of both sides, and will it last?'),
-      scale('t2', 'Efficiency: did we get there without spending unnecessary time, money or energy?'),
+      scale('t2', 'Efficiency: did we get there without spending unnecessary time, resources or energy?'),
       scale('t3', 'The relationship: is it better, or at least preserved?'),
       ta('keep', 'What I\'ll repeat next time', '', 2),
       ta('change', 'What I\'ll change next time', '', 2),
