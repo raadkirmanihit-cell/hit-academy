@@ -64,7 +64,11 @@ export default function MicCheck({ onClose, onContinue, first = false }) {
     dialog.current?.focus()
     const esc = (e) => { if (e.key === 'Escape') close() }
     document.addEventListener('keydown', esc)
-    return () => { document.removeEventListener('keydown', esc); stopRun() }
+    // A headset plugged in or paired while the test is open shows up without a reload.
+    const md = navigator.mediaDevices
+    const refresh = () => listDevices()
+    md?.addEventListener?.('devicechange', refresh)
+    return () => { document.removeEventListener('keydown', esc); md?.removeEventListener?.('devicechange', refresh); stopRun() }
   }, [])
 
   async function listDevices() {
