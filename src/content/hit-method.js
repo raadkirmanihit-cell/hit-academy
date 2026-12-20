@@ -23,14 +23,14 @@ export const LETTERS = {
     question: 'Where do I stand, and am I steady?',
     about: 'you',
     covers: 'Your state, your behaviour, your chosen strategy, your goals, priorities, limits and alternatives. Decided by you, not pulled out of you by pressure.',
-    not: 'Hold never means refusing to move. Accommodating or compromising can be the right choice (Module 1), and digging into a position is a trap (Module 4). Hold means every concession is chosen and traded, never extracted.',
+    not: 'Hold is not stubbornness. Before the pressure starts, you know what matters most to you, where your limit is and what you will do if there is no deal. When the pressure comes, you notice it, slow down and keep that line. You can still move, but every move is your choice: you give something only to get something back, never just to make the tension stop.',
   },
   I: {
     word: 'Inquire',
     short: 'the right way',
     question: 'What do they really mean and need?',
     about: 'them',
-    covers: 'The right questions (no-oriented, calibrated, "what is this for?") and the tools that work like questions: labels, mirrors and silence. Reading emotions, the real yes and no, interests, their alternatives and their tactics.',
+    covers: 'The right questions (no-oriented, and calibrated "what" and "how" questions) and the tools that work like questions: labels, mirrors and silence. Your voice, the tone that helps people relax and open up. Reading emotions, the real yes and no, interests, their alternatives and their tactics.',
     not: 'Inquire never means interrogating. The way you ask decides whether people open up or defend.',
   },
   T: {
@@ -38,8 +38,8 @@ export const LETTERS = {
     short: 'into agreement',
     question: 'What do I say and propose so we can both say a real yes?',
     about: 'the deal',
-    covers: 'How you say it (voice), what you propose (options, criteria, anchors, frames, trades) and how you make it stick (commitment, counters to tactics, closing).',
-    not: 'Translate never means spin. Every tool comes with an integrity rule.',
+    covers: 'What you propose (options, criteria, anchors, frames, trades), the words you put it in, and how you make it stick (commitment, counters to tactics, closing).',
+    not: 'Translate turns what you learned into something both sides can agree to. You take the needs and interests you uncovered, theirs and yours, and shape them into an offer they can see the value in, then turn their yes into a commitment. It is not spin: you present the value honestly, and every persuasion tool in this course comes with an integrity rule.',
   },
 }
 
@@ -54,7 +54,7 @@ export const MODULE_LETTERS = {
   },
   m2: {
     lead: ['I'], also: ['H', 'T'],
-    line: 'This module trains your Inquire: reading and drawing out the emotional conversation. It also uses Hold (staying composed) and Translate (your voice).',
+    line: 'This module trains your Inquire: reading and drawing out the emotional conversation. It also uses Hold (staying composed) and Translate (confronting without confrontation).',
     route: 'Modules 1 to 4 walk the route once. Here you move from Hold to Inquire.',
   },
   m3: {
@@ -91,7 +91,8 @@ export const MOVE_LETTERS = {
   'supportive-assertiveness': 'I', labeling: 'I', 'verbal-mirroring': 'I', 'allegation-assessment': 'I',
   'strategic-empathy': 'I', 'counterfeit-yes': 'I', 'no-oriented-question': 'I', silence: 'I',
   'interests-behind-positions': 'I', 'six-needs': 'I', 'calibrated-questions': 'I', 'decode-tactic': 'I',
-  'transparent-assertiveness': 'T', 'midnight-voice': 'T', 'assertive-voice': 'T', 'confront-without-confrontation': 'T',
+  'midnight-voice': 'I', 'assertive-voice': 'I',
+  'transparent-assertiveness': 'T', 'confront-without-confrontation': 'T',
   'commitment-yes': 'T', 'separate-people-problem': 'T', 'generate-options': 'T', 'objective-criteria': 'T',
   'loss-aversion': 'T', anchoring: 'T', 'fairness-play': 'T', 'illusion-of-choice': 'T', reciprocity: 'T',
 }
