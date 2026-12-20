@@ -77,7 +77,7 @@ export const adaptationDrill = {
     {
       who: 'Priya, Customer Success', type: 'Highly emotional', scene: '"This is ridiculous! Nobody ever listens to my team!"',
       options: [
-        { t: '"It sounds like your team feels ignored, and that\'s frustrating. Let\'s take a minute, then go through what needs to change."', correct: true, fb: 'Grounded, empathetic assertiveness: label the emotion, then steer back to the issue.' },
+        { t: '"It sounds like your team feels ignored, and it can be frustrating. Let\'s take a minute, then go through what needs to change."', correct: true, fb: 'Grounded, empathetic assertiveness: label the emotion, then steer back to the issue.' },
         { t: '"Let\'s keep emotions out of this, please. We\'re all professionals here, so let\'s just stick to the agenda and the hard numbers."', fb: 'Telling someone to calm down usually has the opposite effect.' },
         { t: '"Okay, okay, we\'ll do whatever your team needs."', fb: 'Calms the moment but trades away the decision to emotion.' },
       ],
