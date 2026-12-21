@@ -115,14 +115,14 @@ const m2 = {
         {
           id: 'l2-data', title: 'Emotions are data',
           blocks: [
-            { t: 'lead', text: `An emotion is your fast judgement about what a situation means for something you care about. It tells you what you are experiencing and what matters to you. It does **not** tell you the objective facts, or whether you are right.` },
+            { t: 'lead', text: `An emotion comes from your quick, often automatic appraisal of what a situation means for your goals and concerns. It tells you what matters to you and how you are reading the situation. It does **not** prove that your reading is right: the appraisal can be mistaken, and a feeling can even carry over from something unrelated.` },
             { t: 'p', text: `That makes every emotion you feel at the table a piece of **information** about what matters to you:` },
             { t: 'signalPairs', items: [
               { emo: 'Your **anger**', color: 'var(--b-aggressive)', means: 'Where you feel wronged' },
               { emo: 'Your **anxiety**', color: 'var(--orange)', means: 'What you are unsure about' },
               { emo: 'Your **disgust**', color: 'var(--s-compromising)', means: 'Where one of your values is being crossed' },
             ] },
-            { t: 'research', added: true, fold: true, title: 'Emotions carry information about needs and intentions', text: `Appraisal research shows that each emotion follows a typical judgement: sadness follows a loss, fear a threat, anger a sense of being wronged or blocked. Studies of negotiation add that people use **their counterpart's emotions as information** about that person's limits and intentions, and adjust their own offers in response. Reading emotions well is therefore not a soft skill on the side: it is part of reading the deal.`, cite: ['lazarus1991', 'vankleef2009'] },
+            { t: 'research', added: true, fold: true, title: 'Emotions carry information about needs and intentions', text: `Appraisal research shows that each emotion follows a typical judgement: sadness follows a loss, fear a threat, anger a sense of being wronged or blocked. These appraisals are often fast and automatic, and they can be wrong. Feelings also spill over: an emotion from one situation can shape decisions in an unrelated one, such as sadness from a personal loss lowering the price people accept when selling. Studies of negotiation add that people use **their counterpart's emotions as information** about that person's limits and intentions, and adjust their own offers in response. Reading emotions well is therefore not a soft skill on the side: it is part of reading the deal.`, cite: ['lazarus1991', 'moors2013', 'lerner2004', 'vankleef2009'] },
             { t: 'h', text: 'Where you feel emotions in your body' },
             { t: 'p', text: `Self-awareness often starts in the body, before you have a word for the feeling. Each card below shows where people report feeling that emotion.` },
             { t: 'flowRow', items: [
