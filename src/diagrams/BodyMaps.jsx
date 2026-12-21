@@ -44,6 +44,31 @@ function Body() {
   )
 }
 
+const byName = Object.fromEntries(BODY_MAPS.map((m) => [m.name, m]))
+
+// One small figure for an emotion card. clip: a unique id for this figure's outline.
+export function BodyFigure({ name, clip }) {
+  const m = byName[name]
+  if (!m) return null
+  return (
+    <svg className="body-fig" viewBox="4 2 92 212" role="img" aria-label={`Where people report feeling ${name.toLowerCase()} (based on Nummenmaa et al., 2014)`}>
+      <defs>
+        <radialGradient id={clip + '-w'}><stop offset="0" stopColor="#ffd24a" /><stop offset=".45" stopColor="#f7861b" stopOpacity=".95" /><stop offset="1" stopColor="#e0451c" stopOpacity="0" /></radialGradient>
+        <radialGradient id={clip + '-c'}><stop offset="0" stopColor="#2f63d0" /><stop offset=".55" stopColor="#3b6fd6" stopOpacity=".75" /><stop offset="1" stopColor="#3b6fd6" stopOpacity="0" /></radialGradient>
+        <clipPath id={clip}><Body /></clipPath>
+      </defs>
+      <g className="body-fig-fill"><Body /></g>
+      <g clipPath={`url(#${clip})`}>
+        {Object.entries(m.r).map(([k, v]) => {
+          const [cx, cy, rx, ry] = R[k]
+          return <ellipse key={k} cx={cx} cy={cy} rx={rx * 1.45} ry={ry * 1.45} style={{ fill: `url(#${clip}${v > 0 ? '-w' : '-c'})`, opacity: Math.abs(v) }} />
+        })}
+      </g>
+      <g className="body-fig-line"><Body /></g>
+    </svg>
+  )
+}
+
 export default function BodyMaps() {
   const COLS = 4, CW = 150, CH = 262
   return (
