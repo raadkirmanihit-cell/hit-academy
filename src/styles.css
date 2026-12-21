@@ -3026,3 +3026,4 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .vp-precise .vp-tag { background: var(--s-collaborating); color: #fff; }
 .vp-precise .vp-result { color: var(--s-collaborating); }
 @media (max-width: 640px) { .vp-grid { grid-template-columns: 1fr; } }
+.emo-them .emo-in { padding-right: 1.15rem; min-height: 0; }

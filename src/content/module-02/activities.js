@@ -314,11 +314,44 @@ export const emotionCards = [
     you: { signal: `You want what someone else has: a result, a status or a better deal.`, effect: 'Envious negotiators are more likely to deceive the person they envy.', move: 'Turn it into a goal: "What did they do that I could do?" And check your own honesty twice.' } },
 ]
 
-export const emotionDrill = {
+export const emotionDrillSelf = {
   id: 'a-emotion-data',
   kind: 'scenarios',
-  title: 'What is this emotion telling you?',
-  prompt: 'Three moments from one week at work. Each time, pick the response that treats the emotion as data.',
+  title: 'What is your emotion telling you?',
+  prompt: 'Three moments from one week at work. Each time, pick the response that treats your own emotion as data.',
+  items: [
+    {
+      who: 'Your anger', scene: 'An hour before signing, a supplier tells you the agreed delivery date has slipped by three weeks. Your face goes hot, and you are about to say: "Then the deal is off."',
+      options: [
+        { t: 'Say it now: "Then the deal is off." Showing that you will not accept this protects your position.', fb: 'That is the anger deciding. Angry negotiators feel more certain and take bigger risks, and a walk-out an hour before signing is hard to undo.' },
+        { t: 'Swallow it and sign as planned, so the relationship does not suffer.', fb: 'The anger is telling you that something you value is at risk. Ignoring it leaves the delay unaddressed.' },
+        { t: 'Name it to yourself, then say: "I need ten minutes to see what this means for us."', fb: 'Anger makes you more certain and more willing to take risks. Naming it and pausing lets it settle before you decide, and the delay still gets dealt with.', correct: true },
+      ],
+    },
+    {
+      who: 'Your anxiety', scene: 'In ten minutes you present your budget request for next year. Your chest is tight, and you catch yourself planning to ask for less than you need, "to be safe".',
+      options: [
+        { t: 'Ask for less as planned. A modest request is easier to approve, and you can always come back for more later in the year.', fb: 'That is the anxiety deciding. Anxious negotiators open lower and leave earlier, and money cut now is hard to win back.' },
+        { t: 'Stick to the number you set before you felt nervous, and tell yourself: "I\'m excited."', fb: 'Anxiety pushes your opening down. A number fixed in advance, plus reframing the nerves as excitement, keeps it where it belongs.', correct: true },
+        { t: 'Postpone the meeting until you feel calm.', fb: 'Waiting rarely removes the nerves, and the slot may be gone. Name the feeling and use your prepared number instead.' },
+      ],
+    },
+    {
+      who: 'Your envy', scene: 'A peer has just been given the promotion you wanted. Now you are negotiating with her over next year\'s shared budget, and you notice you would rather not mention that your team\'s numbers are behind target.',
+      options: [
+        { t: 'Present the numbers as they are, and ask yourself what she did that you could do too.', fb: 'Envy can motivate or pull you towards undermining the other person. Turning it into a goal, and checking your own honesty, keeps it working for you.', correct: true },
+        { t: 'Leave the numbers out this once. She already got the promotion, so it only levels the field a little.', fb: 'That is the envy talking. Envious negotiators are more likely to deceive the person they envy, and it is your credibility on the line.' },
+        { t: 'Keep the meeting short and formal, so your feelings do not show.', fb: 'Hiding the feeling does not stop it from shaping your choices. Name it, then check your own honesty twice.' },
+      ],
+    },
+  ],
+}
+
+export const emotionDrillThem = {
+  id: 'a-emotion-read',
+  kind: 'scenarios',
+  title: 'What is their emotion telling you?',
+  prompt: 'Three moments from one week at work. Each time, pick the response that treats your counterpart\'s emotion as data.',
   items: [
     {
       who: 'Their anger', scene: 'A long-standing client, red in the face: "You gave our competitor better payment terms. After eight years, that\'s how you treat us?"',
@@ -337,11 +370,11 @@ export const emotionDrill = {
       ],
     },
     {
-      who: 'Your own feeling', scene: 'In ten minutes you present your budget request for next year. Your chest is tight, and you catch yourself planning to ask for less than you need, "to be safe".',
+      who: 'Their shame', scene: 'In a project review, you point out a costly error in a junior colleague\'s report. He goes quiet, looks away, then says sharply: "Fine, I\'ll just redo everything then."',
       options: [
-        { t: 'Ask for less as planned. A modest request is easier to approve, and you can always come back for more later in the year.', fb: 'That is the anxiety deciding. Anxious negotiators open lower and leave earlier, and money cut now is hard to win back.' },
-        { t: 'Stick to the number you set before you felt nervous, and tell yourself: "I\'m excited."', fb: 'Anxiety pushes your opening down. A number fixed in advance, plus reframing the nerves as excitement, keeps it where it belongs.', correct: true },
-        { t: 'Postpone the meeting until you feel calm.', fb: 'Waiting rarely removes the nerves, and the slot may be gone. Name the feeling and use your prepared number instead.' },
+        { t: 'Insist on clarity: "Before we move on, I need you to explain exactly how this happened."', fb: 'Pressing for an explanation in front of others deepens the shame, and shame often turns into defensiveness or anger.' },
+        { t: 'Separate the act from him: "One figure is off, the rest is solid. Let\'s fix it."', fb: 'Shame is about the self, not the act. Criticising the action, not the person, lets him fix it without needing to defend himself.', correct: true },
+        { t: 'Let it go to protect his feelings, and quietly correct the figure yourself later on.', fb: 'Kind, but he never learns about the error or gets to fix it. Separate the act from the person instead.' },
       ],
     },
   ],

@@ -177,7 +177,7 @@ function Block({ b, module }) {
         ))}
       </div>
     )
-    case 'emotionCards': return <EmotionCards items={b.items} />
+    case 'emotionCards': return <EmotionCards items={b.items} side={b.side} />
     case 'flipCards': return <FlipCards items={b.items} frontLabel={b.frontLabel} backLabel={b.backLabel} hint={b.hint} />
     case 'selector': return <Selector />
     case 'activity': return <ActivityHost b={b} module={module} />

@@ -4,28 +4,29 @@ import { BodyFigure } from '../diagrams/BodyMaps.jsx'
 
 // Emotion cards with an "In them / In you" switch (Module 2, "Emotions are data").
 // Each item: { name, color, them: { signal, notice, move }, you: { signal, effect, move } }
-export default function EmotionCards({ items }) {
-  const [side, setSide] = useState('you')
+export default function EmotionCards({ items, side: fixed }) {
+  const [picked, setSide] = useState('you')
+  const side = fixed || picked
   const you = side === 'you'
   return (
     <div className="emo">
-      <div className="emo-switch" role="tablist" aria-label="Whose emotion">
+      {!fixed && <div className="emo-switch" role="tablist" aria-label="Whose emotion">
         <button type="button" role="tab" aria-selected={you} className={you ? 'on' : ''} onClick={() => setSide('you')}>
           In you <small>when you feel it</small>
         </button>
         <button type="button" role="tab" aria-selected={!you} className={!you ? 'on' : ''} onClick={() => setSide('them')}>
           In them <small>reading your counterpart</small>
         </button>
-      </div>
+      </div>}
       {!you && <p className="emo-note">These are clues, not proof: people show emotions differently. Check your read with a label, for example "It sounds like the timing worries you?"</p>}
-      <div className="emo-grid">
+      <div className={'emo-grid' + (you ? '' : ' emo-them')}>
         {items.map((it) => {
           const d = you ? it.you : it.them
           return (
             <article key={it.name} className="emo-card" style={{ '--c': it.color || 'var(--orange)' }}>
               {!you && it.img && <img className="emo-img" src={it.img} alt={it.imgAlt || ''} loading="lazy" width="960" height="640" />}
               <div className="emo-in">
-              <BodyFigure name={it.name} clip={'emo-body-' + it.name.toLowerCase()} />
+              {you && <BodyFigure name={it.name} clip={'emo-body-' + it.name.toLowerCase()} />}
               <h4>{it.name}</h4>
               <div className="emo-row">
                 <span className="emo-label">What it usually signals</span>
@@ -56,7 +57,7 @@ export default function EmotionCards({ items }) {
         <span><i className="w" /> Stronger sensations</span>
         <span><i className="c" /> Weaker than usual</span>
         {!you && <span>Photos: illustrative AI images of fictional people</span>}
-        <span>Body figures: where people report feeling each emotion, our own drawing based on Nummenmaa et al. (2014)</span>
+        <span>Body figures: where people report feeling each emotion, our own drawing based on Nummenmaa et al. (2014)</span>}
       </p>
     </div>
   )
