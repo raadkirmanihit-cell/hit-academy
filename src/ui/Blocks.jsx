@@ -104,6 +104,27 @@ function Block({ b, module }) {
         ))}
       </div>
     )
+    case 'compare2': return (
+      <div className="compare2">
+        {b.items.map((it, i) => (
+          <div key={it.title} className="compare2-wrap">
+            {i === 1 && b.join && <div className="compare2-join" aria-hidden="true"><span>+</span><small>{b.join}</small></div>}
+            <article className="compare2-card" style={{ '--c': it.color || 'var(--orange)' }}>
+              <div className="compare2-head">
+                <span className="compare2-icon">{Icon[it.icon]?.({ width: 26, height: 26 })}</span>
+                <div>
+                  <span className="compare2-kicker">{it.kicker}</span>
+                  <h4>{it.title}</h4>
+                </div>
+              </div>
+              <p className="compare2-def"><Md text={it.text} /></p>
+              {it.shapedBy && <div className="compare2-sub"><span className="eyebrow">Shaped by</span><ul className="compare2-chips">{it.shapedBy.map((t) => <li key={t}>{t}</li>)}</ul></div>}
+              {it.list && <div className="compare2-sub"><span className="eyebrow">{it.listTitle}</span><ul className="compare2-list">{it.list.map((t) => <li key={t}><span className="compare2-tick">{Icon.check({ width: 14, height: 14 })}</span><Md text={t} /></li>)}</ul></div>}
+            </article>
+          </div>
+        ))}
+      </div>
+    )
     case 'behaviourList': return (
       <div className="cards-2">
         {b.items.map((it, i) => (

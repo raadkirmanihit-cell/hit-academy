@@ -352,9 +352,9 @@ const m1 = {
           id: 'l6-bridge', title: 'How they work together',
           blocks: [
             { t: 'p', text: 'It is important to understand the difference between your **behaviour** in a negotiation and the **strategy** you choose, and how the two work together.' },
-            { t: 'cols2', items: [
-              { title: 'Negotiation behaviours', text: 'How you show up and communicate. Shaped by your personality, confidence, emotional intelligence and typical response to conflict.', list: ['Your tone, body language and communication style', 'How the other person perceives you', 'The emotional tone of the negotiation'], listTitle: 'Your behaviour affects' },
-              { title: 'Negotiation strategies', text: 'The methods or approaches you use to achieve your goals. Influenced by goals, interpersonal dynamics and priorities.', list: ['How you solve problems', 'How you balance your needs with others\'', 'How you handle trade-offs and outcomes'], listTitle: 'Your strategy affects' },
+            { t: 'compare2', join: 'Work together', items: [
+              { icon: 'speech', kicker: 'The how', title: 'Negotiation behaviours', text: 'How you show up and communicate.', shapedBy: ['Personality', 'Confidence', 'Emotional intelligence', 'Typical response to conflict'], list: ['Your tone, body language and communication style', 'How the other person perceives you', 'The emotional tone of the negotiation'], listTitle: 'Your behaviour affects', color: 'var(--orange)' },
+              { icon: 'compass', kicker: 'The what', title: 'Negotiation strategies', text: 'The methods or approaches you use to achieve your goals.', shapedBy: ['Goals', 'Interpersonal dynamics', 'Priorities'], list: ['How you solve problems', 'How you balance your needs with others\'', 'How you handle trade-offs and outcomes'], listTitle: 'Your strategy affects', color: 'var(--s-collaborating)' },
             ] },
             { t: 'p', text: 'Although behaviour is about style and strategy is about method, they are closely linked. **The effectiveness of your strategy often depends on your behaviour.**' },
             { t: 'diagram', name: 'Combos' },
