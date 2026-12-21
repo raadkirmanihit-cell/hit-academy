@@ -64,12 +64,15 @@ export default function EmotionCards({ items, side: fixed }) {
           )
         })}
       </div>
-      <p className="emo-legend">
-        <span><i className="w" /> Stronger sensations</span>
-        <span><i className="c" /> Weaker than usual</span>
-        {!you && <span>Photos: illustrative AI images of fictional people</span>}
-        <span>Body figures: where people report feeling each emotion, our own drawing based on Nummenmaa et al. (2014)</span>}
-      </p>
+      {you ? (
+        <p className="emo-legend">
+          <span><i className="w" /> Stronger sensations</span>
+          <span><i className="c" /> Weaker than usual</span>
+          <span>Body figures: where people report feeling each emotion, our own drawing based on Nummenmaa et al. (2014)</span>
+        </p>
+      ) : (
+        <p className="emo-legend"><span>Photos: illustrative AI images of fictional people</span></p>
+      )}
     </div>
   )
 }
