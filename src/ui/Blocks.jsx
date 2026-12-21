@@ -26,6 +26,7 @@ import Confidence from '../activities/Confidence.jsx'
 import HitPlan from '../activities/HitPlan.jsx'
 import CultureScales from '../activities/CultureScales.jsx'
 import EmotionCards from './EmotionCards.jsx'
+import { SignalPairs, FlowRow, VaguePrecise } from './EmotionVisuals.jsx'
 import { HitRoute, HitLetterCards, HitModuleCard, HitModuleTable } from './HitMethod.jsx'
 import { moduleState } from '../platform/progress.js'
 import { saveUrl } from '../platform/files.js'
@@ -87,6 +88,9 @@ function Block({ b, module }) {
       </div>
     )
     case 'research': return <Research b={b} module={module} />
+    case 'signalPairs': return <SignalPairs items={b.items} title={b.title} />
+    case 'flowRow': return <FlowRow items={b.items} caption={b.caption} />
+    case 'vaguePrecise': return <VaguePrecise vague={b.vague} precise={b.precise} caption={b.caption} />
     case 'diagram': return (
       <figure className="figure">
         <div className={'diagram' + (b.name === 'Pareto' ? ' wide' : '')}><Diagram name={b.name} interactive={b.interactive} /></div>
@@ -274,6 +278,20 @@ function Block({ b, module }) {
 function TableBlock({ b }) { return <Block b={{ ...b, t: 'tableInner' }} /> }
 
 function Research({ b, module }) {
+  if (b.fold) return (
+    <details className="research research-fold" data-added="true">
+      <summary>
+        <span className="research-tag">Beyond the module · research</span>
+        <span className="research-fold-title">{b.title}</span>
+        <span className="research-fold-hint" aria-hidden="true">Read the study</span>
+      </summary>
+      <div className="research-fold-body">
+        <p style={{ color: 'var(--ink-2)' }}><Md text={b.text} /></p>
+        {b.diagram && <div className="diagram fit" style={{ border: 0, padding: 0 }}><Diagram name={b.diagram} /></div>}
+        <p className="cite">Source{b.cite.length > 1 ? 's' : ''}: {b.cite.map((id) => module.references[id].text).join(' · ')}</p>
+      </div>
+    </details>
+  )
   return (
     <aside className="research" data-added="true">
       <span className="research-tag">Beyond the module · research</span>
