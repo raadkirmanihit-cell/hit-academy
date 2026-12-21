@@ -38,4 +38,6 @@ export const references = {
   lerner2004: { added: true, short: 'Lerner, Small & Loewenstein (2004)', text: 'Lerner, J. S., Small, D. A., & Loewenstein, G. (2004). Heart strings and purse strings: Carryover effects of emotions on economic decisions. Psychological Science, 15(5), 337–341.' },
   cryder2008: { added: true, short: 'Cryder et al. (2008)', text: 'Cryder, C. E., Lerner, J. S., Gross, J. J., & Dahl, R. E. (2008). Misery is not miserly: Sad and self-focused individuals spend more. Psychological Science, 19(6), 525–530.', url: 'https://doi.org/10.1111/j.1467-9280.2008.02118.x' },
   gross1998: { added: true, short: 'Gross (1998)', text: 'Gross, J. J. (1998). The emerging field of emotion regulation: An integrative review. Review of General Psychology, 2(3), 271–299.' },
+  nummenmaa2014: { added: true, short: 'Nummenmaa et al. (2014)', text: 'Nummenmaa, L., Glerean, E., Hari, R., & Hietanen, J. K. (2014). Bodily maps of emotions. Proceedings of the National Academy of Sciences, 111(2), 646–651.', url: 'https://doi.org/10.1073/pnas.1321664111' },
+  volynets2019: { added: true, short: 'Volynets et al. (2019)', text: 'Volynets, S., Glerean, E., Hietanen, J. K., Hari, R., & Nummenmaa, L. (2019). Bodily maps of emotions are culturally universal. Emotion. Advance online publication.', url: 'https://doi.org/10.1037/emo0000624' },
 }
