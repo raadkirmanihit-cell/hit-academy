@@ -119,6 +119,7 @@ function Block({ b, module }) {
               </div>
               <p className="compare2-def"><Md text={it.text} /></p>
               {it.shapedBy && <div className="compare2-sub"><span className="eyebrow">Shaped by</span><ul className="compare2-chips">{it.shapedBy.map((t) => <li key={t}>{t}</li>)}</ul></div>}
+              {it.choice && <p className="compare2-choice"><Md text={it.choice} /></p>}
               {it.list && <div className="compare2-sub"><span className="eyebrow">{it.listTitle}</span><ul className="compare2-list">{it.list.map((t) => <li key={t}><span className="compare2-tick">{Icon.check({ width: 14, height: 14 })}</span><Md text={t} /></li>)}</ul></div>}
             </article>
           </div>

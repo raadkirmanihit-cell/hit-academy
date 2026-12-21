@@ -2924,7 +2924,7 @@ table.data.seat-bands { min-width: 0; }
 .compare2-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .compare2-list li { display: grid; grid-template-columns: auto 1fr; gap: .6rem; align-items: start; color: var(--ink-2); }
 .compare2-tick { display: grid; place-items: center; width: 22px; height: 22px; margin-top: .05rem; border-radius: 50%; background: var(--c); color: #fff; }
-.compare2-join { position: absolute; left: -1.6rem; top: 50%; transform: translate(-50%, -50%); z-index: 1; display: grid; justify-items: center; gap: .3rem; }
+.compare2-join { position: absolute; left: -.8rem; top: 50%; transform: translate(-50%, -50%); z-index: 1; display: grid; justify-items: center; gap: .3rem; }
 .compare2-join span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 1.4rem; font-weight: 700; box-shadow: 0 0 0 5px var(--paper); }
 .compare2-join small { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .compare2-icon, :root:not([data-theme="light"]) .compare2-join span { background: var(--navy-2); } }
@@ -2933,3 +2933,6 @@ table.data.seat-bands { min-width: 0; }
   .compare2 { grid-template-columns: 1fr; gap: 1.8rem; }
   .compare2-join { left: 50%; top: -.9rem; }
 }
+
+.compare2-choice { margin: 0; padding: .7rem .9rem; border-radius: var(--r-s, 10px); border-left: 3px solid var(--c); background: var(--surface-2); color: var(--ink-2); font-size: .95rem; }
+.compare2-choice strong { color: var(--ink); }
