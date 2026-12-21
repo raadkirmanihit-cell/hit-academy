@@ -3,7 +3,7 @@ import { Md } from './md.jsx'
 import { BodyFigure } from '../diagrams/BodyMaps.jsx'
 
 // Emotion cards with an "In them / In you" switch (Module 2, "Emotions are data").
-// Each item: { name, color, them: { signal, move }, you: { signal, effect, move } }
+// Each item: { name, color, them: { signal, notice, move }, you: { signal, effect, move } }
 export default function EmotionCards({ items }) {
   const [side, setSide] = useState('you')
   const you = side === 'you'
@@ -17,6 +17,7 @@ export default function EmotionCards({ items }) {
           In them <small>reading your counterpart</small>
         </button>
       </div>
+      {!you && <p className="emo-note">These are clues, not proof: people show emotions differently. Check your read with a label, for example "It sounds like the timing worries you?"</p>}
       <div className="emo-grid">
         {items.map((it) => {
           const d = you ? it.you : it.them
@@ -28,6 +29,12 @@ export default function EmotionCards({ items }) {
                 <span className="emo-label">What it usually signals</span>
                 <p><Md text={d.signal} /></p>
               </div>
+              {!you && d.notice && (
+                <div className="emo-row">
+                  <span className="emo-label">What you might notice</span>
+                  <p><Md text={d.notice} /></p>
+                </div>
+              )}
               {you && (
                 <div className="emo-row">
                   <span className="emo-label">What it does to you</span>

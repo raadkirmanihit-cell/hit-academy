@@ -2959,6 +2959,7 @@ table.data.seat-bands { min-width: 0; }
 :root[data-theme="dark"] .body-fig-fill { fill: #26335c; }
 :root[data-theme="dark"] .body-fig-line { stroke: #5d6b94; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .body-fig-fill { fill: #26335c; } :root:not([data-theme="light"]) .body-fig-line { stroke: #5d6b94; } }
+.emo-note { margin: 0; padding: .6rem .9rem; border-left: 3px solid var(--orange); background: var(--orange-soft); border-radius: var(--r-s); font-size: .92rem; color: var(--ink); }
 .emo-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0; font-size: .82rem; color: var(--muted); }
 .emo-legend span { display: inline-flex; align-items: center; gap: .4rem; }
 .emo-legend i { display: inline-block; width: 1.6rem; height: .55rem; border-radius: 99px; }
