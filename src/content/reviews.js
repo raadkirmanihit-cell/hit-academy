@@ -10,7 +10,7 @@ export const GOOGLE_REVIEW_URL = 'https://g.page/r/CVEmuY5MA9xaEBM/review'
 // The text is optional: a student may leave only stars.
 // What the review is about (optional dropdown). The complete course is the default.
 export const REVIEW_TOPICS = [
-  { id: 'course', label: `Complete ${course.displayName} course` },
+  { id: 'course', label: `Complete ${course.title} course` },
   ...course.modules.map((m) => ({ id: m.id, label: `Module ${m.number}: ${m.title}` })),
   { id: 'arena', label: 'The Arena (AI role-plays)' },
   { id: 'coach', label: 'HIT Mentor' },
