@@ -18,12 +18,12 @@ const m5 = {
   cover: img('cover'),
   coverAlt: 'A composed professional sitting at a meeting table, hands folded, ready to negotiate',
   tags: ['Goals', 'BATNA', 'Leverage'],
-  duration: '95–110 min',
+  duration: '105–120 min',
   author: 'Human Interactions Translated',
   summary: `Develop a proven system for strategic preparation that gives you a decisive edge before any negotiation begins. In this module you learn to set clear goals and priorities, to analyse both your BATNA (Best Alternative to a Negotiated Agreement) and your counterpart's, and to recognise the different forms of leverage and use them with integrity. With this framework, you enter every negotiation with structure, adaptability and the confidence to guide the discussion towards favourable outcomes.`,
   objectives: [
     'Explain why thorough preparation, of both tangible and intangible factors, decides most negotiations before they start.',
-    'Set an ideal outcome, a walk-away point, affordable trade-offs and a clear hierarchy of priorities.',
+    'Set an ideal outcome, a walk-away point, affordable trade-offs and a clear hierarchy of priorities, and spend your preparation effort on the vital few issues.',
     'Identify, strengthen and leverage your BATNA, and use it as confidence rather than a threat.',
     'Evaluate the other party\'s BATNA from research, questions and the clues they give away, and find the ZOPA between both walk-away points.',
     'Recognise positive, negative and normative leverage, and blend them in a collaborative way.',
@@ -97,6 +97,15 @@ const m5 = {
             { t: 'callout', tone: 'key', title: 'Important', text: `By establishing a clear hierarchy of goals, from defining outcomes to setting limits and prioritising key elements, you create a strong foundation for successful negotiations.` },
             { t: 'research', added: true, title: 'Aim at your ideal, not at your minimum', text: `Where you put your attention during a negotiation changes the result. In three experiments, negotiators who kept their **ideal target** in mind reached **objectively better deals** than those who focused on their minimum. There was a twist: they felt *less* satisfied, because they compared the result with their ambitious target. Reminding them afterwards of their minimum restored their satisfaction. The lesson for preparation: write down both numbers, negotiate towards the ideal, and judge the outcome against your walk-away point.`, cite: ['galinsky2002'] },
             { t: 'research', added: true, title: 'Plans run late, even when we know they will', text: `When researchers asked students to predict when they would finish their final-year thesis, the average estimate was about **34 days**. The average actual time was about **56 days**, and only around a third finished by the date they had predicted. People who knew their past projects had overrun still expected this one to go to plan. This is the **planning fallacy**. When a negotiation involves a deadline, a budget or a workload, base your figures on what similar past projects actually took, not on how this one feels.`, cite: ['buehler1994'] },
+          ],
+        },
+        {
+          id: 'l2-pareto', title: 'Spend effort where it counts',
+          blocks: [
+            { t: 'p', text: 'Your priorities also tell you where to spend your preparation time. Not every issue deserves the same effort. The chart below shows how benefit grows with effort, split into four priority zones: **Must**, **Should**, **Could** and **Won\'t**. Your must-haves sit in Must, your important items in Should, and your tradeable items in Could and Won\'t.' },
+            { t: 'diagram', name: 'Pareto', caption: 'Pareto principle analysis. Benefit rises steeply over the first 20% of effort, then flattens.' },
+            { t: 'zones' },
+            { t: 'research', added: true, title: 'The 80/20 rule and MoSCoW', text: 'The Pareto principle is the observation that a small share of causes usually produces most of the effect, often summarised as 80/20. Quality pioneer Joseph Juran called these the "vital few" and the "useful many". The four zones in the chart follow the **MoSCoW** method (Must, Should, Could, Won\'t), which was created for prioritising requirements in software projects and works well for negotiation issues too.', cite: ['juran1951', 'koch1998', 'clegg1994'] },
           ],
         },
         {
@@ -362,6 +371,7 @@ const m5 = {
   takeaways: [
     'Effective negotiators spend 3–5 hours preparing for every hour of negotiating, on tangible and intangible factors alike.',
     'Set three layers of goals: ideal and minimum outcomes, walk-away points and trade-offs, and clear priorities.',
+    'Spend preparation effort on the vital few issues (Pareto). Your Musts and Shoulds create most of the value; Could and Won\'t items become trades.',
     'Your BATNA (Best Alternative to a Negotiated Agreement) is your safety net and your source of power.',
     'Identify your fallback plan, then strengthen it before you start: research, relationships, internal options, testing and credibility.',
     'Your walk-away point is the lowest acceptable deal before you prefer your BATNA. Write it down.',

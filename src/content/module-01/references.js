@@ -17,7 +17,4 @@ export const references = {
   dedreu2000: { added: true, short: 'De Dreu, Weingart & Kwon (2000)', text: 'De Dreu, C. K. W., Weingart, L. R., & Kwon, S. (2000). Influence of social motives on integrative negotiation: A meta-analytic review and test of two theories. Journal of Personality and Social Psychology, 78(5), 889–905.', url: 'https://doi.org/10.1037/0022-3514.78.5.889' },
   lieberman2007: { added: true, short: 'Lieberman et al. (2007)', text: 'Lieberman, M. D., Eisenberger, N. I., Crockett, M. J., Tom, S. M., Pfeifer, J. H., & Way, B. M. (2007). Putting feelings into words: Affect labeling disrupts amygdala activity in response to affective stimuli. Psychological Science, 18(5), 421–428.', url: 'https://doi.org/10.1111/j.1467-9280.2007.01916.x' },
   alberti2017: { added: true, short: 'Alberti & Emmons (2017)', text: 'Alberti, R., & Emmons, M. (2017). Your perfect right: Assertiveness and equality in your life and relationships (10th ed.). Impact Publishers.' },
-  juran1951: { added: true, short: 'Juran (1951)', text: 'Juran, J. M. (1951). Quality control handbook. McGraw-Hill.' },
-  koch1998: { added: true, short: 'Koch (1998)', text: 'Koch, R. (1998). The 80/20 principle: The secret of achieving more with less. Currency Doubleday.' },
-  clegg1994: { added: true, short: 'Clegg & Barker (1994)', text: 'Clegg, D., & Barker, R. (1994). Case method fast-track: A RAD approach. Addison-Wesley.' },
 }

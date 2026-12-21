@@ -27,7 +27,7 @@ const SECTIONS = [
     { id: 'ideal', type: 'text', label: 'My ideal outcome', lesson: ['m5', 'l2-goals'] },
     { id: 'walk', type: 'text', label: 'My walk-away point (I keep it to myself)', lesson: ['m5', 'l2-goals'] },
     { id: 'batna', type: 'text', label: 'My BATNA: if there is no deal, I will…', lesson: ['m5', 'l3-what'] },
-    { id: 'trade', label: 'What I could trade (Could and Won\'t items)', rows: 2, lesson: ['m1', 'l7-pareto'] },
+    { id: 'trade', label: 'What I could trade (Could and Won\'t items)', rows: 2, lesson: ['m5', 'l2-pareto'] },
   ] },
   { id: 'I', letter: 'I', title: 'Inquire: what do they really mean and need?', hint: 'About them. Every guess becomes a question to test, never a fact.', fields: [
     { id: 'know', label: 'What I know: things they actually said or did', rows: 2 },

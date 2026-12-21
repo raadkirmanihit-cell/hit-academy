@@ -41,11 +41,11 @@ const hitMethod = {
     { t: 'h', text: 'Where each module fits' },
     { t: 'p', text: 'Each module trains one letter most of all, so you always know which part of the route you are building. Modules 1 to 4 walk the route once. Modules 5 and 6 go round again, deeper. Module 7 puts all three under pressure and ends with your own H.I.T. plan.' },
     { t: 'hitModules', rows: [
-      [1, 'The Negotiator\'s Blueprint', 'How you show up, the strategy you choose on purpose, your priorities'],
+      [1, 'The Negotiator\'s Blueprint', 'How you show up, and the strategy you choose on purpose'],
       [2, 'The Voice of Influence', 'Reading and drawing out the emotional conversation'],
       [3, 'The Silent Advantage', 'The real yes, a safe no, silence that draws out more'],
       [4, 'Break the Stalemate', 'Options and fair criteria that move a stuck conversation'],
-      [5, 'Win Before You Begin', 'Goals, walk-away point and alternatives, set before you start'],
+      [5, 'Win Before You Begin', 'Goals, priorities, walk-away point and alternatives, set before you start'],
       [6, 'Shape Their Reality', 'Framing what you propose so its value is seen'],
       [7, 'From Resistance to Resolution', 'Handle objection tactics using all three stages under pressure and your own H.I.T. plan'],
     ] },
@@ -60,7 +60,7 @@ const m1 = {
   cover: img('cover'),
   coverAlt: 'Colleagues smiling during a discussion',
   tags: ['Behaviour', 'Strategy', 'Adaptability'],
-  duration: '85–100 min',
+  duration: '75–90 min',
   author: 'Human Interactions Translated',
   summary: 'Negotiation is strategic, not just a set of tactics. In this module, you separate two things people often confuse: your behaviour (how you show up) and your strategy (the game plan you choose). You will meet the four negotiation behaviours and the five classic strategies, learn when each one works, and practise adapting to the person across the table, with assertiveness as your anchor.',
   objectives: [
@@ -70,7 +70,7 @@ const m1 = {
     'Adapt your assertiveness to six types of counterpart without giving up your position.',
     'Explain the five strategies (competing, collaborating, compromising, avoiding, accommodating) on the assertiveness and cooperativeness grid.',
     'Choose a strategy using desired outcome, the counterpart\'s position, and context.',
-    'Combine behaviour and strategy deliberately, and focus preparation on the issues that matter most.',
+    'Combine behaviour and strategy deliberately.',
   ],
   references,
   quiz,
@@ -373,28 +373,6 @@ const m1 = {
         },
       ],
     },
-    {
-      id: 'l7', kind: 'lesson', title: '7 · The Pareto principle',
-      steps: [
-        {
-          id: 'l7-pareto', title: 'Spend effort where it counts',
-          blocks: [
-            { t: 'p', text: 'Not every issue in a negotiation deserves the same effort. The chart below, from the module, shows how benefit grows with effort, split into four priority zones.' },
-            { t: 'diagram', name: 'Pareto', caption: 'Pareto principle analysis. Benefit rises steeply over the first 20% of effort, then flattens.' },
-            { t: 'zones' },
-            P.checks.pareto,
-            { t: 'research', added: true, title: 'The 80/20 rule and MoSCoW', text: 'The Pareto principle is the observation that a small share of causes usually produces most of the effect, often summarised as 80/20. Quality pioneer Joseph Juran called these the "vital few" and the "useful many". The four zones in the chart follow the **MoSCoW** method (Must, Should, Could, Won\'t), which was created for prioritising requirements in software projects and works well for negotiation issues too.', cite: ['juran1951', 'koch1998', 'clegg1994'] },
-          ],
-        },
-        {
-          id: 'l7-practice', title: 'Practice: prioritise your issues',
-          blocks: [
-            { t: 'activity', ...act.moscowSort },
-            { t: 'reflect', id: 'r-l7', prompt: 'List the issues in a negotiation you are preparing for. Mark each as Must, Should, Could or Won\'t. Which "Won\'t" items could you offer as trades?' },
-          ],
-        },
-      ],
-    },
     { id: 'quiz', kind: 'quiz', title: 'Knowledge check', steps: [{ id: 'quiz', title: 'Graded quiz', kind: 'quiz', blocks: [{ t: 'quiz' }] }] },
     {
       id: 'wrap', kind: 'takeaways', title: 'Wrap-up',
@@ -414,7 +392,6 @@ const m1 = {
     'The five strategies sit on two axes: assertiveness (concern for the outcome) and cooperation (concern for the relationship).',
     'Choose a strategy by weighing your desired outcome, the counterpart\'s position, and the context (time, resources, relationship).',
     'Strategy and behaviour must fit. Assertive + collaborative builds trust; manipulative + accommodating breeds distrust.',
-    'Spend preparation effort on the vital few issues. Your Musts and Shoulds create most of the value.',
     'Skilled negotiators shift strategies fluidly as the situation and the other side change.',
   ],
   worksheet: {

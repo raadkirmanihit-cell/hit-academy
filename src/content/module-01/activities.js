@@ -279,26 +279,3 @@ export const salaryRolePlay = {
   },
 }
 
-export const moscowSort = {
-  id: 'a-moscow',
-  kind: 'classify',
-  open: true,
-  title: 'Prioritise a job offer (MoSCoW)',
-  prompt: 'You have a job offer and one conversation to negotiate it. Sort the issues into Must, Should, Could and Won\'t. There is no single right answer; afterwards, compare with a common way to rank them.',
-  buckets: [
-    { id: 'must', label: 'Must', hint: 'Deal-breakers', color: '#e0a400' },
-    { id: 'should', label: 'Should', hint: 'Important, worth real effort', color: 'var(--orange)' },
-    { id: 'could', label: 'Could', hint: 'Nice to have', color: 'var(--s-avoiding)' },
-    { id: 'wont', label: 'Won\'t', hint: 'Not worth negotiating now', color: 'var(--b-aggressive)' },
-  ],
-  items: [
-    { id: 'm1', text: 'Base salary', answer: 'must', why: 'It compounds every year and anchors future pay rises.' },
-    { id: 'm2', text: 'Remote days per week', answer: 'should', why: 'Often high value to you and low cost to the employer.' },
-    { id: 'm3', text: 'Start date', answer: 'should', why: 'Matters if you need notice time; usually easy to agree.' },
-    { id: 'm4', text: 'Signing bonus', answer: 'could', why: 'A useful trade if base salary is capped.' },
-    { id: 'm5', text: 'Training budget', answer: 'could', why: 'Valuable, and easy for employers to say yes to.' },
-    { id: 'm6', text: 'Job title', answer: 'should', why: 'Affects your next move, depending on the industry.' },
-    { id: 'm7', text: 'Choice of laptop', answer: 'wont', why: 'Low impact. Spending capital here costs goodwill.' },
-    { id: 'm8', text: 'Reserved parking spot', answer: 'wont', why: 'Rarely worth raising in the main conversation.' },
-  ],
-}

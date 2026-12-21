@@ -94,13 +94,13 @@ export const quiz = {
       ],
     },
     {
-      id: 'q10',
-      q: 'Which statement best describes the goal of setting clear priorities before a negotiation?',
+      id: 'q10', added: true,
+      q: 'The Pareto chart in this module suggests that, when you prepare for a negotiation, most of your effort should go to:',
       options: [
-        { t: 'To focus only on what you want most, and leave trade-offs to the moment', fb: 'Priorities exist precisely so you know what you can trade.' },
-        { t: 'To ensure the other party adapts to your priorities', fb: 'Priorities guide your own choices; they do not dictate theirs.' },
-        { t: 'To prepare rigid positions that cannot change', fb: 'Rigid positions lead to deadlock (Module 4).' },
-        { t: 'To establish a hierarchy of goals that balances flexibility and focus', correct: true, fb: 'Correct. Keep focus on the essentials while staying flexible on the rest.' },
+        { t: 'Every issue equally, so that nothing important is missed', fb: 'Spreading effort evenly means the few issues that drive most of the value get the same attention as trivial ones.' },
+        { t: 'The small number of "must-have" issues that create most of the value', correct: true, fb: 'Correct. In the chart, the first 20% of effort delivers around 90% of the benefit. Focus first on your Musts and Shoulds.' },
+        { t: 'The issues the other side cares about least', fb: 'Low-priority issues for them can be useful trades, but they are not where your preparation effort pays off most.' },
+        { t: 'The small "won\'t-have" items, because they are quick and easy wins to collect', fb: 'In the chart, the Won\'t zone takes half of the effort and adds almost no benefit.' },
       ],
     },
     {

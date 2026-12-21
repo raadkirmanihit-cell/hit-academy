@@ -157,11 +157,6 @@ export const checks = {
     { t: 'Passive: let them lead, so they feel comfortable and open up.', fb: 'Collaborating needs both sides to state their interests. Passive behaviour hides yours.' },
     { t: 'Manipulative: guide them to your preferred answer.', fb: 'Collaboration depends on trust. Manipulation destroys it.' },
   ]),
-  pareto: qc('qc-pareto', 'How should you treat your Could and Won\'t items when you prepare?', [
-    { t: 'Give them light effort, and keep them ready as things you can trade.', correct: true, fb: 'Right. They are rarely worth deep preparation, but they are useful currency.' },
-    { t: 'Prepare them in as much detail as your Musts, so nothing catches you out.', fb: 'That spends most of your effort on issues that add little value.' },
-    { t: 'Drop them from your plan entirely.', fb: 'They still matter as trades, so keep them on the list.' },
-  ]),
 }
 
 export const sayAnchor = {
@@ -223,13 +218,6 @@ export const planner = {
       { id: 'start', type: 'select', label: 'My starting strategy', options: STRATS },
       { id: 'backup', type: 'select', label: 'My backup strategy, if the situation changes', options: STRATS },
       ta('plan', 'My plan in one line: "I will use a ____ strategy, delivered with ____ behaviour, because ____."', '', 2),
-    ] },
-    { id: 'p4', title: 'MoSCoW issue list', hint: 'List the issues, one per line, in the zone where they belong. Your Musts and Shoulds create most of the value; Could and Won\'t items can become trades.', fields: [
-      ta('mu', 'Must: the deal-breakers', 'One issue per line'),
-      ta('sh', 'Should: important, but not deal-breakers', 'One issue per line'),
-      ta('co', 'Could: nice to have', 'One issue per line'),
-      ta('wo', 'Won\'t: not worth the effort this time', 'One issue per line'),
-      ta('trade', 'Which Could or Won\'t items could I offer as trades?', '', 2),
     ] },
     { id: 'p5', title: 'After-action review', hint: 'Come back after the negotiation and score it on the three tests from Lesson 1.', fields: [
       ta('agreed', 'What was agreed?', '', 2),
