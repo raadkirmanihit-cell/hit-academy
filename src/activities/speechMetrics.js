@@ -299,12 +299,13 @@ export function analyse(frames, transcript) {
 
   // Sentence endings, judged at every pause and at the very end, on the note the voice finishes on,
   // against the speaker's typical pitch (calibrated on real "upward" and "downward" recordings):
-  // - up: the last syllable sits 4+ semitones above the typical pitch (a high, questioning finish), or
-  //   the voice climbs 5+ semitones within the last 0.6 s and finishes above the typical pitch
-  //   (a clear final rise from a low start, which a listener hears as a question);
+  // - up: the voice is still climbing on the last syllable and finishes 4+ semitones above the typical
+  //   pitch, or climbs 5+ semitones there from a low start, or finishes clearly above the speaker's
+  //   own accent height (recalibrated 2026-12-21 on Raad's recordings: a flat high last word is an accent);
   // - down: it finishes below the typical pitch, falls by 1.5+ semitones, or drops into creak;
   // - level: anything in between (a small lift onto the last stressed word included).
   const endings = []
+  const accentTop = pct(track.filter((x) => !x.creak).map((x) => x.sm), 0.9) // how high this speaker's stressed words go
   for (const [k, [a, b]] of ext.entries()) {
     const p = track.filter((x) => x.i >= a && x.i <= b)
     const clean = p.filter((x) => !x.creak)
@@ -316,8 +317,16 @@ export function analyse(frames, transcript) {
     let dir = 'level'
     // A rise that breaks into creak at the top (the breath runs out on a high, questioning note) is
     // still heard as a rise; firm endings break into creak from much lower (2-3 semitones at most).
-    const lift = end - Math.min(...clean.filter((x) => x.t >= lastClean.t - 0.6).map((x) => x.sm))
-    if (end >= 4 || (tailCreak && end >= 3.2) || (lift >= 5 && end >= 2)) dir = 'up'
+    // The final stretch of continuous voice: it stops at a gap (a voiceless sound) or at a jump of
+    // 4+ semitones between neighbouring readings (a pitch-reading slip, or a new syllable on a new note).
+    let s0 = clean.length - 1
+    while (s0 > 0 && clean[s0].i - clean[s0 - 1].i <= 1 && Math.abs(clean[s0].sm - clean[s0 - 1].sm) < 4) s0--
+    const rise = end - Math.min(...clean.slice(s0).map((x) => x.sm))
+    // Up = the voice is still climbing at the finish, or it finishes clearly above the speaker's own
+    // accent height. A last stressed word lifted onto a high, flat note (as high as the speaker's other
+    // stressed words) is an accent, not a question: listeners hear it as level or falling.
+    const climbing = (rise >= 1.5 && end >= 4) || (rise >= 5 && end >= 2)
+    if (climbing || end >= Math.max(4, accentTop + 1.5) || (tailCreak && end >= 3.2)) dir = 'up'
     else if (tailCreak || end <= -1.5 || (before.length >= 3 && end - median(before) <= -1.5)) dir = 'down'
     endings.push({ k, dir, t: p[p.length - 1].t - frames[first].t, d: Math.round(end * 10) / 10, creak: tailCreak })
   }
