@@ -3027,3 +3027,13 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .vp-precise .vp-result { color: var(--s-collaborating); }
 @media (max-width: 640px) { .vp-grid { grid-template-columns: 1fr; } }
 .emo-them .emo-in { padding-right: 1.15rem; min-height: 0; }
+.emo-fig { position: absolute; top: 1rem; right: .7rem; width: 6.4rem; display: grid; justify-items: center; gap: .35rem; }
+.emo-card .emo-fig .body-fig { position: static; width: 4.1rem; }
+.emo-fig-text { font-size: .76rem; line-height: 1.3; text-align: center; color: var(--ink-2); }
+.emo-grid:not(.emo-them) .emo-in { padding-right: 7.6rem; }
+@media (max-width: 640px) {
+  .emo-grid:not(.emo-them) .emo-in { padding-right: 1.15rem; padding-top: 1.1rem; }
+  .emo-fig { position: static; width: auto; grid-template-columns: 3.2rem 1fr; justify-items: start; align-items: center; gap: .75rem; padding: .55rem .7rem; background: var(--surface-2); border-radius: var(--r-s); }
+  .emo-card .emo-fig .body-fig { width: 3.2rem; }
+  .emo-fig-text { text-align: left; font-size: .85rem; }
+}

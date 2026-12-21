@@ -26,8 +26,13 @@ export default function EmotionCards({ items, side: fixed }) {
             <article key={it.name} className="emo-card" style={{ '--c': it.color || 'var(--orange)' }}>
               {!you && it.img && <img className="emo-img" src={it.img} alt={it.imgAlt || ''} loading="lazy" width="960" height="640" />}
               <div className="emo-in">
-              {you && <BodyFigure name={it.name} clip={'emo-body-' + it.name.toLowerCase()} />}
               <h4>{it.name}</h4>
+              {you && (
+                <div className="emo-fig">
+                  <BodyFigure name={it.name} clip={'emo-body-' + it.name.toLowerCase()} />
+                  {d.body && <span className="emo-fig-text">{d.body}</span>}
+                </div>
+              )}
               <div className="emo-row">
                 <span className="emo-label">What it usually signals</span>
                 <p><Md text={d.signal} /></p>
