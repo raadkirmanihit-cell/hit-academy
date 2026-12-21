@@ -115,7 +115,7 @@ const m2 = {
         {
           id: 'l2-data', title: 'Emotions are data',
           blocks: [
-            { t: 'lead', text: `An emotion is a fast judgement about what a situation means for something a person cares about. It tells you what they are experiencing and what matters to them. It does **not** tell you the objective facts, or who they are as a person.` },
+            { t: 'lead', text: `An emotion is your fast judgement about what a situation means for something you care about. It tells you what you are experiencing and what matters to you. It does **not** tell you the objective facts, or whether you are right.` },
             { t: 'p', text: `That makes every emotion you feel at the table a piece of **information** about what matters to you:` },
             { t: 'signalPairs', items: [
               { emo: 'Your **anger**', color: 'var(--b-aggressive)', means: 'Where you feel wronged' },
