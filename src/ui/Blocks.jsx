@@ -25,6 +25,7 @@ import Planner from '../activities/Planner.jsx'
 import Confidence from '../activities/Confidence.jsx'
 import HitPlan from '../activities/HitPlan.jsx'
 import CultureScales from '../activities/CultureScales.jsx'
+import EmotionCards from './EmotionCards.jsx'
 import { HitRoute, HitLetterCards, HitModuleCard, HitModuleTable } from './HitMethod.jsx'
 import { moduleState } from '../platform/progress.js'
 import { saveUrl } from '../platform/files.js'
@@ -172,6 +173,7 @@ function Block({ b, module }) {
         ))}
       </div>
     )
+    case 'emotionCards': return <EmotionCards items={b.items} />
     case 'flipCards': return <FlipCards items={b.items} frontLabel={b.frontLabel} backLabel={b.backLabel} hint={b.hint} />
     case 'selector': return <Selector />
     case 'activity': return <ActivityHost b={b} module={module} />

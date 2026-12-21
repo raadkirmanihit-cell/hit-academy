@@ -2936,3 +2936,41 @@ table.data.seat-bands { min-width: 0; }
 
 .compare2-choice { margin: 0; padding: .7rem .9rem; border-radius: var(--r-s, 10px); border-left: 3px solid var(--c); background: var(--surface-2); color: var(--ink-2); font-size: .95rem; }
 .compare2-choice strong { color: var(--ink); }
+
+/* Emotion cards with an "In them / In you" switch (Module 2, Emotions are data) */
+.emo { display: grid; gap: 1rem; }
+.emo-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; padding: .35rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; max-width: 520px; }
+.emo-switch button { display: grid; gap: .05rem; padding: .55rem 1rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 700 .98rem/1.2 var(--f-body); cursor: pointer; }
+.emo-switch button small { font: 500 .74rem/1.2 var(--f-body); color: var(--muted); }
+.emo-switch button.on { background: var(--navy); color: #fff; box-shadow: var(--shadow); }
+.emo-switch button.on small { color: rgba(255,255,255,.75); }
+:root[data-theme="dark"] .emo-switch button.on { background: var(--orange); color: #1b1e25; }
+:root[data-theme="dark"] .emo-switch button.on small { color: rgba(27,30,37,.75); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .emo-switch button.on { background: var(--orange); color: #1b1e25; } :root:not([data-theme="light"]) .emo-switch button.on small { color: rgba(27,30,37,.75); } }
+.emo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+@media (max-width: 640px) { .emo-grid { grid-template-columns: 1fr; } }
+.emo-card { position: relative; overflow: hidden; display: grid; gap: .7rem; align-content: start; padding: 1.1rem 1.15rem 1.05rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); }
+.emo-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--c); }
+.emo-card { grid-template-columns: 1fr; gap: 0; padding: 0; }
+.emo-card::before { z-index: 1; }
+.emo-in { position: relative; display: grid; gap: .7rem; align-content: start; padding: 1.1rem 5.6rem 1.05rem 1.15rem; min-height: 11.5rem; }
+.emo-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 30%; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.emo-card h4 { margin: 0; font-size: 1.12rem; }
+.emo-card .body-fig { position: absolute; top: 1rem; right: .9rem; width: 4.1rem; height: auto; }
+.body-fig-fill { fill: #e4e8f0; }
+.body-fig-line { fill: none; stroke: #9aa6bf; stroke-width: 1.4; }
+:root[data-theme="dark"] .body-fig-fill { fill: #26335c; }
+:root[data-theme="dark"] .body-fig-line { stroke: #5d6b94; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .body-fig-fill { fill: #26335c; } :root:not([data-theme="light"]) .body-fig-line { stroke: #5d6b94; } }
+.emo-note { margin: 0; padding: .6rem .9rem; border-left: 3px solid var(--orange); background: var(--orange-soft); border-radius: var(--r-s); font-size: .92rem; color: var(--ink); }
+.emo-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0; font-size: .82rem; color: var(--muted); }
+.emo-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.emo-legend i { display: inline-block; width: 1.6rem; height: .55rem; border-radius: 99px; }
+.emo-legend i.w { background: linear-gradient(90deg, #ffd24a, #e0451c); }
+.emo-legend i.c { background: linear-gradient(90deg, #9fb7ea, #2f63d0); }
+@media (max-width: 640px) { .emo-in { padding-right: 4.9rem; } .emo-card .body-fig { width: 3.5rem; } }
+.emo-row { display: grid; gap: .2rem; }
+.emo-row p { margin: 0; font-size: .95rem; color: var(--ink); }
+.emo-label { font: 700 .68rem/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
+.emo-move { padding-top: .6rem; border-top: 1px dashed var(--line); }
+.emo-move .emo-label { color: var(--ink-2); }
