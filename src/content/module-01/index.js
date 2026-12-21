@@ -398,7 +398,7 @@ const m1 = {
     file: 'worksheets/module-01-negotiators-blueprint-worksheet.pdf',
     title: "The Negotiator's Blueprint: Planning Worksheet",
     pages: 4,
-    contents: ['Behaviour self-check', 'Counterpart map and opening lines', 'Strategy planner', 'MoSCoW issue list', 'After-action review'],
+    contents: ['Behaviour self-check', 'Counterpart map and opening lines', 'Strategy planner', 'After-action review'],
   },
 }
 

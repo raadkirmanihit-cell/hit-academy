@@ -386,7 +386,7 @@ const m5 = {
     file: 'worksheets/module-05-win-before-you-begin-worksheet.pdf',
     title: 'Win Before You Begin: Preparation Planner',
     pages: 4,
-    contents: ['Goals, walk-away point and priorities', 'My BATNA: alternatives ranked and strengthened', 'Their BATNA: clues and estimate', 'Leverage map', 'Execution plan and logistics', 'After-action review'],
+    contents: ['Goals, walk-away point and priorities (Must, Should, Could, Won\'t)', 'My BATNA: alternatives ranked and strengthened', 'Their BATNA: clues and estimate', 'Leverage map', 'Execution plan and logistics', 'After-action review'],
   },
 }
 
