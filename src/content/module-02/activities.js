@@ -289,7 +289,7 @@ export const emotionCards = [
     them: { signal: 'They see a clear, specific threat to something they value.', notice: `Questions about what could go wrong, requests for guarantees, a quieter voice, pulling back from commitment.`, move: 'Make the risk smaller or safer before you ask for more.' },
     you: { signal: `You see a clear, specific threat to something you value.`, effect: 'You see more risk everywhere and lean towards the safe option, even when it is the worse one.', move: 'Test the risk against the facts and your best alternative, not against the feeling.' } },
   { name: 'Anxiety', color: 'var(--orange)',
-    img: 'img/m2/emotion-anxiety.webp', imgAlt: 'A man tugs at his shirt collar and glances uneasily at the contract, brows raised in worry',
+    img: 'img/m2/emotion-anxiety.webp', imgAlt: 'A man rubs his palms together with a worried look, the contract in front of him untouched',
     them: { signal: `An uncertain threat: they don't know what will happen if they say yes.`, notice: `Shorter answers, repeated questions about risk or timing, fidgeting, putting off the decision.`, move: 'Reduce the uncertainty with facts, guarantees, a pilot or a smaller first step.' },
     you: { signal: `You face an uncertain threat: you don't know how this will turn out.`, effect: 'You open lower, concede faster and leave the talks sooner.', move: 'Fix your opening offer and walk-away point before you start. Reframe the nerves: "I\'m excited."' } },
   { name: 'Disgust', color: 'var(--s-compromising)',
