@@ -51,7 +51,13 @@ export default function EmotionCards({ items, side: fixed }) {
               )}
               <div className="emo-row emo-move">
                 <span className="emo-label">{you ? 'What to do' : 'Your move'}</span>
-                <p><Md text={d.move} /></p>
+                {you && d.steps ? (
+                  <ol className="emo-steps">
+                    <li><b>Name it</b><span><Md text={d.steps.name} /></span></li>
+                    <li><b>Ask yourself</b><span><Md text={d.steps.ask} /></span></li>
+                    <li><b>Then act</b><span><Md text={d.steps.act} /></span></li>
+                  </ol>
+                ) : <p><Md text={d.move} /></p>}
               </div>
               </div>
             </article>
