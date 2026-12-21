@@ -23,6 +23,8 @@ export default function EmotionCards({ items }) {
           const d = you ? it.you : it.them
           return (
             <article key={it.name} className="emo-card" style={{ '--c': it.color || 'var(--orange)' }}>
+              {!you && it.img && <img className="emo-img" src={it.img} alt={it.imgAlt || ''} loading="lazy" width="960" height="640" />}
+              <div className="emo-in">
               <BodyFigure name={it.name} clip={'emo-body-' + it.name.toLowerCase()} />
               <h4>{it.name}</h4>
               <div className="emo-row">
@@ -45,6 +47,7 @@ export default function EmotionCards({ items }) {
                 <span className="emo-label">{you ? 'What to do' : 'Your move'}</span>
                 <p><Md text={d.move} /></p>
               </div>
+              </div>
             </article>
           )
         })}
@@ -52,6 +55,7 @@ export default function EmotionCards({ items }) {
       <p className="emo-legend">
         <span><i className="w" /> Stronger sensations</span>
         <span><i className="c" /> Weaker than usual</span>
+        {!you && <span>Photos: illustrative AI images of fictional people</span>}
         <span>Body figures: where people report feeling each emotion, our own drawing based on Nummenmaa et al. (2014)</span>
       </p>
     </div>
