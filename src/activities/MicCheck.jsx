@@ -327,6 +327,13 @@ function Settings({ browser, devices, prefs, clean, onChange }) {
           </select>
         </label>
       )}
+      {browser.pickDevice && devices.length <= 1 && (
+        <p className="small muted" style={{ margin: 0 }}>
+          {devices[0]?.label
+            ? <>Microphone: <strong>{devices[0].label.replace(/^(Default|Standard) - /, '')}</strong>. It is the only one your computer offers the browser right now.</>
+            : 'Your computer is not offering the browser a microphone yet. Start the test and allow the microphone, or check that one is connected and switched on.'}
+        </p>
+      )}
       <label className="row small" style={{ gap: '.45rem', alignItems: 'center' }}>
         <input type="checkbox" checked={clean} onChange={(e) => onChange({ clean: e.target.checked })} />
         <span>Noise reduction and automatic level{browser.phone ? ' (recommended on phones)' : ' (helps in noisy rooms)'}</span>
