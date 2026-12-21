@@ -10,12 +10,25 @@ const info = {
 }
 
 export function recommend({ outcome, relationship, time }) {
-  // outcome/relationship 1–5, time pressure 1–5
-  if (outcome <= 2 && relationship <= 2) return 'avoiding'
-  if (outcome >= 4 && relationship >= 4) return time >= 4 ? 'compromising' : 'collaborating'
+  // outcome/relationship 1–5, time pressure 1–5 (1 = plenty of time, 5 = must decide now)
+  const rushed = time >= 4, roomy = time <= 2
+  if (outcome <= 2 && relationship <= 2) return time >= 5 ? 'compromising' : 'avoiding' // a decision due now can't be parked
+  if (outcome >= 4 && relationship >= 4) return rushed ? 'compromising' : 'collaborating'
   if (outcome >= 4 && relationship <= 3) return 'competing'
   if (relationship >= 4 && outcome <= 3) return 'accommodating'
+  // The middle ground: with time to explore, both sides can still gain; under pressure, meet halfway.
+  if (outcome >= 3 && relationship >= 3 && roomy) return 'collaborating'
   return 'compromising'
+}
+
+// What the time-pressure slider changed, in one line.
+function timeNote({ outcome, relationship, time }, rec) {
+  const alt = recommend({ outcome, relationship, time: time >= 4 ? 1 : 5 })
+  const level = time >= 4 ? 'high' : time <= 2 ? 'low' : 'moderate'
+  if (alt === rec) return `Time pressure: ${level}. It doesn't change the choice here${time >= 4 ? ', but keep the talk short and focused' : ''}.`
+  return time >= 4
+    ? `Time pressure: high. With more time, ${info[alt].label.toLowerCase()} would fit better.`
+    : `Time pressure: ${level}. If you had to decide now, ${info[alt].label.toLowerCase()} would fit better.`
 }
 
 export default function Selector() {
@@ -47,6 +60,7 @@ export default function Selector() {
       <div className="feedback neutral" aria-live="polite">
         <b style={{ color: `var(--s-${rec})` }}>Start with: {info[rec].label}</b>
         <span>{info[rec].why}</span>
+        <span className="small">{timeNote(v, rec)}</span>
         <span className="small muted">Also consider the counterpart's position: their needs, interests and leverage. Be ready to shift if they change approach.</span>
       </div>
     </section>
