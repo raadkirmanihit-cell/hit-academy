@@ -5,16 +5,16 @@ import { BodyFigure } from '../diagrams/BodyMaps.jsx'
 // Emotion cards with an "In them / In you" switch (Module 2, "Emotions are data").
 // Each item: { name, color, them: { signal, move }, you: { effect, move } }
 export default function EmotionCards({ items }) {
-  const [side, setSide] = useState('them')
+  const [side, setSide] = useState('you')
   const you = side === 'you'
   return (
     <div className="emo">
       <div className="emo-switch" role="tablist" aria-label="Whose emotion">
-        <button type="button" role="tab" aria-selected={!you} className={!you ? 'on' : ''} onClick={() => setSide('them')}>
-          In them <small>reading your counterpart</small>
-        </button>
         <button type="button" role="tab" aria-selected={you} className={you ? 'on' : ''} onClick={() => setSide('you')}>
           In you <small>when you feel it</small>
+        </button>
+        <button type="button" role="tab" aria-selected={!you} className={!you ? 'on' : ''} onClick={() => setSide('them')}>
+          In them <small>reading your counterpart</small>
         </button>
       </div>
       <div className="emo-grid">
