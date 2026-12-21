@@ -3004,12 +3004,12 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .flowrow { margin: 0; display: grid; gap: .6rem; }
 .flowrow ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; }
 .flowrow li { position: relative; display: grid; gap: .3rem; align-content: start; padding: .95rem 1rem; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: var(--r-m); }
-.flowrow li + li::before { content: ''; position: absolute; left: -1.25rem; top: 50%; width: .9rem; height: .9rem; border-right: 2.5px solid var(--muted); border-top: 2.5px solid var(--muted); transform: translateY(-50%) rotate(45deg); }
+.flowrow li + li::before { content: ''; position: absolute; left: -.8rem; top: 50%; width: .75rem; height: .75rem; border-right: 2.5px solid var(--muted); border-top: 2.5px solid var(--muted); transform: translate(calc(-50% - .27rem), -50%) rotate(45deg); }
 .flowrow-n { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--c); color: #fff; font: 700 .8rem/1 var(--f-body); }
 .flowrow strong { color: var(--ink); font-size: 1rem; }
 .flowrow-text { color: var(--ink-2); font-size: .92rem; }
 .flowrow figcaption, .vp figcaption { color: var(--ink-2); font-size: .95rem; }
-@media (max-width: 640px) { .flowrow ol { grid-template-columns: 1fr; gap: 1.3rem; } .flowrow li + li::before { left: 1.3rem; top: -1.2rem; width: .7rem; height: .7rem; transform: rotate(135deg); } }
+@media (max-width: 640px) { .flowrow ol { grid-template-columns: 1fr; gap: 1.3rem; } .flowrow li + li::before { left: 50%; top: -.65rem; width: .7rem; height: .7rem; transform: translate(-50%, calc(-50% - .35rem)) rotate(135deg); } }
 
 /* Vague vs precise label */
 .vp { margin: 0; display: grid; gap: .6rem; }
