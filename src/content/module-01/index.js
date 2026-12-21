@@ -323,7 +323,7 @@ const m1 = {
               { key: 'collaborating', strategy: 'Collaborating', outcome: 3, relationship: 3, context: 'Long-term partnership; time to problem-solve', example: 'Two leads replanning a product launch' },
               { key: 'compromising', strategy: 'Compromising', outcome: 2, relationship: 2, context: 'Time is limited; equal power', example: 'Peers co-hosting the client call' },
               { key: 'accommodating', strategy: 'Accommodating', outcome: 1, relationship: 3, context: 'Building goodwill with someone senior', example: 'Helping a mentor organise the offsite' },
-              { key: 'avoiding', strategy: 'Avoiding', outcome: 1, relationship: 1, context: 'Bad timing; a hectic deadline day', example: 'Parking the coffee-reimbursement debate' },
+              { key: 'avoiding', strategy: 'Avoiding', outcome: 1, relationship: 1, context: 'Trivial issue, rare contact, bad timing', example: 'Leaving a slide-order debate aside before a client deadline' },
             ] },
             { t: 'callout', tone: 'tip', title: 'Re-check the factors as you go', text: 'The factors can change during a negotiation: a deadline appears, the other side reveals leverage, or the relationship turns out to matter more than you thought. When the other side suddenly changes course, find out why first: what is driving the change, and what do they now need? Often you can bring the talk back to working together. Shift your own strategy only when the situation really has changed.' },
             P.checks.factors,

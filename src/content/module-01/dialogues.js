@@ -76,9 +76,9 @@ const Y = 'You'
 export const strategyScenes = {
   avoiding: {
     condition: 'Low stakes, and the relationship isn\'t a priority right now (or it\'s a bad time to engage).',
-    scenario: 'A colleague wants to debate the coffee reimbursement policy on a hectic deadline day.',
-    lines: [['Colleague', 'I still think the company should reimburse our team coffees. It adds up.'], [Y, '(stressed) Totally get your point, but I can\'t get into that right now. Let\'s talk after this launch wraps.'], ['Colleague', 'Fair enough, let\'s put a pin in it.']],
-    note: 'Low-value issue, poor timing. You avoid to protect energy for more important priorities.',
+    scenario: 'The afternoon before a client deadline, a manager from another department you rarely work with wants to argue about whose team logo goes first on an internal slide.',
+    lines: [['Manager', 'Before we wrap up, I want to settle the logo order on the internal slide. Our team did most of the data work, so ours should go first.'], [Y, '(calm) I don\'t think that\'s worth our time today. Let\'s leave the slide as it is and get the client deliverable out.'], ['Manager', 'Fine. It can stay as it is.']],
+    note: 'A trivial issue, with someone you rarely deal with, on the worst possible day. You step around it on purpose, so your time and energy go to what matters. Avoiding works only when the issue really is minor: an important issue you avoid usually comes back bigger.',
   },
   collaborating: {
     condition: 'High stakes for both sides, and maintaining a long-term relationship is crucial.',
