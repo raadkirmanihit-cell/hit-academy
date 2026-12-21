@@ -260,9 +260,9 @@ export function analyse(frames, transcript) {
   if (first < 0 || last - first < 10) return out
   const speechSec = frames[last].t - frames[first].t
 
-  // Breaks of 0.25 s or more split the speech into phrases, and every phrase ending is judged.
-  // Breaks of 0.4 s or more also count as pauses.
-  const minBreak = Math.round(250 / FRAME_MS), minGap = Math.round(400 / FRAME_MS)
+  // Breaks of 0.2 s or more split the speech into phrases, and every phrase ending is judged (0.25 s
+  // missed sentences that run quickly into the next one). Breaks of 0.4 s or more also count as pauses.
+  const minBreak = Math.round(200 / FRAME_MS), minGap = Math.round(400 / FRAME_MS)
   const segments = [], gapsF = []
   let segStart = first, gap = 0
   for (let i = first; i <= last; i++) {
@@ -299,7 +299,9 @@ export function analyse(frames, transcript) {
 
   // Sentence endings, judged at every pause and at the very end, on the note the voice finishes on,
   // against the speaker's typical pitch (calibrated on real "upward" and "downward" recordings):
-  // - up: the last syllable sits 4+ semitones above the typical pitch (a high, questioning finish);
+  // - up: the last syllable sits 4+ semitones above the typical pitch (a high, questioning finish), or
+  //   the voice climbs 5+ semitones within the last 0.6 s and finishes above the typical pitch
+  //   (a clear final rise from a low start, which a listener hears as a question);
   // - down: it finishes below the typical pitch, falls by 1.5+ semitones, or drops into creak;
   // - level: anything in between (a small lift onto the last stressed word included).
   const endings = []
@@ -314,7 +316,8 @@ export function analyse(frames, transcript) {
     let dir = 'level'
     // A rise that breaks into creak at the top (the breath runs out on a high, questioning note) is
     // still heard as a rise; firm endings break into creak from much lower (2-3 semitones at most).
-    if (end >= 4 || (tailCreak && end >= 3.2)) dir = 'up'
+    const lift = end - Math.min(...clean.filter((x) => x.t >= lastClean.t - 0.6).map((x) => x.sm))
+    if (end >= 4 || (tailCreak && end >= 3.2) || (lift >= 5 && end >= 2)) dir = 'up'
     else if (tailCreak || end <= -1.5 || (before.length >= 3 && end - median(before) <= -1.5)) dir = 'down'
     endings.push({ k, dir, t: p[p.length - 1].t - frames[first].t, d: Math.round(end * 10) / 10, creak: tailCreak })
   }
