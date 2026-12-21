@@ -102,9 +102,9 @@ export const checks = {
     { t: 'It erodes trust, because the other side senses they aren\'t hearing the real message.', correct: true, fb: 'Right. It can create a temporary advantage, but it damages relationships through perceived dishonesty.' },
     { t: 'It ends negotiations too quickly, before both sides have had time to explore the options.', fb: 'It usually prolongs them, by disrupting communication.' },
   ]),
-  assertive: qc('qc-assertive', 'When might assertiveness be mistaken for weakness?', [
+  assertive: qc('qc-assertive', 'When can assertive behaviour backfire?', [
     { t: 'When the other side is also assertive and states their needs clearly.', fb: 'Two assertive negotiators usually understand each other well.' },
-    { t: 'When the other party is highly aggressive or non-cooperative.', correct: true, fb: 'Right. That is why Lesson 3 shows how to adjust the tone of your assertiveness to the counterpart.' },
+    { t: 'When it is pushed so far that it tips into aggression.', correct: true, fb: 'Right. Too much assertiveness costs you the relationship. Section 3, "Choosing and adapting your behaviour", shows how to keep it balanced by adapting it to the person in front of you.' },
     { t: 'When you give reasons for your request.', fb: 'Reasons make an assertive request stronger, not weaker.' },
   ]),
   situation: qc('qc-situation', 'You will work with a peer for years. You need clear expectations about who owns which tasks, without a fight. Which behaviour fits best?', [
@@ -156,11 +156,6 @@ export const checks = {
     { t: 'Assertive: open about your interests, respectful of theirs.', correct: true, fb: 'Right: firm on interests, warm on people.' },
     { t: 'Passive: let them lead, so they feel comfortable and open up.', fb: 'Collaborating needs both sides to state their interests. Passive behaviour hides yours.' },
     { t: 'Manipulative: guide them to your preferred answer.', fb: 'Collaboration depends on trust. Manipulation destroys it.' },
-  ]),
-  pareto: qc('qc-pareto', 'How should you treat your Could and Won\'t items when you prepare?', [
-    { t: 'Give them light effort, and keep them ready as things you can trade.', correct: true, fb: 'Right. They are rarely worth deep preparation, but they are useful currency.' },
-    { t: 'Prepare them in as much detail as your Musts, so nothing catches you out.', fb: 'That spends most of your effort on issues that add little value.' },
-    { t: 'Drop them from your plan entirely.', fb: 'They still matter as trades, so keep them on the list.' },
   ]),
 }
 
@@ -224,17 +219,10 @@ export const planner = {
       { id: 'backup', type: 'select', label: 'My backup strategy, if the situation changes', options: STRATS },
       ta('plan', 'My plan in one line: "I will use a ____ strategy, delivered with ____ behaviour, because ____."', '', 2),
     ] },
-    { id: 'p4', title: 'MoSCoW issue list', hint: 'List the issues, one per line, in the zone where they belong. Your Musts and Shoulds create most of the value; Could and Won\'t items can become trades.', fields: [
-      ta('mu', 'Must: the deal-breakers', 'One issue per line'),
-      ta('sh', 'Should: important, but not deal-breakers', 'One issue per line'),
-      ta('co', 'Could: nice to have', 'One issue per line'),
-      ta('wo', 'Won\'t: not worth the effort this time', 'One issue per line'),
-      ta('trade', 'Which Could or Won\'t items could I offer as trades?', '', 2),
-    ] },
     { id: 'p5', title: 'After-action review', hint: 'Come back after the negotiation and score it on the three tests from Lesson 1.', fields: [
       ta('agreed', 'What was agreed?', '', 2),
       scale('t1', 'A wise agreement: does it meet the key interests of both sides, and will it last?'),
-      scale('t2', 'Efficiency: did we get there without wasting time, money or energy?'),
+      scale('t2', 'Efficiency: did we get there without spending unnecessary time, resources or energy?'),
       scale('t3', 'The relationship: is it better, or at least preserved?'),
       ta('keep', 'What I\'ll repeat next time', '', 2),
       ta('change', 'What I\'ll change next time', '', 2),

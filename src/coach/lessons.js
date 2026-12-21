@@ -18,7 +18,7 @@ export const LESSONS = [
   ['m1/l4-intro', 'the five strategies: competing, collaborating, compromising, avoiding, accommodating'],
   ['m1/l5-factors', 'choosing a strategy by outcome, relationship and context'],
   ['m1/l6-bridge', 'combining behaviour and strategy; salary review conversations'],
-  ['m1/l7-pareto', 'prioritising issues, spending effort where it counts (Pareto)'],
+  ['m5/l2-pareto', 'prioritising issues, spending effort where it counts (Pareto)'],
   // Module 2: The Voice of Influence
   ['m2/l1-felt', 'why emotions drive decisions; the emotional layer of a negotiation'],
   ['m2/l2-self-regulation', 'staying calm under pressure, managing your own emotions and nerves'],

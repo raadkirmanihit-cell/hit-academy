@@ -17,4 +17,7 @@ export const references = {
   arkes1985: { added: true, short: 'Arkes & Blumer (1985)', text: 'Arkes, H. R., & Blumer, C. (1985). The psychology of sunk cost. Organizational Behavior and Human Decision Processes, 35(1), 124–140.', url: 'https://doi.org/10.1016/0749-5978(85)90049-4' },
   mitchell1989: { added: true, short: 'Mitchell, Russo & Pennington (1989)', text: 'Mitchell, D. J., Russo, J. E., & Pennington, N. (1989). Back to the future: Temporal perspective in the explanation of events. Journal of Behavioral Decision Making, 2(1), 25–38.', url: 'https://doi.org/10.1002/bdm.3960020103' },
   klein2007: { added: true, short: 'Klein (2007)', text: 'Klein, G. (2007). Performing a project premortem. Harvard Business Review, 85(9), 18–19.' },
+  juran1951: { added: true, short: 'Juran (1951)', text: 'Juran, J. M. (1951). Quality control handbook. McGraw-Hill.' },
+  koch1998: { added: true, short: 'Koch (1998)', text: 'Koch, R. (1998). The 80/20 principle: The secret of achieving more with less. Currency Doubleday.' },
+  clegg1994: { added: true, short: 'Clegg & Barker (1994)', text: 'Clegg, D., & Barker, R. (1994). Case method fast-track: A RAD approach. Addison-Wesley.' },
 }

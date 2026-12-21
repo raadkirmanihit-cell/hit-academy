@@ -145,12 +145,12 @@ export const quiz = {
     },
     {
       id: 'q15', added: true,
-      q: 'The Pareto chart in this module suggests that, when you prepare for a negotiation, most of your effort should go to:',
+      q: 'A supplier must close a deal before their quarter ends in two weeks. You have no deadline of your own. Why might you deliberately hold off on a decision?',
       options: [
-        { t: 'Every issue equally, so that nothing important is missed', fb: 'Spreading effort evenly means the few issues that drive most of the value get the same attention as trivial ones.' },
-        { t: 'The small number of "must-have" issues that create most of the value', correct: true, fb: 'Correct. In the chart, the first 20% of effort delivers around 90% of the benefit. Focus first on your Musts and Shoulds.' },
-        { t: 'The issues the other side cares about least', fb: 'Low-priority issues for them can be useful trades, but they are not where your preparation effort pays off most.' },
-        { t: 'The small "won\'t-have" items, because they are quick and easy wins to collect', fb: 'In the chart, the Won\'t zone takes half of the effort and adds almost no benefit.' },
+        { t: 'Because avoiding the talk is always safer than negotiating under any kind of time pressure', fb: 'Avoiding is a choice for specific situations, not a safe default. Here it is useful only because the deadline is theirs, not yours.' },
+        { t: 'Because waiting shows the supplier that you are not really interested in working with them', fb: 'A tactical delay is about timing, not about signalling disinterest. If it reads as disinterest, it can cost you the relationship.' },
+        { t: 'Because their deadline builds pressure on them, so they may be readier to move later', correct: true, fb: 'Avoiding can be a tactical delay: time is on your side, so pressure builds on theirs. It backfires if they spot it and lose trust, or if their deadline is softer than yours.' },
+        { t: 'Because delaying always forces the other side to accept the very first offer you make', fb: 'A delay can shift pressure, but it never guarantees acceptance. They can still walk away or find another buyer.' },
       ],
     },
     {

@@ -48,7 +48,7 @@ export const adaptationDrill = {
   id: 'a-adapt',
   kind: 'scenarios',
   title: 'Adaptation drill: same anchor, different tone',
-  prompt: 'You are leading a project review. Each counterpart reacts differently. Pick the response that best adapts your assertiveness.',
+  prompt: 'You lead the product team and are presenting next quarter\'s product plan: what is in, what is left out, the budget and the launch date. Each counterpart reacts differently. Pick the response that best adapts your assertiveness.',
   items: [
     {
       who: 'Dana, Finance', type: 'Aggressive', scene: '"This budget is a joke. Cut it by half or don\'t bother coming back."',
@@ -67,7 +67,7 @@ export const adaptationDrill = {
       ],
     },
     {
-      who: 'Lee, Sales', type: 'Manipulative', scene: '"I thought we were a team. I guess I\'ll just tell my clients that Product doesn\'t care about them."',
+      who: 'Lee, Sales', type: 'Manipulative', scene: '"I thought we were a team. I guess I\'ll just tell my clients that the product team doesn\'t care about them."',
       options: [
         { t: '"Of course we care about your clients! Okay, okay, we\'ll add your feature to the plan, and we\'ll work out the rest later."', fb: 'Guilt worked, so expect it again next time.' },
         { t: '"Honestly, tell your clients whatever you want. I\'m not going to change the plan just because you\'ve made it personal."', fb: 'Dismissive. It ends the tactic but damages the relationship.' },
@@ -77,7 +77,7 @@ export const adaptationDrill = {
     {
       who: 'Priya, Customer Success', type: 'Highly emotional', scene: '"This is ridiculous! Nobody ever listens to my team!"',
       options: [
-        { t: '"It sounds like your team feels ignored, and that\'s frustrating. Let\'s take a minute, then go through what needs to change."', correct: true, fb: 'Grounded, empathetic assertiveness: label the emotion, then steer back to the issue.' },
+        { t: '"It sounds like your team feels ignored, and it can be frustrating. Let\'s take a minute, then go through what needs to change."', correct: true, fb: 'Grounded, empathetic assertiveness: label the emotion, then steer back to the issue.' },
         { t: '"Let\'s keep emotions out of this, please. We\'re all professionals here, so let\'s just stick to the agenda and the hard numbers."', fb: 'Telling someone to calm down usually has the opposite effect.' },
         { t: '"Okay, okay, we\'ll do whatever your team needs."', fb: 'Calms the moment but trades away the decision to emotion.' },
       ],
@@ -279,26 +279,3 @@ export const salaryRolePlay = {
   },
 }
 
-export const moscowSort = {
-  id: 'a-moscow',
-  kind: 'classify',
-  open: true,
-  title: 'Prioritise a job offer (MoSCoW)',
-  prompt: 'You have a job offer and one conversation to negotiate it. Sort the issues into Must, Should, Could and Won\'t. There is no single right answer; afterwards, compare with a common way to rank them.',
-  buckets: [
-    { id: 'must', label: 'Must', hint: 'Deal-breakers', color: '#e0a400' },
-    { id: 'should', label: 'Should', hint: 'Important, worth real effort', color: 'var(--orange)' },
-    { id: 'could', label: 'Could', hint: 'Nice to have', color: 'var(--s-avoiding)' },
-    { id: 'wont', label: 'Won\'t', hint: 'Not worth negotiating now', color: 'var(--b-aggressive)' },
-  ],
-  items: [
-    { id: 'm1', text: 'Base salary', answer: 'must', why: 'It compounds every year and anchors future pay rises.' },
-    { id: 'm2', text: 'Remote days per week', answer: 'should', why: 'Often high value to you and low cost to the employer.' },
-    { id: 'm3', text: 'Start date', answer: 'should', why: 'Matters if you need notice time; usually easy to agree.' },
-    { id: 'm4', text: 'Signing bonus', answer: 'could', why: 'A useful trade if base salary is capped.' },
-    { id: 'm5', text: 'Training budget', answer: 'could', why: 'Valuable, and easy for employers to say yes to.' },
-    { id: 'm6', text: 'Job title', answer: 'should', why: 'Affects your next move, depending on the industry.' },
-    { id: 'm7', text: 'Choice of laptop', answer: 'wont', why: 'Low impact. Spending capital here costs goodwill.' },
-    { id: 'm8', text: 'Reserved parking spot', answer: 'wont', why: 'Rarely worth raising in the main conversation.' },
-  ],
-}

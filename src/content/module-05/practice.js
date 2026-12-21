@@ -82,6 +82,11 @@ export const inserts = {
     { t: 'The first offer you make, to get the talks started on a strong footing.', fb: 'Your first offer should be near your ideal, not your limit.' },
     { t: 'The least you will accept before you would rather take your alternative.', correct: true, fb: 'Right. Write it down before the negotiation so pressure doesn\'t move it.' },
   ])],
+  'l2-pareto': [qc('qc5-pareto', 'How should you treat your Could and Won\'t items when you prepare?', [
+    { t: 'Give them light effort, and keep them ready as things you can trade.', correct: true, fb: 'Right. They are rarely worth deep preparation, but they are useful currency.' },
+    { t: 'Prepare them in as much detail as your Musts, so nothing catches you out.', fb: 'That spends most of your effort on issues that add little value.' },
+    { t: 'Drop them from your plan entirely.', fb: 'They still matter as trades, so keep them on the list.' },
+  ])],
   'l3-what': [qc('qc5-batna', 'What is the difference between your BATNA and your walk-away point?', [
     { t: 'Your BATNA is the alternative itself; your walk-away point is the worst deal you\'d accept before choosing it.', correct: true, fb: 'Right. Your BATNA sets your walk-away point, and a stronger BATNA raises it.' },
     { t: 'There is none: they are simply two names for exactly the same thing, used in different books and courses on negotiation.', fb: 'They are connected, but not the same.' },
@@ -116,11 +121,12 @@ export const planner = {
       tx('when', 'When it happens', 'e.g. 14 March, video call'),
       tx('who', 'Who I\'ll be negotiating with', 'Name, role and who decides'),
     ] },
-    { id: 'p1', title: 'Goals, walk-away point and priorities', hint: 'Three layers of goals.', fields: [
+    { id: 'p1', title: 'Goals, walk-away point and priorities', hint: 'Three layers of goals. Spend most of your effort on the Musts and Shoulds.', fields: [
       ta('ideal', 'My ideal outcome', '', 2),
       ta('walk', 'My walk-away point', 'The least I will accept before I prefer my BATNA', 2),
-      ta('must', 'Must-haves (one per line)', ''),
-      ta('trade', 'Things I could trade (one per line)', ''),
+      ta('must', 'Must: my must-haves (one per line)', ''),
+      ta('should', 'Should: important, worth real effort (one per line)', ''),
+      ta('trade', 'Could and Won\'t: things I could trade (one per line)', ''),
     ] },
     { id: 'p2', title: 'My BATNA', hint: 'If there is no deal, what will I actually do?', fields: [
       ta('alts', 'My alternatives, ranked from best to worst (one per line)', ''),

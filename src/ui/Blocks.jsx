@@ -42,7 +42,21 @@ function Block({ b, module }) {
     case 'lead': return <p style={{ font: '500 1.3rem/1.45 var(--f-display)', maxWidth: '60ch' }}><Md text={b.text} /></p>
     case 'p': return <p className="prose" style={{ display: 'block', color: 'var(--ink-2)' }}><Md text={b.text} /></p>
     case 'list': return <ul className="prose" style={{ paddingLeft: '1.2rem', margin: 0 }}>{b.items.map((t, i) => <li key={i}><Md text={t} /></li>)}</ul>
-    case 'checks': return (
+    case 'checks': if (b.icons) return (
+      // Icon tiles: one line icon per point, laid out as feature tiles.
+      <ul className="check-tiles">
+        {b.items.map((t, i) => {
+          const Ic = Icon[b.icons[i]]
+          return (
+            <li key={t} className="check-tile">
+              <span className="check-tile-icon" aria-hidden="true">{Ic && <Ic width="26" height="26" />}</span>
+              <span className="check-tile-text">{t}</span>
+            </li>
+          )
+        })}
+      </ul>
+    )
+    return (
       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
         {b.items.map((t) => <li key={t} className="card" style={{ padding: '.85rem 1rem', display: 'flex', gap: '.6rem', boxShadow: 'none', borderRadius: 'var(--r-m)' }}><span style={{ color: 'var(--good)' }}><Icon.check /></span>{t}</li>)}
       </ul>
@@ -86,6 +100,28 @@ function Block({ b, module }) {
             {it.text && <p className="muted"><Md text={it.text} /></p>}
             {it.listTitle && <span className="eyebrow" style={{ marginTop: '.3rem' }}>{it.listTitle}</span>}
             {it.list && <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--ink-2)', display: 'grid', gap: '.25rem' }}>{it.list.map((t) => <li key={t}><Md text={t} /></li>)}</ul>}
+          </div>
+        ))}
+      </div>
+    )
+    case 'compare2': return (
+      <div className="compare2">
+        {b.items.map((it, i) => (
+          <div key={it.title} className="compare2-wrap">
+            {i === 1 && b.join && <div className="compare2-join" aria-hidden="true"><span>+</span><small>{b.join}</small></div>}
+            <article className="compare2-card" style={{ '--c': it.color || 'var(--orange)' }}>
+              <div className="compare2-head">
+                <span className="compare2-icon">{Icon[it.icon]?.({ width: 26, height: 26 })}</span>
+                <div>
+                  <span className="compare2-kicker">{it.kicker}</span>
+                  <h4>{it.title}</h4>
+                </div>
+              </div>
+              <p className="compare2-def"><Md text={it.text} /></p>
+              {it.shapedBy && <div className="compare2-sub"><span className="eyebrow">Shaped by</span><ul className="compare2-chips">{it.shapedBy.map((t) => <li key={t}>{t}</li>)}</ul></div>}
+              {it.choice && <p className="compare2-choice"><Md text={it.choice} /></p>}
+              {it.list && <div className="compare2-sub"><span className="eyebrow">{it.listTitle}</span><ul className="compare2-list">{it.list.map((t) => <li key={t}><span className="compare2-tick">{Icon.check({ width: 14, height: 14 })}</span><Md text={t} /></li>)}</ul></div>}
+            </article>
           </div>
         ))}
       </div>

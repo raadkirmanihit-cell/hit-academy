@@ -20,7 +20,7 @@ export function Criteria() {
     <svg viewBox="0 0 520 380" role="img" aria-label="Three criteria for a good negotiation: wise agreement, efficient, relationship">
       {c.map((k, i) => <circle key={i} cx={k.x} cy={k.y} r="88" style={{ fill: k.col, fillOpacity: 0.16, stroke: k.col, strokeWidth: 2 }} />)}
       {label(110, 34, 'Wise agreement', 'meets key interests, lasts')}
-      {label(410, 34, 'Efficient', 'no wasted time or energy')}
+      {label(400, 34, 'Efficient', 'no wasted time, resources or energy')}
       {label(260, 350, 'Relationship', 'improved, or at least preserved')}
       <circle cx="260" cy="180" r="40" style={F('var(--navy)')} />
       <text x="260" y="176" textAnchor="middle" fontSize="13" fontWeight="700" style={F('#fff')}>Good</text>
