@@ -41,6 +41,13 @@ const friendly = (error) => {
   return m || 'Something went wrong. Please try again.'
 }
 
+// Saved progress (the 'progress' table), or null when there is none yet.
+async function readProgress(userId) {
+  const { data } = await client().from('progress').select('data').eq('user_id', userId).maybeSingle()
+  return data?.data && Object.keys(data.data).length ? data.data : null
+}
+let progressAhead = null // { id, at, p }: the progress read started by init()
+
 async function token() {
   const { data } = await client().auth.getSession()
   return data.session?.access_token || null
@@ -136,6 +143,8 @@ export const liveBackend = {
         api('/api/message', { action: 'signup' }).catch(() => {}) // tells Raad about brand-new accounts only
       }
     }
+    // Start reading their saved progress now, alongside their account details, instead of afterwards.
+    if (authUser) progressAhead = { id: authUser.id, at: Date.now(), p: readProgress(authUser.id).catch(() => undefined) }
     return loadUser(authUser)
   },
   // The error from a social sign-in that just came back, once.
@@ -247,8 +256,14 @@ export const liveBackend = {
     return new Promise(() => {}) // the page is leaving
   },
   async loadProgress(userId) {
-    const { data } = await client().from('progress').select('data').eq('user_id', userId).maybeSingle()
-    return data?.data && Object.keys(data.data).length ? data.data : null
+    // The read started at start-up (init), when it is for this student and still fresh.
+    const ahead = progressAhead
+    progressAhead = null
+    if (ahead && ahead.id === userId && Date.now() - ahead.at < 20000) {
+      const got = await ahead.p
+      if (got !== undefined) return got
+    }
+    return readProgress(userId)
   },
   async saveProgress(userId, data) {
     const { error } = await client().from('progress').upsert({ user_id: userId, data, updated_at: new Date().toISOString() })

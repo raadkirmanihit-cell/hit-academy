@@ -225,7 +225,7 @@ function ModulePitch({ mod, onUnlock }) {
 
 // The course's own banner on the dashboard: name, tagline and progress.
 function CourseBanner({ course, stats, owned }) {
-  const name = course.displayName || course.title
+  const name = course.title
   const [first, ...rest] = name.split(' & ')
   const total = course.modules.length
   const unlocked = course.modules.filter((m) => owned.has(m.id)).length

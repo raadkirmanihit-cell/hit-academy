@@ -36,7 +36,7 @@ const STEPS = [
 ]
 
 const FAQ = [
-  { q: 'What do students get?', a: `The complete ${course.displayName} course: seven modules, quizzes, branching role-plays, the Arena with its tokens, and a certificate of completion. It is the standard edition, the same course individuals buy, so the examples include salary and job offer talks.` },
+  { q: 'What do students get?', a: `The complete ${course.title} course: seven modules, quizzes, branching role-plays, the Arena with its tokens, and a certificate of completion. It is the standard edition, the same course individuals buy, so the examples include salary and job offer talks.` },
   { q: 'What does the lecturer or careers office see?', a: 'Who has joined, how many modules and quizzes each student has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
   { q: 'How does the price work?', a: `You pay per student, for groups of ${UNI_MIN_SEATS} or more${UNI_TIERS.length ? `, with ${percent(maxDiscount('university'))} off every seat for groups of more than ${Math.max(...UNI_TIERS.map((t) => t.above))}` : ''}. Pick your group size, send the short form and we email you a private link with the full price, taxes included.${UNI_PRICES_PLUS_VAT ? ` Prices are plus VAT (${VAT_RATE}% in Germany). Institutions in other EU countries can give their VAT number and pay no German VAT.` : ''}` },
   { q: 'Does the course give ECTS credits?', a: 'No. Students earn a certificate of completion, not ECTS credits. Your university decides whether to recognise the course in a module or programme.' },
@@ -109,7 +109,7 @@ function InvitationPass() {
           <p className="sp-lead">Your university has given you a place</p>
           <dl>
             <div><dt>Student</dt><dd>Amira K.</dd></div>
-            <div><dt>Course</dt><dd>{course.displayName}</dd></div>
+            <div><dt>Course</dt><dd>{course.title}</dd></div>
           </dl>
         </div>
       </div>

@@ -75,14 +75,14 @@ export function teamWords(kind) {
     inviteHelp: 'Type or paste their university email addresses, one per line or separated by commas. Each student gets an email with a link, and the course unlocks as soon as they sign up with that address.',
     placeholder: 'alex.morgan@student.example.edu\nsam.keller@student.example.edu',
     linkHelp: 'Anyone with this link can take a free seat, so share it only with your students, for example on your learning platform or in a course chat.',
-    edition: `The standard edition of ${course.displayName}, the same course individuals buy, with the Arena included.`,
+    edition: `The standard edition of ${course.title}, the same course individuals buy, with the Arena included.`,
     progress: 'Your students\' progress', nobody: 'Nobody yet. Invite your first students above.', role: 'Lecturer or careers office',
   } : {
     eyebrow: 'Your company team', people: 'people', person: 'person', invite: 'Invite colleagues by email',
     inviteHelp: 'Type or paste their work email addresses, one per line or separated by commas. Each person gets an email with a link, and the course unlocks as soon as they sign up with that address.',
     placeholder: 'alex@yourcompany.com\nsam@yourcompany.com',
     linkHelp: 'Anyone with this link can take a free seat, so share it only inside your company, for example on your intranet or in a team chat.',
-    edition: `HIT Academy for Business edition of ${course.displayName}: workplace examples and role-plays throughout.`,
+    edition: `HIT Academy for Business edition of ${course.title}: workplace examples and role-plays throughout.`,
     progress: 'Your team\'s progress', nobody: 'Nobody yet. Invite your first colleagues above.', role: 'Team manager',
   }
 }
@@ -400,7 +400,7 @@ export function JoinTeam({ code, kind }) {
         <span className="eyebrow">{uni ? 'University invite' : 'Company team invite'}</span>
         {state === 'signin' && <>
           <h2>Your seat is waiting</h2>
-          <p>{uni ? 'Your university' : 'Your company'} has given you a seat on <b>{course.displayName}</b>: seven self-paced modules, the Arena for AI role-plays, and a certificate of completion.</p>
+          <p>{uni ? 'Your university' : 'Your company'} has given you a seat on <b>{course.title}</b>: seven self-paced modules, the Arena for AI role-plays, and a certificate of completion.</p>
           <p className="muted">{uni
             ? 'Create your free account or sign in, and you\'ll join your group straight away. Use your university email if you were invited by email.'
             : 'Create your free account or sign in, and you\'ll join the team straight away. Use your work email if your manager invited you by email.'}</p>
