@@ -120,7 +120,7 @@ const m2 = {
             { t: 'signalPairs', items: [
               { emo: 'Your **anger**', color: 'var(--b-aggressive)', means: 'Where you feel wronged' },
               { emo: 'Your **anxiety**', color: 'var(--orange)', means: 'What you are unsure about' },
-              { emo: 'Your **sinking feeling** after a quick yes', color: 'var(--navy-2)', means: 'Something to check, not always the truth about the deal' },
+              { emo: 'Your **disgust**', color: 'var(--s-compromising)', means: 'Where one of your values is being crossed' },
             ] },
             { t: 'research', added: true, fold: true, title: 'Emotions carry information about needs and intentions', text: `Appraisal research shows that each emotion follows a typical judgement: sadness follows a loss, fear a threat, anger a sense of being wronged or blocked. Studies of negotiation add that people use **their counterpart's emotions as information** about that person's limits and intentions, and adjust their own offers in response. Reading emotions well is therefore not a soft skill on the side: it is part of reading the deal.`, cite: ['lazarus1991', 'vankleef2009'] },
             { t: 'h', text: 'Where you feel emotions in your body' },
