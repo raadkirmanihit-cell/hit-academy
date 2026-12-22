@@ -13,3 +13,7 @@ alter table public.teams add column if not exists extra_until timestamptz;
 
 -- When someone left, so they stop using a seat once a new licence year starts.
 alter table public.team_members add column if not exists left_at timestamptz;
+
+-- Seat swaps only at renewal: a member whose seat is not carried into the new year keeps access until
+-- this date (the end of the current year), then the seat is free for someone new.
+alter table public.team_members add column if not exists access_until timestamptz;

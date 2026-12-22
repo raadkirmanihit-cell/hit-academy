@@ -160,8 +160,11 @@ async function membersOf(teamId, lic = null) {
   const { data, error } = await db().from('team_members').select('*').eq('team_id', teamId)
   if (error) throw error
   const start = lic?.startedAt || lic?.renewal?.from || null
+  // Seat swaps only at renewal (Raad 2026-12-22): a member whose seat the manager did not carry into the
+  // new year (access_until, set with 'release') keeps access to the end of the year, then frees the seat.
   return (data || [])
     .filter((m) => !(m.status === 'left' && m.left_at && start && m.left_at < start))
+    .filter((m) => !(m.access_until && start && m.access_until <= start))
     .sort((a, b) => String(a.joined_at || a.invited_at).localeCompare(String(b.joined_at || b.invited_at)))
 }
 // Everyone, also those who left in an earlier year (for the manager's list).
@@ -189,7 +192,8 @@ export async function teamSeat(userId) {
   if (!team) return null
   const lic = await licence(team)
   const members = await membersOf(team.id, lic)
-  const seated = members.slice(0, lic.seats).some((x) => x.id === m.id)
+  const released = m.access_until && new Date(m.access_until) <= new Date()
+  const seated = !released && members.slice(0, lic.seats).some((x) => x.id === m.id)
   return { team, member: m, seated, licence: lic }
 }
 
@@ -256,7 +260,7 @@ export async function teamView(team, { forAdmin = false } = {}) {
     // The one-year licence: { startedAt, endsAt, daysLeft, ended, endedAt, renewal, canRenew }
     licence: { startedAt: lic.startedAt, endsAt: lic.endsAt, daysLeft: lic.daysLeft, ended: lic.ended, endedAt: lic.endedAt, renewal: lic.renewal, canRenew: lic.canRenew },
     // Who would need a seat in a renewal: everyone with a seat now who has not left.
-    renewSeats: members.filter((m) => m.status !== 'left').length,
+    renewSeats: members.filter((m) => m.status !== 'left' && !m.access_until).length,
     manager,
     ...(forAdmin ? { extraSeats: team.extra_seats || 0, extraFrom: team.extra_from || team.created_at, extraUntil: team.extra_until || addYear(team.created_at).toISOString(), note: team.note || '', purchases: buys.data || [] } : {}),
     members: [...members, ...earlier].map((m, i) => ({
@@ -264,7 +268,8 @@ export async function teamView(team, { forAdmin = false } = {}) {
       email: m.email,
       name: m.user_id ? names.get(m.user_id) || '' : '',
       status: m.status,
-      seated: i < members.length && i < seats,
+      seated: i < members.length && i < seats && !(m.access_until && new Date(m.access_until) <= new Date()),
+      seatEnds: m.access_until || null, // not carried into the new licence year
       invitedAt: m.invited_at,
       joinedAt: m.joined_at,
       isManager: !!m.user_id && m.user_id === team.manager_id,
@@ -465,6 +470,22 @@ async function act(req, res, user, body) {
       if (error) throw error
     } else await markLeft(m.id)
     return done({ removed: m.status })
+  }
+
+  // Seat swaps (Raad 2026-12-22): only at renewal, never during the year, so one paid seat does not
+  // train several people. From when renewal opens, the manager can choose not to carry someone's seat
+  // into the new year: they keep access until the current year ends, then the seat is free for someone
+  // new. Their account, progress and certificate stay theirs. 'keep' undoes it.
+  if (body.action === 'release' || body.action === 'keep') {
+    const { data: m } = await db().from('team_members').select('*').eq('id', Number(body.memberId)).eq('team_id', team.id).maybeSingle()
+    if (!m || m.status === 'left') throw bad('That person is not in your team.', 404)
+    const lic = await licence(team)
+    if (body.action === 'release' && !lic.canRenew) throw bad('You can move seats to new people at renewal, from 60 days before your licence ends.')
+    const until = body.action === 'keep' ? null : (lic.endsAt || lic.endedAt || new Date().toISOString())
+    const { error } = await db().from('team_members').update({ access_until: until }).eq('id', m.id)
+    if (error && teamsMissing(error)) throw bad('Seat swaps need database update 20 first. Please ask us to switch them on.', 503)
+    if (error) throw error
+    return done()
   }
 
   if (body.action === 'resend') {

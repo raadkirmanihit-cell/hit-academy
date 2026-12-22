@@ -64,7 +64,7 @@ const previewTeams = {
     const { seats, ...licence } = previewLicence(t)
     return {
       id: t.id, name: t.name, kind: t.kind || 'business', seats, used: t.members.length, free: Math.max(0, seats - t.members.length), inviteCode: t.inviteCode, createdAt: t.createdAt,
-      licence, renewSeats: t.members.filter((m) => m.status !== 'left').length,
+      licence, renewSeats: t.members.filter((m) => m.status !== 'left' && !m.seatEnds).length,
       members: t.members.map((m, i) => {
         const u = users[m.email]
         const prog = u ? readJSON(K.progress(u.id), null) : null
@@ -151,6 +151,10 @@ export const previewBackend = {
         const m = t.members.find((x) => x.id === p.memberId)
         if (m?.status === 'invited') t.members = t.members.filter((x) => x !== m)
         else if (m) m.status = 'left' // the seat stays used
+      }
+      else if (action === 'release' || action === 'keep') {
+        const m = t.members.find((x) => x.id === p.memberId)
+        if (m) m.seatEnds = action === 'keep' ? null : previewLicence(t).endsAt || previewLicence(t).endedAt
       }
       else if (action === 'rename') t.name = String(p.name || '').trim() || t.name
       else if (action === 'newLink') t.inviteCode = code()

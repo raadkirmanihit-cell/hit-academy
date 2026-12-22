@@ -169,6 +169,8 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
     try { const r = await backend.teamAction(action, payload); onChange(r); done?.(r) } catch (e) { setErr(e.message) } finally { setBusy('') }
   }
   const joined = team.members.filter((m) => m.status === 'joined').length
+  // Seats move to new people only at renewal (Raad 2026-12-22).
+  const swapOpen = !sample && !!(team.licence?.canRenew || team.licence?.ended)
   const finished = team.members.filter((m) => m.certificate || m.modulesCompleted >= MODULES).length
 
   return (
@@ -234,11 +236,14 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
                 {team.members.map((m) => (
                   <tr key={m.id}>
                     <td><strong>{m.name || m.email}</strong>{m.name && <div className="small muted">{m.email}</div>}{m.isManager && <div className="small muted">{w.role}</div>}</td>
-                    <td>{m.status === 'left' ? <span className="pill">No access · seat used</span> : !m.seated ? <span className="pill">No seat</span> : m.status === 'joined' ? <span className="pill good">Joined {day(m.joinedAt)}</span> : <span className="pill orange">Invited {day(m.invitedAt)}</span>}</td>
+                    <td>{m.status === 'left' ? <span className="pill">No access · seat used</span> : m.seatEnds && new Date(m.seatEnds) > new Date() ? <span className="pill">Seat ends {day(m.seatEnds)}</span> : !m.seated ? <span className="pill">No seat</span> : m.status === 'joined' ? <span className="pill good">Joined {day(m.joinedAt)}</span> : <span className="pill orange">Invited {day(m.invitedAt)}</span>}</td>
                     <td className="tnum">{m.status !== 'invited' ? <><span className="team-bar"><span style={{ width: `${Math.round(((m.modulesCompleted || 0) / MODULES) * 100)}%` }} /></span> {m.modulesCompleted || 0} of {MODULES}</> : '–'}</td>
                     <td className="tnum">{m.status !== 'invited' ? `${m.quizzesPassed || 0} of ${MODULES}` : '–'}</td>
                     <td>{m.certificate ? <span className="pill good">{day(m.certificate)}</span> : '–'}</td>
                     <td className="team-actions">
+                      {swapOpen && m.status === 'joined' && (m.seatEnds
+                        ? <button className="btn btn-sm btn-ghost" disabled={busy === 'keep' + m.id} onClick={() => act('keep' + m.id, 'keep', { memberId: m.id }, () => notify(`${m.name || m.email} keeps the seat in the new year.`))}>Keep next year</button>
+                        : <button className="btn btn-sm btn-ghost" disabled={busy === 'rel' + m.id} onClick={() => act('rel' + m.id, 'release', { memberId: m.id }, () => notify(`${m.name || m.email} keeps access until the year ends. Then the seat is free for someone new.`))}>Free seat next year</button>)}
                       {m.status === 'invited' && <button className="btn btn-sm btn-ghost" disabled={busy === 'resend' + m.id} onClick={() => act('resend' + m.id, 'resend', { memberId: m.id }, () => notify(`Invite sent again to ${m.email}.`))}>Resend</button>}
                       {m.status === 'left' ? null : confirmRemove === m.id
                         ? <>{m.status === 'joined' && <span className="small muted">The seat stays used. </span>}<button className="btn btn-sm btn-dark" disabled={busy === 'rm' + m.id} onClick={() => act('rm' + m.id, 'remove', { memberId: m.id }, () => { setConfirmRemove(null); notify(m.status === 'invited' ? 'Invite withdrawn. The seat is free again.' : 'Access removed. The seat stays used.') })}>{m.status === 'invited' ? 'Withdraw invite' : 'Remove access'}</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirmRemove(null)}>Keep</button></>
@@ -250,7 +255,7 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
             </table>
           </div>
         )}
-        <p className="small muted">A seat is used for good once someone joins. You can withdraw an invite that nobody has accepted yet and use that seat for someone else. Removing someone who has joined ends their access through your {uni ? 'group' : 'company'}, but their seat stays used. Their own account and progress stay theirs.</p>
+        <p className="small muted">During the licence year, a seat is used once someone joins. You can withdraw an invite that nobody has accepted yet and use that seat for someone else. Removing someone who has joined ends their access through your {uni ? 'group' : 'company'}, but their seat stays used until the year ends. At renewal, each seat either carries on with the same person and their progress, or you free it for someone new: from 60 days before the end, choose "Free seat next year". Accounts, progress and certificates always stay with the person.</p>
       </div>
     </>
   )
@@ -309,7 +314,7 @@ function LicenceCard({ team, notify }) {
             <button className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : 'Email me the price'}</button>
           </div>
           <p className="small muted" style={{ margin: 0 }}>{mode === 'renew'
-            ? `Everyone who has a seat now (${team.renewSeats || 0}) keeps it if the new year has enough seats. The new year starts on ${day(lic.renewal?.from || lic.endsAt) || 'the day you pay'}.`
+            ? `Everyone with a seat now carries on with their progress (${team.renewSeats || 0} people), unless you choose "Free seat next year" for them in the list below. Freed seats go to new people once the new year starts on ${day(lic.renewal?.from || lic.endsAt) || 'the day you pay'}.`
             : lic.daysLeft > 183 ? `Added seats end with your licence on ${day(lic.endsAt)}. With more than half the year left, they cost the full price.` : `Added seats end with your licence on ${day(lic.endsAt)}. With half the year or less left, they cost half price.`}</p>
           {err && <p className="error" role="alert">{err}</p>}
         </form>

@@ -130,9 +130,13 @@ async function eligibility(user) {
 }
 
 async function issueCertificate(res, user) {
+  // A certificate already issued belongs to the person, also once their access has ended (a company or
+  // university seat that was not renewed, Raad 2026-12-22): return it without checking access again.
   let e
   try { e = await eligibility(user) } catch (err) { if (notReady(err)) throw bad(NOT_READY, 503); throw err }
   if (!e.eligible) {
+    const { data: had } = await db().from('certificates').select('*').eq('user_id', user.id).maybeSingle()
+    if (had && !had.revoked_at) return res.status(200).json({ eligible: true, id: had.id, name: had.name, issuedAt: had.issued_at })
     return res.status(200).json({
       eligible: false, missingModules: e.missingModules, missingQuizzes: e.missingQuizzes, needName: !e.name,
       message: e.missingQuizzes.length
