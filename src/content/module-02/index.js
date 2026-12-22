@@ -113,7 +113,7 @@ const m2 = {
           ],
         },
         {
-          id: 'l2-data', title: 'Emotions are data',
+          id: 'l2-data', title: 'Emotions are data (You)',
           blocks: [
             { t: 'lead', text: `An emotion comes from how you read a situation, often in a split second: what it means for something you want or care about. That makes it useful **information**, but not proof. Your read can be wrong, or the feeling can come from something else entirely. This page shows you how to notice it, name it and check it before you act.` },
             { t: 'p', text: `At the table, each emotion points to something that matters to you:` },
@@ -208,8 +208,22 @@ const m2 = {
               { eyebrow: '3', title: 'Track emotional "hot spots"', color: 'var(--b-assertive)', list: ['What topics make them defensive, excited or shut down?', `Are they stuck on a "detail" that doesn't seem logical?`], example: `That's usually a sign you've hit an emotional nerve, not a rational barrier. Instead of pushing, pause and explore what the resistance might represent.` },
             ] },
             { t: 'callout', tone: 'tip', title: 'Practice tip: scan the room, not your notes', text: `Before reacting, ask yourself: Who's suddenly quiet? Who's mirroring or distancing? What just changed in the emotional temperature? **The best negotiators don't just listen to words, they listen to the weather of the room.**` },
+            { t: 'activity', ...act.readTheRoom },
+            { t: 'research', added: true, title: 'Shared ground opens doors', text: `In one experiment, people were asked a favour (to read and comment on an eight-page essay) by someone who, they had just learnt, **shared their birthday**. **62%** agreed, compared with **34%** when there was no shared detail. Even a small, incidental similarity made people more willing to help. Real common ground (a shared background, profession or challenge) is worth noticing and mentioning early. It only works when it is true: a similarity invented to win someone over destroys trust the moment it is discovered.`, cite: ['burger2004'] },
+          ],
+        },
+        {
+          id: 'l2-data-them', title: 'Emotions are data (Them)',
+          blocks: [
+            { t: 'lead', text: `Their emotions are data too. Each one comes from how they read the situation: what it means for something they want or care about. That makes it useful **information** about them, but not proof of what they will do, or of who they are. This page shows you how to read it and check it before you respond.` },
+            { t: 'p', text: `At the table, each emotion points to something that matters to them:` },
+            { t: 'signalPairs', items: [
+              { emo: 'Their **anger**', color: 'var(--b-aggressive)', means: 'Where they feel wronged or blocked' },
+              { emo: 'Their **anxiety**', color: 'var(--orange)', means: 'What they are unsure about' },
+              { emo: 'Their **shame**', color: 'var(--s-compromising)', means: 'Where they feel exposed or judged' },
+            ] },
             { t: 'h', text: 'Reading eight influential emotions in them' },
-            { t: 'p', text: `The eight emotions you met under **Self-awareness** look different from the outside. Each card shows what the emotion usually signals in your counterpart, what you might notice, and your move.` },
+            { t: 'p', text: `The eight emotions you met in **Emotions are data (You)** look different from the outside. Each card shows what the emotion usually signals in your counterpart, what you might notice, and your move.` },
             { t: 'emotionCards', side: 'them', items: act.emotionCards },
             { t: 'research', added: true, fold: true, title: 'What the studies found about their emotions', text: `People read their counterpart's emotions as information about that person's limits and intentions, and adjust their own offers in response. Displayed **anger** can win concessions, but it backfires when it seems unjustified. People conceded less to a **happy** counterpart than to an angry one. **Shame** tends to bring defensiveness, anger and withdrawal, which is why criticising the action rather than the person matters.`, cite: ['vankleef2009', 'vankleefcote2007', 'vankleef2004', 'tangney2002'] },
             { t: 'h', text: 'Three rules for reading emotions' },
@@ -220,8 +234,6 @@ const m2 = {
             ] },
             { t: 'research', added: true, fold: true, title: 'Why you should check your read', text: `A major review of the evidence found that people do not reliably show a given emotion with the same facial expression, and that the same expression can mean different things in different situations and cultures. A scowl can be anger, concentration or confusion. Treat what you see as a **hypothesis to test**, not a fact, which is exactly what a well-placed label does.`, cite: ['barrett2019'] },
             { t: 'activity', ...act.emotionDrillThem },
-            { t: 'activity', ...act.readTheRoom },
-            { t: 'research', added: true, title: 'Shared ground opens doors', text: `In one experiment, people were asked a favour (to read and comment on an eight-page essay) by someone who, they had just learnt, **shared their birthday**. **62%** agreed, compared with **34%** when there was no shared detail. Even a small, incidental similarity made people more willing to help. Real common ground (a shared background, profession or challenge) is worth noticing and mentioning early. It only works when it is true: a similarity invented to win someone over destroys trust the moment it is discovered.`, cite: ['burger2004'] },
           ],
         },
         {
