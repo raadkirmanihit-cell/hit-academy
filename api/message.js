@@ -11,7 +11,7 @@
 //   type 'custom' (a course made for them): emails us the brief, and the buyer gets the link to book a 15-minute call.
 // POST { action: 'offer', token }: reads a price link for the offer page (no sign-in).
 import { requireUser, db, readJson, notifyOwner, sendEmail, siteUrl, fail, COACH_MONTHLY_LIMIT } from './_lib.js'
-import { BUNDLE_ID, ARENA_ID, TOPUP_ID, TEAM_ID, ARENA_MONTHLY_ID, moduleFromProduct, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, UNI_MIN_SEATS, UNI_MAX_ONLINE, OFFER_DAYS, BOOKING_URL } from '../src/content/pricing.js'
+import { BUNDLE_ID, ARENA_ID, TOPUP_ID, TEAM_ID, moduleFromProduct, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, UNI_MIN_SEATS, UNI_MAX_ONLINE, OFFER_DAYS, BOOKING_URL } from '../src/content/pricing.js'
 import { makeOfferToken, readOfferToken } from './_offer.js'
 
 const GUARANTEE_DAYS = 14
@@ -21,6 +21,7 @@ const GUARANTEE_DAYS = 14
 //   HIT Mentor: the first month's payment, only if less than half of the month's messages were used;
 //   Arena Practice (Raad 2026-12-22): the first month's payment, only if not a single Arena token was used since.
 // What each purchase is called; covered false = only if unused (token packs).
+import { ARENA_MONTHLY_ID } from '../src/content/pricing.js'
 function refundItem(p) {
   const m = moduleFromProduct(p.product_id)
   if (p.product_id === BUNDLE_ID) return { label: 'The complete course', covered: true }
