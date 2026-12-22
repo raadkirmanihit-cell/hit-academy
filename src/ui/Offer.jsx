@@ -92,7 +92,7 @@ function Offer({ token, offer }) {
           <tbody>
             <tr><td>{n} {n === 1 ? 'seat' : 'seats'} × {euro(k.base)}</td><td className="tnum">{euro(list)}</td></tr>
             {off > 0 && <tr className="good"><td>Volume discount, {percent(off)} on every seat</td><td className="tnum">−{euro(list - p.total)}</td></tr>}
-            <tr className="sub"><td>Subtotal{off > 0 ? ` (${euro(p.perSeat)} per ${uni ? 'student' : 'person'})` : ''}</td><td className="tnum">{euro(p.total)}</td></tr>
+            <tr className="sub"><td>Subtotal{uni ? ', excluding taxes' : ''}{off > 0 ? ` (${euro(p.perSeat)} per ${uni ? 'student' : 'person'})` : ''}</td><td className="tnum">{euro(p.total)}</td></tr>
             {k.plusVat && <tr><td>VAT {VAT_RATE}% (Germany)</td><td className="tnum">{euro(vat)}</td></tr>}
             <tr className="total"><td>Total</td><td className="tnum">{euro(p.total + vat)}</td></tr>
           </tbody>

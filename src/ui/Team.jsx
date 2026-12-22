@@ -218,7 +218,7 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
       </div>
 
       {!sample && <details key={team.seats} className="card team-card add-seats">
-        <summary><strong>Add seats</strong> <span className="small muted">Your {uni ? 'group' : 'team'} has {team.seats}. {uni ? 'Groups of more than 100 pay less per student.' : 'Bigger teams pay less per person.'}</span></summary>
+        <summary><strong>Add seats</strong> <span className="small muted">Your {uni ? 'group' : 'team'} has {team.seats}. {uni ? `Groups of more than ${Math.min(...UNI_TIERS.map((t) => t.above))} pay less per student.` : 'Bigger teams pay less per person.'}</span></summary>
         <SeatPicker existing={team.seats} kind={team.kind} />
       </details>}
 
@@ -290,7 +290,7 @@ export const TEAM_BANDS = [
   { label: `1 to 25 people`, perSeat: TEAM_SEAT_PRICE },
   ...[...TEAM_TIERS].reverse().map((t, i, all) => ({ label: all[i + 1] ? `${t.above + 1} to ${all[i + 1].above} people` : `More than ${t.above} people`, perSeat: TEAM_SEAT_PRICE - t.off })),
 ]
-// University groups (Raad 2026-12-12): €59 per student plus VAT, less above 100.
+// University groups (Raad 2026-12-22): €220 / €200 / €180 per student excluding taxes (see pricing.js).
 export const UNI_BANDS = [
   { label: `${UNI_MIN_SEATS} to ${UNI_TIERS.length ? Math.min(...UNI_TIERS.map((t) => t.above)) : '…'} students`, perSeat: UNI_SEAT_PRICE },
   ...[...UNI_TIERS].reverse().map((t, i, all) => ({ label: all[i + 1] ? `${t.above + 1} to ${all[i + 1].above} students` : `More than ${t.above} students`, perSeat: UNI_SEAT_PRICE - t.off })),
@@ -309,7 +309,7 @@ export const PICKER = {
   university: {
     price: uniPrice, base: UNI_SEAT_PRICE, min: UNI_MIN_SEATS, max: UNI_MAX_ONLINE, on: UNI_CHECKOUT_ON, plusVat: UNI_PRICES_PLUS_VAT, bands: UNI_BANDS,
     start: 30, count: 'Number of students', per: 'Per student', size: 'Group size', group: 'group', nameLabel: 'University and group name', namePlaceholder: 'e.g. Goethe University, MBA class 2027',
-    vatNote: (r) => `Prices are plus VAT, added at checkout (${r}% in Germany). Institutions in other EU countries can enter their VAT number and pay no German VAT (reverse charge).`,
+    vatNote: (r) => `Prices exclude taxes, which are added at checkout (${r}% VAT in Germany). Institutions in other EU countries can enter their VAT number and pay no German VAT (reverse charge).`, taxWord: 'excluding taxes',
     quoteNote: `To pay by purchase order or bank transfer, or for more than ${UNI_MAX_ONLINE} students, ask us for a quote.`,
     managerNote: 'You become the manager of the group: you invite your students and see their progress. You can take one of the seats yourself.',
     access: 'I agree that access to the course starts as soon as each student joins, before any withdrawal period ends, and I understand that the right of withdrawal ends once access begins.',
@@ -329,7 +329,7 @@ export function SeatPicker({ existing = 0, onDone, kind }) {
   const n = Math.max(min, Math.min(k.max - existing, Math.floor(Number(seats)) || min))
   const p = k.price(n, existing)
   const full = k.price(n, 0).perSeat === k.base ? null : k.base
-  const plus = k.plusVat ? ', plus VAT' : ''
+  const plus = k.plusVat ? `, ${k.taxWord || 'plus VAT'}` : ''
   // One email, one edition: company seats need a Business login, university seats an individual one.
   const side = uni ? {} : BIZ
   const wrongSide = uni ? user?.account === 'business' : user?.account === 'individual'
@@ -370,7 +370,7 @@ export function SeatPicker({ existing = 0, onDone, kind }) {
             <span>{k.access}</span>
           </label>
           {err && <p className="error" role="alert">{err}</p>}
-          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}${k.plusVat ? ' plus VAT' : ''}`}</button></div>
+          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}${k.plusVat ? (uni ? ' plus taxes' : ' plus VAT') : ''}`}</button></div>
           <p className="small muted">{k.managerNote}</p>
         </form>
       )}
@@ -513,7 +513,7 @@ export function SeatRequest({ kind }) {
           {done.booking && <p className="small muted" style={{ margin: 0 }}>Calendar not showing? <a href={done.booking} target="_blank" rel="noopener noreferrer">Open the booking page in a new tab</a>.</p>}
         </> : <>
           <h2>Check your inbox</h2>
-          <p className="muted" style={{ margin: 0 }}>We have emailed {done.email} a private link with the full price for {done.seats} {uni ? 'student seats' : 'seats'} at {done.org}, taxes included. The link takes you straight to secure payment and works for {OFFER_DAYS} days. If it isn't there in a few minutes, please check your spam folder.</p>
+          <p className="muted" style={{ margin: 0 }}>We have emailed {done.email} a private link with the full price for {done.seats} {uni ? 'student seats' : 'seats'} at {done.org}, with the taxes shown. The link takes you straight to secure payment and works for {OFFER_DAYS} days. If it isn't there in a few minutes, please check your spam folder.</p>
           {done.previewLink && <div className="notice stack" style={{ gap: '.5rem' }}><span>Preview: no email is sent here. This is the link the email would contain.</span><div><button className="btn btn-sm btn-primary" onClick={() => go('offer', { token: done.previewLink })}>Open the price page</button></div></div>}
         </>}
         <div><button className="btn btn-sm btn-ghost" onClick={() => setDone(null)}>Send another request</button></div>
@@ -556,7 +556,7 @@ export function SeatRequest({ kind }) {
       {typePicker()}
       <p className="muted" style={{ margin: 0 }}>{custom
         ? 'Role-plays, examples and content built around your own situations. Tell us briefly what you need if you like, then book a 15-minute call with us to talk it through. After the call we send you a formal offer.'
-        : `One seat per ${uni ? 'student' : 'person'}. Choose the number of seats and send the short form. We email you a private link with your price, taxes included, and secure card payment.`}</p>
+        : `One seat per ${uni ? 'student' : 'person'}. Choose the number of seats and send the short form. We email you a private link with your price, the taxes shown separately, and secure card payment.`}</p>
       {runsTeam && !custom && <p className="notice" role="note">You already run a {uni ? 'university group' : 'company team'}. Add seats from your <button type="button" className="linklike" onClick={() => go('team')}>{uni ? 'group page' : 'team page'}</button>.</p>}
 
       <div className="seat-row">
@@ -586,7 +586,7 @@ export function SeatRequest({ kind }) {
         <button className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : custom ? 'Continue to book a call' : 'Email me my price'} {!busy && <Icon.arrowR />}</button>
         <span className="small muted">We only use these details for your request. <TermsLink page="privacy">Privacy policy</TermsLink></span>
       </div>
-      {!custom && <p className="small muted" style={{ margin: 0 }}>{uni ? 'Prices are plus VAT. Institutions in other EU countries with a VAT number pay no German VAT (reverse charge).' : 'Prices are plus VAT. Companies in other EU countries with a VAT number pay no German VAT (reverse charge).'} Card payment or bank transfer, invoice by email. 14-day money-back guarantee.</p>}
+      {!custom && <p className="small muted" style={{ margin: 0 }}>{uni ? 'Prices exclude taxes. Institutions in other EU countries with a VAT number pay no German VAT (reverse charge).' : 'Prices are plus VAT. Companies in other EU countries with a VAT number pay no German VAT (reverse charge).'} Card payment or bank transfer, invoice by email. 14-day money-back guarantee.</p>}
     </form>
     </div>
   )
@@ -820,7 +820,7 @@ const TEAM_FAQ = [
   { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, choose "Request a refund" in your account menu within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
   { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
   { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
-  { q: 'How does the price work?', a: `You pay per seat. Choose the number of people, send the short form with your company name and we email you a private link with your price, taxes included.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
+  { q: 'How does the price work?', a: `You pay per seat. Choose the number of people, send the short form with your company name and we email you a private link with your price and the taxes.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
   { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Request your price, then reply to the email and we send you an invoice for bank transfer or a purchase order. For more than ${TEAM_MAX_ONLINE} people, choose a custom course and we make you an offer.` },
   { q: 'Can you make a course just for us?', a: 'Yes. Choose "A course made for your organisation" in the form, describe briefly what you need and book a 15-minute call with us. After the call we send you a formal offer.' },
   { q: 'Can I take a seat myself?', a: 'Yes. As the buyer you become the team manager, and you can use one of the seats to take the course alongside your team.' },

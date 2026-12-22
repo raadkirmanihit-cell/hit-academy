@@ -38,7 +38,7 @@ const STEPS = [
 const FAQ = [
   { q: 'What do students get?', a: `The complete ${course.title} course: seven modules, quizzes, branching role-plays, the Arena with its tokens, and a certificate of completion. It is the standard edition, the same course individuals buy, so the examples include salary and job offer talks.` },
   { q: 'What does the lecturer or careers office see?', a: 'Who has joined, how many modules and quizzes each student has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
-  { q: 'How does the price work?', a: `You pay per student, for groups of ${UNI_MIN_SEATS} or more. Choose the number of students, send the short form with your university name and we email you a private link with your price, taxes included.${UNI_PRICES_PLUS_VAT ? ` Prices are plus VAT (${VAT_RATE}% in Germany). Institutions in other EU countries can give their VAT number and pay no German VAT.` : ''}` },
+  { q: 'How does the price work?', a: `You pay per student, for groups of ${UNI_MIN_SEATS} or more. Choose the number of students, send the short form with your university name and we email you a private link with your price and the taxes.${UNI_PRICES_PLUS_VAT ? ` Prices exclude taxes (${VAT_RATE}% VAT in Germany). Institutions in other EU countries can give their VAT number and pay no German VAT.` : ''}` },
   { q: 'Does the course give ECTS credits?', a: 'No. Students earn a certificate of completion, not ECTS credits. Your university decides whether to recognise the course in a module or programme.' },
   { q: 'What happens when a student leaves?', a: 'You can remove their access on your manager page. Each seat is for one student, so once a student has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
   { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, choose "Request a refund" in your account menu within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
@@ -145,7 +145,7 @@ export function Universities() {
               <li><Mortarboard width="16" height="16" /> For bachelor's, master's and PhD students</li>
               <li><Icon.clock width="16" height="16" /> Fits around lectures and exams</li>
               <li><Icon.shield width="16" height="16" /> Private by design</li>
-              <li><Icon.doc width="16" height="16" /> Invoice by email{UNI_PRICES_PLUS_VAT ? ', prices plus VAT' : ''}</li>
+              <li><Icon.doc width="16" height="16" /> Invoice by email{UNI_PRICES_PLUS_VAT ? ', prices excluding taxes' : ''}</li>
             </ul>
           </div>
           <div className="corp-visual uni-visual">

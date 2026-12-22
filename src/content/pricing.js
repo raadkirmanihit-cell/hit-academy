@@ -87,9 +87,12 @@ export function teamPrice(seats, existing = 0) {
 // number of students, pay by card, invoice by email. Raad can still set a group up by hand on the admin board
 // for universities that pay by purchase order. Price chosen by Raad on 12 December 2026: €59 per student
 // plus VAT, at least 5 on the first purchase (Raad 2026-12-22, was 20), €49 each once the group has more than 100.
+// NEW PRICES (Raad, 22 December 2026, replace €59/€49), excluding taxes: €220 per student for 5 to 25 students,
+// €200 for 26 to 75, €180 for 76 or more (rate by group size after the purchase). Shown as "excluding taxes"
+// (Raad: universities outside Germany). Only on the private offer page, never on public pages.
 export const UNI_KIND = 'university'
-export const UNI_SEAT_PRICE = 59 // per student, plus VAT (Raad 2026-12-12)
-export const UNI_TIERS = [{ above: 100, off: 10 }] // more than 100 students: €49 each
+export const UNI_SEAT_PRICE = 220 // per student, excluding taxes (Raad 2026-12-22; was €59)
+export const UNI_TIERS = [{ above: 75, off: 40 }, { above: 25, off: 20 }] // biggest first: 76+ €180, 26 to 75 €200
 export const UNI_MIN_SEATS = 5 // Raad 2026-12-22 (was 20)
 export const UNI_PRICES_PLUS_VAT = true
 export const uniSeatPrice = (students) => UNI_SEAT_PRICE - (UNI_TIERS.find((t) => students > t.above)?.off || 0)
