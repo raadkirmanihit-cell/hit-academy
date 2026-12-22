@@ -115,7 +115,7 @@ const m2 = {
         {
           id: 'l2-data', title: 'Emotions are data',
           blocks: [
-            { t: 'lead', text: `An emotion comes from your quick, often automatic appraisal of what a situation means for your goals and concerns. It tells you what matters to you and how you are reading the situation. It does **not** prove that your reading is right: the appraisal can be mistaken, and a feeling can even carry over from something unrelated.` },
+            { t: 'lead', text: `An emotion comes from how you read a situation, often in a split second: what it means for what you want or care about. It shows you what matters to you. It does **not** prove your read is right. It can be wrong, or carried over from something else.` },
             { t: 'p', text: `That makes every emotion you feel at the table a piece of **information** about what matters to you:` },
             { t: 'signalPairs', items: [
               { emo: 'Your **anger**', color: 'var(--b-aggressive)', means: 'Where you feel wronged' },
