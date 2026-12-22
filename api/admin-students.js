@@ -1,6 +1,6 @@
 // Data for Raad's control board: students, progress, payments and messages. Admins only (ADMIN_EMAILS).
 import { requireUser, isAdmin, db, fail } from './_lib.js'
-import { moduleFromProduct, TOPUP_ID, TOPUP_MESSAGES, ARENA_ID, TEAM_ID } from '../src/content/pricing.js'
+import { moduleFromProduct, TOPUP_ID, TOPUP_MESSAGES, ARENA_ID, TEAM_ID, ARENA_MONTHLY_ID, ARENA_MONTHLY_TOKENS } from '../src/content/pricing.js'
 import { teamView } from './_team.js'
 
 // Short per-module summary from a student's saved progress.
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     ])
     for (const r of [profiles, purchases, progress]) if (r.error) throw r.error
     const people = new Map(profiles.data.map((p) => [p.id, p]))
-    const paid = new Map(purchases.data.filter((p) => p.status === 'paid' && p.product_id !== TOPUP_ID).map((p) => [p.user_id, p]))
+    const paid = new Map(purchases.data.filter((p) => p.status === 'paid' && p.product_id !== TOPUP_ID && p.product_id !== ARENA_MONTHLY_ID).map((p) => [p.user_id, p]))
     const prog = new Map(progress.data.map((p) => [p.user_id, p]))
     // The Arena scores need database update 6; until then the lists are empty.
     const tries = attempts.error ? [] : attempts.data
@@ -63,7 +63,7 @@ export default async function handler(req, res) {
     const payments = purchases.data.map((p) => ({
       id: p.id, sessionId: p.stripe_session_id, name: people.get(p.user_id)?.name || '', email: people.get(p.user_id)?.email || '',
       amount: p.amount, currency: p.currency, status: p.status, live: !!p.livemode, paidAt: p.created_at, refundedAt: p.refunded_at || null,
-      item: p.product_id === TEAM_ID ? `Team seats (+${p.seats || '?'})` : p.product_id === TOPUP_ID ? `Arena tokens (+${TOPUP_MESSAGES})` : p.product_id === ARENA_ID ? 'The Arena' : moduleFromProduct(p.product_id) ? `Module ${moduleFromProduct(p.product_id).slice(1)}` : 'Complete course',
+      item: p.product_id === TEAM_ID ? `Team seats (+${p.seats || '?'})` : p.product_id === TOPUP_ID ? `Arena tokens (+${TOPUP_MESSAGES})` : p.product_id === ARENA_MONTHLY_ID ? `Arena Practice month (+${ARENA_MONTHLY_TOKENS})` : p.product_id === ARENA_ID ? 'The Arena' : moduleFromProduct(p.product_id) ? `Module ${moduleFromProduct(p.product_id).slice(1)}` : 'Complete course',
     }))
     // AI coach subscriptions need database update 4; until then these lists are empty.
     const who = (id) => ({ name: people.get(id)?.name || '', email: people.get(id)?.email || '' })

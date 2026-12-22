@@ -7,7 +7,7 @@ import { backend, isLive } from '../platform/backend.js'
 import { TermsLink } from '../ui/Terms.jsx'
 import { LEGAL } from '../content/terms.js'
 import { rolePlaysFor, rolePlaysAtTarget, TARGET_TURNS, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS } from './scoring.js'
-import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, COACH_MONTHLY_PRICE, SAY_FREE_CHECKS, hasArena, offers } from '../content/pricing.js'
+import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, COACH_MONTHLY_PRICE, SAY_FREE_CHECKS, ARENA_MONTHLY_PRICE, ARENA_MONTHLY_TOKENS, hasArena, offers } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 
 export const COACH_PRICE = String(COACH_MONTHLY_PRICE) // € per month, shown on the page (Stripe holds the real price)
@@ -260,6 +260,8 @@ export function ArenaTile({ onOpen, onBuy }) {
           <span className="small muted">{plan.arenaLeft > 0 && plan.arenaExpires ? (plan.arenaExpiresLeft < plan.arenaLeft ? `${plan.arenaExpiresLeft} run out on ${day(plan.arenaExpires)}` : `Valid until ${day(plan.arenaExpires)}`) : `${TOPUP_MESSAGES} tokens for €${TOPUP_PRICE}, valid for 12 months.`}</span>
         </> : <span className="small muted">1 token = 1 AI reply; a feedback report uses {REPORT_TOKENS}. A role-play with its report uses at most {MAX_TOKENS_PER_ROLEPLAY}, so {ARENA_TOKENS} tokens are at least {rolePlaysFor(ARENA_TOKENS)} complete role-plays.</span>}
       </div>
+      {live && plan.arenaMonthly?.active && <p className="small muted" style={{ margin: '.25rem 0 0' }}>Arena Practice: {ARENA_MONTHLY_TOKENS} new tokens every month{plan.arenaMonthly.cancelAtPeriodEnd && plan.arenaMonthly.periodEnd ? `, ends on ${day(plan.arenaMonthly.periodEnd)}` : ''}. <button type="button" className="linklike" onClick={() => backend.coachPortal()}>{plan.arenaMonthly.cancelAtPeriodEnd ? 'Restart it' : 'Cancel subscription here'}</button></p>}
+      {live && plan.arenaMonthly?.eligible && !plan.arenaMonthly.active && <p className="small muted" style={{ margin: '.25rem 0 0' }}>Keep practising with Arena Practice: {ARENA_MONTHLY_TOKENS} tokens a month for €{ARENA_MONTHLY_PRICE}. <button type="button" className="linklike" onClick={onBuy}>See how</button></p>}
       <div className="tile-actions">
         <button className="btn btn-primary btn-sm" onClick={onOpen}>{access ? 'Enter the Arena' : 'Look inside'}</button>
         {access ? isLive && <button className="btn btn-sm" onClick={onBuy}>Buy tokens</button> : <button className="btn btn-sm" onClick={onOpen}>Unlock · €{ARENA_PRICE}</button>}
@@ -299,7 +301,11 @@ export function TopUpCard({ onClose }) {
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const { plan } = useCoachPlan()
+  const monthly = isLive && plan?.arenaMonthly?.eligible && !plan.arenaMonthly.active
   return (
+    <>
+    {monthly && <ArenaPracticeCard />}
     <div className="card topup-card">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'start', gap: '1rem' }}>
         <div>
@@ -331,6 +337,43 @@ export function TopUpCard({ onClose }) {
         }}>{busy ? 'Opening secure payment…' : `Buy ${TOPUP_MESSAGES} tokens · €${TOPUP_PRICE}`}</button>
         {onClose && <button className="btn btn-ghost" onClick={onClose}>Not now</button>}
       </div>
+    </div>
+    </>
+  )
+}
+
+// Arena Practice (Raad, 22 December 2026): ARENA_MONTHLY_TOKENS Arena tokens every month for ARENA_MONTHLY_PRICE,
+// cancel any month. Shown only to students who own everything (the complete course, or all modules plus the Arena).
+export function ArenaPracticeCard() {
+  const [consent, setConsent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  return (
+    <div className="card topup-card">
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'start', gap: '1rem' }}>
+        <div>
+          <span className="eyebrow">Arena Practice</span>
+          <h4>{ARENA_MONTHLY_TOKENS} Arena tokens every month</h4>
+        </div>
+        <p className="coach-price"><strong className="tnum">€{ARENA_MONTHLY_PRICE}</strong> <span className="muted">a month, including taxes</span></p>
+      </div>
+      <ul className="small">
+        <li>At least {rolePlaysFor(ARENA_MONTHLY_TOKENS)} complete role-plays with feedback reports every month, about {rolePlaysAtTarget(ARENA_MONTHLY_TOKENS)} if you close each within {TARGET_TURNS} messages</li>
+        <li>Less per token than a one-off pack (€{ARENA_MONTHLY_PRICE} for {ARENA_MONTHLY_TOKENS}, against €{TOPUP_PRICE} for {TOPUP_MESSAGES})</li>
+        <li>Each month's tokens last that month and the next, then end</li>
+        <li>Cancel any month on your dashboard: you keep the tokens you have until their end date</li>
+        <li>Refundable within 14 days of the first payment only if unused: once you use even one Arena token, it can't be refunded</li>
+      </ul>
+      <label className="waiver">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <span>I want Arena Practice to start right away, before the 14-day withdrawal period ends. If I withdraw within those 14 days, I pay only for the part I had.</span>
+      </label>
+      <p className="small muted">Subject to our <TermsLink />, sections 5 and 10.</p>
+      {err && <p className="error" role="alert">{err}</p>}
+      <button className="btn btn-primary" disabled={busy || !consent || !isLive} onClick={async () => {
+        setBusy(true); setErr('')
+        try { const r = await backend.subscribeArena({ consent }); if (r?.alreadySubscribed) { await refreshCoachPlan(); setBusy(false) } } catch (x) { setErr(x.message); setBusy(false) }
+      }}>{busy ? 'Opening secure payment…' : `Start Arena Practice · €${ARENA_MONTHLY_PRICE} a month`}</button>
     </div>
   )
 }

@@ -9,7 +9,7 @@ import { rolePlaysFor } from '../coach/scoring.js'
 import { offers, MODULE_PRICE, ARENA_PRICE, CURRENCY, BUNDLE_PRACTICE_MESSAGES, euro } from '../content/pricing.js'
 
 
-// Buy the complete course (€340 including taxes, only before any single module) or a single module (€62).
+// Buy the complete course (€340 including taxes, only before any single module) or a single module (€56).
 // Module 1 is free for everyone.
 // `choice`: the module the student tried to open, or 'bundle'.
 export default function Checkout({ choice }) {

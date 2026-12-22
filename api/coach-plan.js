@@ -2,8 +2,10 @@
 //   GET                          -> what the student may do with the coach (free messages left, subscription status)
 //   POST { action: 'subscribe' } -> Stripe Checkout page for the €24/month subscription
 //   POST { action: 'portal' }    -> Stripe's page to cancel the subscription or change the card
+//   POST { action: 'arena-subscribe' } -> Stripe Checkout page for Arena Practice (€10/month, students who own everything)
 import Stripe from 'stripe'
 import { env, requireUser, readJson, siteUrl, fail, coachAccess, getCoachSubscription, COACH_PRICE_CENTS, stripeCustomerFor } from './_lib.js'
+import { ARENA_MONTHLY_PRICE, ARENA_MONTHLY_TOKENS } from '../src/content/pricing.js'
 
 export default async function handler(req, res) {
   try {
@@ -19,10 +21,36 @@ export default async function handler(req, res) {
     const base = siteUrl(req)
     const sub = await getCoachSubscription(user.id)
 
+    const arenaPlan = user.app_metadata?.arena_plan
     if (body.action === 'portal') {
-      if (!sub?.stripe_customer_id) return res.status(400).json({ error: 'You don\'t have a HIT Mentor subscription yet.' })
-      const portal = await stripe.billingPortal.sessions.create({ customer: sub.stripe_customer_id, return_url: `${base}/?coach=portal` })
+      // One Stripe page for both subscriptions (HIT Mentor and Arena Practice share the student's Stripe customer).
+      const customer = sub?.stripe_customer_id || arenaPlan?.customer
+      if (!customer) return res.status(400).json({ error: 'You don\'t have a subscription yet.' })
+      const portal = await stripe.billingPortal.sessions.create({ customer, return_url: `${base}/?coach=portal` })
       return res.status(200).json({ url: portal.url })
+    }
+
+    if (body.action === 'arena-subscribe') {
+      if (!body.consent) return res.status(400).json({ error: 'Please confirm the box about starting Arena Practice right away first.' })
+      const access = await coachAccess(user)
+      if (!access.arenaMonthly.eligible) return res.status(403).json({ error: 'Arena Practice is for students who own the complete course (all seven modules and the Arena).' })
+      if (access.arenaMonthly.active) return res.status(200).json({ alreadySubscribed: true })
+      const consentAt = new Date().toISOString()
+      const meta = { user_id: user.id, kind: 'arena', consent_at: consentAt }
+      const session = await stripe.checkout.sessions.create({
+        mode: 'subscription',
+        line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: ARENA_MONTHLY_PRICE * 100, tax_behavior: 'inclusive', recurring: { interval: 'month' }, product_data: { name: `Arena Practice: ${ARENA_MONTHLY_TOKENS} Arena tokens a month` } } }],
+        customer: await stripeCustomerFor(stripe, user, sub?.stripe_customer_id || arenaPlan?.customer),
+        client_reference_id: user.id,
+        metadata: meta,
+        subscription_data: { metadata: meta },
+        automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
+        ...(process.env.STRIPE_AUTOMATIC_TAX === 'true' ? { billing_address_collection: 'required' } : {}),
+        allow_promotion_codes: true,
+        success_url: `${base}/?arena=success`,
+        cancel_url: `${base}/?arena=cancel`,
+      })
+      return res.status(200).json({ url: session.url })
     }
 
     if (body.action === 'subscribe') {

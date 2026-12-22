@@ -2,7 +2,7 @@
 // so the price shown is always the price charged.
 //
 // - Module 1 is free for every account (no payment needed).
-// - Single modules 2 to 7: €62 each (€372 for all six).
+// - Single modules 2 to 7: €56 each (€336 for all six). Raad, 22 December 2026 (was €62).
 // - Complete course (all 7 modules): €340 including taxes (Raad, 8 December 2026: same number as a team seat, which is €340 plus VAT). No launch price (Raad, 4 December 2026): LAUNCH_ON is false.
 //   If it is ever switched on: LAUNCH_PRICE for the first LAUNCH_BUYERS buyers (or until LAUNCH_PRICE_UNTIL). It includes a pack of Arena tokens
 //   for AI role-plays (valid 12 months).
@@ -31,7 +31,7 @@ export const BUNDLE_PRICE = 340 // Raad 2026-12-08: final price including taxes,
 export const LAUNCH_ON = false // Raad 2026-12-04: no launch price, everyone pays BUNDLE_PRICE
 export const LAUNCH_PRICE = 204
 export const LAUNCH_BUYERS = 100 // the launch price ends after this many (real) package sales
-export const MODULE_PRICE = 62 // Raad 2026-12-08, including taxes (six paid modules €372 + Arena €78 = €450 vs €340 complete course)
+export const MODULE_PRICE = 56 // Raad 2026-12-22, including taxes (was €62). Six paid modules €336 + Arena €78 = €414 vs €340 complete course
 export const MODULE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']
 export const FREE_MODULES = ['m1']
 export const PAID_MODULES = MODULE_IDS.filter((m) => !FREE_MODULES.includes(m))
@@ -56,6 +56,15 @@ export const topupTokensAt = (at) => (at && at < TOPUP_CHANGED_ON ? 160 : TOPUP_
 // the complete course, a team seat or on its own). Extra token packs can be bought by anyone (Arena + extra "Say it out loud" checks).
 export const ARENA_ID = 'hit-arena'
 export const ARENA_PRICE = 78 // Raad 2026-12-08, including taxes
+// Arena Practice (Raad, 22 December 2026): a monthly add-on for students who own everything, meaning the
+// complete course, or all six paid modules plus the Arena bought one by one. Not for single-module buyers,
+// Arena-only buyers or company seats. Each paid month adds ARENA_MONTHLY_TOKENS tokens; unused tokens carry
+// over for one more month (ARENA_MONTHLY_DAYS), then end. Cancel any month. The included 350 tokens still last
+// 12 months, so for most students the add-on is how they keep practising after their first year.
+export const ARENA_MONTHLY_ID = 'hit-arena-monthly'
+export const ARENA_MONTHLY_PRICE = 10 // € per month, including taxes (Raad 2026-12-22)
+export const ARENA_MONTHLY_TOKENS = 80 // per paid month (Raad 2026-12-22)
+export const ARENA_MONTHLY_DAYS = 62 // this month plus one month of carry-over
 // HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).
 export const COACH_MONTHLY_PRICE = 24 // Raad 2026-12-08, including taxes (was €28)
 // Company teams (the company edition): the buyer picks the number of seats and pays per head.
@@ -154,6 +163,14 @@ export const hasBundle = (purchases) => paidOf(purchases).some((p) => p.productI
 export function hasArena(purchases) {
   const ids = new Set(paidOf(purchases).map((p) => p.productId))
   return ids.has(BUNDLE_ID) || ids.has(ARENA_ID)
+}
+// Whether the student may take Arena Practice: they own everything (the complete course, or every paid
+// module plus the Arena), bought by themselves (a company seat doesn't count: the company holds that licence).
+export function ownsEverything(purchases) {
+  const own = paidOf(purchases).filter((p) => !p.team)
+  const ids = new Set(own.map((p) => p.productId))
+  if (ids.has(BUNDLE_ID)) return true
+  return ids.has(ARENA_ID) && PAID_MODULES.every((m) => ids.has(moduleProductId(m)))
 }
 
 // purchases: [{ productId, status }] -> which modules the student may open (Module 1 always).

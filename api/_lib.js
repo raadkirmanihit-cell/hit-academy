@@ -1,7 +1,7 @@
 // Shared helpers for the server functions in /api (files starting with _ are not routes).
 import { createClient } from '@supabase/supabase-js'
 import { teamSeat } from './_team.js'
-import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, LAUNCH_ON, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, topupTokensAt, SAY_FREE_CHECKS, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT } from '../src/content/pricing.js'
+import { BUNDLE_ID, COURSE_PRODUCT_IDS, LAUNCH_BUYERS, LAUNCH_ON, BUNDLE_COACH_MONTHS, BUNDLE_PRACTICE_MESSAGES, TOPUP_ID, TOPUP_MESSAGES, topupTokensAt, SAY_FREE_CHECKS, PAID_MODULES, moduleProductId, ARENA_ID, ARENA_TOKENS, COACH_MONTHLY_PRICE, CHARGES_VAT, ARENA_MONTHLY_ID, ARENA_MONTHLY_TOKENS, ARENA_MONTHLY_DAYS, ARENA_MONTHLY_PRICE, ownsEverything } from '../src/content/pricing.js'
 
 export const PRODUCT_ID = BUNDLE_ID // the complete course (all 7 modules); single modules are hit-negotiation-m1…m7
 
@@ -208,7 +208,7 @@ export async function getCoachSubscription(userId) {
 export const ARENA_TOKEN_DAYS = 365
 export function arenaBalance(batches, usage, now = Date.now()) {
   const list = batches
-    .map((b) => ({ ...b, from: dayOf(b.at), until: new Date(new Date(b.at).getTime() + ARENA_TOKEN_DAYS * 864e5), left: b.tokens }))
+    .map((b) => ({ ...b, from: dayOf(b.at), until: new Date(new Date(b.at).getTime() + (b.days || ARENA_TOKEN_DAYS) * 864e5), left: b.tokens }))
     .sort((a, b) => a.until - b.until)
   for (const u of [...usage].sort((a, b) => (a.day < b.day ? -1 : 1))) {
     let n = u.count
@@ -265,6 +265,13 @@ export async function coachAccess(user) {
   const arenaAccess = !!(coursePack || arenaBuy)
   const topupRows = rows.filter((p) => p.product_id === TOPUP_ID)
   for (const p of topupRows) batches.push({ kind: 'pack', tokens: topupTokensAt(p.created_at), at: p.created_at })
+  // Arena Practice: each paid month adds its tokens, which last this month and one more (Raad 2026-12-22).
+  const monthlyRows = rows.filter((p) => p.product_id === ARENA_MONTHLY_ID)
+  for (const p of monthlyRows) batches.push({ kind: 'monthly', tokens: ARENA_MONTHLY_TOKENS, at: p.created_at, days: ARENA_MONTHLY_DAYS })
+  // Who may take it: students who own everything themselves (not a company seat).
+  const monthlyEligible = ownsEverything(rows.map((p) => ({ productId: p.product_id, status: 'paid' })))
+  const mp = (typeof user === 'object' && user.app_metadata?.arena_plan) || null
+  const monthlyActive = !!mp && ['active', 'trialing', 'past_due'].includes(mp.status) && (!mp.period_end || new Date(mp.period_end) > Date.now() - 3 * 864e5)
   const { data: usage, error: ue } = await db().from('practice_usage').select('day, count').eq('user_id', userId)
   const arena = arenaBalance(batches, ue ? [] : usage || []) // before update 5 the table is missing: count nothing
 
@@ -278,6 +285,15 @@ export async function coachAccess(user) {
     arenaLeft: arena.left,
     arenaExpires: arena.expires, // when the oldest tokens still left run out
     arenaExpiresLeft: arena.expiresLeft, // how many tokens run out on that day
+    // Arena Practice, the monthly add-on (state kept in the account's app_metadata.arena_plan by the Stripe webhook)
+    arenaMonthly: {
+      eligible: monthlyEligible,
+      active: monthlyActive,
+      cancelAtPeriodEnd: !!mp?.cancel_at_period_end,
+      periodEnd: mp?.period_end || null,
+      price: ARENA_MONTHLY_PRICE,
+      tokens: ARENA_MONTHLY_TOKENS,
+    },
     // Coach messages
     status: sub?.status || 'none',
     periodEnd: sub?.current_period_end || null,
@@ -418,4 +434,28 @@ export async function refundCoach(user, { practice = false, amount = 1 } = {}) {
     const { error: ue } = await db().from(table).update({ count: Math.max(0, data.count - amount) }).eq('user_id', userId).eq('day', day).eq('count', data.count)
     if (ue) throw ue
   } catch (e) { console.error('refundCoach', e) }
+}
+
+// Arena Practice (the monthly Arena add-on): its Stripe subscription is kept on the account's app_metadata
+// (arena_plan), which only the server can write, so no database update is needed.
+export async function saveArenaPlan(userId, sub) {
+  if (!userId || !sub) return null
+  const { data: got } = await db().auth.admin.getUserById(userId)
+  const meta = got?.user?.app_metadata || {}
+  const cur = meta.arena_plan
+  // A late message about an old subscription must not overwrite a newer one that is still running.
+  if (cur?.sub && cur.sub !== sub.id && ['active', 'trialing', 'past_due'].includes(cur.status) && sub.status !== 'active') return cur
+  const item = sub.items?.data?.[0]
+  const end = item?.current_period_end || sub.current_period_end
+  const plan = {
+    sub: sub.id,
+    customer: typeof sub.customer === 'string' ? sub.customer : sub.customer?.id || null,
+    status: sub.status,
+    period_end: end ? new Date(end * 1000).toISOString() : null,
+    cancel_at_period_end: !!(sub.cancel_at_period_end || sub.cancel_at),
+    updated_at: new Date().toISOString(),
+  }
+  const { error } = await db().auth.admin.updateUserById(userId, { app_metadata: { ...meta, arena_plan: plan } })
+  if (error) throw error
+  return plan
 }
