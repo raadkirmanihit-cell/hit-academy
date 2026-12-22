@@ -11,14 +11,15 @@
 //   type 'custom' (a course made for them): emails us the brief, and the buyer gets the link to book a 15-minute call.
 // POST { action: 'offer', token }: reads a price link for the offer page (no sign-in).
 import { requireUser, db, readJson, notifyOwner, sendEmail, siteUrl, fail, COACH_MONTHLY_LIMIT } from './_lib.js'
-import { BUNDLE_ID, ARENA_ID, TOPUP_ID, TEAM_ID, moduleFromProduct, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, UNI_MIN_SEATS, UNI_MAX_ONLINE, OFFER_DAYS, BOOKING_URL } from '../src/content/pricing.js'
+import { BUNDLE_ID, ARENA_ID, TOPUP_ID, TEAM_ID, ARENA_MONTHLY_ID, moduleFromProduct, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, UNI_MIN_SEATS, UNI_MAX_ONLINE, OFFER_DAYS, BOOKING_URL } from '../src/content/pricing.js'
 import { makeOfferToken, readOfferToken } from './_offer.js'
 
 const GUARANTEE_DAYS = 14
 // Guarantee rules (Raad, 12 December 2026), all within 14 days:
 //   complete course, modules, the Arena on its own, seat packs: full refund, even after use;
 //   extra Arena token packs: only if not a single Arena token was used since buying;
-//   HIT Mentor: the first month's payment, only if less than half of the month's messages were used.
+//   HIT Mentor: the first month's payment, only if less than half of the month's messages were used;
+//   Arena Practice (Raad 2026-12-22): the first month's payment, only if not a single Arena token was used since.
 // What each purchase is called; covered false = only if unused (token packs).
 function refundItem(p) {
   const m = moduleFromProduct(p.product_id)
@@ -27,6 +28,7 @@ function refundItem(p) {
   if (p.product_id === TEAM_ID) return { label: `Seat pack: ${p.seats || 'several'} seats`, covered: true, seats: true }
   if (p.product_id === ARENA_ID) return { label: 'The Arena', covered: true }
   if (p.product_id === TOPUP_ID) return { label: 'Arena token pack', covered: false }
+  if (p.product_id === ARENA_MONTHLY_ID) return { label: 'Arena Practice, first month', covered: false, arenaMonthly: true }
   return null
 }
 
@@ -42,14 +44,21 @@ async function refundable(user) {
   const askedIds = new Set((asked || []).map((m) => (/Payment ID: (\S+)/.exec(m.body || '') || [])[1]).filter(Boolean))
   // Token packs: not refundable once even one Arena token has been used since the day of buying
   // (Arena use is counted per day, so any use that day counts too).
-  const packs = (data || []).filter((p) => p.product_id === TOPUP_ID)
+  // Arena Practice: only the very first monthly payment is covered, so drop the others.
+  const monthly = (data || []).filter((p) => p.product_id === ARENA_MONTHLY_ID)
+  if (monthly.length) {
+    const { data: firstM } = await db().from('purchases').select('id').eq('user_id', user.id).eq('product_id', ARENA_MONTHLY_ID).order('created_at', { ascending: true }).limit(1)
+    const firstId = firstM?.[0]?.id
+    data = (data || []).filter((p) => p.product_id !== ARENA_MONTHLY_ID || p.id === firstId)
+  }
+  const packs = (data || []).filter((p) => p.product_id === TOPUP_ID || p.product_id === ARENA_MONTHLY_ID)
   let usedDays = []
   if (packs.length) {
     const first = packs.map((p) => p.created_at.slice(0, 10)).sort()[0]
     const { data: use } = await db().from('practice_usage').select('day, count').eq('user_id', user.id).gte('day', first).gt('count', 0)
     usedDays = (use || []).map((u) => String(u.day).slice(0, 10))
   }
-  const started = (p) => p.product_id === TOPUP_ID && usedDays.some((d) => d >= new Date(p.created_at).toISOString().slice(0, 10))
+  const started = (p) => (p.product_id === TOPUP_ID || p.product_id === ARENA_MONTHLY_ID) && usedDays.some((d) => d >= new Date(p.created_at).toISOString().slice(0, 10))
   const until = (at) => new Date(new Date(at).getTime() + GUARANTEE_DAYS * 864e5).toISOString()
   const list = (data || []).map((p) => {
     const item = refundItem(p)
@@ -77,7 +86,7 @@ async function refundRequest(user, body, res) {
   const item = list.find((p) => p.id === String(body.purchaseId))
   if (!item) return res.status(400).json({ error: 'This purchase is no longer inside the 14 days, or it was already refunded. Please message us if something has gone wrong.' })
   if (item.requested) return res.status(200).json({ ok: true, already: true })
-  if (item.started) return res.status(400).json({ error: item.mentor ? 'You have used half or more of this month\'s HIT Mentor messages, so it can no longer be refunded.' : 'You have used Arena tokens since buying this pack, so it can no longer be refunded.' })
+  if (item.started) return res.status(400).json({ error: item.mentor ? 'You have used half or more of this month\'s HIT Mentor messages, so it can no longer be refunded.' : (item.arenaMonthly ? 'You have used Arena tokens since Arena Practice started, so it can no longer be refunded.' : 'You have used Arena tokens since buying this pack, so it can no longer be refunded.') })
   const reason = String(body.reason || '').trim().slice(0, 2000)
   const { data: p } = await db().from('profiles').select('name').eq('id', user.id).maybeSingle()
   const name = p?.name || user.user_metadata?.name || ''
@@ -87,6 +96,7 @@ async function refundRequest(user, body, res) {
     `Purchase: ${item.label}`, `Paid: ${money(item.amount, item.currency)} on ${new Date(item.paidAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })}`,
     `Payment ID: ${item.id}`,
     item.seats ? 'This is a seat pack: refunding it ends the seats from this purchase for everyone using them.' : null,
+    item.arenaMonthly ? 'Refunding also cancels Arena Practice.' : null,
     item.mentor ? `HIT Mentor messages used this month: ${item.used} of ${item.limit} (under half, checked automatically). Refunding also cancels the subscription.` : null,
     !item.covered && !item.mentor ? 'Unused: no Arena token has been used since it was bought (checked automatically).' : null,
     '', reason ? `Reason given:\n${reason}` : '(no reason given)',

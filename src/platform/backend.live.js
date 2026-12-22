@@ -342,6 +342,13 @@ export const liveBackend = {
     window.location.assign(r.url)
     return new Promise(() => {}) // the page is leaving
   },
+  // Arena Practice (monthly Arena tokens, for students who own everything): Stripe Checkout.
+  async subscribeArena({ consent }) {
+    const r = await api('/api/coach-plan', { action: 'arena-subscribe', consent: !!consent })
+    if (r.alreadySubscribed) return r
+    window.location.assign(r.url)
+    return new Promise(() => {}) // the page is leaving
+  },
   async coachPortal() {
     const r = await api('/api/coach-plan', { action: 'portal' })
     window.location.assign(r.url)

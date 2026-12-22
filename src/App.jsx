@@ -176,12 +176,13 @@ export default function App() {
       const checkout = params.get('checkout')
       const item = params.get('item') // what they just paid for: 'bundle' or a module id
       const coach = params.get('coach') // back from the HIT Mentor subscription checkout or Stripe's subscription page
+      const arenaSub = params.get('arena') // back from the Arena Practice checkout
       // Sign in first: links from confirmation and reset emails carry the login in the URL.
       backend.launchStatus().then(setLaunch, () => {})
       let u = await backend.init().catch(() => null)
       if (!u) forgetLastChat() // signed out (or the session ended): HIT Mentor opens a new chat at the next sign-in
       const authError = backend.takeAuthError?.()
-      if (checkout || coach || params.get('code') || params.get('error') || /access_token|error_description/.test(window.location.hash)) window.history.replaceState({}, '', window.location.pathname)
+      if (checkout || coach || arenaSub || params.get('code') || params.get('error') || /access_token|error_description/.test(window.location.hash)) window.history.replaceState({}, '', window.location.pathname)
       if (authError) notify(authError, 7000)
       // Back from buying Arena tokens: wait until the server has counted the new pack.
       if (u && checkout === 'success' && item === 'practice') {
@@ -235,6 +236,17 @@ export default function App() {
         notify(plan?.subscribed ? 'Your HIT Mentor subscription is active. Ask away!' : 'Payment received. HIT Mentor unlocks in a minute: please reload this page shortly.', 6000)
       }
       if (u && coach === 'portal') refreshCoachPlan()
+      if (arenaSub === 'cancel') notify('Payment cancelled. You have not been charged.')
+      if (u && arenaSub === 'success') {
+        // Stripe confirms the subscription and its first month of tokens a few seconds after the redirect.
+        let plan = null
+        for (let i = 0; i < 10 && !plan?.arenaMonthly?.active; i++) {
+          plan = await backend.coachPlan().catch(() => null)
+          if (!plan?.arenaMonthly?.active) await new Promise((r) => setTimeout(r, 1500))
+        }
+        await refreshCoachPlan()
+        notify(plan?.arenaMonthly?.active ? `Arena Practice is on: ${plan.arenaMonthly.tokens} new Arena tokens every month.` : 'Payment received. Your new Arena tokens arrive in a minute: please reload this page shortly.', 6000)
+      }
       if (u && checkout === 'success' && !unlocked(u, item)) notify('Payment received. Unlocking can take a minute: please reload this page shortly.', 8000)
       off = backend.onRecovery(() => go('newpass')) || (() => {})
       setBooted(true)

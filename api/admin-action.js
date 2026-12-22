@@ -3,7 +3,7 @@
 import Stripe from 'stripe'
 import { env, db, requireAdmin, readJson, siteUrl, markRefunded, fail, getCoachSubscription, sendEmail } from './_lib.js'
 import { newInviteCode, seatUser, accountSide, isUniversity } from './_team.js'
-import { UNI_KIND } from '../src/content/pricing.js'
+import { UNI_KIND, ARENA_MONTHLY_ID } from '../src/content/pricing.js'
 
 // The account with this email (managers must have an account before they can run a team).
 async function accountByEmail(email) {
@@ -129,6 +129,16 @@ export default async function handler(req, res) {
         if (!/already been refunded/i.test(e.message || '')) return res.status(400).json({ error: `Stripe said: ${e.message}` })
       }
       await markRefunded(p.stripe_session_id)
+      // Arena Practice: a refunded month also ends the subscription (like HIT Mentor).
+      if (p.product_id === ARENA_MONTHLY_ID) {
+        const { data: got } = await db().auth.admin.getUserById(p.user_id)
+        const subId = got?.user?.app_metadata?.arena_plan?.sub
+        if (subId) {
+          try { await stripe.subscriptions.cancel(subId) } catch (e) {
+            if (!/No such subscription|canceled/i.test(e.message || '')) return res.status(200).json({ ok: true, warning: `Refunded, but Stripe couldn't cancel Arena Practice: ${e.message}` })
+          }
+        }
+      }
       return res.status(200).json({ ok: true })
     }
 
