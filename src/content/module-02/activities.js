@@ -71,7 +71,7 @@ export const readTheRoom = {
 }
 
 export const decodeCards = [
-  { front: '"We\'re not comfortable with this pricing."', layer: 'Fear of being taken advantage; lack of trust; budget anxiety.', say: '"Totally fair. Can you share more about what would feel reasonable on your end?"', why: 'Invites collaboration and restores a sense of control; shifts from conflict to co-creation.' },
+  { front: '"We\'re not comfortable with this pricing."', layer: 'Fear of being taken advantage; lack of trust; budget anxiety.', say: '"I can understand that. Can you share more about what would feel reasonable on your end?"', why: 'Invites collaboration and restores a sense of control; shifts from conflict to co-creation.' },
   { front: '"We\'ll need to think about it."', layer: 'Hesitation due to pressure, internal politics, or distrust.', say: '"Of course. What concerns do you think your team might raise that we could address now?"', why: 'Surfaces hidden objections early and shows respect for their process.' },
   { front: '"That\'s not how we do things."', layer: 'Desire to maintain control; fear of change; a threat to identity or culture.', say: '"Sounds like this would require a shift. What would make that feel safer or more manageable?"', why: 'Acknowledges resistance to change and invites them to define safer terms.' },
   { front: '"Your offer seems unrealistic."', layer: 'Feeling undervalued or disrespected; fear of manipulation.', say: '"I hear that. Can you help me understand what would feel more aligned with your expectations?"', why: 'Shows openness to feedback and lowers defensiveness; re-engages logically.' },
@@ -282,43 +282,76 @@ export const angryClient = {
 export const emotionCards = [
   { name: 'Anger', color: 'var(--b-aggressive)',
     img: 'img/m2/emotion-anger.webp', imgAlt: 'A man leans forward over a meeting table, jaw set and brows drawn together',
-    them: { signal: 'They feel wronged, disrespected or blocked from something they want.', notice: `A sharper or louder tone, faster speech, interruptions, a set jaw or leaning in.`, move: `Find the unfairness behind it and address that. Don't match the heat.` },
-    you: { signal: `You feel wronged, disrespected or blocked from something you want.`, effect: 'You feel more certain and take bigger risks. Angry negotiators also read the other side\'s interests less accurately and create less value.', move: 'Pause and name it: "I\'m angry because..." Make no big decision until it settles.' } },
+    them: { signal: 'They feel wronged, disrespected or blocked from something they want.', notice: `A sharper or louder tone, faster speech, interruptions, a set jaw or leaning in.`, check: `"It sounds like this feels unfair to you?"`, move: `Find the unfairness behind it and address that. Don't match the heat.` },
+    you: { body: 'Heat in the head and chest, energy in the arms and hands', signal: `You feel wronged, disrespected or blocked from something you want.`, effect: 'You feel more certain and take bigger risks. Angry negotiators also read the other side\'s interests less accurately and create less value.', steps: { name: "\"I'm angry because...\"", ask: "What exactly felt unfair or blocked?", act: "Take a short break before any big decision. Then raise the issue calmly as a fact and a need: \"The delay costs us a week. What can you do about it?\"" } } },
   { name: 'Fear', color: 'var(--b-manipulative)',
     img: 'img/m2/emotion-fear.webp', imgAlt: 'A woman sits back with wide eyes, holding a contract close to her chest',
-    them: { signal: 'They see a clear, specific threat to something they value.', notice: `Questions about what could go wrong, requests for guarantees, a quieter voice, pulling back from commitment.`, move: 'Make the risk smaller or safer before you ask for more.' },
-    you: { signal: `You see a clear, specific threat to something you value.`, effect: 'You see more risk everywhere and lean towards the safe option, even when it is the worse one.', move: 'Test the risk against the facts and your best alternative, not against the feeling.' } },
+    them: { signal: 'They see a clear, specific threat to something they value.', notice: `Questions about what could go wrong, requests for guarantees, a quieter voice, pulling back from commitment.`, check: `"It seems you're worried about what could go wrong?"`, move: 'Make the risk smaller or safer before you ask for more.' },
+    you: { body: 'A tight, pounding chest and a tense head', signal: `You see a clear, specific threat to something you value.`, effect: 'You see more risk everywhere and lean towards the safe option, even when it is the worse one.', steps: { name: "\"I'm afraid that...\"", ask: "What exactly could go wrong, and how likely is it?", act: "Compare the risk with your best alternative, then ask for a safeguard (a guarantee, a trial or an exit clause) instead of backing away." } } },
   { name: 'Anxiety', color: 'var(--orange)',
     img: 'img/m2/emotion-anxiety.webp', imgAlt: 'A man rubs his palms together with a worried look, the contract in front of him untouched',
-    them: { signal: `An uncertain threat: they don't know what will happen if they say yes.`, notice: `Shorter answers, repeated questions about risk or timing, fidgeting, putting off the decision.`, move: 'Reduce the uncertainty with facts, guarantees, a pilot or a smaller first step.' },
-    you: { signal: `You face an uncertain threat: you don't know how this will turn out.`, effect: 'You open lower, concede faster and leave the talks sooner.', move: 'Fix your opening offer and walk-away point before you start. Reframe the nerves: "I\'m excited."' } },
+    them: { signal: `An uncertain threat: they don't know what will happen if they say yes.`, notice: `Shorter answers, repeated questions about risk or timing, fidgeting, putting off the decision.`, check: `"It sounds like a lot is still unclear for you?"`, move: 'Reduce the uncertainty with facts, guarantees, a pilot or a smaller first step.' },
+    you: { body: 'A tight chest, a busy head, an uneasy stomach', signal: `You face an uncertain threat: you don't know how this will turn out.`, effect: 'You open lower, concede faster and leave the talks sooner.', steps: { name: "\"I'm anxious because...\"", ask: "What don't I know yet?", act: "Before: write down your opening offer and walk-away point. In the room: turn each unknown into a question (\"What happens if the timeline slips?\"), and reframe the nerves as \"I'm excited\"." } } },
   { name: 'Disgust', color: 'var(--s-compromising)',
     img: 'img/m2/emotion-disgust.webp', imgAlt: 'A woman reads a proposal with her nose faintly wrinkled and holds it away from her',
-    them: { signal: 'Something breaks their physical, social or moral standards: it feels wrong, not just bad value.', notice: `Phrases like "that's not how we do things", pulling back from the table, pushing the paper or the offer away.`, move: `Find the standard that was crossed and respect it. Arguing the numbers won't fix a moral objection.` },
-    you: { signal: `Something breaks your physical, social or moral standards.`, effect: 'You want to get rid of things: people feeling disgust sell for less, just to be done with it.', move: `Notice the urge to get out fast. Don't let it set your price.` } },
+    them: { signal: 'Something breaks their physical, social or moral standards: it feels wrong, not just bad value.', notice: `Phrases like "that's not how we do things", pulling back from the table, pushing the paper or the offer away.`, check: `"It sounds like this doesn't fit how you do things?"`, move: `Find the standard that was crossed and respect it. Arguing the numbers won't fix a moral objection.` },
+    you: { body: 'A tight throat and a churning stomach', signal: `Something breaks your physical, social or moral standards.`, effect: 'You want to get rid of things: people feeling disgust tend to close fast, just to be done with it. Fast closes can cost you.', steps: { name: "\"This feels wrong to me because...\"", ask: "Which standard was broken, and is it about the deal or about how it was done?", act: "Don't jump to judgement: check it really crosses your line. If it does, say so and offer a clean option: \"That's not something we do. Here's what we can do instead.\"" } } },
   { name: 'Happiness', color: 'var(--s-collaborating)',
     img: 'img/m2/emotion-happiness.webp', imgAlt: 'A woman leans in across the table with a warm smile and open hands',
-    them: { signal: 'They feel they are making progress towards what they want.', notice: `Longer, more open answers, a warmer tone, a relaxed posture, building on your ideas.`, move: 'A cheerful counterpart is not necessarily giving ground: people concede less to a happy counterpart than to an angry one. Use the mood to explore options.' },
-    you: { signal: `You feel you are making progress towards what you want.`, effect: 'You become more cooperative and better at finding creative solutions that work for both sides.', move: 'Use the good mood to brainstorm options together.' } },
+    them: { signal: 'They feel they are making progress towards what they want.', notice: `Longer, more open answers, a warmer tone, a relaxed posture, building on your ideas.`, check: `"It sounds like this is going in a good direction for you?"`, move: 'A cheerful counterpart is not necessarily giving ground: people concede less to a happy counterpart than to an angry one. Use the mood to explore options.' },
+    you: { body: 'Warmth and energy across the whole body', signal: `You feel you are making progress towards what you want.`, effect: 'You become more cooperative and better at finding creative solutions that work for both sides.', steps: { name: "\"I'm pleased because...\"", ask: "What is making this go well?", act: "Use the good mood to brainstorm options together, then check the numbers once more before you agree." } } },
   { name: 'Sadness', color: 'var(--s-accommodating)',
     img: 'img/m2/emotion-sadness.webp', imgAlt: 'An older man sits with his shoulders dropped, looking down at the table',
-    them: { signal: 'They have lost something they value.', notice: `Slower, quieter speech, less eye contact, low energy, fewer counter-proposals.`, move: 'Slow down and acknowledge the loss before you push for a decision.' },
-    you: { signal: `You have lost something you value.`, effect: 'Sad people sell for less and pay more, usually without noticing.', move: `Don't make final decisions on a low day. Ask for time if you can.` } },
+    them: { signal: 'They have lost something they value.', notice: `Slower, quieter speech, less eye contact, low energy, fewer counter-proposals.`, check: `"It sounds like this has cost you something that mattered?"`, move: 'Slow down and acknowledge the loss before you push for a decision.' },
+    you: { body: 'Heavy, weak arms and legs, a heavy chest', signal: `You have lost something you value.`, effect: 'Sad people sell for less and pay more, usually without noticing.', steps: { name: "\"I'm sad because...\"", ask: "Is this loss linked to this deal, or to something else?", act: "Don't sell, buy or sign on a low day. Stick to numbers you set earlier, or ask for time." } } },
   { name: 'Shame', color: 'var(--b-passive)',
     img: 'img/m2/emotion-shame.webp', imgAlt: 'A young man looks down with a hand over his forehead while his manager speaks',
-    them: { signal: 'They feel something is wrong with *them*, not only with what they did.', notice: `Looking away, going quiet or suddenly defensive when a mistake comes up, changing the subject.`, move: 'Criticise the action, never the person, and let them save face. Shame triggers defensiveness, anger and withdrawal.' },
-    you: { signal: `You feel something is wrong with *you*, not only with what you did.`, effect: 'After a mistake you may hide it, get defensive or lash out.', move: 'Separate the act from yourself: "I got that wrong" is not "I am wrong". Then fix it.' } },
+    them: { signal: 'They feel something is wrong with *them*, not only with what they did.', notice: `Looking away, going quiet or suddenly defensive when a mistake comes up, changing the subject.`, check: `Label the situation, not the shame: "It sounds like this has put you in a tough spot?"`, move: 'Criticise the action, never the person, and let them save face. Shame triggers defensiveness, anger and withdrawal.' },
+    you: { body: 'A hot, flushed face', signal: `You feel something is wrong with *you*, not only with what you did.`, effect: 'After a mistake you may hide it, get defensive or lash out.', steps: { name: "\"I feel ashamed because...\"", ask: "Is this about what I did, or about who I am?", act: "Own the mistake in one sentence and offer the fix: \"I got that figure wrong. Here is the correct one.\" Then move on." } } },
   { name: 'Envy', color: 'var(--s-competing)',
     img: 'img/m2/emotion-envy.webp', imgAlt: "A woman with a tight, forced smile watches a colleague's promotion celebration",
-    them: { signal: 'They want what someone else has: a result, a status or a better deal.', notice: `Comparisons with others ("they got a better deal"), a forced smile, playing down someone else's success.`, move: 'Show them a fair path to it. Benign envy motivates people; malicious envy wants to pull others down.' },
-    you: { signal: `You want what someone else has: a result, a status or a better deal.`, effect: 'Envious negotiators are more likely to deceive the person they envy.', move: 'Turn it into a goal: "What did they do that I could do?" And check your own honesty twice.' } },
+    them: { signal: 'They want what someone else has: a result, a status or a better deal.', notice: `Comparisons with others ("they got a better deal"), a forced smile, playing down someone else's success.`, check: `Label the fairness, not the envy: "It sounds like their deal doesn't seem fair to you?"`, move: 'Show them a fair path to it. Benign envy motivates people; malicious envy wants to pull others down.' },
+    you: { body: 'Mild tension in the head and chest', signal: `You want what someone else has: a result, a status or a better deal.`, effect: 'Envious negotiators are more likely to deceive the person they envy.', steps: { name: "\"I'm envious of...\"", ask: "What do they have that I want?", act: "Turn it into a goal (\"What did they do that I could do?\"), and be strictly honest with the person you envy." } } },
 ]
 
-export const emotionDrill = {
+export const emotionDrillSelf = {
   id: 'a-emotion-data',
   kind: 'scenarios',
-  title: 'What is this emotion telling you?',
-  prompt: 'Three moments from one week at work. Each time, pick the response that treats the emotion as data.',
+  title: 'What is your emotion telling you?',
+  prompt: 'Three moments from one week at work. Each time, pick the response that treats your own emotion as data.',
+  items: [
+    {
+      who: 'Your anger', scene: 'An hour before signing, a supplier tells you the agreed delivery date has slipped by three weeks. Your face goes hot, and you are about to say: "Then the deal is off."',
+      options: [
+        { t: 'Say it now: "Then the deal is off." Showing that you will not accept this protects your position.', fb: 'That is the anger deciding. Angry negotiators feel more certain and take bigger risks, and a walk-out an hour before signing is hard to undo.' },
+        { t: 'Swallow it and sign as planned, so the relationship does not suffer.', fb: 'The anger is telling you that something you value is at risk. Ignoring it leaves the delay unaddressed.' },
+        { t: 'Name it to yourself, then say: "I need ten minutes to see what this means for us."', fb: 'Anger makes you more certain and more willing to take risks. Naming it and pausing lets it settle before you decide, and the delay still gets dealt with.', correct: true },
+      ],
+    },
+    {
+      who: 'Your anxiety', scene: 'In ten minutes you present your budget request for next year. Your chest is tight, and you catch yourself planning to ask for less than you need, "to be safe".',
+      options: [
+        { t: 'Ask for less as planned. A modest request is easier to approve, and you can always come back for more later in the year.', fb: 'That is the anxiety deciding. Anxious negotiators open lower and leave earlier, and money cut now is hard to win back.' },
+        { t: 'Stick to the number you set before you felt nervous, and tell yourself: "I\'m excited."', fb: 'Anxiety pushes your opening down. A number fixed in advance, plus reframing the nerves as excitement, keeps it where it belongs.', correct: true },
+        { t: 'Postpone the meeting until you feel calm.', fb: 'Waiting rarely removes the nerves, and the slot may be gone. Name the feeling and use your prepared number instead.' },
+      ],
+    },
+    {
+      who: 'Your envy', scene: 'A peer has just been given the promotion you wanted. Now you are negotiating with her over next year\'s shared budget, and you notice you would rather not mention that your team\'s numbers are behind target.',
+      options: [
+        { t: 'Present the numbers as they are, and ask yourself what she did that you could do too.', fb: 'Envy can motivate or pull you towards undermining the other person. Turning it into a goal, and checking your own honesty, keeps it working for you.', correct: true },
+        { t: 'Leave the numbers out this once. She already got the promotion, so it only levels the field a little.', fb: 'That is the envy talking. Envious negotiators are more likely to deceive the person they envy, and it is your credibility on the line.' },
+        { t: 'Keep the meeting short and formal, so your feelings do not show.', fb: 'Hiding the feeling does not stop it from shaping your choices. Name it, then check your own honesty twice.' },
+      ],
+    },
+  ],
+}
+
+export const emotionDrillThem = {
+  id: 'a-emotion-read',
+  kind: 'scenarios',
+  title: 'What is their emotion telling you?',
+  prompt: 'Three moments from one week at work. Each time, pick the response that treats your counterpart\'s emotion as data.',
   items: [
     {
       who: 'Their anger', scene: 'A long-standing client, red in the face: "You gave our competitor better payment terms. After eight years, that\'s how you treat us?"',
@@ -337,11 +370,11 @@ export const emotionDrill = {
       ],
     },
     {
-      who: 'Your own feeling', scene: 'In ten minutes you present your budget request for next year. Your chest is tight, and you catch yourself planning to ask for less than you need, "to be safe".',
+      who: 'Their shame', scene: 'In a project review, you point out a costly error in a junior colleague\'s report. He goes quiet, looks away, then says sharply: "Fine, I\'ll just redo everything then."',
       options: [
-        { t: 'Ask for less as planned. A modest request is easier to approve, and you can always come back for more later in the year.', fb: 'That is the anxiety deciding. Anxious negotiators open lower and leave earlier, and money cut now is hard to win back.' },
-        { t: 'Stick to the number you set before you felt nervous, and tell yourself: "I\'m excited."', fb: 'Anxiety pushes your opening down. A number fixed in advance, plus reframing the nerves as excitement, keeps it where it belongs.', correct: true },
-        { t: 'Postpone the meeting until you feel calm.', fb: 'Waiting rarely removes the nerves, and the slot may be gone. Name the feeling and use your prepared number instead.' },
+        { t: 'Insist on clarity: "Before we move on, I need you to explain exactly how this happened."', fb: 'Pressing for an explanation in front of others deepens the shame, and shame often turns into defensiveness or anger.' },
+        { t: 'Separate the act from him: "One figure is off, the rest is solid. Let\'s fix it."', fb: 'Shame is about the self, not the act. Criticising the action, not the person, lets him fix it without needing to defend himself.', correct: true },
+        { t: 'Let it go to protect his feelings, and quietly correct the figure yourself later on.', fb: 'Kind, but he never learns about the error or gets to fix it. Separate the act from the person instead.' },
       ],
     },
   ],
