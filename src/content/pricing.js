@@ -119,6 +119,15 @@ export function uniQuote(seats, existing = 0) {
 // the public Business and university pages show only the number of seats and the volume discount as a percentage.
 // The euro prices, with taxes, are on a private offer page (#/offer/TOKEN) that we email after a short request form.
 // The discount is measured against the group's own standard seat rate (not against the individual price).
+// One-year licence (Raad 2026-12-22): company and university seats give access for 12 months, then the
+// organisation can renew for another year. Seats added during the year end on the team's same date.
+// Price of added seats (Raad 2026-12-22): more than half the year left = full price; half the year or
+// less left = half price. No month-by-month pro rata.
+export const LICENCE_MONTHS = 12
+export const HALF_YEAR_DAYS = 183
+// The share of the yearly price for seats added with this many days left in the licence.
+export const topUpShare = (daysLeft) => (Number(daysLeft || 0) > HALF_YEAR_DAYS ? 1 : 0.5)
+export const proRataCents = (cents, daysLeft) => Math.round(cents * topUpShare(daysLeft))
 export const OFFER_DAYS = 30 // how long an emailed offer link works
 // The 15-minute call for a custom course: paste the booking page link here (Calendly, Google Calendar and so on).
 // Empty: the request form says we will email to find a time.

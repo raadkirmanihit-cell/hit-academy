@@ -11,7 +11,7 @@ import { modules } from '../src/content/index.js'
 import { course } from '../src/content/course.js'
 import { ownedModules } from '../src/content/pricing.js'
 import { courseStats, emptyProgress } from '../src/platform/progress.js'
-import teamHandler, { teamSeat, isUniversity } from './_team.js'
+import teamHandler, { teamSeat, isUniversity, licenceReminders } from './_team.js'
 import { companyModule } from '../src/content/company/index.js'
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status })
@@ -50,6 +50,7 @@ async function editionOf(user, q) {
 
 export default async function handler(req, res) {
   if (/[?&]team=1\b/.test(req.url || '') || req.query?.team) return teamHandler(req, res) // company teams, see _team.js
+  if (/[?&]cron=licence\b/.test(req.url || '')) return licenceReminders(req, res) // daily, see vercel.json
   try {
     if (req.method === 'GET') {
       const q = query(req)

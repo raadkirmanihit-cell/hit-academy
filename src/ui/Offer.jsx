@@ -4,7 +4,7 @@ import { backend } from '../platform/backend.js'
 import { Icon } from './icons.jsx'
 import { GuaranteeBadge } from './Guarantee.jsx'
 import { PICKER, BIZ, BUSINESS_LOGIN, INDIVIDUAL_LOGIN } from './Team.jsx'
-import { VAT_RATE, withVat, euro, percent, seatDiscount } from '../content/pricing.js'
+import { VAT_RATE, withVat, euro, percent, topUpShare } from '../content/pricing.js'
 
 // The private price page (#/offer/TOKEN), opened from the email the seat request form sends (Raad 2026-12-12).
 // It is the only place the euro price of company and university seats is shown before buying:
@@ -52,11 +52,20 @@ function Offer({ token, offer }) {
   const [waiver, setWaiver] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const n = Math.max(k.min, Math.min(k.max, Math.floor(Number(seats)) || k.min))
-  const p = k.price(n, 0)
+  // An existing team (Raad 2026-12-22): 'add' = seats added to this licence year, ending on offer.date and
+  // priced for the months left; 'renew' = another 12 months from offer.date. The tier counts the seats
+  // already in that year. The server works the price out again at checkout.
+  const mode = offer.mode
+  const existing = offer.existing || 0
+  const min = mode && existing ? 1 : k.min
+  const n = Math.max(min, Math.min(k.max, Math.floor(Number(seats)) || min))
+  const p = k.price(n, existing)
   const list = n * k.base
-  const off = seatDiscount(offer.kind, n)
-  const vat = k.plusVat ? withVat(p.total) - p.total : 0
+  const off = Math.round((1 - p.perSeat / k.base) * 1000) / 10
+  const share = mode === 'add' && offer.date ? topUpShare(Math.ceil((new Date(offer.date) - Date.now()) / DAY)) : 1
+  const yearTotal = p.total
+  const net = share < 1 ? Math.round(yearTotal * 100 * share) / 100 : yearTotal
+  const vat = k.plusVat ? withVat(net) - net : 0
   const people = uni ? 'students' : 'people'
   const wrongSide = uni ? user?.account === 'business' : user?.account === 'individual'
   const runsTeam = user?.managesTeam
@@ -66,7 +75,8 @@ function Offer({ token, offer }) {
     <div className="offer-grid">
       <div className="stack" style={{ gap: '1rem' }}>
         <span className="eyebrow">{uni ? 'HIT Academy for universities' : 'HIT Academy for Business'} · your price</span>
-        <h1 className="offer-title">Your price for {offer.org}</h1>
+        <h1 className="offer-title">{mode === 'renew' ? 'Your renewal price' : mode === 'add' ? 'Your price for more seats' : 'Your price'} for {offer.org}</h1>
+        {mode && offer.date && <p className="pill orange" style={{ alignSelf: 'flex-start', margin: 0 }}>{mode === 'renew' ? `12 months from ${day(offer.date)}` : `Seats until ${day(offer.date)}, when your licence ends`}</p>}
         <p className="lede" style={{ margin: 0 }}>Prepared for {offer.name}. {uni
           ? 'Each seat gives one student the complete course, with the Arena for live AI role-plays and a certificate of completion. You get a manager page to invite students and follow their progress.'
           : 'Each seat gives one person the complete course in the company edition, with the Arena for live AI role-plays and a certificate of completion. You get a manager page to invite your colleagues and follow their progress.'}</p>
@@ -74,7 +84,8 @@ function Offer({ token, offer }) {
           <li><Icon.check width="18" height="18" /> Seven self-paced modules, about 15 hours each {uni ? 'student' : 'person'}</li>
           <li><Icon.check width="18" height="18" /> The Arena with its tokens included in every seat</li>
           <li><Icon.check width="18" height="18" /> Progress only for you, conversations stay private</li>
-          <li><Icon.check width="18" height="18" /> Invoice to {offer.org} by email</li>
+          <li><Icon.check width="18" height="18" /> Access for 12 months, then renew for another year if you like</li>
+          <li><Icon.check width="18" height="18" /> Invoice to {offer.org} by email{offer.po ? `, purchase order ${offer.po}` : ''}</li>
         </ul>
         <GuaranteeBadge text="Not happy? Within 14 days of buying seats, choose &quot;Request a refund&quot; in your account menu and get your money back, no questions asked." />
       </div>
@@ -91,15 +102,20 @@ function Offer({ token, offer }) {
         <table className="offer-lines">
           <tbody>
             <tr><td>{n} {n === 1 ? 'seat' : 'seats'} × {euro(k.base)}</td><td className="tnum">{euro(list)}</td></tr>
-            {off > 0 && <tr className="good"><td>Volume discount, {percent(off)} on every seat</td><td className="tnum">−{euro(list - p.total)}</td></tr>}
-            <tr className="sub"><td>Subtotal{uni ? ', excluding taxes' : ''}{off > 0 ? ` (${euro(p.perSeat)} per ${uni ? 'student' : 'person'})` : ''}</td><td className="tnum">{euro(p.total)}</td></tr>
+            {off > 0 && <tr className="good"><td>Volume discount, {percent(off)} on every seat{existing ? `, counting your ${existing} seats` : ''}</td><td className="tnum">−{euro(list - p.total)}</td></tr>}
+            {share < 1 && <tr className="good"><td>Half price: half a year or less left in your licence</td><td className="tnum">−{euro(yearTotal - net)}</td></tr>}
+            <tr className="sub"><td>Subtotal{uni ? ', excluding taxes' : ''}{off > 0 || share < 1 ? ` (${euro(Math.round(net / n * 100) / 100)} per ${uni ? 'student' : 'person'})` : ''}</td><td className="tnum">{euro(net)}</td></tr>
             {k.plusVat && <tr><td>VAT {VAT_RATE}% (Germany)</td><td className="tnum">{euro(vat)}</td></tr>}
-            <tr className="total"><td>Total</td><td className="tnum">{euro(p.total + vat)}</td></tr>
+            <tr className="total"><td>Total</td><td className="tnum">{euro(net + vat)}</td></tr>
           </tbody>
         </table>
-        {k.plusVat && <p className="small muted" style={{ margin: 0 }}>{uni ? 'Institutions' : 'Companies'} in other EU countries enter their VAT number at checkout and pay no German VAT (reverse charge): the total is then {euro(p.total)}. Outside the EU, Stripe works out any local tax at checkout.</p>}
+        {k.plusVat && <p className="small muted" style={{ margin: 0 }}>{uni ? 'Institutions' : 'Companies'} in other EU countries enter their VAT number at checkout and pay no German VAT (reverse charge): the total is then {euro(net)}. Outside the EU, Stripe works out any local tax at checkout.</p>}
 
-        {runsTeam ? (
+        {mode && user && !runsTeam ? (
+          <p className="notice" role="note">This price is for the {k.group} {offer.org}. Please sign in as its manager{offer.email ? <> (<b>{offer.email}</b>)</> : ''} to pay.</p>
+        ) : mode && !user ? (
+          <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}><button className="btn btn-primary" onClick={() => toLogin('signin')}>Sign in as the manager</button></div>
+        ) : runsTeam && !mode ? (
           <p className="notice" role="note">You already manage a {user.teamKind === 'university' ? 'university group' : 'company team'}. Add seats from your <button className="linklike" onClick={() => go('team')}>{user.teamKind === 'university' ? 'group page' : 'team page'}</button>.</p>
         ) : !user ? (
           <div className="stack" style={{ gap: '.7rem' }}>
@@ -114,7 +130,7 @@ function Offer({ token, offer }) {
         ) : (
           <form className="stack" style={{ gap: '.8rem' }} onSubmit={async (e) => {
             e.preventDefault(); setBusy(true); setErr('')
-            try { await purchase('team', { waiver, seats: n, teamName: offer.org, kind: uni ? 'university' : undefined }) } catch (x) { setErr(x.message); setBusy(false) }
+            try { await purchase('team', { waiver, seats: n, teamName: offer.org, kind: uni ? 'university' : undefined, renew: mode === 'renew' }) } catch (x) { setErr(x.message); setBusy(false) }
           }}>
             {!isLive && <div className="notice">Preview checkout: no payment is taken. In the live course this button opens a secure payment page.</div>}
             <label className="waiver">

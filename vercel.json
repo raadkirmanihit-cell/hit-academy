@@ -50,5 +50,11 @@
       "source": "/universities",
       "destination": "/index.html"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/content?cron=licence",
+      "schedule": "0 7 * * *"
+    }
   ]
 }

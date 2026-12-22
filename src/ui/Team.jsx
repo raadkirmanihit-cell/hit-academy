@@ -188,13 +188,16 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
           <p className="muted">{w.edition}</p>
         </div>
         <div className="team-stats">
-          <div><strong className="tnum">{team.used}/{team.seats}</strong><span className="small muted">seats used</span></div>
+          <div><strong className="tnum">{team.licence?.ended ? team.used : `${team.used}/${team.seats}`}</strong><span className="small muted">seats used</span></div>
           <div><strong className="tnum">{joined}</strong><span className="small muted">joined</span></div>
           <div><strong className="tnum">{finished}</strong><span className="small muted">finished</span></div>
+          {team.licence?.endsAt && <div><strong className="tnum">{day(team.licence.endsAt)}</strong><span className="small muted">access until</span></div>}
         </div>
       </div>
 
       {err && <p className="error" role="alert">{err}</p>}
+
+      {!sample && <LicenceCard team={team} notify={notify} />}
 
       <div className="cards-2 team-tools">
         <form className="card team-card stack" onSubmit={(e) => { e.preventDefault(); act('invite', 'invite', { emails }, (r) => { setEmails(''); notify(r.invited ? `Invite sent to ${r.invited} ${r.invited === 1 ? 'person' : 'people'}.` : 'Everyone on the list already has a seat.') }) }}>
@@ -217,10 +220,6 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
         </div>
       </div>
 
-      {!sample && <details key={team.seats} className="card team-card add-seats">
-        <summary><strong>Add seats</strong> <span className="small muted">Your {uni ? 'group' : 'team'} has {team.seats}. {uni ? `Groups of more than ${Math.min(...UNI_TIERS.map((t) => t.above))} pay less per student.` : 'Bigger teams pay less per person.'}</span></summary>
-        <SeatPicker existing={team.seats} kind={team.kind} />
-      </details>}
 
       <div className="card team-card stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -257,6 +256,68 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
   )
 }
 
+// The one-year licence (Raad 2026-12-22): end date, renewal from 60 days before, and asking for more seats.
+// Companies usually need a purchase order first, so both are a price request: we email the manager a
+// private price link (card payment, or reply with the PO number for an invoice).
+function LicenceCard({ team, notify }) {
+  const lic = team.licence || {}
+  const uni = team.kind === 'university'
+  const renewOpen = lic.ended || (lic.canRenew && !lic.renewal)
+  const [mode, setMode] = useState(renewOpen ? 'renew' : 'add')
+  const [n, setN] = useState(renewOpen ? Math.max(team.renewSeats || 0, 1) : 1)
+  const [po, setPo] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [sent, setSent] = useState(false)
+  const pick = (m) => { setMode(m); setN(m === 'renew' ? Math.max(team.renewSeats || 0, 1) : 1); setSent(false); setErr('') }
+  const group = uni ? 'group' : 'team'
+  return (
+    <div className={`card team-card stack licence-card${lic.ended ? ' ended' : lic.canRenew && !lic.renewal ? ' soon' : ''}`}>
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <h3 style={{ margin: 0 }}>Your licence</h3>
+        {lic.ended ? <span className="pill">Ended {day(lic.endedAt)}</span>
+          : lic.renewal ? <span className="pill good">Renewed until {day(lic.renewal.until)}</span>
+          : lic.endsAt ? <span className={`pill${lic.canRenew ? ' orange' : ''}`}>{lic.daysLeft <= 60 ? `${lic.daysLeft} ${lic.daysLeft === 1 ? 'day' : 'days'} left` : `Until ${day(lic.endsAt)}`}</span> : null}
+      </div>
+      <p className="small muted" style={{ margin: 0 }}>{lic.ended
+        ? `The licence ended on ${day(lic.endedAt)}, so the course is locked for your ${uni ? 'students' : 'team'}. Their progress and certificates are kept, and everything unlocks again when you renew.`
+        : lic.renewal
+          ? `Access runs until ${day(lic.endsAt)}. Your renewal for ${lic.renewal.seats} ${lic.renewal.seats === 1 ? 'seat' : 'seats'} starts on ${day(lic.renewal.from)} and runs until ${day(lic.renewal.until)}.`
+          : `Seats give access for one year. Your licence runs from ${day(lic.startedAt)} until ${day(lic.endsAt)}. ${lic.canRenew ? 'You can renew it now for another 12 months, starting the day it ends.' : `You can renew it for another year from 60 days before it ends.`}`}</p>
+      {sent ? (
+        <p className="notice" role="status">Thank you. We have emailed you a private link with your price{mode === 'renew' ? ' for the renewal' : ''}. Pay by card there, or reply to the email with your purchase order number and we send you an invoice.</p>
+      ) : (
+        <form className="stack" style={{ gap: '.7rem' }} onSubmit={async (e) => {
+          e.preventDefault(); setBusy(true); setErr('')
+          try { await backend.moreSeats({ seats: n, renew: mode === 'renew', po }); setSent(true); notify('Price link sent to your email.') } catch (x) { setErr(x.message) } finally { setBusy(false) }
+        }}>
+          {!lic.ended && (
+            <div className="licence-modes" role="radiogroup" aria-label="What do you need?">
+              <label><input type="radio" name="lic-mode" checked={mode === 'add'} onChange={() => pick('add')} /> More seats this year</label>
+              <label className={!(lic.canRenew || lic.renewal) ? 'muted' : ''}><input type="radio" name="lic-mode" disabled={!(lic.canRenew || lic.renewal)} checked={mode === 'renew'} onChange={() => pick('renew')} /> {lic.renewal ? 'More seats for the renewal' : 'Renew for another year'}</label>
+            </div>
+          )}
+          <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+            <div className="field" style={{ margin: 0 }}>
+              <label htmlFor="lic-n">{mode === 'renew' ? `Seats for the new year` : 'Seats to add'}</label>
+              <input id="lic-n" type="number" min="1" max="1000" style={{ width: '7rem' }} value={n} onChange={(e) => setN(Math.max(1, Math.floor(Number(e.target.value)) || 1))} />
+            </div>
+            <div className="field" style={{ margin: 0 }}>
+              <label htmlFor="lic-po">Purchase order number <span className="muted">(optional)</span></label>
+              <input id="lic-po" value={po} maxLength={80} onChange={(e) => setPo(e.target.value)} placeholder="If your company needs one" />
+            </div>
+            <button className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : 'Email me the price'}</button>
+          </div>
+          <p className="small muted" style={{ margin: 0 }}>{mode === 'renew'
+            ? `Everyone who has a seat now (${team.renewSeats || 0}) keeps it if the new year has enough seats. The new year starts on ${day(lic.renewal?.from || lic.endsAt) || 'the day you pay'}.`
+            : lic.daysLeft > 183 ? `Added seats end with your licence on ${day(lic.endsAt)}. With more than half the year left, they cost the full price.` : `Added seats end with your licence on ${day(lic.endsAt)}. With half the year or less left, they cost half price.`}</p>
+          {err && <p className="error" role="alert">{err}</p>}
+        </form>
+      )}
+    </div>
+  )
+}
+
 function MemberCard({ membership, manages, onLeft }) {
   const uni = membership.kind === 'university'
   const [sure, setSure] = useState(false)
@@ -270,7 +331,9 @@ function MemberCard({ membership, manages, onLeft }) {
         ? (uni
           ? 'Your seat gives you the complete course, with the Arena included. Your lecturer or careers office sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.'
           : 'Your seat gives you the complete course in the company edition, with the Arena included. Your team manager sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.')
-        : `Your ${uni ? 'group' : 'team'} has more people than seats at the moment, so the course is locked for you. Please ask your ${uni ? 'lecturer or careers office' : 'team manager'} to add a seat.`}</p>
+        : membership.ended
+          ? `The ${uni ? 'group\'s' : 'team\'s'} one-year licence ended on ${day(membership.endedAt)}, so the course is locked for now. Your progress and certificate are kept. Please ask your ${uni ? 'lecturer or careers office' : 'team manager'} to renew it.`
+          : `Your ${uni ? 'group' : 'team'} has more people than seats at the moment, so the course is locked for you. Please ask your ${uni ? 'lecturer or careers office' : 'team manager'} to add a seat.`}{membership.seated && membership.endsAt ? ` Your access runs until ${day(membership.endsAt)}.` : ''}</p>
       {err && <p className="error" role="alert">{err}</p>}
       <div className="row">
         {sure
@@ -586,7 +649,7 @@ export function SeatRequest({ kind }) {
         <button className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : custom ? 'Continue to book a call' : 'Email me my price'} {!busy && <Icon.arrowR />}</button>
         <span className="small muted">We only use these details for your request. <TermsLink page="privacy">Privacy policy</TermsLink></span>
       </div>
-      {!custom && <p className="small muted" style={{ margin: 0 }}>{uni ? 'Prices exclude taxes. Institutions in other EU countries with a VAT number pay no German VAT (reverse charge).' : 'Prices are plus VAT. Companies in other EU countries with a VAT number pay no German VAT (reverse charge).'} Card payment or bank transfer, invoice by email. 14-day money-back guarantee.</p>}
+      {!custom && <p className="small muted" style={{ margin: 0 }}>{uni ? 'Prices exclude taxes. Institutions in other EU countries with a VAT number pay no German VAT (reverse charge).' : 'Prices are plus VAT. Companies in other EU countries with a VAT number pay no German VAT (reverse charge).'} Access for 12 months, renewable. Card payment, bank transfer or purchase order, invoice by email. 14-day money-back guarantee.</p>}
     </form>
     </div>
   )
@@ -820,6 +883,7 @@ const TEAM_FAQ = [
   { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, choose "Request a refund" in your account menu within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
   { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
   { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
+  { q: 'How long do seats last?', a: 'Each seat gives one person the complete course for 12 months. Before the year ends we remind you, and you can renew for another year: the new year starts the day the old one ends. Seats added during the year end on the same date. If you do not renew, the course locks, and everyone keeps their progress and certificates. Companies that need a purchase order simply send us the PO number and we invoice them.' },
   { q: 'How does the price work?', a: `You pay per seat. Choose the number of people, send the short form with your company name and we email you a private link with your price and the taxes.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
   { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Request your price, then reply to the email and we send you an invoice for bank transfer or a purchase order. For more than ${TEAM_MAX_ONLINE} people, choose a custom course and we make you an offer.` },
   { q: 'Can you make a course just for us?', a: 'Yes. Choose "A course made for your organisation" in the form, describe briefly what you need and book a 15-minute call with us. After the call we send you a formal offer.' },

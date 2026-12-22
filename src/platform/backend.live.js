@@ -250,8 +250,8 @@ export const liveBackend = {
   // Sends the student to Stripe's payment page. They come back to /?checkout=success.
   // choice: 'bundle' (all 7 modules) or a module id like 'm3'.
   // choice 'team': { seats, teamName } for company seats (new team, or more seats for the manager's team).
-  async startCheckout(user, choice, { waiver, seats, teamName, kind } = {}) {
-    const r = await api('/api/checkout', { waiver: !!waiver, choice, ...(choice === 'team' ? { seats, teamName, kind } : {}) })
+  async startCheckout(user, choice, { waiver, seats, teamName, kind, renew } = {}) {
+    const r = await api('/api/checkout', { waiver: !!waiver, choice, ...(choice === 'team' ? { seats, teamName, kind, renew: !!renew } : {}) })
     window.location.assign(r.url)
     return new Promise(() => {}) // the page is leaving
   },
@@ -321,6 +321,8 @@ export const liveBackend = {
   async requestQuote(form) { return api('/api/message', { action: 'quote', ...form }) }, // HIT Academy for Business quote form, no sign-in needed
   // Seat request form (#/teams, #/universities): emails a private price link, or the call booking for a custom course.
   async requestSeats(form) { return api('/api/message', { action: 'seats', ...form }) },
+  // More seats or a renewal for the manager's team: we email a private price link (Raad 2026-12-22).
+  async moreSeats({ seats, renew, po }) { return api('/api/message', { action: 'moreSeats', seats, renew, po }) },
   // The private price page (#/offer/TOKEN): the request inside the emailed link.
   async seatOffer(token) { return api('/api/message', { action: 'offer', token }) },
   // Community forum: { thread } reads one conversation, { category } a list, { admin: true } the moderation view.

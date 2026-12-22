@@ -4,8 +4,8 @@
 //   a module id like 'm3' (€62), or 'practice' (TOPUP_MESSAGES extra Arena tokens, TOPUP_PRICE). Module 1 is free.
 import Stripe from 'stripe'
 import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, invoiceData, launchStatus, coachAccess } from './_lib.js'
-import { quote, teamQuote, uniQuote, TEAM_PRICES_PLUS_VAT, UNI_PRICES_PLUS_VAT, UNI_KIND } from '../src/content/pricing.js'
-import { teamSeat, seatCount, requireSide, isUniversity } from './_team.js'
+import { quote, teamQuote, uniQuote, TEAM_PRICES_PLUS_VAT, UNI_PRICES_PLUS_VAT, UNI_KIND, proRataCents, topUpShare } from '../src/content/pricing.js'
+import { teamSeat, licence, requireSide, isUniversity } from './_team.js'
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
@@ -57,6 +57,9 @@ export default async function handler(req, res) {
 
 // A pack of company seats, or of university seats (body.kind 'university'). A new team needs its name;
 // a manager adding seats adds them to the team they manage.
+const RENEW_DAYS = 60
+const dayText = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })
+
 async function teamCheckout(req, res, user, body) {
   const uni = body.kind === UNI_KIND
   if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Online payment isn\'t switched on yet. Please try again later.' })
@@ -65,7 +68,16 @@ async function teamCheckout(req, res, user, body) {
   if (error) return res.status(503).json({ error: 'Company teams are being switched on. Please try again soon.' })
   // A manager adds seats of their own team's kind only.
   if (managed?.[0] && isUniversity(managed[0]) !== uni) return res.status(400).json({ error: uni ? 'You already manage a company team. University seats need a separate HIT Academy login.' : 'You manage a university group. Add seats from your group page.' })
-  if (managed?.[0]) { teamId = managed[0].id; teamName = managed[0].name; existing = await seatCount(managed[0]) }
+  // One-year licence (Raad 2026-12-22): a manager either adds seats to this year (they end with it, priced
+  // for the months left) or renews for another year (from 60 days before the end, or once it has ended).
+  let mode = 'new', lic = null
+  if (managed?.[0]) {
+    teamId = managed[0].id; teamName = managed[0].name
+    lic = await licence(managed[0])
+    mode = body.renew || lic.ended || !lic.endsAt ? 'renew' : 'add'
+    if (mode === 'renew' && lic.endsAt && !lic.canRenew) return res.status(400).json({ error: `You can renew from ${RENEW_DAYS} days before your licence ends.` })
+    existing = mode === 'renew' ? lic.renewal?.seats || 0 : lic.seats
+  }
   else {
     if (teamName.length < 2) return res.status(400).json({ error: uni ? 'Type your university and group name.' : 'Type your company or team name.' })
     const seat = await teamSeat(user.id)
@@ -73,9 +85,17 @@ async function teamCheckout(req, res, user, body) {
   }
   const q = uni ? uniQuote(body.seats, existing) : teamQuote(body.seats, existing)
   if (q.error) return res.status(400).json({ error: q.error })
+  if (mode === 'add') {
+    q.cents = proRataCents(q.cents, lic.daysLeft)
+    q.name += `${topUpShare(lic.daysLeft) < 1 ? ', half price (half a year or less left)' : ''}, until ${dayText(lic.endsAt)}`
+  } else if (mode === 'renew' && lic?.endsAt) {
+    const from = lic.renewal?.from || lic.endsAt
+    q.name += `, renewal for 12 months from ${dayText(from)}`
+  } else q.name += ', 12 months'
+
   const stripe = new Stripe(env('STRIPE_SECRET_KEY'))
   const base = siteUrl(req)
-  const meta = { user_id: user.id, product_id: q.productId, seats: String(q.seats), team_id: teamId, team_name: teamName, team_kind: uni ? UNI_KIND : 'business' }
+  const meta = { user_id: user.id, product_id: q.productId, seats: String(q.seats), team_id: teamId, team_name: teamName, team_kind: uni ? UNI_KIND : 'business', licence: mode }
   const plusVat = uni ? UNI_PRICES_PLUS_VAT : TEAM_PRICES_PLUS_VAT
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',

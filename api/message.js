@@ -11,8 +11,9 @@
 //   type 'custom' (a course made for them): emails us the brief, and the buyer gets the link to book a 15-minute call.
 // POST { action: 'offer', token }: reads a price link for the offer page (no sign-in).
 import { requireUser, db, readJson, notifyOwner, sendEmail, siteUrl, fail, COACH_MONTHLY_LIMIT } from './_lib.js'
-import { BUNDLE_ID, ARENA_ID, TOPUP_ID, TEAM_ID, moduleFromProduct, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, UNI_MIN_SEATS, UNI_MAX_ONLINE, OFFER_DAYS, BOOKING_URL } from '../src/content/pricing.js'
-import { makeOfferToken, readOfferToken } from './_offer.js'
+import { BUNDLE_ID, ARENA_ID, TOPUP_ID, TEAM_ID, moduleFromProduct, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, UNI_MIN_SEATS, UNI_MAX_ONLINE, OFFER_DAYS, BOOKING_URL, topUpShare } from '../src/content/pricing.js'
+import { makeOfferToken, readOfferToken, buttonEmail } from './_offer.js'
+import { licence, isUniversity } from './_team.js'
 
 const GUARANTEE_DAYS = 14
 // Guarantee rules (Raad, 12 December 2026), all within 14 days:
@@ -146,13 +147,6 @@ async function quoteRequest(req, body, res) {
   res.status(200).json({ ok: true })
 }
 
-// Simple HTML for the emails to buyers: a short text and one button.
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
-function buttonEmail(paras, label, href) {
-  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1d2433;max-width:560px">${paras.map((t) => `<p>${esc(t)}</p>`).join('')}`
-    + (href ? `<p style="margin:26px 0"><a href="${esc(href)}" style="background:#f26b21;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:8px;display:inline-block">${esc(label)}</a></p><p style="font-size:13px;color:#5b6475">Or copy this link: ${esc(href)}</p>` : '')
-    + '<p>Kind regards,<br>Human Interactions Translated</p></div>'
-}
 
 async function seatRequest(req, body, res) {
   if (body.website || (Number(body.elapsed) > 0 && Number(body.elapsed) < 3000)) return res.status(200).json({ ok: true })
@@ -210,6 +204,48 @@ async function seatRequest(req, body, res) {
   res.status(200).json({ ok: true })
 }
 
+// More seats or a renewal for a team that exists (Raad 2026-12-22). Companies usually need a purchase order
+// before they can buy, so the manager page asks for a price instead of opening card payment: we email the
+// manager a private price link (card payment, or reply with the PO and we invoice) and tell ourselves.
+const longDay = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })
+async function moreSeats(req, user, body, res) {
+  const { data: managed, error } = await db().from('teams').select('*').eq('manager_id', user.id).order('created_at', { ascending: false }).limit(1)
+  if (error) throw error
+  const team = managed?.[0]
+  if (!team) return res.status(403).json({ error: 'Only the team manager can ask for more seats.' })
+  const uni = isUniversity(team)
+  const lic = await licence(team)
+  const renew = !!body.renew || lic.ended || !lic.endsAt
+  if (renew && lic.endsAt && !lic.canRenew) return res.status(400).json({ error: 'You can renew from 60 days before your licence ends.' })
+  const seats = Math.floor(Number(body.seats))
+  const existing = renew ? lic.renewal?.seats || 0 : lic.seats
+  const min = existing ? 1 : uni ? UNI_MIN_SEATS : TEAM_MIN_SEATS
+  const max = uni ? UNI_MAX_ONLINE : TEAM_MAX_ONLINE
+  if (!Number.isFinite(seats) || seats < min) return res.status(400).json({ error: `Please choose at least ${min} ${min === 1 ? 'seat' : 'seats'}.` })
+  if (existing + seats > max) return res.status(400).json({ error: `For more than ${max} seats, please write to us at info@humaninteractionstranslated.com.` })
+  const po = String(body.po || '').trim().slice(0, 80)
+  const date = renew ? lic.renewal?.from || lic.endsAt || null : lic.endsAt
+  const name = user.user_metadata?.name || user.email
+  const token = makeOfferToken({ kind: uni ? 'university' : 'business', seats, org: team.name, name, email: user.email, mode: renew ? 'renew' : 'add', existing, date, po })
+  const link = `${siteUrl(req)}/#/offer/${token}`
+  const what = renew
+    ? `renewing ${seats} ${seats === 1 ? 'seat' : 'seats'} for another 12 months${date ? ` from ${longDay(date)}` : ''}`
+    : `${seats} more ${seats === 1 ? 'seat' : 'seats'} until ${longDay(lic.endsAt)}, when your licence ends${topUpShare(lic.daysLeft) < 1 ? ' (half price, as half the year or less is left)' : ''}`
+  const paras = [`Dear ${name},`, `Your price for ${what} for ${team.name} is ready.`,
+    `The link below shows the price with taxes and takes you to secure card payment. It works for ${OFFER_DAYS} days.`,
+    po ? `We have your purchase order number ${po}. If you prefer an invoice, simply reply to this email.` : 'Paying by purchase order or bank transfer? Simply reply to this email with your PO number and we send you an invoice.']
+  const sent = await sendEmail(user.email, `Your price for ${team.name}: ${renew ? 'renewal' : 'more seats'}`, [...paras, '', link, '', 'Kind regards,', 'Human Interactions Translated'],
+    { html: buttonEmail(paras, 'See my price', link), replyTo: 'info@humaninteractionstranslated.com' })
+  if (!sent) return res.status(503).json({ error: 'We couldn\'t send the email just now. Please try again, or email info@humaninteractionstranslated.com.' })
+  await notifyOwner(`${uni ? 'University' : 'Business'} ${renew ? 'renewal' : 'more seats'} request: ${team.name}, ${seats} seats`, [
+    `The manager of ${team.name} asked for a price for ${what}. We emailed them their private price link (valid ${OFFER_DAYS} days).`, '',
+    `Manager: ${name} <${user.email}>`, `Seats in force now: ${lic.seats}${lic.endsAt ? `, licence ends ${longDay(lic.endsAt)}` : lic.endedAt ? `, licence ended ${longDay(lic.endedAt)}` : ''}`,
+    po ? `Purchase order number: ${po}` : '(no PO number given)', '', `Their price page: ${link}`, '',
+    'If they pay by invoice, add the seats on the admin Teams page with the end date above.', 'Reply to this email to answer them directly.',
+  ], { replyTo: user.email })
+  res.status(200).json({ ok: true })
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' })
   try {
@@ -220,6 +256,7 @@ export default async function handler(req, res) {
     const user = await requireUser(req)
     const body = peek
     if (body.action === 'signup') return await announceSignup(user, res)
+    if (body.action === 'moreSeats') return await moreSeats(req, user, body, res)
     if (body.action === 'refundable') return res.status(200).json({ purchases: await refundable(user) })
     if (body.action === 'refund') return await refundRequest(user, body, res)
     const text = String(body.body || '').trim().slice(0, 5000)

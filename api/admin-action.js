@@ -51,7 +51,13 @@ async function teamAction(res, body) {
   const id = String(body.teamId || '')
   if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ error: 'Team missing.' })
   if (body.action === 'team-seats') {
-    const { error } = await db().from('teams').update({ extra_seats: seats }).eq('id', id)
+    // One-year licence (Raad 2026-12-22): seats added by hand run from extraFrom to extraUntil (database update 20).
+    const date = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? new Date(`${v}T00:00:00+01:00`).toISOString() : null)
+    const from = date(body.extraFrom), until = date(body.extraUntil)
+    if (from && until && until <= from) return res.status(400).json({ error: 'The end date must be after the start date.' })
+    const change = { extra_seats: seats, ...(from ? { extra_from: from } : {}), ...(until ? { extra_until: until } : {}) }
+    const { error } = await db().from('teams').update(change).eq('id', id)
+    if (error && /extra_(from|until)/.test(error.message || '')) return res.status(400).json({ error: 'Dates for seats added by hand need database update 20 first: run supabase/update-20-licence-year.sql in Supabase, then try again.' })
     if (error) throw error
     return res.status(200).json({ ok: true })
   }
