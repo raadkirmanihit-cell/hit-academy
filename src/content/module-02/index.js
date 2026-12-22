@@ -115,8 +115,8 @@ const m2 = {
         {
           id: 'l2-data', title: 'Emotions are data',
           blocks: [
-            { t: 'lead', text: `An emotion comes from how you read a situation, often in a split second: what it means for what you want or care about. It shows you what matters to you. It does **not** prove your read is right. It can be wrong, or carried over from something else.` },
-            { t: 'p', text: `That makes every emotion you feel at the table a piece of **information** about what matters to you:` },
+            { t: 'lead', text: `An emotion comes from how you read a situation, often in a split second: what it means for something you want or care about. That makes it useful **information**, but not proof. Your read can be wrong, or the feeling can come from something else entirely. This page shows you how to notice it, name it and check it before you act.` },
+            { t: 'p', text: `At the table, each emotion points to something that matters to you:` },
             { t: 'signalPairs', items: [
               { emo: 'Your **anger**', color: 'var(--b-aggressive)', means: 'Where you feel wronged' },
               { emo: 'Your **anxiety**', color: 'var(--orange)', means: 'What you are unsure about' },
