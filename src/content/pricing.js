@@ -86,11 +86,11 @@ export function teamPrice(seats, existing = 0) {
 // the manager and sees progress only. Bought online like company seats (Raad, 12 December 2026): pick the
 // number of students, pay by card, invoice by email. Raad can still set a group up by hand on the admin board
 // for universities that pay by purchase order. Price chosen by Raad on 12 December 2026: €59 per student
-// plus VAT, at least 20 on the first purchase, €49 each once the group has more than 100.
+// plus VAT, at least 5 on the first purchase (Raad 2026-12-22, was 20), €49 each once the group has more than 100.
 export const UNI_KIND = 'university'
 export const UNI_SEAT_PRICE = 59 // per student, plus VAT (Raad 2026-12-12)
 export const UNI_TIERS = [{ above: 100, off: 10 }] // more than 100 students: €49 each
-export const UNI_MIN_SEATS = 20
+export const UNI_MIN_SEATS = 5 // Raad 2026-12-22 (was 20)
 export const UNI_PRICES_PLUS_VAT = true
 export const uniSeatPrice = (students) => UNI_SEAT_PRICE - (UNI_TIERS.find((t) => students > t.above)?.off || 0)
 export const UNI_LOWEST = UNI_SEAT_PRICE - Math.max(0, ...UNI_TIERS.map((t) => t.off))
