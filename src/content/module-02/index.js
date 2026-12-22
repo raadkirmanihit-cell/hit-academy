@@ -288,7 +288,7 @@ const m2 = {
             { t: 'lead', text: `Most people try to debate the words. Emotionally intelligent negotiators decode the emotion behind the words.` },
             { t: 'p', text: `When someone says, "This just doesn't feel right," your job isn't to explain harder, it's to **understand deeper**. Each card below shows a rational statement you will hear often. Before you flip it, guess the emotion that might sit underneath.` },
             { t: 'flipCards', items: act.decodeCards, frontLabel: 'They say', backLabel: 'Emotionally intelligent response', hint: 'Guess the feeling, then tap to decode →' },
-            { t: 'callout', tone: 'key', title: 'The pattern', text: `Every response does the same three things: it **accepts** the statement without arguing ("Totally fair", "Of course", "Makes sense"), it **invites** them to say more, and it gives them back a sense of **control**.` },
+            { t: 'callout', tone: 'key', title: 'The pattern', text: `Every response does the same three things: it **accepts** the statement without arguing ("I can understand that", "Of course", "Makes sense"), it **invites** them to say more, and it gives them back a sense of **control**.` },
           ],
         },
         {

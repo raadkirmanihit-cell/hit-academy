@@ -71,7 +71,7 @@ export const readTheRoom = {
 }
 
 export const decodeCards = [
-  { front: '"We\'re not comfortable with this pricing."', layer: 'Fear of being taken advantage; lack of trust; budget anxiety.', say: '"Totally fair. Can you share more about what would feel reasonable on your end?"', why: 'Invites collaboration and restores a sense of control; shifts from conflict to co-creation.' },
+  { front: '"We\'re not comfortable with this pricing."', layer: 'Fear of being taken advantage; lack of trust; budget anxiety.', say: '"I can understand that. Can you share more about what would feel reasonable on your end?"', why: 'Invites collaboration and restores a sense of control; shifts from conflict to co-creation.' },
   { front: '"We\'ll need to think about it."', layer: 'Hesitation due to pressure, internal politics, or distrust.', say: '"Of course. What concerns do you think your team might raise that we could address now?"', why: 'Surfaces hidden objections early and shows respect for their process.' },
   { front: '"That\'s not how we do things."', layer: 'Desire to maintain control; fear of change; a threat to identity or culture.', say: '"Sounds like this would require a shift. What would make that feel safer or more manageable?"', why: 'Acknowledges resistance to change and invites them to define safer terms.' },
   { front: '"Your offer seems unrealistic."', layer: 'Feeling undervalued or disrespected; fear of manipulation.', say: '"I hear that. Can you help me understand what would feel more aligned with your expectations?"', why: 'Shows openness to feedback and lowers defensiveness; re-engages logically.' },
