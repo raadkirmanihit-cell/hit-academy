@@ -9,8 +9,8 @@
 import { MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from '../coach/scoring.js'
 import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, ARENA_ROLEPLAYS, CHARGES_VAT, TEAM_PRICES_PLUS_VAT, BUNDLE_PRICE, LAUNCH_PRICE, LAUNCH_ON, MODULE_PRICE, COACH_MONTHLY_PRICE, SAY_FREE_CHECKS } from './pricing.js'
 
-export const TERMS_VERSION = '2026-12-13'
-export const TERMS_UPDATED = '13 December 2026'
+export const TERMS_VERSION = '2026-12-22'
+export const TERMS_UPDATED = '22 December 2026'
 
 export const LEGAL = {
   name: 'Human Interactions Translated',
@@ -67,6 +67,7 @@ export const TERMS = [
     body: [
       'Every account has access to Module 1. After payment you also get online access to what you bought: all seven modules with the complete course, or the module you bought on its own, each with its worksheet and quiz. The certificate of completion requires all seven modules and the Arena (our live AI role-plays, see section 10): you earn it once you have completed every module, passed each module quiz and passed one Arena role-play at each of the three levels. The complete course includes everything you need for it.',
       '"Lifetime access" means access for as long as we offer the course online. If we ever stop offering it, we will tell you by email at least 3 months in advance, so that you can finish the course and download your worksheets and certificate.',
+      '**Company and university seats last 12 months.** A seat bought by a company, university or other organisation (HIT Academy for Business or university seats) gives one person access for 12 months from the purchase, not lifetime access. Seats added later in the same year end on the same date. The organisation can renew for another 12 months, which start the day the current year ends. If it does not renew, access through the seat ends. The person keeps their account, progress and certificate, and can buy the course for themselves with a different account (section 2).',
       'The course is delivered online only. You need a current web browser and an internet connection.',
       '**Availability.** We work to keep H.I.T. Academy available around the clock and to fix problems quickly. Like any online service, it cannot be available without interruption, and we do not promise a particular availability.',
       '**Planned maintenance.** Where we can, we do planned maintenance at quiet times (usually between 22:00 and 06:00 German time). If we expect it to take longer than 30 minutes, we announce it on the platform or by email at least 24 hours before.',

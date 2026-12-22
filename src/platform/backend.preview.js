@@ -31,6 +31,15 @@ function current() {
 // Company teams in the preview: same rules as api/_team.js, kept in this browser.
 const TK = 'hit.teams'
 const code = () => Array.from({ length: 10 }, () => '23456789ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 31)]).join('')
+// The one-year licence in the preview: a year from when the team was made (t.licenceEnds overrides it, for testing).
+function previewLicence(t) {
+  const start = new Date(t.createdAt)
+  const end = t.licenceEnds ? new Date(t.licenceEnds) : new Date(new Date(start).setFullYear(start.getFullYear() + 1))
+  const now = Date.now()
+  const ended = end <= now
+  const daysLeft = ended ? 0 : Math.ceil((end - now) / 864e5)
+  return { startedAt: start.toISOString(), endsAt: ended ? null : end.toISOString(), daysLeft, ended, endedAt: ended ? end.toISOString() : null, renewal: null, canRenew: ended || daysLeft <= 60, seats: ended ? 0 : t.seats }
+}
 const previewTeams = {
   all: () => readJSON(TK, []),
   put(list) { writeJSON(TK, list) },
@@ -38,7 +47,7 @@ const previewTeams = {
   membership(u) {
     for (const t of previewTeams.all()) {
       const i = t.members.findIndex((m) => m.email === u.email && m.status === 'joined')
-      if (i >= 0) return { teamId: t.id, teamName: t.name, kind: t.kind || 'business', seated: i < t.seats, joinedAt: t.members[i].joinedAt }
+      if (i >= 0) { const l = previewLicence(t); return { teamId: t.id, teamName: t.name, kind: t.kind || 'business', seated: i < l.seats, joinedAt: t.members[i].joinedAt, endsAt: l.endsAt, ended: l.ended, endedAt: l.endedAt } }
     }
     return null
   },
@@ -52,13 +61,15 @@ const previewTeams = {
   },
   view(t) {
     const users = readJSON(K.users, {})
+    const { seats, ...licence } = previewLicence(t)
     return {
-      id: t.id, name: t.name, kind: t.kind || 'business', seats: t.seats, used: t.members.length, free: Math.max(0, t.seats - t.members.length), inviteCode: t.inviteCode, createdAt: t.createdAt,
+      id: t.id, name: t.name, kind: t.kind || 'business', seats, used: t.members.length, free: Math.max(0, seats - t.members.length), inviteCode: t.inviteCode, createdAt: t.createdAt,
+      licence, renewSeats: t.members.filter((m) => m.status !== 'left' && !m.seatEnds).length,
       members: t.members.map((m, i) => {
         const u = users[m.email]
         const prog = u ? readJSON(K.progress(u.id), null) : null
         const mods = Object.values(prog?.modules || {})
-        return { ...m, name: u?.name || '', seated: i < t.seats, isManager: m.email === t.managerEmail, modulesCompleted: mods.filter((x) => x?.completedAt).length, quizzesPassed: mods.filter((x) => x?.quiz?.passed).length, certificate: null, lastActive: null }
+        return { ...m, name: u?.name || '', seated: i < seats, isManager: m.email === t.managerEmail, modulesCompleted: mods.filter((x) => x?.completedAt).length, quizzesPassed: mods.filter((x) => x?.quiz?.passed).length, certificate: null, lastActive: null }
       }),
     }
   },
@@ -141,6 +152,10 @@ export const previewBackend = {
         if (m?.status === 'invited') t.members = t.members.filter((x) => x !== m)
         else if (m) m.status = 'left' // the seat stays used
       }
+      else if (action === 'release' || action === 'keep') {
+        const m = t.members.find((x) => x.id === p.memberId)
+        if (m) m.seatEnds = action === 'keep' ? null : previewLicence(t).endsAt || previewLicence(t).endedAt
+      }
       else if (action === 'rename') t.name = String(p.name || '').trim() || t.name
       else if (action === 'newLink') t.inviteCode = code()
     }
@@ -221,6 +236,13 @@ export const previewBackend = {
     if (form.type === 'custom') return { ok: true, booking: BOOKING_URL }
     const data = btoa(unescape(encodeURIComponent(JSON.stringify({ kind: form.kind === 'university' ? 'university' : 'business', seats: Number(form.seats), org: form.org, name: form.name, email: form.email, country: form.country || '', issuedAt: new Date().toISOString() })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
     return { ok: true, previewLink: `${data}.preview` }
+  },
+  async moreSeats({ seats, renew, po }) {
+    await wait(400)
+    const t = previewTeams.managed(stored()) || (() => { throw new Error('Only the team manager can ask for more seats.') })()
+    if (!(Number(seats) >= 1)) throw new Error('Please choose at least 1 seat.')
+    void renew; void po
+    return { ok: true }
   },
   async seatOffer(token) {
     await wait(200)

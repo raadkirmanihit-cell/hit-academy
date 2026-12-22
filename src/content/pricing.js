@@ -86,11 +86,14 @@ export function teamPrice(seats, existing = 0) {
 // the manager and sees progress only. Bought online like company seats (Raad, 12 December 2026): pick the
 // number of students, pay by card, invoice by email. Raad can still set a group up by hand on the admin board
 // for universities that pay by purchase order. Price chosen by Raad on 12 December 2026: €59 per student
-// plus VAT, at least 20 on the first purchase, €49 each once the group has more than 100.
+// plus VAT, at least 5 on the first purchase (Raad 2026-12-22, was 20), €49 each once the group has more than 100.
+// NEW PRICES (Raad, 22 December 2026, replace €59/€49), excluding taxes: €220 per student for 5 to 25 students,
+// €200 for 26 to 75, €180 for 76 or more (rate by group size after the purchase). Shown as "excluding taxes"
+// (Raad: universities outside Germany). Only on the private offer page, never on public pages.
 export const UNI_KIND = 'university'
-export const UNI_SEAT_PRICE = 59 // per student, plus VAT (Raad 2026-12-12)
-export const UNI_TIERS = [{ above: 100, off: 10 }] // more than 100 students: €49 each
-export const UNI_MIN_SEATS = 20
+export const UNI_SEAT_PRICE = 220 // per student, excluding taxes (Raad 2026-12-22; was €59)
+export const UNI_TIERS = [{ above: 75, off: 40 }, { above: 25, off: 20 }] // biggest first: 76+ €180, 26 to 75 €200
+export const UNI_MIN_SEATS = 5 // Raad 2026-12-22 (was 20)
 export const UNI_PRICES_PLUS_VAT = true
 export const uniSeatPrice = (students) => UNI_SEAT_PRICE - (UNI_TIERS.find((t) => students > t.above)?.off || 0)
 export const UNI_LOWEST = UNI_SEAT_PRICE - Math.max(0, ...UNI_TIERS.map((t) => t.off))
@@ -116,6 +119,15 @@ export function uniQuote(seats, existing = 0) {
 // the public Business and university pages show only the number of seats and the volume discount as a percentage.
 // The euro prices, with taxes, are on a private offer page (#/offer/TOKEN) that we email after a short request form.
 // The discount is measured against the group's own standard seat rate (not against the individual price).
+// One-year licence (Raad 2026-12-22): company and university seats give access for 12 months, then the
+// organisation can renew for another year. Seats added during the year end on the team's same date.
+// Price of added seats (Raad 2026-12-22): more than half the year left = full price; half the year or
+// less left = half price. No month-by-month pro rata.
+export const LICENCE_MONTHS = 12
+export const HALF_YEAR_DAYS = 183
+// The share of the yearly price for seats added with this many days left in the licence.
+export const topUpShare = (daysLeft) => (Number(daysLeft || 0) > HALF_YEAR_DAYS ? 1 : 0.5)
+export const proRataCents = (cents, daysLeft) => Math.round(cents * topUpShare(daysLeft))
 export const OFFER_DAYS = 30 // how long an emailed offer link works
 // The 15-minute call for a custom course: paste the booking page link here (Calendly, Google Calendar and so on).
 // Empty: the request form says we will email to find a time.

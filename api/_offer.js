@@ -16,8 +16,11 @@ function secret() {
 const sign = (data) => b64(crypto.createHmac('sha256', secret()).update(data).digest()).slice(0, 32)
 
 // offer: { kind: 'business' | 'university', seats, org, name, email, country }
+// For a team that already exists (Raad 2026-12-22, one-year licence): mode 'add' (seats added to this year,
+// ending on date) or 'renew' (another year from date), existing = seats already in that year, po = PO number.
 export function makeOfferToken(offer) {
-  const data = b64(JSON.stringify({ v: 1, k: offer.kind === 'university' ? 'u' : 'b', s: offer.seats, o: offer.org, n: offer.name, e: offer.email, c: offer.country || '', t: Date.now() }))
+  const extra = offer.mode ? { m: offer.mode, x: offer.existing || 0, d: offer.date || null, p: offer.po || '' } : {}
+  const data = b64(JSON.stringify({ v: 1, k: offer.kind === 'university' ? 'u' : 'b', s: offer.seats, o: offer.org, n: offer.name, e: offer.email, c: offer.country || '', t: Date.now(), ...extra }))
   return `${data}.${sign(data)}`
 }
 
@@ -30,7 +33,15 @@ export function readOfferToken(token) {
   let p
   try { p = JSON.parse(Buffer.from(data, 'base64url').toString('utf8')) } catch { return { error: 'This link is not valid.' } }
   const expiresAt = p.t + OFFER_DAYS * 864e5
-  const offer = { kind: p.k === 'u' ? 'university' : 'business', seats: p.s, org: p.o, name: p.n, email: p.e, country: p.c, issuedAt: new Date(p.t).toISOString(), expiresAt: new Date(expiresAt).toISOString() }
+  const offer = { kind: p.k === 'u' ? 'university' : 'business', seats: p.s, org: p.o, name: p.n, email: p.e, country: p.c, mode: p.m || null, existing: p.x || 0, date: p.d || null, po: p.p || '', issuedAt: new Date(p.t).toISOString(), expiresAt: new Date(expiresAt).toISOString() }
   if (Date.now() > expiresAt) return { error: `This price link was valid for ${OFFER_DAYS} days and has run out. Please request your price again: it only takes a minute.`, expired: true, offer }
   return { offer }
+}
+
+// Simple HTML for the emails to buyers: a short text and one button.
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+export function buttonEmail(paras, label, href) {
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1d2433;max-width:560px">${paras.map((t) => `<p>${esc(t)}</p>`).join('')}`
+    + (href ? `<p style="margin:26px 0"><a href="${esc(href)}" style="background:#f26b21;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:8px;display:inline-block">${esc(label)}</a></p><p style="font-size:13px;color:#5b6475">Or copy this link: ${esc(href)}</p>` : '')
+    + '<p>Kind regards,<br>Human Interactions Translated</p></div>'
 }

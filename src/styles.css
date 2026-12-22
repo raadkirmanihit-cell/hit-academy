@@ -3041,3 +3041,9 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .emo-steps li { counter-increment: emostep; display: grid; grid-template-columns: 1.4rem 1fr; column-gap: .55rem; font-size: .95rem; color: var(--ink); }
 .emo-steps li::before { content: counter(emostep); grid-row: span 2; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--c); color: #fff; font: 700 .72rem/1 var(--f-body); }
 .emo-steps b { font: 700 .72rem/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+
+/* One-year licence card on the manager page (Raad 2026-12-22) */
+.licence-card.soon { border-color: var(--orange, #f7861b); }
+.licence-card.ended { border-color: #c9ced9; background: linear-gradient(180deg, rgba(247,134,27,.06), transparent 60%); }
+.licence-modes { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+.licence-modes label { display: inline-flex; gap: .45rem; align-items: center; cursor: pointer; }

@@ -37,11 +37,64 @@ export const teamSide = (team) => (isUniversity(team) ? 'individual' : 'business
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 export const newInviteCode = () => Array.from({ length: 10 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('')
 
-// The team's seats: bought packs (paid, not refunded) plus seats Raad added by hand.
-export async function seatCount(team) {
-  const { data, error } = await db().from('purchases').select('seats').eq('team_id', team.id).eq('status', 'paid')
+// ---- One-year licence (Raad 2026-12-22) ------------------------------------------------------
+// Company and university seats give access for one year. After that the organisation can renew for
+// another year; otherwise the course locks for its members (their progress and certificates are kept).
+// Each paid pack covers valid_from to valid_until (database update 20). Packs bought before update 20
+// cover one year from their payment. Seats added during the year end with the licence; a renewal starts
+// the day the current year ends. Seats added by hand (extra_seats) run to teams.extra_until, else one
+// year from when the team was made (or from teams.extra_from).
+export const LICENCE_MONTHS = 12
+export const RENEW_WINDOW_DAYS = 60 // renewal opens this many days before the end
+const DAY = 864e5
+export const addYear = (d) => { const x = new Date(d); x.setUTCFullYear(x.getUTCFullYear() + 1); return x }
+
+function licenceParts(team, buys) {
+  const list = (buys || []).filter((p) => p.status === 'paid' && p.seats).map((p) => {
+    const from = new Date(p.valid_from || p.created_at)
+    return { seats: p.seats, from, until: p.valid_until ? new Date(p.valid_until) : addYear(from) }
+  })
+  if (team.extra_seats) {
+    const from = new Date(team.extra_from || team.created_at)
+    list.push({ seats: team.extra_seats, from, until: team.extra_until ? new Date(team.extra_until) : addYear(from), byHand: true })
+  }
+  return list
+}
+const iso = (d) => (d ? d.toISOString() : null)
+
+// The team's licence today: seats in force, the current year's start and end, a renewal already bought.
+export function licenceFrom(team, buys, now = new Date()) {
+  const list = licenceParts(team, buys)
+  const active = list.filter((e) => e.from <= now && now < e.until)
+  const later = list.filter((e) => e.from > now)
+  const past = list.filter((e) => e.until <= now)
+  const endsAt = active.length ? new Date(Math.max(...active.map((e) => +e.until))) : null
+  const startedAt = active.length ? new Date(Math.min(...active.map((e) => +e.from))) : null
+  const daysLeft = endsAt ? Math.ceil((endsAt - now) / DAY) : 0
+  const renewal = later.length ? { seats: later.reduce((t, e) => t + e.seats, 0), from: iso(new Date(Math.min(...later.map((e) => +e.from)))), until: iso(new Date(Math.max(...later.map((e) => +e.until)))) } : null
+  return {
+    seats: active.reduce((t, e) => t + e.seats, 0),
+    startedAt: iso(startedAt),
+    endsAt: iso(endsAt),
+    daysLeft,
+    // The licence has run out (and nothing new has started yet).
+    ended: !active.length && past.length > 0,
+    endedAt: !active.length && past.length ? iso(new Date(Math.max(...past.map((e) => +e.until)))) : null,
+    renewal,
+    // Renewing opens 60 days before the end, and stays open once it has ended.
+    canRenew: !!renewal || (!active.length ? past.length > 0 : daysLeft <= RENEW_WINDOW_DAYS),
+  }
+}
+
+export async function licence(team, now = new Date()) {
+  const { data, error } = await db().from('purchases').select('*').eq('team_id', team.id).eq('status', 'paid')
   if (error) throw error
-  return (team.extra_seats || 0) + (data || []).reduce((t, p) => t + (p.seats || 0), 0)
+  return licenceFrom(team, data || [], now)
+}
+
+// The team's seats in force today: bought packs (paid, not refunded) plus seats Raad added by hand.
+export async function seatCount(team) {
+  return (await licence(team)).seats
 }
 
 // ---- One email, one edition (Raad 2026-12-12) ----------------------------------------------------
@@ -101,10 +154,30 @@ export async function requireSide(user, needed) {
 }
 
 // Members in seat order: the first `seats` of them have access (only matters if seats were refunded).
-async function membersOf(teamId) {
+// With a licence (Raad 2026-12-22), someone who left before the current year started no longer uses a
+// seat in it (left_at, database update 20). Without left_at they still count, as before.
+async function membersOf(teamId, lic = null) {
   const { data, error } = await db().from('team_members').select('*').eq('team_id', teamId)
   if (error) throw error
-  return (data || []).sort((a, b) => String(a.joined_at || a.invited_at).localeCompare(String(b.joined_at || b.invited_at)))
+  const start = lic?.startedAt || lic?.renewal?.from || null
+  // Seat swaps only at renewal (Raad 2026-12-22): a member whose seat the manager did not carry into the
+  // new year (access_until, set with 'release') keeps access to the end of the year, then frees the seat.
+  return (data || [])
+    .filter((m) => !(m.status === 'left' && m.left_at && start && m.left_at < start))
+    .filter((m) => !(m.access_until && start && m.access_until <= start))
+    .sort((a, b) => String(a.joined_at || a.invited_at).localeCompare(String(b.joined_at || b.invited_at)))
+}
+// Everyone, also those who left in an earlier year (for the manager's list).
+async function allMembersOf(teamId) {
+  const { data, error } = await db().from('team_members').select('*').eq('team_id', teamId)
+  if (error) throw error
+  return data || []
+}
+// Ends someone's access; the seat stays used for this year. Before update 20 there is no left_at column.
+async function markLeft(memberId) {
+  let { error } = await db().from('team_members').update({ status: 'left', left_at: new Date().toISOString() }).eq('id', memberId)
+  if (error && teamsMissing(error)) ({ error } = await db().from('team_members').update({ status: 'left' }).eq('id', memberId))
+  if (error) throw error
 }
 
 // The signed-in user's company seat, or null. Used by _lib.js to unlock the course and the Arena.
@@ -117,9 +190,11 @@ export async function teamSeat(userId) {
   const { data: team, error: te } = await db().from('teams').select('*').eq('id', m.team_id).maybeSingle()
   if (te) throw te
   if (!team) return null
-  const [seats, members] = await Promise.all([seatCount(team), membersOf(team.id)])
-  const seated = members.slice(0, seats).some((x) => x.id === m.id)
-  return { team, member: m, seated }
+  const lic = await licence(team)
+  const members = await membersOf(team.id, lic)
+  const released = m.access_until && new Date(m.access_until) <= new Date()
+  const seated = !released && members.slice(0, lic.seats).some((x) => x.id === m.id)
+  return { team, member: m, seated, licence: lic }
 }
 
 // The team the user manages (managers need not hold a seat themselves).
@@ -156,8 +231,12 @@ async function memberProgress(userIds) {
 
 // Everything the manager page shows.
 export async function teamView(team, { forAdmin = false } = {}) {
-  const [seats, members] = await Promise.all([seatCount(team), membersOf(team.id)])
-  const ids = members.filter((m) => m.user_id).map((m) => m.user_id)
+  const lic = await licence(team)
+  const seats = lic.seats
+  const [members, everyone] = await Promise.all([membersOf(team.id, lic), allMembersOf(team.id)])
+  // People who left in an earlier licence year: listed after the others, without a seat.
+  const earlier = everyone.filter((m) => !members.some((x) => x.id === m.id))
+  const ids = everyone.filter((m) => m.user_id).map((m) => m.user_id)
   const [prog, profiles, buys] = await Promise.all([
     memberProgress(ids),
     ids.length ? db().from('profiles').select('id, name').in('id', ids) : { data: [] },
@@ -178,14 +257,19 @@ export async function teamView(team, { forAdmin = false } = {}) {
     free: Math.max(0, seats - members.length),
     inviteCode: team.invite_code,
     createdAt: team.created_at,
+    // The one-year licence: { startedAt, endsAt, daysLeft, ended, endedAt, renewal, canRenew }
+    licence: { startedAt: lic.startedAt, endsAt: lic.endsAt, daysLeft: lic.daysLeft, ended: lic.ended, endedAt: lic.endedAt, renewal: lic.renewal, canRenew: lic.canRenew },
+    // Who would need a seat in a renewal: everyone with a seat now who has not left.
+    renewSeats: members.filter((m) => m.status !== 'left' && !m.access_until).length,
     manager,
-    ...(forAdmin ? { extraSeats: team.extra_seats || 0, note: team.note || '', purchases: buys.data || [] } : {}),
-    members: members.map((m, i) => ({
+    ...(forAdmin ? { extraSeats: team.extra_seats || 0, extraFrom: team.extra_from || team.created_at, extraUntil: team.extra_until || addYear(team.created_at).toISOString(), note: team.note || '', purchases: buys.data || [] } : {}),
+    members: [...members, ...earlier].map((m, i) => ({
       id: m.id,
       email: m.email,
       name: m.user_id ? names.get(m.user_id) || '' : '',
       status: m.status,
-      seated: i < seats,
+      seated: i < members.length && i < seats && !(m.access_until && new Date(m.access_until) <= new Date()),
+      seatEnds: m.access_until || null, // not carried into the new licence year
       invitedAt: m.invited_at,
       joinedAt: m.joined_at,
       isManager: !!m.user_id && m.user_id === team.manager_id,
@@ -200,9 +284,11 @@ export async function seatUser(team, user, { viaInvite = null } = {}) {
   const { data: other } = await db().from('team_members').select('team_id').eq('user_id', user.id).eq('status', 'joined').maybeSingle()
   if (other && other.team_id !== team.id) throw bad('You are already in another team. Leave it first from your Team page.', 409)
   if (other) return 'already'
-  const members = await membersOf(team.id)
+  const lic = await licence(team)
+  const members = await membersOf(team.id, lic)
   const mine = viaInvite || members.find((m) => m.email === email)
-  if (!mine && members.length >= (await seatCount(team))) throw bad('All seats in this team are taken. Please ask your team manager to add seats.', 409)
+  if (!mine && lic.ended) throw bad(`This ${isUniversity(team) ? 'group\'s' : 'team\'s'} licence has ended. Please ask ${isUniversity(team) ? 'your lecturer or careers office' : 'your team manager'} to renew it.`, 409)
+  if (!mine && members.length >= lic.seats) throw bad('All seats in this team are taken. Please ask your team manager to add seats.', 409)
   const now = new Date().toISOString()
   if (mine) {
     const { error } = await db().from('team_members').update({ user_id: user.id, status: 'joined', joined_at: now, email }).eq('id', mine.id)
@@ -240,7 +326,7 @@ async function status(user, { side } = {}) {
     account, // 'individual', 'business' or 'both' (Raad)
     // The company edition is on for anyone with a seat in a team.
     // kind 'university': the standard course, not the company edition.
-    membership: seat ? { teamId: seat.team.id, teamName: seat.team.name, kind: teamKind(seat.team), seated: seat.seated, joinedAt: seat.member.joined_at } : null,
+    membership: seat ? { teamId: seat.team.id, teamName: seat.team.name, kind: teamKind(seat.team), seated: seat.seated, joinedAt: seat.member.joined_at, endsAt: seat.licence.endsAt, ended: seat.licence.ended, endedAt: seat.licence.endedAt } : null,
     team: managed ? await teamView(managed) : null,
   }
 }
@@ -343,8 +429,7 @@ async function act(req, res, user, body) {
     const seat = await teamSeat(user.id)
     if (!seat) throw bad('You are not in a team.')
     // No reuse (Raad, 5 Dec 2026): once someone has joined, their seat stays used even after they leave.
-    const { error } = await db().from('team_members').update({ status: 'left' }).eq('id', seat.member.id)
-    if (error) throw error
+    await markLeft(seat.member.id)
     return done()
   }
 
@@ -356,9 +441,11 @@ async function act(req, res, user, body) {
     if (!list.length) throw bad('Type at least one email address.')
     if (wrong.length) throw bad(`Please check ${wrong.length === 1 ? 'this address' : 'these addresses'}: ${wrong.join(', ')}`)
     if (list.length > 200) throw bad('Please invite at most 200 people at a time.')
-    const members = await membersOf(team.id)
+    const lic = await licence(team)
+    if (lic.ended) throw bad('Your licence has ended. Renew it to invite people again.')
+    const members = await membersOf(team.id, lic)
     const fresh = list.filter((e) => !members.some((m) => m.email === e))
-    const seats = await seatCount(team)
+    const seats = lic.seats
     if (members.length + fresh.length > seats) {
       throw bad(`You have ${Math.max(0, seats - members.length)} free ${seats - members.length === 1 ? 'seat' : 'seats'} and tried to invite ${fresh.length} new ${fresh.length === 1 ? 'person' : 'people'}. Withdraw a waiting invite or add more seats.`)
     }
@@ -378,11 +465,27 @@ async function act(req, res, user, body) {
     if (m.status === 'left') throw bad('That person no longer has access.')
     // A waiting invite can be withdrawn and its seat used for someone else. Once someone has joined,
     // the seat is used for good (Raad, 5 Dec 2026): removing them ends their access, not the seat.
-    const { error } = m.status === 'invited'
-      ? await db().from('team_members').delete().eq('id', m.id)
-      : await db().from('team_members').update({ status: 'left' }).eq('id', m.id)
-    if (error) throw error
+    if (m.status === 'invited') {
+      const { error } = await db().from('team_members').delete().eq('id', m.id)
+      if (error) throw error
+    } else await markLeft(m.id)
     return done({ removed: m.status })
+  }
+
+  // Seat swaps (Raad 2026-12-22): only at renewal, never during the year, so one paid seat does not
+  // train several people. From when renewal opens, the manager can choose not to carry someone's seat
+  // into the new year: they keep access until the current year ends, then the seat is free for someone
+  // new. Their account, progress and certificate stay theirs. 'keep' undoes it.
+  if (body.action === 'release' || body.action === 'keep') {
+    const { data: m } = await db().from('team_members').select('*').eq('id', Number(body.memberId)).eq('team_id', team.id).maybeSingle()
+    if (!m || m.status === 'left') throw bad('That person is not in your team.', 404)
+    const lic = await licence(team)
+    if (body.action === 'release' && !lic.canRenew) throw bad('You can move seats to new people at renewal, from 60 days before your licence ends.')
+    const until = body.action === 'keep' ? null : (lic.endsAt || lic.endedAt || new Date().toISOString())
+    const { error } = await db().from('team_members').update({ access_until: until }).eq('id', m.id)
+    if (error && teamsMissing(error)) throw bad('Seat swaps need database update 20 first. Please ask us to switch them on.', 503)
+    if (error) throw error
+    return done()
   }
 
   if (body.action === 'resend') {
@@ -413,7 +516,7 @@ async function act(req, res, user, body) {
 
 // A paid team pack (company or university): creates the team on its first purchase (the buyer becomes its manager and takes
 // a seat), or adds seats to the buyer's team. Records the payment with the team and the seats.
-export async function teamPurchased({ userId, teamId, teamName, kind, seats, row, extra }) {
+export async function teamPurchased({ userId, teamId, teamName, kind, seats, row, extra, renew = false }) {
   let team = null
   if (teamId) team = (await db().from('teams').select('*').eq('id', teamId).maybeSingle()).data
   // Stripe can send the same event twice: if this payment is already recorded, use its team.
@@ -429,12 +532,62 @@ export async function teamPurchased({ userId, teamId, teamName, kind, seats, row
     if (error) throw error
     team = data; created = true
   }
-  const { error } = await db().from('purchases').upsert({ ...row, ...extra, product_id: TEAM_ID, team_id: team.id, seats }, { onConflict: 'stripe_session_id' })
+  // The licence year this pack belongs to (Raad 2026-12-22). A first pack starts a year today. Seats added
+  // during the year end with it. A renewal starts when the current year ends (today if it already has).
+  const now = new Date()
+  const { data: others } = await db().from('purchases').select('*').eq('team_id', team.id).eq('status', 'paid').neq('stripe_session_id', row.stripe_session_id)
+  const lic = licenceFrom(team, others || [], now)
+  let from = now, until
+  if (renew || lic.ended) {
+    if (lic.renewal) { from = new Date(lic.renewal.from); until = new Date(lic.renewal.until) }
+    else { from = lic.endsAt ? new Date(lic.endsAt) : now; until = addYear(from) }
+  } else until = lic.endsAt ? new Date(lic.endsAt) : addYear(now)
+  const pack = { ...row, ...extra, product_id: TEAM_ID, team_id: team.id, seats }
+  let { error } = await db().from('purchases').upsert({ ...pack, valid_from: from.toISOString(), valid_until: until.toISOString() }, { onConflict: 'stripe_session_id' })
+  // Before database update 20: no valid_from/valid_until columns, the pack covers a year from payment.
+  if (error && teamsMissing(error)) ({ error } = await db().from('purchases').upsert(pack, { onConflict: 'stripe_session_id' }))
   if (error) throw error
   if (created && userId) {
     const { data: { user } } = await db().auth.admin.getUserById(userId)
     if (user) await seatUser(team, user).catch((e) => console.warn('Manager not seated', e.message))
   }
-  await notifyOwner(`New ${isUniversity(team) ? 'university' : 'team'} purchase: ${team.name} (+${seats} seats)`, [`${team.name} bought ${seats} seats.`, `Amount: ${(row.amount / 100).toFixed(2)} ${String(row.currency).toUpperCase()}`, `Stripe session: ${row.stripe_session_id}`])
+  await notifyOwner(`New ${isUniversity(team) ? 'university' : 'team'} ${renew ? 'renewal' : 'purchase'}: ${team.name} (+${seats} seats)`, [`${team.name} bought ${seats} seats, valid ${from.toISOString().slice(0, 10)} to ${until.toISOString().slice(0, 10)}.`, `Amount: ${(row.amount / 100).toFixed(2)} ${String(row.currency).toUpperCase()}`, `Stripe session: ${row.stripe_session_id}`])
   return team
+}
+
+// ---- Licence reminders (daily Vercel cron, vercel.json) ---------------------------------------
+// Emails each manager 60 and 14 days before the licence ends, and on the day it ends, unless a renewal is
+// already bought. Each reminder goes on one exact day, so no record of sent reminders is needed.
+// Vercel sends CRON_SECRET (set it in Vercel's environment variables) so nobody else can trigger it.
+const REMIND_AT = [60, 14]
+export async function licenceReminders(req, res) {
+  try {
+    const secret = process.env.CRON_SECRET
+    if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: 'Not allowed.' })
+    const { data: teams, error } = await db().from('teams').select('*')
+    if (error) throw error
+    const base = siteUrl(req)
+    const longDay = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })
+    let sent = 0
+    for (const team of teams || []) {
+      const lic = await licence(team)
+      if (lic.renewal || !team.manager_id) continue
+      const endedToday = lic.ended && lic.endedAt && Date.now() - new Date(lic.endedAt) < DAY
+      if (!endedToday && !(lic.endsAt && REMIND_AT.includes(lic.daysLeft))) continue
+      const { data: mgr } = await db().from('profiles').select('name, email').eq('id', team.manager_id).maybeSingle()
+      if (!mgr?.email) continue
+      const uni = isUniversity(team)
+      const who = uni ? 'your students' : 'your team'
+      const page = `${base}/#/team`
+      const lines = endedToday
+        ? [`Dear ${mgr.name || 'team manager'},`, '', `The one-year licence for ${team.name} ended on ${longDay(lic.endedAt)}, so the course is now locked for ${who}. Everyone's progress and certificates are kept.`, '',
+          `To unlock it again for another 12 months, ask for your renewal price on your ${uni ? 'group' : 'team'} page: ${page}`, 'Paying by purchase order? Reply to this email with your PO number.', '', 'Kind regards,', 'Human Interactions Translated']
+        : [`Dear ${mgr.name || 'team manager'},`, '', `The licence for ${team.name} ends on ${longDay(lic.endsAt)}, in ${lic.daysLeft} days. After that the course locks for ${who}, and their progress and certificates are kept.`, '',
+          `To keep access for another 12 months, ask for your renewal price on your ${uni ? 'group' : 'team'} page: ${page}`, 'The new year starts the day the current one ends, so no days are lost. Paying by purchase order? Reply to this email with your PO number.', '', 'Kind regards,', 'Human Interactions Translated']
+      await sendEmail(mgr.email, endedToday ? `Your licence for ${team.name} has ended` : `Your licence for ${team.name} ends on ${longDay(lic.endsAt)}`, lines, { replyTo: 'info@humaninteractionstranslated.com' }).catch(() => {})
+      sent++
+    }
+    if (sent) await notifyOwner(`Licence reminders sent: ${sent}`, [`${sent} team ${sent === 1 ? 'manager was' : 'managers were'} reminded about their licence ending today or soon.`]).catch(() => {})
+    res.status(200).json({ ok: true, sent })
+  } catch (e) { fail(res, e) }
 }

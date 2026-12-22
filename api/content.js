@@ -11,7 +11,7 @@ import { modules } from '../src/content/index.js'
 import { course } from '../src/content/course.js'
 import { ownedModules } from '../src/content/pricing.js'
 import { courseStats, emptyProgress } from '../src/platform/progress.js'
-import teamHandler, { teamSeat, isUniversity } from './_team.js'
+import teamHandler, { teamSeat, isUniversity, licenceReminders } from './_team.js'
 import { companyModule } from '../src/content/company/index.js'
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status })
@@ -50,6 +50,7 @@ async function editionOf(user, q) {
 
 export default async function handler(req, res) {
   if (/[?&]team=1\b/.test(req.url || '') || req.query?.team) return teamHandler(req, res) // company teams, see _team.js
+  if (/[?&]cron=licence\b/.test(req.url || '')) return licenceReminders(req, res) // daily, see vercel.json
   try {
     if (req.method === 'GET') {
       const q = query(req)
@@ -129,9 +130,13 @@ async function eligibility(user) {
 }
 
 async function issueCertificate(res, user) {
+  // A certificate already issued belongs to the person, also once their access has ended (a company or
+  // university seat that was not renewed, Raad 2026-12-22): return it without checking access again.
   let e
   try { e = await eligibility(user) } catch (err) { if (notReady(err)) throw bad(NOT_READY, 503); throw err }
   if (!e.eligible) {
+    const { data: had } = await db().from('certificates').select('*').eq('user_id', user.id).maybeSingle()
+    if (had && !had.revoked_at) return res.status(200).json({ eligible: true, id: had.id, name: had.name, issuedAt: had.issued_at })
     return res.status(200).json({
       eligible: false, missingModules: e.missingModules, missingQuizzes: e.missingQuizzes, needName: !e.name,
       message: e.missingQuizzes.length

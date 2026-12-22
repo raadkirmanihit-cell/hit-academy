@@ -15,7 +15,7 @@ import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
 import { pitch } from '../content/module-pitch.js'
 import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro,
   uniPrice, UNI_SEAT_PRICE, UNI_TIERS, UNI_MIN_SEATS, UNI_MAX_ONLINE, UNI_CHECKOUT_ON, UNI_PRICES_PLUS_VAT,
-  discountBands, seatDiscount, maxDiscount, percent, OFFER_DAYS, BOOKING_URL } from '../content/pricing.js'
+  OFFER_DAYS, BOOKING_URL } from '../content/pricing.js'
 
 // Company teams (the company edition). Server side: api/_team.js.
 //   TeamPage   #/team        the manager's page (seats, invites, progress) and a member's team card
@@ -169,6 +169,8 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
     try { const r = await backend.teamAction(action, payload); onChange(r); done?.(r) } catch (e) { setErr(e.message) } finally { setBusy('') }
   }
   const joined = team.members.filter((m) => m.status === 'joined').length
+  // Seats move to new people only at renewal (Raad 2026-12-22).
+  const swapOpen = !sample && !!(team.licence?.canRenew || team.licence?.ended)
   const finished = team.members.filter((m) => m.certificate || m.modulesCompleted >= MODULES).length
 
   return (
@@ -188,13 +190,16 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
           <p className="muted">{w.edition}</p>
         </div>
         <div className="team-stats">
-          <div><strong className="tnum">{team.used}/{team.seats}</strong><span className="small muted">seats used</span></div>
+          <div><strong className="tnum">{team.licence?.ended ? team.used : `${team.used}/${team.seats}`}</strong><span className="small muted">seats used</span></div>
           <div><strong className="tnum">{joined}</strong><span className="small muted">joined</span></div>
           <div><strong className="tnum">{finished}</strong><span className="small muted">finished</span></div>
+          {team.licence?.endsAt && <div><strong className="tnum">{day(team.licence.endsAt)}</strong><span className="small muted">access until</span></div>}
         </div>
       </div>
 
       {err && <p className="error" role="alert">{err}</p>}
+
+      {!sample && <LicenceCard team={team} notify={notify} />}
 
       <div className="cards-2 team-tools">
         <form className="card team-card stack" onSubmit={(e) => { e.preventDefault(); act('invite', 'invite', { emails }, (r) => { setEmails(''); notify(r.invited ? `Invite sent to ${r.invited} ${r.invited === 1 ? 'person' : 'people'}.` : 'Everyone on the list already has a seat.') }) }}>
@@ -217,10 +222,6 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
         </div>
       </div>
 
-      {!sample && <details key={team.seats} className="card team-card add-seats">
-        <summary><strong>Add seats</strong> <span className="small muted">Your {uni ? 'group' : 'team'} has {team.seats}. {uni ? 'Groups of more than 100 pay less per student.' : 'Bigger teams pay less per person.'}</span></summary>
-        <SeatPicker existing={team.seats} kind={team.kind} />
-      </details>}
 
       <div className="card team-card stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -235,11 +236,14 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
                 {team.members.map((m) => (
                   <tr key={m.id}>
                     <td><strong>{m.name || m.email}</strong>{m.name && <div className="small muted">{m.email}</div>}{m.isManager && <div className="small muted">{w.role}</div>}</td>
-                    <td>{m.status === 'left' ? <span className="pill">No access · seat used</span> : !m.seated ? <span className="pill">No seat</span> : m.status === 'joined' ? <span className="pill good">Joined {day(m.joinedAt)}</span> : <span className="pill orange">Invited {day(m.invitedAt)}</span>}</td>
+                    <td>{m.status === 'left' ? <span className="pill">No access · seat used</span> : m.seatEnds && new Date(m.seatEnds) > new Date() ? <span className="pill">Seat ends {day(m.seatEnds)}</span> : !m.seated ? <span className="pill">No seat</span> : m.status === 'joined' ? <span className="pill good">Joined {day(m.joinedAt)}</span> : <span className="pill orange">Invited {day(m.invitedAt)}</span>}</td>
                     <td className="tnum">{m.status !== 'invited' ? <><span className="team-bar"><span style={{ width: `${Math.round(((m.modulesCompleted || 0) / MODULES) * 100)}%` }} /></span> {m.modulesCompleted || 0} of {MODULES}</> : '–'}</td>
                     <td className="tnum">{m.status !== 'invited' ? `${m.quizzesPassed || 0} of ${MODULES}` : '–'}</td>
                     <td>{m.certificate ? <span className="pill good">{day(m.certificate)}</span> : '–'}</td>
                     <td className="team-actions">
+                      {swapOpen && m.status === 'joined' && (m.seatEnds
+                        ? <button className="btn btn-sm btn-ghost" disabled={busy === 'keep' + m.id} onClick={() => act('keep' + m.id, 'keep', { memberId: m.id }, () => notify(`${m.name || m.email} keeps the seat in the new year.`))}>Keep next year</button>
+                        : <button className="btn btn-sm btn-ghost" disabled={busy === 'rel' + m.id} onClick={() => act('rel' + m.id, 'release', { memberId: m.id }, () => notify(`${m.name || m.email} keeps access until the year ends. Then the seat is free for someone new.`))}>Free seat next year</button>)}
                       {m.status === 'invited' && <button className="btn btn-sm btn-ghost" disabled={busy === 'resend' + m.id} onClick={() => act('resend' + m.id, 'resend', { memberId: m.id }, () => notify(`Invite sent again to ${m.email}.`))}>Resend</button>}
                       {m.status === 'left' ? null : confirmRemove === m.id
                         ? <>{m.status === 'joined' && <span className="small muted">The seat stays used. </span>}<button className="btn btn-sm btn-dark" disabled={busy === 'rm' + m.id} onClick={() => act('rm' + m.id, 'remove', { memberId: m.id }, () => { setConfirmRemove(null); notify(m.status === 'invited' ? 'Invite withdrawn. The seat is free again.' : 'Access removed. The seat stays used.') })}>{m.status === 'invited' ? 'Withdraw invite' : 'Remove access'}</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirmRemove(null)}>Keep</button></>
@@ -251,9 +255,71 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
             </table>
           </div>
         )}
-        <p className="small muted">A seat is used for good once someone joins. You can withdraw an invite that nobody has accepted yet and use that seat for someone else. Removing someone who has joined ends their access through your {uni ? 'group' : 'company'}, but their seat stays used. Their own account and progress stay theirs.</p>
+        <p className="small muted">During the licence year, a seat is used once someone joins. You can withdraw an invite that nobody has accepted yet and use that seat for someone else. Removing someone who has joined ends their access through your {uni ? 'group' : 'company'}, but their seat stays used until the year ends. At renewal, each seat either carries on with the same person and their progress, or you free it for someone new: from 60 days before the end, choose "Free seat next year". Accounts, progress and certificates always stay with the person.</p>
       </div>
     </>
+  )
+}
+
+// The one-year licence (Raad 2026-12-22): end date, renewal from 60 days before, and asking for more seats.
+// Companies usually need a purchase order first, so both are a price request: we email the manager a
+// private price link (card payment, or reply with the PO number for an invoice).
+function LicenceCard({ team, notify }) {
+  const lic = team.licence || {}
+  const uni = team.kind === 'university'
+  const renewOpen = lic.ended || (lic.canRenew && !lic.renewal)
+  const [mode, setMode] = useState(renewOpen ? 'renew' : 'add')
+  const [n, setN] = useState(renewOpen ? Math.max(team.renewSeats || 0, 1) : 1)
+  const [po, setPo] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [sent, setSent] = useState(false)
+  const pick = (m) => { setMode(m); setN(m === 'renew' ? Math.max(team.renewSeats || 0, 1) : 1); setSent(false); setErr('') }
+  const group = uni ? 'group' : 'team'
+  return (
+    <div className={`card team-card stack licence-card${lic.ended ? ' ended' : lic.canRenew && !lic.renewal ? ' soon' : ''}`}>
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <h3 style={{ margin: 0 }}>Your licence</h3>
+        {lic.ended ? <span className="pill">Ended {day(lic.endedAt)}</span>
+          : lic.renewal ? <span className="pill good">Renewed until {day(lic.renewal.until)}</span>
+          : lic.endsAt ? <span className={`pill${lic.canRenew ? ' orange' : ''}`}>{lic.daysLeft <= 60 ? `${lic.daysLeft} ${lic.daysLeft === 1 ? 'day' : 'days'} left` : `Until ${day(lic.endsAt)}`}</span> : null}
+      </div>
+      <p className="small muted" style={{ margin: 0 }}>{lic.ended
+        ? `The licence ended on ${day(lic.endedAt)}, so the course is locked for your ${uni ? 'students' : 'team'}. Their progress and certificates are kept, and everything unlocks again when you renew.`
+        : lic.renewal
+          ? `Access runs until ${day(lic.endsAt)}. Your renewal for ${lic.renewal.seats} ${lic.renewal.seats === 1 ? 'seat' : 'seats'} starts on ${day(lic.renewal.from)} and runs until ${day(lic.renewal.until)}.`
+          : `Seats give access for one year. Your licence runs from ${day(lic.startedAt)} until ${day(lic.endsAt)}. ${lic.canRenew ? 'You can renew it now for another 12 months, starting the day it ends.' : `You can renew it for another year from 60 days before it ends.`}`}</p>
+      {sent ? (
+        <p className="notice" role="status">Thank you. We have emailed you a private link with your price{mode === 'renew' ? ' for the renewal' : ''}. Pay by card there, or reply to the email with your purchase order number and we send you an invoice.</p>
+      ) : (
+        <form className="stack" style={{ gap: '.7rem' }} onSubmit={async (e) => {
+          e.preventDefault(); setBusy(true); setErr('')
+          try { await backend.moreSeats({ seats: n, renew: mode === 'renew', po }); setSent(true); notify('Price link sent to your email.') } catch (x) { setErr(x.message) } finally { setBusy(false) }
+        }}>
+          {!lic.ended && (
+            <div className="licence-modes" role="radiogroup" aria-label="What do you need?">
+              <label><input type="radio" name="lic-mode" checked={mode === 'add'} onChange={() => pick('add')} /> More seats this year</label>
+              <label className={!(lic.canRenew || lic.renewal) ? 'muted' : ''}><input type="radio" name="lic-mode" disabled={!(lic.canRenew || lic.renewal)} checked={mode === 'renew'} onChange={() => pick('renew')} /> {lic.renewal ? 'More seats for the renewal' : 'Renew for another year'}</label>
+            </div>
+          )}
+          <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+            <div className="field" style={{ margin: 0 }}>
+              <label htmlFor="lic-n">{mode === 'renew' ? `Seats for the new year` : 'Seats to add'}</label>
+              <input id="lic-n" type="number" min="1" max="1000" style={{ width: '7rem' }} value={n} onChange={(e) => setN(Math.max(1, Math.floor(Number(e.target.value)) || 1))} />
+            </div>
+            <div className="field" style={{ margin: 0 }}>
+              <label htmlFor="lic-po">Purchase order number <span className="muted">(optional)</span></label>
+              <input id="lic-po" value={po} maxLength={80} onChange={(e) => setPo(e.target.value)} placeholder="If your company needs one" />
+            </div>
+            <button className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : 'Email me the price'}</button>
+          </div>
+          <p className="small muted" style={{ margin: 0 }}>{mode === 'renew'
+            ? `Everyone with a seat now carries on with their progress (${team.renewSeats || 0} people), unless you choose "Free seat next year" for them in the list below. Freed seats go to new people once the new year starts on ${day(lic.renewal?.from || lic.endsAt) || 'the day you pay'}.`
+            : lic.daysLeft > 183 ? `Added seats end with your licence on ${day(lic.endsAt)}. With more than half the year left, they cost the full price.` : `Added seats end with your licence on ${day(lic.endsAt)}. With half the year or less left, they cost half price.`}</p>
+          {err && <p className="error" role="alert">{err}</p>}
+        </form>
+      )}
+    </div>
   )
 }
 
@@ -270,7 +336,9 @@ function MemberCard({ membership, manages, onLeft }) {
         ? (uni
           ? 'Your seat gives you the complete course, with the Arena included. Your lecturer or careers office sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.'
           : 'Your seat gives you the complete course in the company edition, with the Arena included. Your team manager sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.')
-        : `Your ${uni ? 'group' : 'team'} has more people than seats at the moment, so the course is locked for you. Please ask your ${uni ? 'lecturer or careers office' : 'team manager'} to add a seat.`}</p>
+        : membership.ended
+          ? `The ${uni ? 'group\'s' : 'team\'s'} one-year licence ended on ${day(membership.endedAt)}, so the course is locked for now. Your progress and certificate are kept. Please ask your ${uni ? 'lecturer or careers office' : 'team manager'} to renew it.`
+          : `Your ${uni ? 'group' : 'team'} has more people than seats at the moment, so the course is locked for you. Please ask your ${uni ? 'lecturer or careers office' : 'team manager'} to add a seat.`}{membership.seated && membership.endsAt ? ` Your access runs until ${day(membership.endsAt)}.` : ''}</p>
       {err && <p className="error" role="alert">{err}</p>}
       <div className="row">
         {sure
@@ -290,7 +358,7 @@ export const TEAM_BANDS = [
   { label: `1 to 25 people`, perSeat: TEAM_SEAT_PRICE },
   ...[...TEAM_TIERS].reverse().map((t, i, all) => ({ label: all[i + 1] ? `${t.above + 1} to ${all[i + 1].above} people` : `More than ${t.above} people`, perSeat: TEAM_SEAT_PRICE - t.off })),
 ]
-// University groups (Raad 2026-12-12): €59 per student plus VAT, less above 100.
+// University groups (Raad 2026-12-22): €220 / €200 / €180 per student excluding taxes (see pricing.js).
 export const UNI_BANDS = [
   { label: `${UNI_MIN_SEATS} to ${UNI_TIERS.length ? Math.min(...UNI_TIERS.map((t) => t.above)) : '…'} students`, perSeat: UNI_SEAT_PRICE },
   ...[...UNI_TIERS].reverse().map((t, i, all) => ({ label: all[i + 1] ? `${t.above + 1} to ${all[i + 1].above} students` : `More than ${t.above} students`, perSeat: UNI_SEAT_PRICE - t.off })),
@@ -309,7 +377,7 @@ export const PICKER = {
   university: {
     price: uniPrice, base: UNI_SEAT_PRICE, min: UNI_MIN_SEATS, max: UNI_MAX_ONLINE, on: UNI_CHECKOUT_ON, plusVat: UNI_PRICES_PLUS_VAT, bands: UNI_BANDS,
     start: 30, count: 'Number of students', per: 'Per student', size: 'Group size', group: 'group', nameLabel: 'University and group name', namePlaceholder: 'e.g. Goethe University, MBA class 2027',
-    vatNote: (r) => `Prices are plus VAT, added at checkout (${r}% in Germany). Institutions in other EU countries can enter their VAT number and pay no German VAT (reverse charge).`,
+    vatNote: (r) => `Prices exclude taxes, which are added at checkout (${r}% VAT in Germany). Institutions in other EU countries can enter their VAT number and pay no German VAT (reverse charge).`, taxWord: 'excluding taxes',
     quoteNote: `To pay by purchase order or bank transfer, or for more than ${UNI_MAX_ONLINE} students, ask us for a quote.`,
     managerNote: 'You become the manager of the group: you invite your students and see their progress. You can take one of the seats yourself.',
     access: 'I agree that access to the course starts as soon as each student joins, before any withdrawal period ends, and I understand that the right of withdrawal ends once access begins.',
@@ -329,7 +397,7 @@ export function SeatPicker({ existing = 0, onDone, kind }) {
   const n = Math.max(min, Math.min(k.max - existing, Math.floor(Number(seats)) || min))
   const p = k.price(n, existing)
   const full = k.price(n, 0).perSeat === k.base ? null : k.base
-  const plus = k.plusVat ? ', plus VAT' : ''
+  const plus = k.plusVat ? `, ${k.taxWord || 'plus VAT'}` : ''
   // One email, one edition: company seats need a Business login, university seats an individual one.
   const side = uni ? {} : BIZ
   const wrongSide = uni ? user?.account === 'business' : user?.account === 'individual'
@@ -370,7 +438,7 @@ export function SeatPicker({ existing = 0, onDone, kind }) {
             <span>{k.access}</span>
           </label>
           {err && <p className="error" role="alert">{err}</p>}
-          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}${k.plusVat ? ' plus VAT' : ''}`}</button></div>
+          <div><button className="btn btn-primary" disabled={busy || !waiver || (!existing && name.trim().length < 2)}>{busy ? 'Opening payment…' : `Pay ${euro(p.total)}${k.plusVat ? (uni ? ' plus taxes' : ' plus VAT') : ''}`}</button></div>
           <p className="small muted">{k.managerNote}</p>
         </form>
       )}
@@ -427,8 +495,9 @@ export function JoinTeam({ code, kind }) {
   )
 }
 
-// ---- The seat request form (Raad 2026-12-12): seats and a discount in per cent, no euro prices ----------
-// The public pages never show what a seat costs, so individuals don't see company or university discounts.
+// ---- The seat request form (Raad 2026-12-12, 2026-12-22): number of seats only, no prices and no discounts ----
+// The public pages never show what a seat costs or that bigger groups pay less, so individuals see no enterprise
+// prices to compare with. The price, any volume rate included, is only on the emailed private offer page.
 // Ready-made course: we email a private link to the price page (#/offer/TOKEN, Offer.jsx) with the euro
 // breakdown, taxes and card payment. Custom course: a short brief, then a 15-minute call (BOOKING_URL).
 // The server side is api/message.js (action 'seats'). No sign-in needed.
@@ -488,9 +557,6 @@ export function SeatRequest({ kind }) {
   const min = custom ? 1 : k.min
   const max = custom ? 100000 : k.max
   const n = Math.max(min, Math.min(max, Math.floor(Number(seats)) || min))
-  const bands = discountBands(uni ? 'university' : 'business')
-  const off = seatDiscount(uni ? 'university' : 'business', n)
-  const next = bands.find((b) => b.from > n)
   const runsTeam = user?.managesTeam && (user.teamKind === 'university') === uni
 
   async function submit(e) {
@@ -515,7 +581,7 @@ export function SeatRequest({ kind }) {
           {done.booking && <p className="small muted" style={{ margin: 0 }}>Calendar not showing? <a href={done.booking} target="_blank" rel="noopener noreferrer">Open the booking page in a new tab</a>.</p>}
         </> : <>
           <h2>Check your inbox</h2>
-          <p className="muted" style={{ margin: 0 }}>We have emailed {done.email} a private link with the full price for {done.seats} {uni ? 'student seats' : 'seats'} at {done.org}, taxes included. The link takes you straight to secure payment and works for {OFFER_DAYS} days. If it isn't there in a few minutes, please check your spam folder.</p>
+          <p className="muted" style={{ margin: 0 }}>We have emailed {done.email} a private link with the full price for {done.seats} {uni ? 'student seats' : 'seats'} at {done.org}, with the taxes shown. The link takes you straight to secure payment and works for {OFFER_DAYS} days. If it isn't there in a few minutes, please check your spam folder.</p>
           {done.previewLink && <div className="notice stack" style={{ gap: '.5rem' }}><span>Preview: no email is sent here. This is the link the email would contain.</span><div><button className="btn btn-sm btn-primary" onClick={() => go('offer', { token: done.previewLink })}>Open the price page</button></div></div>}
         </>}
         <div><button className="btn btn-sm btn-ghost" onClick={() => setDone(null)}>Send another request</button></div>
@@ -558,7 +624,7 @@ export function SeatRequest({ kind }) {
       {typePicker()}
       <p className="muted" style={{ margin: 0 }}>{custom
         ? 'Role-plays, examples and content built around your own situations. Tell us briefly what you need if you like, then book a 15-minute call with us to talk it through. After the call we send you a formal offer.'
-        : `One seat per ${uni ? 'student' : 'person'}. The bigger the ${k.group}, the bigger the discount on every seat. We email you a private link with the full price, taxes included, and secure card payment.`}</p>
+        : `One seat per ${uni ? 'student' : 'person'}. Choose the number of seats and send the short form. We email you a private link with your price, the taxes shown separately, and secure card payment.`}</p>
       {runsTeam && !custom && <p className="notice" role="note">You already run a {uni ? 'university group' : 'company team'}. Add seats from your <button type="button" className="linklike" onClick={() => go('team')}>{uni ? 'group page' : 'team page'}</button>.</p>}
 
       <div className="seat-row">
@@ -571,20 +637,6 @@ export function SeatRequest({ kind }) {
         {!custom && <input type="range" className="seat-range" min={min} max={300} value={Math.min(n, 300)} onChange={(e) => setSeats(+e.target.value)} aria-label={k.count} />}
       </div>
 
-      {!custom && <>
-        <div className="seat-discount" aria-live="polite">
-          <div>
-            <span className="small muted">Your volume discount</span>
-            <strong className="tnum">{off ? `${percent(off)} off` : 'Standard rate'}</strong>
-            <span className="small muted">{off ? `on every one of your ${n} seats` : `for ${uni ? 'groups' : 'teams'} of up to ${bands[0].to} ${people}`}</span>
-          </div>
-          {next && <p className="seat-next small"><Icon.arrowR width="14" height="14" /> <span>{next.from - n} more {next.from - n === 1 ? (uni ? 'student' : 'person') : people} and every seat gets <b>{percent(next.pct)} off</b>.</span></p>}
-        </div>
-        <table className="data seat-bands">
-          <thead><tr><th>{k.size}</th><th>Discount on every seat</th></tr></thead>
-          <tbody>{bands.map((b) => <tr key={b.from} className={b.pct === off ? 'on' : ''}><td>{b.to ? `${b.from} to ${b.to} ${people}` : `More than ${b.from - 1} ${people}`}</td><td className="tnum">{b.pct ? percent(b.pct) : 'Standard rate'}</td></tr>)}</tbody>
-        </table>
-      </>}
 
       {custom && <div className="field"><label htmlFor="r-brief">What do you have in mind? {optional}</label>
         <textarea id="r-brief" rows={4} value={form.brief} maxLength={3000} onChange={set('brief')} placeholder={uni ? 'For example: role-plays for a careers module, examples from your field, a live session to start' : 'For example: role-plays with your own clients and suppliers, your sales process, a live workshop to start'} /></div>}
@@ -602,7 +654,7 @@ export function SeatRequest({ kind }) {
         <button className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : custom ? 'Continue to book a call' : 'Email me my price'} {!busy && <Icon.arrowR />}</button>
         <span className="small muted">We only use these details for your request. <TermsLink page="privacy">Privacy policy</TermsLink></span>
       </div>
-      {!custom && <p className="small muted" style={{ margin: 0 }}>{uni ? 'Prices are plus VAT. Institutions in other EU countries with a VAT number pay no German VAT (reverse charge).' : 'Prices are plus VAT. Companies in other EU countries with a VAT number pay no German VAT (reverse charge).'} Card payment or bank transfer, invoice by email. 14-day money-back guarantee.</p>}
+      {!custom && <p className="small muted" style={{ margin: 0 }}>{uni ? 'Prices exclude taxes. Institutions in other EU countries with a VAT number pay no German VAT (reverse charge).' : 'Prices are plus VAT. Companies in other EU countries with a VAT number pay no German VAT (reverse charge).'} Access for 12 months, renewable. Card payment, bank transfer or purchase order, invoice by email. 14-day money-back guarantee.</p>}
     </form>
     </div>
   )
@@ -656,7 +708,7 @@ export function TeamsSales() {
           <div><strong>7</strong><span>modules, from behaviour to objections</span></div>
           <div><strong>~15 h</strong><span>per person, at their own pace</span></div>
           <div><strong>5</strong><span>skills scored in live AI role-plays</span></div>
-          <div><strong>{percent(maxDiscount('business'))}</strong><span>off every seat, for the biggest teams</span></div>
+          <div><strong>14 days</strong><span>money-back guarantee on every seat</span></div>
         </div>
       </section>
 
@@ -822,7 +874,7 @@ const TEAM_FEATURES = [
   { icon: 'shield', title: 'Private by design', text: 'People practise honestly because nobody reads their conversations. Managers see progress only.' },
   { icon: 'chart', title: 'Progress at a glance', text: 'See who has joined, modules finished, quizzes passed and certificates earned, all on one page.' },
   { icon: 'clock', title: 'About 15 hours, at their own pace', text: 'Roughly 100 minutes per module. Progress saves automatically, on a laptop at work or a phone on the train.' },
-  { icon: 'users', title: 'Add seats as you grow', text: 'Start with the people who need it most and add seats any time from your manager page. Bigger teams pay less per person.' },
+  { icon: 'users', title: 'Add seats as you grow', text: 'Start with the people who need it most and add seats any time from your manager page.' },
 ]
 
 const TEAM_STEPS = [
@@ -836,7 +888,8 @@ const TEAM_FAQ = [
   { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, choose "Request a refund" in your account menu within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
   { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
   { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
-  { q: 'How does the price work?', a: `You pay per seat, and the bigger the team, the bigger the discount on every seat: up to ${percent(maxDiscount('business'))} off for teams of more than ${Math.max(...TEAM_TIERS.map((t) => t.above))} people. Pick your team size, send the short form and we email you a private link with the full price, taxes included.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
+  { q: 'How long do seats last?', a: 'Each seat gives one person the complete course for 12 months. Before the year ends we remind you, and you can renew for another year: the new year starts the day the old one ends. Seats added during the year end on the same date. If you do not renew, the course locks, and everyone keeps their progress and certificates. Companies that need a purchase order simply send us the PO number and we invoice them.' },
+  { q: 'How does the price work?', a: `You pay per seat. Choose the number of people, send the short form with your company name and we email you a private link with your price and the taxes.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
   { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Request your price, then reply to the email and we send you an invoice for bank transfer or a purchase order. For more than ${TEAM_MAX_ONLINE} people, choose a custom course and we make you an offer.` },
   { q: 'Can you make a course just for us?', a: 'Yes. Choose "A course made for your organisation" in the form, describe briefly what you need and book a 15-minute call with us. After the call we send you a formal offer.' },
   { q: 'Can I take a seat myself?', a: 'Yes. As the buyer you become the team manager, and you can use one of the seats to take the course alongside your team.' },

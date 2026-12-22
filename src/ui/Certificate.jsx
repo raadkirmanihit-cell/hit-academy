@@ -71,13 +71,15 @@ export default function CertificatePage() {
   // the certificate with an ID anyone can verify (api/content.js). Preview: worked out here.
   const [server, setServer] = useState(null) // null while checking
   useEffect(() => {
-    if (!isLive || !local.eligible) return
+    // Also asked when the course is locked (for example a seat that was not renewed): a certificate
+    // already issued belongs to the person and stays downloadable (Raad 2026-12-22).
+    if (!isLive) return
     let on = true
     backend.certificate().then((r) => on && setServer(r || { eligible: false }), (e) => on && setServer({ eligible: false, message: e.message }))
     return () => { on = false }
   }, [isLive, local.eligible, user.name])
-  const checking = isLive && local.eligible && !server
-  const stats = isLive && local.eligible ? { ...local, eligible: !!server?.eligible } : local
+  const checking = isLive && !server
+  const stats = isLive ? { ...local, eligible: !!server?.eligible } : local
   const dates = Object.values(progress.modules).map((m) => m.completedAt).filter(Boolean).sort()
   const date = new Date((isLive && server?.issuedAt) || dates[dates.length - 1] || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
   const id = isLive ? server?.id || 'HIT-PENDING' : certId(user)

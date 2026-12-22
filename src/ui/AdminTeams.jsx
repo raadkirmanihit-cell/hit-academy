@@ -57,11 +57,13 @@ export default function TeamsAdmin({ teams, act }) {
 
 function TeamRow({ t, act }) {
   const [seats, setSeats] = useState(t.extraSeats)
+  const [from, setFrom] = useState(String(t.extraFrom || '').slice(0, 10))
+  const [until, setUntil] = useState(String(t.extraUntil || '').slice(0, 10))
   const [mgr, setMgr] = useState('')
   const [note, setNote] = useState(t.note)
   const [sure, setSure] = useState(false)
   const [open, setOpen] = useState(false)
-  const bought = t.seats - t.extraSeats
+  const lic = t.licence || {}
   return (
     <div className="card team-card stack">
       <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -74,12 +76,17 @@ function TeamRow({ t, act }) {
           <div><strong className="tnum">{t.members.filter((m) => m.status === 'joined').length}</strong><span className="small muted">joined</span></div>
         </div>
       </div>
-      <p className="small muted">Seats: {bought} bought online{t.purchases?.length ? ` (${t.purchases.filter((p) => p.status === 'paid').length} payments)` : ''}, {t.extraSeats} added by hand. Invite link: <code>{inviteLink(t.inviteCode, t.kind)}</code></p>
+      <p className="small muted">{t.seats} seats in force{lic.endsAt ? `, licence ends ${day(lic.endsAt)}` : lic.endedAt ? `, licence ENDED ${day(lic.endedAt)}` : ''}{lic.renewal ? `, renewed: ${lic.renewal.seats} seats ${day(lic.renewal.from)} to ${day(lic.renewal.until)}` : ''}. {t.purchases?.filter((p) => p.status === 'paid').length || 0} online payments, {t.extraSeats} seats added by hand. Invite link: <code>{inviteLink(t.inviteCode, t.kind)}</code></p>
       <div className="row">
-        <label className="small" htmlFor={'s' + t.id}>Seats added by hand</label>
+        <label className="small" htmlFor={'s' + t.id}>Seats added by hand (invoice or PO)</label>
         <input id={'s' + t.id} type="number" min="0" style={{ width: '6rem' }} value={seats} onChange={(e) => setSeats(e.target.value)} />
-        <button className="btn btn-sm" onClick={() => act('team-seats', { teamId: t.id, extraSeats: seats }, 'Seats saved.')}>Save seats</button>
+        <label className="small" htmlFor={'f' + t.id}>from</label>
+        <input id={'f' + t.id} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        <label className="small" htmlFor={'u' + t.id}>until</label>
+        <input id={'u' + t.id} type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
+        <button className="btn btn-sm" onClick={() => act('team-seats', { teamId: t.id, extraSeats: seats, extraFrom: from, extraUntil: until }, 'Seats saved.')}>Save seats</button>
       </div>
+      <p className="small muted" style={{ margin: 0 }}>Access lasts one year. For more seats this year, set "until" to the licence end. For a renewal by invoice, set the new year's dates and the number of seats for that year.</p>
       <div className="row">
         <input type="email" placeholder="New manager's account email" value={mgr} onChange={(e) => setMgr(e.target.value)} aria-label="New manager email" />
         <button className="btn btn-sm" disabled={!mgr} onClick={() => act('team-manager', { teamId: t.id, managerEmail: mgr }, 'Manager changed.')}>Change manager</button>
