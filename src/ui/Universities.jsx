@@ -9,7 +9,7 @@ import { GOOGLE_REVIEWS, TrainerCard, SEMINAR_RANGE } from './Landing.jsx'
 import { ArenaDetail } from './ArenaDetail.jsx'
 import { useReveal } from './useReveal.js'
 import { ManagerMock, SeatRequest, askCustom, askPrice } from './Team.jsx'
-import { UNI_TIERS, UNI_MIN_SEATS, UNI_PRICES_PLUS_VAT, VAT_RATE, maxDiscount, percent } from '../content/pricing.js'
+import { UNI_MIN_SEATS, UNI_PRICES_PLUS_VAT, VAT_RATE } from '../content/pricing.js'
 
 // University seat packs (Raad, 12 December 2026): #/universities (also at …/universities).
 // A university, business school or careers service buys seats for its students. Students get the standard
@@ -38,7 +38,7 @@ const STEPS = [
 const FAQ = [
   { q: 'What do students get?', a: `The complete ${course.title} course: seven modules, quizzes, branching role-plays, the Arena with its tokens, and a certificate of completion. It is the standard edition, the same course individuals buy, so the examples include salary and job offer talks.` },
   { q: 'What does the lecturer or careers office see?', a: 'Who has joined, how many modules and quizzes each student has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
-  { q: 'How does the price work?', a: `You pay per student, for groups of ${UNI_MIN_SEATS} or more${UNI_TIERS.length ? `, with ${percent(maxDiscount('university'))} off every seat for groups of more than ${Math.max(...UNI_TIERS.map((t) => t.above))}` : ''}. Pick your group size, send the short form and we email you a private link with the full price, taxes included.${UNI_PRICES_PLUS_VAT ? ` Prices are plus VAT (${VAT_RATE}% in Germany). Institutions in other EU countries can give their VAT number and pay no German VAT.` : ''}` },
+  { q: 'How does the price work?', a: `You pay per student, for groups of ${UNI_MIN_SEATS} or more. Choose the number of students, send the short form with your university name and we email you a private link with your price, taxes included.${UNI_PRICES_PLUS_VAT ? ` Prices are plus VAT (${VAT_RATE}% in Germany). Institutions in other EU countries can give their VAT number and pay no German VAT.` : ''}` },
   { q: 'Does the course give ECTS credits?', a: 'No. Students earn a certificate of completion, not ECTS credits. Your university decides whether to recognise the course in a module or programme.' },
   { q: 'What happens when a student leaves?', a: 'You can remove their access on your manager page. Each seat is for one student, so once a student has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
   { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, choose "Request a refund" in your account menu within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
@@ -134,7 +134,7 @@ export function Universities() {
             <span className="eyebrow uni-eyebrow"><Mortarboard width="16" height="16" /> HIT Academy · by Human Interactions Translated · For universities</span>
             <a className="hero-proof corp-proof" href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> 5.0 · 25 Google reviews</a>
             <h1>Negotiation and conflict resolution skills <span className="corp-mark">for your students</span></h1>
-            <p className="lede">Prepare bachelor's, master's and PhD students for the conversations that shape their first years at work: the first salary offer, an internship that asks too much, a group project that stalls, a manager who moves the deadline. The complete course, at a price per student your budget can carry.</p>
+            <p className="lede">Prepare bachelor's, master's and PhD students for the conversations that shape their first years at work: the first salary offer, an internship that asks too much, a group project that stalls, a manager who moves the deadline. The complete course, for your whole group.</p>
             <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={askPrice}>Request your price <Icon.arrowR /></button>
               <button className="btn btn-dark" onClick={askCustom}>Ask about a custom course</button>
@@ -160,7 +160,7 @@ export function Universities() {
           <div><strong>7</strong><span>modules, from behaviour to objections</span></div>
           <div><strong>~15 h</strong><span>per student, at their own pace</span></div>
           <div><strong>5</strong><span>skills scored in live AI role-plays</span></div>
-          <div><strong>{percent(maxDiscount('university'))}</strong><span>off every seat, for groups of more than {Math.max(...UNI_TIERS.map((t) => t.above))}</span></div>
+          <div><strong>14 days</strong><span>money-back guarantee on every seat</span></div>
         </div>
       </section>
 

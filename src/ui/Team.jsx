@@ -15,7 +15,7 @@ import { METHOD, MODULE_LETTERS } from '../content/hit-method.js'
 import { pitch } from '../content/module-pitch.js'
 import { teamPrice, TEAM_SEAT_PRICE, TEAM_TIERS, TEAM_MIN_SEATS, TEAM_MAX_ONLINE, TEAM_CHECKOUT_ON, TEAM_PRICES_PLUS_VAT, VAT_RATE, withVat, euro,
   uniPrice, UNI_SEAT_PRICE, UNI_TIERS, UNI_MIN_SEATS, UNI_MAX_ONLINE, UNI_CHECKOUT_ON, UNI_PRICES_PLUS_VAT,
-  discountBands, seatDiscount, maxDiscount, percent, OFFER_DAYS, BOOKING_URL } from '../content/pricing.js'
+  OFFER_DAYS, BOOKING_URL } from '../content/pricing.js'
 
 // Company teams (the company edition). Server side: api/_team.js.
 //   TeamPage   #/team        the manager's page (seats, invites, progress) and a member's team card
@@ -427,8 +427,9 @@ export function JoinTeam({ code, kind }) {
   )
 }
 
-// ---- The seat request form (Raad 2026-12-12): seats and a discount in per cent, no euro prices ----------
-// The public pages never show what a seat costs, so individuals don't see company or university discounts.
+// ---- The seat request form (Raad 2026-12-12, 2026-12-22): number of seats only, no prices and no discounts ----
+// The public pages never show what a seat costs or that bigger groups pay less, so individuals see no enterprise
+// prices to compare with. The price, any volume rate included, is only on the emailed private offer page.
 // Ready-made course: we email a private link to the price page (#/offer/TOKEN, Offer.jsx) with the euro
 // breakdown, taxes and card payment. Custom course: a short brief, then a 15-minute call (BOOKING_URL).
 // The server side is api/message.js (action 'seats'). No sign-in needed.
@@ -488,9 +489,6 @@ export function SeatRequest({ kind }) {
   const min = custom ? 1 : k.min
   const max = custom ? 100000 : k.max
   const n = Math.max(min, Math.min(max, Math.floor(Number(seats)) || min))
-  const bands = discountBands(uni ? 'university' : 'business')
-  const off = seatDiscount(uni ? 'university' : 'business', n)
-  const next = bands.find((b) => b.from > n)
   const runsTeam = user?.managesTeam && (user.teamKind === 'university') === uni
 
   async function submit(e) {
@@ -558,7 +556,7 @@ export function SeatRequest({ kind }) {
       {typePicker()}
       <p className="muted" style={{ margin: 0 }}>{custom
         ? 'Role-plays, examples and content built around your own situations. Tell us briefly what you need if you like, then book a 15-minute call with us to talk it through. After the call we send you a formal offer.'
-        : `One seat per ${uni ? 'student' : 'person'}. The bigger the ${k.group}, the bigger the discount on every seat. We email you a private link with the full price, taxes included, and secure card payment.`}</p>
+        : `One seat per ${uni ? 'student' : 'person'}. Choose the number of seats and send the short form. We email you a private link with your price, taxes included, and secure card payment.`}</p>
       {runsTeam && !custom && <p className="notice" role="note">You already run a {uni ? 'university group' : 'company team'}. Add seats from your <button type="button" className="linklike" onClick={() => go('team')}>{uni ? 'group page' : 'team page'}</button>.</p>}
 
       <div className="seat-row">
@@ -571,20 +569,6 @@ export function SeatRequest({ kind }) {
         {!custom && <input type="range" className="seat-range" min={min} max={300} value={Math.min(n, 300)} onChange={(e) => setSeats(+e.target.value)} aria-label={k.count} />}
       </div>
 
-      {!custom && <>
-        <div className="seat-discount" aria-live="polite">
-          <div>
-            <span className="small muted">Your volume discount</span>
-            <strong className="tnum">{off ? `${percent(off)} off` : 'Standard rate'}</strong>
-            <span className="small muted">{off ? `on every one of your ${n} seats` : `for ${uni ? 'groups' : 'teams'} of up to ${bands[0].to} ${people}`}</span>
-          </div>
-          {next && <p className="seat-next small"><Icon.arrowR width="14" height="14" /> <span>{next.from - n} more {next.from - n === 1 ? (uni ? 'student' : 'person') : people} and every seat gets <b>{percent(next.pct)} off</b>.</span></p>}
-        </div>
-        <table className="data seat-bands">
-          <thead><tr><th>{k.size}</th><th>Discount on every seat</th></tr></thead>
-          <tbody>{bands.map((b) => <tr key={b.from} className={b.pct === off ? 'on' : ''}><td>{b.to ? `${b.from} to ${b.to} ${people}` : `More than ${b.from - 1} ${people}`}</td><td className="tnum">{b.pct ? percent(b.pct) : 'Standard rate'}</td></tr>)}</tbody>
-        </table>
-      </>}
 
       {custom && <div className="field"><label htmlFor="r-brief">What do you have in mind? {optional}</label>
         <textarea id="r-brief" rows={4} value={form.brief} maxLength={3000} onChange={set('brief')} placeholder={uni ? 'For example: role-plays for a careers module, examples from your field, a live session to start' : 'For example: role-plays with your own clients and suppliers, your sales process, a live workshop to start'} /></div>}
@@ -656,7 +640,7 @@ export function TeamsSales() {
           <div><strong>7</strong><span>modules, from behaviour to objections</span></div>
           <div><strong>~15 h</strong><span>per person, at their own pace</span></div>
           <div><strong>5</strong><span>skills scored in live AI role-plays</span></div>
-          <div><strong>{percent(maxDiscount('business'))}</strong><span>off every seat, for the biggest teams</span></div>
+          <div><strong>14 days</strong><span>money-back guarantee on every seat</span></div>
         </div>
       </section>
 
@@ -822,7 +806,7 @@ const TEAM_FEATURES = [
   { icon: 'shield', title: 'Private by design', text: 'People practise honestly because nobody reads their conversations. Managers see progress only.' },
   { icon: 'chart', title: 'Progress at a glance', text: 'See who has joined, modules finished, quizzes passed and certificates earned, all on one page.' },
   { icon: 'clock', title: 'About 15 hours, at their own pace', text: 'Roughly 100 minutes per module. Progress saves automatically, on a laptop at work or a phone on the train.' },
-  { icon: 'users', title: 'Add seats as you grow', text: 'Start with the people who need it most and add seats any time from your manager page. Bigger teams pay less per person.' },
+  { icon: 'users', title: 'Add seats as you grow', text: 'Start with the people who need it most and add seats any time from your manager page.' },
 ]
 
 const TEAM_STEPS = [
@@ -836,7 +820,7 @@ const TEAM_FAQ = [
   { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, choose "Request a refund" in your account menu within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
   { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
   { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
-  { q: 'How does the price work?', a: `You pay per seat, and the bigger the team, the bigger the discount on every seat: up to ${percent(maxDiscount('business'))} off for teams of more than ${Math.max(...TEAM_TIERS.map((t) => t.above))} people. Pick your team size, send the short form and we email you a private link with the full price, taxes included.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
+  { q: 'How does the price work?', a: `You pay per seat. Choose the number of people, send the short form with your company name and we email you a private link with your price, taxes included.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
   { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Request your price, then reply to the email and we send you an invoice for bank transfer or a purchase order. For more than ${TEAM_MAX_ONLINE} people, choose a custom course and we make you an offer.` },
   { q: 'Can you make a course just for us?', a: 'Yes. Choose "A course made for your organisation" in the form, describe briefly what you need and book a 15-minute call with us. After the call we send you a formal offer.' },
   { q: 'Can I take a seat myself?', a: 'Yes. As the buyer you become the team manager, and you can use one of the seats to take the course alongside your team.' },
