@@ -2,7 +2,7 @@
 // so the price shown is always the price charged.
 //
 // - Module 1 is free for every account (no payment needed).
-// - Single modules 2 to 7: €62 each (€372 for all six).
+// - Single modules 2 to 7: €56 each (€336 for all six). Raad, 22 December 2026 (was €62).
 // - Complete course (all 7 modules): €340 including taxes (Raad, 8 December 2026: same number as a team seat, which is €340 plus VAT). No launch price (Raad, 4 December 2026): LAUNCH_ON is false.
 //   If it is ever switched on: LAUNCH_PRICE for the first LAUNCH_BUYERS buyers (or until LAUNCH_PRICE_UNTIL). It includes a pack of Arena tokens
 //   for AI role-plays (valid 12 months).
@@ -31,7 +31,7 @@ export const BUNDLE_PRICE = 340 // Raad 2026-12-08: final price including taxes,
 export const LAUNCH_ON = false // Raad 2026-12-04: no launch price, everyone pays BUNDLE_PRICE
 export const LAUNCH_PRICE = 204
 export const LAUNCH_BUYERS = 100 // the launch price ends after this many (real) package sales
-export const MODULE_PRICE = 62 // Raad 2026-12-08, including taxes (six paid modules €372 + Arena €78 = €450 vs €340 complete course)
+export const MODULE_PRICE = 56 // Raad 2026-12-22, including taxes (was €62). Six paid modules €336 + Arena €78 = €414 vs €340 complete course
 export const MODULE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']
 export const FREE_MODULES = ['m1']
 export const PAID_MODULES = MODULE_IDS.filter((m) => !FREE_MODULES.includes(m))
