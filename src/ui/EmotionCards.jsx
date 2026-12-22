@@ -57,6 +57,11 @@ export default function EmotionCards({ items, side: fixed }) {
                     <li><b>Ask yourself</b><span><Md text={d.steps.ask} /></span></li>
                     <li><b>Then act</b><span><Md text={d.steps.act} /></span></li>
                   </ol>
+                ) : !you && d.check ? (
+                  <ol className="emo-steps">
+                    <li><b>Check your read</b><span><Md text={d.check} /> Then listen to the answer.</span></li>
+                    <li><b>Then act</b><span><Md text={d.move} /></span></li>
+                  </ol>
                 ) : <p><Md text={d.move} /></p>}
               </div>
               </div>
