@@ -5,6 +5,12 @@ import { env, db, notifyOwner, sendEmail, siteUrl, markRefunded, saveSubscriptio
 import { moduleFromProduct, TOPUP_ID, TOPUP_MESSAGES, ARENA_ID, TEAM_ID } from '../src/content/pricing.js'
 import { teamPurchased } from './_team.js'
 
+// The same Stripe account also takes coaching bookings on the main website (humaninteractionstranslated.com).
+// Those payments have no academy student and carry the website's booking_id, so they are not course purchases
+// here: saving one would fail (purchases need a student), Stripe would retry for days and could switch this
+// webhook off. Academy payments always name the student (client_reference_id, or metadata.user_id).
+export const isAcademyPayment = (s) => !s?.metadata?.booking_id && !!(s?.client_reference_id || s?.metadata?.user_id)
+
 // Stripe signs the exact bytes it sent, so read the raw body.
 async function rawBody(req) {
   const chunks = []
@@ -27,6 +33,7 @@ export default async function handler(req, res) {
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
       const s = event.data.object
       if (s.mode === 'subscription') await coachCheckoutDone(stripe, s)
+      else if (!isAcademyPayment(s)) console.log('Not an academy payment, ignored', s.id) // e.g. coaching booked on the main website
       else if (s.payment_status === 'paid') {
         const userId = s.client_reference_id || s.metadata?.user_id
         const row = {
