@@ -1,6 +1,6 @@
 import { CertificateSample } from './Certificate.jsx'
 import { rolePlaysFor } from '../coach/scoring.js'
-import { MODULE_PRICE, euro, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, ARENA_PRICE } from '../content/pricing.js'
+import { MODULE_PRICE, euro, BUNDLE_PRICE, LAUNCH_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, ARENA_PRICE, MENTOR_ON } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 import { LegalLinks } from './Terms.jsx'
 import { ThemeChoice } from './ThemeSwitch.jsx'
@@ -59,7 +59,7 @@ export default function Landing() {
             <div className="stack" style={{ gap: '.9rem' }}>
               <div className="row" style={{ gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
                 <button className="btn btn-primary" onClick={cta}>{user ? 'Go to my course' : 'Start the first module free'} <Icon.arrowR /></button>
-                {!user && <span className="hero-extra">Includes 10 HIT Mentor messages</span>}
+                {!user && MENTOR_ON && <span className="hero-extra">Includes 10 HIT Mentor messages</span>}
               </div>
               {!user && <p className="hero-nocard">Sign up with your email, no card needed.</p>}
               <div className="price-tag premium-price"><strong>{euro(bundle)}</strong><span className="muted">{launch.launch ? <><s>{euro(BUNDLE_PRICE)}</s> launch price · </> : null}<span className="pp-line">Complete course, paid once</span><span>7 modules, the Arena ({ARENA_SCENARIOS} scenarios, enough tokens for at least {rolePlays} full role-plays) and your certificate · prices include taxes</span></span></div>

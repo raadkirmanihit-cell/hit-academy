@@ -124,7 +124,7 @@ function TrialManager({ go, notify, refreshUser }) {
     <>
       <div className="notice trial-note stack" style={{ gap: '.5rem' }}>
         <strong>Business trial: this is a sample manager page</strong>
-        <span>The people below are made up. With real seats you invite your colleagues here and follow their progress. You never see their HIT Mentor or Arena conversations.</span>
+        <span>The people below are made up. With real seats you invite your colleagues here and follow their progress. You never see their Arena conversations.</span>
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
           <button className="btn btn-sm btn-primary" onClick={() => go('teams')}>Choose seats</button>
           <button className="btn btn-sm" onClick={() => go('dashboard')}>Back to Module 1</button>
@@ -225,7 +225,7 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
       <div className="card team-card stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <h3>{w.progress}</h3>
-          <span className="small muted">Progress only. HIT Mentor and Arena conversations, reflections and answers stay private to each person.</span>
+          <span className="small muted">Progress only. Arena conversations, reflections and answers stay private to each person.</span>
         </div>
         {team.members.length === 0 ? <p className="muted">{w.nobody}</p> : (
           <div className="tablewrap">
@@ -268,8 +268,8 @@ function MemberCard({ membership, manages, onLeft }) {
       <h3>You're learning with {membership.teamName}</h3>
       <p className="muted">{membership.seated
         ? (uni
-          ? 'Your seat gives you the complete course, with the Arena included. Your lecturer or careers office sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.'
-          : 'Your seat gives you the complete course in the company edition, with the Arena included. Your team manager sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.')
+          ? 'Your seat gives you the complete course, with the Arena included. Your lecturer or careers office sees which modules you have finished and your quiz passes, never your Arena conversations or anything you write.'
+          : 'Your seat gives you the complete course in the company edition, with the Arena included. Your team manager sees which modules you have finished and your quiz passes, never your Arena conversations or anything you write.')
         : `Your ${uni ? 'group' : 'team'} has more people than seats at the moment, so the course is locked for you. Please ask your ${uni ? 'lecturer or careers office' : 'team manager'} to add a seat.`}</p>
       {err && <p className="error" role="alert">{err}</p>}
       <div className="row">
@@ -834,7 +834,7 @@ const TEAM_STEPS = [
 
 const TEAM_FAQ = [
   { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, choose "Request a refund" in your account menu within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
-  { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
+  { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their Arena conversations, reflections or answers.' },
   { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
   { q: 'How does the price work?', a: `You pay per seat, and the bigger the team, the bigger the discount on every seat: up to ${percent(maxDiscount('business'))} off for teams of more than ${Math.max(...TEAM_TIERS.map((t) => t.above))} people. Pick your team size, send the short form and we email you a private link with the full price, taxes included.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
   { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Request your price, then reply to the email and we send you an invoice for bank transfer or a purchase order. For more than ${TEAM_MAX_ONLINE} people, choose a custom course and we make you an offer.` },

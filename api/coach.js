@@ -3,11 +3,11 @@
 // Coach messages and Arena tokens are separate: see chargeCoach in _lib.js.
 // Subscribers have a monthly fair-use cap, and everyone has a daily limit.
 import Anthropic from '@anthropic-ai/sdk'
-import { env, requireUser, readJson, fail, chargeCoach, refundCoach, chargeSayCheck, refundSayCheck, coursePurchases } from './_lib.js'
+import { env, requireUser, readJson, fail, chargeCoach, refundCoach, chargeSayCheck, refundSayCheck, coursePurchases, isAdmin } from './_lib.js'
 import { MENTOR_KINDS, buildMentorInput, MAX_PROMPT } from '../src/coach/mentorInput.js'
 import { buildChunks, library } from '../src/coach/knowledge.js'
 import { modules } from '../src/content/index.js'
-import { ownedModules } from '../src/content/pricing.js'
+import { ownedModules, MENTOR_ON } from '../src/content/pricing.js'
 import { soundsLikeCrisis, safetyReply } from '../src/coach/safety.js'
 import { feedback } from './_coach-feedback.js'
 import { INCOMPLETE } from '../src/coach/stream.js'
@@ -58,7 +58,7 @@ export default async function handler(req, res) {
   try {
     const body = await readJson(req)
     // A thumbs up or down on a coach plan (Vercel's plan limits the number of API files, so it lives here).
-    if (body.action === 'feedback') return await feedback(req, res, user, body)
+    if (body.action === 'feedback') return (MENTOR_ON || isAdmin(user)) ? await feedback(req, res, user, body) : res.status(403).json({ error: 'This feature is not available.', code: 'mentor_off' })
     tier = body.modelTier === 'quick' ? 'quick' : 'default'
     // Arena role-plays and their reports are built and run by the server (api/practice.js), so the
     // browser can't send its own prompt and have it paid for with Arena tokens.
@@ -67,6 +67,9 @@ export default async function handler(req, res) {
     // The browser sends only the learner's words and the kind of reply; HIT Mentor's rules are added
     // here (src/coach/mentorInput.js), so they can't be replaced with someone's own instructions.
     if (!MENTOR_KINDS.includes(body.kind)) return res.status(400).json({ error: 'Please reload the page to get the latest version of HIT Mentor.', code: 'reload' })
+    // HIT Mentor is switched off for now (MENTOR_ON in pricing.js, Raad 2026-12-24): only "Say it out loud"
+    // feedback (kind 'voice') still runs here. Admins keep HIT Mentor so work on it can go on.
+    if (!MENTOR_ON && body.kind !== 'voice' && !isAdmin(user)) return res.status(403).json({ error: 'This feature is not available.', code: 'mentor_off' })
     const owned = body.kind === 'coach' || body.kind === 'voice' ? ownedModules(await coursePurchases(user.id)) : new Set()
     // "Say it out loud": only in a module the learner can open; paid with included checks or tokens (below).
     if (body.kind === 'voice') {

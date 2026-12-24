@@ -56,6 +56,12 @@ export const topupTokensAt = (at) => (at && at < TOPUP_CHANGED_ON ? 160 : TOPUP_
 // the complete course, a team seat or on its own). Extra token packs can be bought by anyone (Arena + extra "Say it out loud" checks).
 export const ARENA_ID = 'hit-arena'
 export const ARENA_PRICE = 78 // Raad 2026-12-08, including taxes
+// HIT Mentor on or off (Raad, 24 December 2026: set aside for now, to be worked on and brought back once it
+// is more mature). Off: students don't see, use or buy HIT Mentor anywhere; the code, stored chats, database
+// tables and Stripe products all stay. Admins can still open it, so work on it can go on.
+// "Say it out loud" feedback runs through the same server (api/coach.js, kind 'voice') and is NOT affected.
+// To bring it back: true, then restore the legal texts (see /mnt/project-files/hit-mentor/README.md).
+export const MENTOR_ON = false
 // HIT Mentor subscription, € per month (Stripe holds the real price; keep STRIPE_COACH_PRICE_ID in step).
 export const COACH_MONTHLY_PRICE = 24 // Raad 2026-12-08, including taxes (was €28)
 // Company teams (the company edition): the buyer picks the number of seats and pays per head.

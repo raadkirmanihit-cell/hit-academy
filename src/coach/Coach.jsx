@@ -27,7 +27,7 @@ import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } fro
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
 import { dropFragment } from './clip.js'
-import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
+import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, useMentorOn, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
 
 const MicIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
 const SpeakerIcon = ({ off }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" />{off ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />}</svg>
@@ -336,6 +336,7 @@ export function CoachLauncher() {
   const [mini, setMini] = useState(false) // tucked away while the learner reads a lesson; the chat is kept
   const [subscribe, setSubscribe] = useState(false)
   const [seed, setSeed] = useState(null)
+  const mentorOn = useMentorOn()
   useEffect(() => {
     // An "open-coach" event may carry a draft message (e.g. "review my H.I.T. plan"); it waits in the
     // input box until the learner presses Send.
@@ -345,7 +346,7 @@ export function CoachLauncher() {
     window.addEventListener('coach-subscribe', s)
     return () => { window.removeEventListener('open-coach', h); window.removeEventListener('coach-subscribe', s) }
   }, [])
-  if (!user || !paid) return null
+  if (!user || !paid || !mentorOn) return null // HIT Mentor set aside for now (useMentorOn)
   // On other screens (e.g. the unlock page a lesson link leads to) the chat stays open behind the scenes.
   const here = ['dashboard', 'module', 'practice'].includes(view.name)
   if (!here && !open) return null

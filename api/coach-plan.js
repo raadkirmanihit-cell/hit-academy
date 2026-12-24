@@ -4,6 +4,7 @@
 //   POST { action: 'portal' }    -> Stripe's page to cancel the subscription or change the card
 import Stripe from 'stripe'
 import { env, requireUser, readJson, siteUrl, fail, coachAccess, getCoachSubscription, COACH_PRICE_CENTS, stripeCustomerFor } from './_lib.js'
+import { MENTOR_ON } from '../src/content/pricing.js'
 
 export default async function handler(req, res) {
   try {
@@ -26,6 +27,8 @@ export default async function handler(req, res) {
     }
 
     if (body.action === 'subscribe') {
+      // HIT Mentor is switched off for now (Raad 2026-12-24): no new subscriptions, admins included.
+      if (!MENTOR_ON) return res.status(403).json({ error: 'HIT Mentor is not available at the moment.', code: 'mentor_off' })
       if (!body.consent) return res.status(400).json({ error: 'Please confirm the box about starting HIT Mentor right away first.' })
       const access = await coachAccess(user)
       if (access.subscribed && !access.included) return res.status(200).json({ alreadySubscribed: true })

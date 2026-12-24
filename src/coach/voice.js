@@ -482,7 +482,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
         setCanListen(!!Recognition() && micAllowedByPage())
         setMicNote(sttOff === 'voice_limit'
           ? 'You have reached today\'s limit for the accurate speech service, so your device\'s own speech recognition is used until midnight. If a turn didn\'t come through, tap the microphone and say it again.'
-          : 'The accurate speech service comes with the Arena or HIT Mentor, so your device\'s own speech recognition is used. If a turn didn\'t come through, tap the microphone and say it again.')
+          : 'The accurate speech service comes with the Arena, so your device\'s own speech recognition is used. If a turn didn\'t come through, tap the microphone and say it again.')
       }
       if (!text) text = (r?.transcript || '').trim() // service unreachable: the browser's own words
       if (!text) { missed(nothingMs); return onNothing?.() }

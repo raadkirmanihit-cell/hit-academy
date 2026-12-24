@@ -2,7 +2,7 @@ import { firstName } from '../platform/names.js'
 import { useApp } from '../App.jsx'
 import { courseStats, flatSteps, moduleStats } from '../platform/progress.js'
 import { Icon } from './icons.jsx'
-import { CoachTile, ArenaTile, TopUpCard } from '../coach/plan.jsx'
+import { CoachTile, ArenaTile, TopUpCard, useMentorOn } from '../coach/plan.jsx'
 import { rolePlaysFor } from '../coach/scoring.js'
 import { offers, MODULE_PRICE, BUNDLE_PRACTICE_MESSAGES, FREE_MODULES, euro } from '../content/pricing.js'
 import { useState } from 'react'
@@ -15,6 +15,7 @@ import { TrialCard } from './Team.jsx'
 
 export default function Dashboard() {
   const { course, modules, user, progress, openModule, go, view, owned, launch, practice, edition, setEditionView } = useApp()
+  const mentorOn = useMentorOn() // HIT Mentor set aside for now (Raad 2026-12-24)
   const o = offers(user.purchases, { launch: launch.launch })
   const stats = courseStats(course, modules, progress, practice)
   const last = progress.last && modules[progress.last.moduleId] && owned.has(progress.last.moduleId) ? progress.last : null
@@ -72,8 +73,8 @@ export default function Dashboard() {
           </div>
         )}
         {!selfEvalOf(progress).before && (stats.modulesOk ? <SelfEvalPending stats={stats} /> : <SelfEvalCard modulesOk={stats.modulesOk} />)}
-        <div className="premium-tiles">
-          <CoachTile />
+        <div className={'premium-tiles' + (mentorOn ? '' : ' two')}>
+          {mentorOn && <CoachTile />}
           <ArenaTile onOpen={() => go('practice')} onBuy={() => setBuying(true)} />
           <div className="card premium-tile tile-community">
             <div className="tile-top">

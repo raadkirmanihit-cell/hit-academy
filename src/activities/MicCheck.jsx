@@ -192,7 +192,7 @@ export default function MicCheck({ onClose, onContinue, first = false }) {
       if (service && blob) {
         const t = await transcribeClip(blob, '')
         if (!t.code) { heard = t.text; transcriber = 'service' }
-        else note = t.code === 'voice_access' ? 'Our speech service comes with the Arena or HIT Mentor, so your browser\'s own recognition was tested.'
+        else note = t.code === 'voice_access' ? 'Our speech service comes with the Arena, so your browser\'s own recognition was tested.'
           : t.code === 'voice_limit' ? 'Today\'s voice time is used up, so your browser\'s own recognition was tested.' : ''
       }
       if (heard == null && deviceWords != null) { heard = deviceWords; transcriber = 'device' }

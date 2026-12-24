@@ -274,7 +274,7 @@ export function judge({ quiet, speech, accuracy = null, transcriber = '', device
     add('words', 'Words written down', st, `${a}% right`, transcriber === 'device' ? 'Written down by your browser\'s own speech recognition.' : 'Written down by our speech service, as in the activities.')
     if (st !== 'good') {
       if (checks.every((c) => c.key === 'words' || c.status === 'good')) tip('Your microphone sounds fine, so speak a little slower and finish each word clearly. Always check the words in the box before you send.')
-      if (transcriber === 'device') tip(browser.name === 'Chrome' || browser.name === 'Edge' ? 'Your browser\'s own speech recognition is less accurate than our speech service, which comes with the Arena and HIT Mentor.' : 'Chrome or Edge usually write down speech more accurately than ' + browser.name + ' when our speech service is not available.')
+      if (transcriber === 'device') tip(browser.name === 'Chrome' || browser.name === 'Edge' ? 'Your browser\'s own speech recognition is less accurate than our speech service, which comes with the Arena.' : 'Chrome or Edge usually write down speech more accurately than ' + browser.name + ' when our speech service is not available.')
     }
   }
   return finish()
@@ -295,6 +295,6 @@ export function browserProblems(b = browserInfo(), { service = false } = {}) {
   if (!b.policyOk) out.push({ hard: true, text: 'This preview does not allow the microphone. Open the course in its own browser tab.' })
   if (!b.getUserMedia || !b.audioContext) out.push({ hard: true, text: `${b.name} cannot use the microphone on this page. Please update it, or use Chrome, Edge or Safari.` })
   else if (!b.recorder && !b.recognition) out.push({ hard: true, text: `${b.name} cannot record speech here. Please use Chrome, Edge or Safari, or type instead.` })
-  else if (!service && !b.recognition) out.push({ hard: false, text: `${b.name} has no speech recognition of its own, so spoken turns need our speech service (with the Arena or HIT Mentor). Otherwise use Chrome, Edge or Safari, or type.` })
+  else if (!service && !b.recognition) out.push({ hard: false, text: `${b.name} has no speech recognition of its own, so spoken turns need our speech service (with the Arena). Otherwise use Chrome, Edge or Safari, or type.` })
   return out
 }
