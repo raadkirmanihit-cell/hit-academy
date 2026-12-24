@@ -1785,6 +1785,9 @@ img.cm-avatar { object-fit: cover; background: var(--surface-2); }
 .tile-arena-dot { background: var(--navy); color: var(--orange); }
 .tile-community { border-top-color: var(--line); }
 @media (max-width: 960px) { .premium-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile-community { grid-column: 1 / -1; } }
+/* Two tiles while HIT Mentor is set aside (MENTOR_ON in pricing.js). */
+.premium-tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 960px) { .premium-tiles.two .tile-community { grid-column: auto; } }
 @media (max-width: 640px) { .premium-tiles { grid-template-columns: 1fr; } }
 .tile-community .tile-actions { margin-top: auto; }
 

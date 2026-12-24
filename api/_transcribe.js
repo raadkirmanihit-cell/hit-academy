@@ -8,6 +8,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { requireUser, readJson, fail, env, db, isAdmin, coachAccess } from './_lib.js'
 import { isEcho } from '../src/coach/echo.js'
+import { MENTOR_ON } from '../src/content/pricing.js'
 
 const MODEL = () => process.env.OPENAI_STT_MODEL || 'gpt-4o-transcribe'
 const MAX_BYTES = 3 * 1024 * 1024 // a turn is at most 2.5 minutes; some phones record at a higher quality than asked
@@ -58,7 +59,7 @@ async function paidVoice(userId) {
   const a = await coachAccess(data?.user || userId)
   return !!(a.arenaAccess || a.subscribed)
 }
-const NO_ACCESS = { error: 'Natural voices come with the Arena or HIT Mentor.', code: 'voice_access' }
+const NO_ACCESS = { error: MENTOR_ON ? 'Natural voices come with the Arena or HIT Mentor.' : 'Natural voices come with the Arena.', code: 'voice_access' }
 
 // Daily voice limit per account, in minutes of speech (both directions together), counted in the
 // database (update 14). 120 minutes is far more than a long day of practice, and costs under $2.
