@@ -349,6 +349,24 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
     backend.coachFeedback?.({ rating, reason, version: COACH_VERSION, messages: upTo }).catch(() => {})
   }
 
+  // Quiet signals (Raad, 14 December 2026): the clearest sign a plan helped is what the learner does
+  // next, so agreeing the plan fits, choosing to rehearse, making a prep sheet or saving the chat each
+  // count once per chat as a quiet thumbs up. Same anonymous note as a rating (api/_coach-feedback.js),
+  // sent in the background after the action: nothing waits for it and nothing on screen changes.
+  function signal(from, kind) {
+    const c = from?.kind === 'rehearsal' ? chats.find((x) => x.id === from.parentId) : from
+    if (!c || c.kind !== 'coach') return
+    // Once per chat and signal, remembered on this device (the chat itself is not changed).
+    const key = 'hit.coach.signals', id = `${c.id}:${kind}`
+    let sent = []
+    try { sent = JSON.parse(localStorage.getItem(key) || '[]') } catch { /* storage blocked */ }
+    if (sent.includes(id)) return
+    const messages = c.messages.filter(say).map((m) => ({ role: m.role, content: m.content }))
+    if (messages.length < 2) return
+    try { localStorage.setItem(key, JSON.stringify([...sent, id].slice(-400))) } catch { /* storage blocked */ }
+    setTimeout(() => { backend.coachFeedback?.({ rating: 'up', signal: kind, version: COACH_VERSION, messages }).catch(() => {}) }, 1500)
+  }
+
   function openChat(id) { stopHandsFree(); setActiveId(id); setScreen('chat'); setErr(''); scrollMode.current = 'end'; setScrollTick((n) => n + 1) }
   // "Try it with HIT Mentor" on a move card: start the learner's attempt in the input box.
   function tryMove(name) { setDraft(`Let me try ${name}: `); setTimeout(() => { const el = inputRef.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length) } }, 0) }
@@ -434,6 +452,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
   async function rehearse(from) {
     if (busy || !sample) return
     setErr('')
+    signal(from, 'rehearse')
     const r = store(blank({ kind: 'rehearsal', parentId: from.id, title: from.title || 'My conversation' }))
     setScreen('chat'); scrollMode.current = 'end'
     setBusy('reply'); setLive('')
@@ -459,6 +478,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
       const sheet = await mentor('prep', { chat: chatMsgs(from), profile }, { cache: false, signal: ctl.current.signal })
       usedOneMessage()
       store({ ...from, prep: { ...sheet, at: new Date().toISOString(), upTo: from.messages.length } })
+      signal(from, 'prep')
       setActiveId(from.id); setScreen('prep')
     } catch (e) {
       noteError(e)
@@ -561,7 +581,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
                   <Rich text={text} onLesson={() => onLesson?.(full)} />
                 </MovesContext.Provider>
               )}
-              {qs.length > 0 && <Diagnosis voice={voice} qs={qs} active={i === lastAssistant && i === msgs.length - 1 && !busy} onSend={ask} onSkip={() => ask('Please skip the questions and give me your advice with what you know so far, and tell me what you assumed.')} />}
+              {qs.length > 0 && <Diagnosis voice={voice} qs={qs} active={i === lastAssistant && i === msgs.length - 1 && !busy} onSend={(a) => { if (/^yes, it fits$/i.test(a)) signal(chat, 'agreed'); ask(a) }} onSkip={() => ask('Please skip the questions and give me your advice with what you know so far, and tell me what you assumed.')} />}
               <PlayButton voice={voice} text={lessonsAsText(text, modules)} />
               {i === lastPlan && <Rate rated={t.rated} onRate={(r, why) => rate(i, r, why)} />}
               {i === lastPlan && (
@@ -585,7 +605,7 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
           </div>
         )}
         {err && <p className="small coach-err" role="alert">{err}</p>}
-        {!busy && learnerTurns > 0 && <ChatExport chat={chat} modules={modules} user={user} />}
+        {!busy && learnerTurns > 0 && <ChatExport chat={chat} modules={modules} user={user} onSaved={() => signal(chat, 'saved')} />}
         <MicNote voice={voice} />
       </>
     )
