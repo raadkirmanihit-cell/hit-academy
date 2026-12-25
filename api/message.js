@@ -154,6 +154,31 @@ function buttonEmail(paras, label, href) {
     + '<p>Kind regards,<br>Human Interactions Translated</p></div>'
 }
 
+// The seat request form is the only form without sign-in that emails the address typed into it. So nobody
+// can use it to send our emails to strangers (spam or phishing in our name, which would also push our
+// emails into spam folders), every request is logged in the messages table (already marked read, so the
+// inbox stays tidy) and capped there: SEAT_MAILS_PER_ADDRESS a day to one address, SEAT_MAILS_PER_HOUR in all.
+// The names typed in can't carry links or addresses into the email.
+const SEAT_MAILS_PER_ADDRESS = 3
+const SEAT_MAILS_PER_HOUR = 30
+const SEAT_LOG = 'Seat request'
+const LINKY = /https?:|www\.|:\/\/|@|<|>/i
+async function seatMailBlocked(email) {
+  const day = new Date(Date.now() - 864e5).toISOString(), hour = new Date(Date.now() - 3600e3).toISOString()
+  const [mine, all] = await Promise.all([
+    db().from('messages').select('id', { count: 'exact', head: true }).eq('email', email).like('subject', `${SEAT_LOG}%`).gte('created_at', day),
+    db().from('messages').select('id', { count: 'exact', head: true }).like('subject', `${SEAT_LOG}%`).gte('created_at', hour),
+  ])
+  if (mine.error || all.error) { console.error('seat request log', (mine.error || all.error).message); return 'We couldn\'t send your request just now. Please email info@humaninteractionstranslated.com.' }
+  if ((mine.count || 0) >= SEAT_MAILS_PER_ADDRESS) return 'We have already emailed this address several times today. Please check your inbox and spam folder, or email us at info@humaninteractionstranslated.com.'
+  if ((all.count || 0) >= SEAT_MAILS_PER_HOUR) return 'We are getting a lot of requests right now. Please try again in an hour, or email us at info@humaninteractionstranslated.com.'
+  return null
+}
+async function logSeatMail(r, what) {
+  const { error } = await db().from('messages').insert({ user_id: null, name: r.name, email: r.email, subject: `${SEAT_LOG} (${what}): ${r.org}`.slice(0, 200), body: `${what} for ${r.seats} seats, ${r.org}. Emailed to ${r.email}.`, read_at: new Date().toISOString() })
+  if (error) console.error('seat request log', error.message)
+}
+
 async function seatRequest(req, body, res) {
   if (body.website || (Number(body.elapsed) > 0 && Number(body.elapsed) < 3000)) return res.status(200).json({ ok: true })
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown'
@@ -163,13 +188,16 @@ async function seatRequest(req, body, res) {
   const uni = body.kind === 'university'
   const custom = body.type === 'custom'
   const r = {
-    name: clean(body.name, 120), email: clean(body.email, 200), org: clean(body.org, 120), role: clean(body.role, 120),
+    name: clean(body.name, 120), email: clean(body.email, 200).toLowerCase(), org: clean(body.org, 120), role: clean(body.role, 120),
     country: clean(body.country, 80), seats: Math.floor(Number(body.seats)), brief: String(body.brief ?? '').trim().slice(0, 3000),
   }
   const people = uni ? 'students' : 'people'
   if (!r.name) return res.status(400).json({ error: 'Please fill in your name.' })
   if (!EMAIL_RE.test(r.email)) return res.status(400).json({ error: uni ? 'Please enter a valid email address.' : 'Please enter a valid work email.' })
   if (r.org.length < 2) return res.status(400).json({ error: uni ? 'Please fill in the name of your university or college, for the invoice.' : 'Please fill in your company or organisation name, for the invoice.' })
+  if (LINKY.test(r.name) || LINKY.test(r.org)) return res.status(400).json({ error: 'Please type just the names here, without web or email addresses.' })
+  const blocked = await seatMailBlocked(r.email)
+  if (blocked) return res.status(429).json({ error: blocked })
   const min = uni ? UNI_MIN_SEATS : TEAM_MIN_SEATS
   const max = uni ? UNI_MAX_ONLINE : TEAM_MAX_ONLINE
   if (!Number.isFinite(r.seats) || r.seats < 1) return res.status(400).json({ error: `Please choose the number of ${people}.` })
@@ -189,6 +217,7 @@ async function seatRequest(req, body, res) {
       'After the call we send you a formal offer.']
     await sendEmail(r.email, 'Your custom course request: book your 15-minute call', [...paras, BOOKING_URL ? `\n${BOOKING_URL}` : '', '', 'Kind regards,', 'Human Interactions Translated'],
       { html: buttonEmail(paras, 'Book your 15-minute call', BOOKING_URL), replyTo: 'info@humaninteractionstranslated.com' })
+    await logSeatMail(r, 'custom course')
     return res.status(200).json({ ok: true, booking: BOOKING_URL || '' })
   }
 
@@ -203,6 +232,7 @@ async function seatRequest(req, body, res) {
     { html: buttonEmail(paras, 'See my price', link), replyTo: 'info@humaninteractionstranslated.com' })
   if (!sent) return res.status(503).json({ error: 'We couldn\'t send the email just now. Please try again, or email info@humaninteractionstranslated.com.' })
   recentQuotes.set(ip, [...times, now])
+  await logSeatMail(r, 'price link')
   await notifyOwner(`${label}: price request from ${r.org}, ${r.seats} ${people}`, [
     `Someone asked for the ready-made course price on the ${uni ? 'university' : 'Business'} page. We emailed them their private price link (valid ${OFFER_DAYS} days). You will get the usual purchase email if they pay.`, '',
     ...lines.filter(Boolean), '', `Their price page: ${link}`, '', 'Reply to this email to answer them directly.',
