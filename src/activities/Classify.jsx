@@ -1,6 +1,42 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
+
+function shuffled(list, seed) {
+  let h = 2166136261
+  for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
+  const rand = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296 }
+  const out = [...list]
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [out[i], out[j]] = [out[j], out[i]] }
+  return out
+}
+
+// How guessable an order is (lower is better): the same answer twice in a row, answers that
+// repeat every 2 to 5 cards (A B A B), and answers that walk through the boxes in box order.
+function patterniness(list, boxes) {
+  const ans = list.map((it) => it.answer)
+  const pos = (b) => boxes.indexOf(b)
+  let score = 0, run = 1
+  for (let i = 1; i < ans.length; i++) {
+    run = ans[i] === ans[i - 1] ? run + 1 : 1
+    if (run === 2) score += 1
+    if (run >= 3) score += 4
+    if (pos(ans[i]) === pos(ans[i - 1]) + 1) score += 1
+    for (const p of [2, 3, 4, 5]) if (i >= p && ans[i] === ans[i - p] && ans[i] !== ans[i - 1]) score += 1
+  }
+  return score
+}
+
+// The least guessable of 200 seeded shuffles: the same order on every visit.
+function shuffleItems(list, id, boxes) {
+  let best = list, bestScore = Infinity
+  for (let k = 0; k < 200; k++) {
+    const o = shuffled(list, `${id}#${k}`), sc = patterniness(o, boxes)
+    if (sc < bestScore) { best = o; bestScore = sc }
+  }
+  return best
+}
 
 // Drag-and-drop sorting. Works with mouse, touch (pointer events) and keyboard/tap:
 // tap or press Enter on a card to pick it up, then tap or press Enter on a box.
@@ -10,10 +46,13 @@ export default function Classify({ a, module }) {
   const [place, setPlace] = useState(saved?.place || {})
   const [checked, setChecked] = useState(!!saved?.checked)
   const [sel, setSel] = useState(null)
-  const [drag, setDrag] = useState(null) // {id, x, y, w}
+  const [drag, setDrag] = useState(null) // {id, x, y, w, dx, dy}
   const [over, setOver] = useState(null)
 
-  const unplaced = a.items.filter((it) => !place[it.id])
+  // Cards appear in a fixed, deliberately unpatterned order, so the authored order (often grouped
+  // or cycling by answer) never gives the answers away.
+  const items = useMemo(() => shuffleItems(a.items, a.id, a.buckets.map((b) => b.id)), [a.items, a.id, a.buckets])
+  const unplaced = items.filter((it) => !place[it.id])
   const allPlaced = unplaced.length === 0
   const correctCount = a.items.filter((it) => place[it.id] === it.answer).length
 
@@ -27,12 +66,15 @@ export default function Classify({ a, module }) {
   function onDown(e, it) {
     if (checked || e.button > 0) return
     const w = e.currentTarget.offsetWidth
+    // Where the card was grabbed, so it stays under the cursor at that same spot while moving.
+    const r = e.currentTarget.getBoundingClientRect()
+    const dx = e.clientX - r.left, dy = e.clientY - r.top
     const s0 = { x: e.clientX, y: e.clientY }
     let dragging = false
     const findDrop = (ev) => document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-drop]')?.dataset.drop ?? null
     const move = (ev) => {
       if (!dragging && Math.hypot(ev.clientX - s0.x, ev.clientY - s0.y) > 6) dragging = true
-      if (dragging) { ev.preventDefault(); setDrag({ id: it.id, x: ev.clientX, y: ev.clientY, w }); setOver(findDrop(ev)) }
+      if (dragging) { ev.preventDefault(); setDrag({ id: it.id, x: ev.clientX, y: ev.clientY, w, dx: Math.min(dx, 320), dy }); setOver(findDrop(ev)) }
     }
     const up = (ev) => {
       window.removeEventListener('pointermove', move)
@@ -116,8 +158,10 @@ export default function Classify({ a, module }) {
           <button className="btn btn-dark" disabled={!allPlaced} onClick={check}>{a.open ? 'Compare' : 'Check answers'}</button>
         </div>
       )}
-      {drag && dragged && (
-        <div className="token drag-ghost" style={{ left: drag.x - 20, top: drag.y - 18, width: Math.min(drag.w, 320) }}>{dragged.text}</div>
+      {/* Rendered on <body>: a transformed page container would otherwise shift a fixed element away from the cursor. */}
+      {drag && dragged && createPortal(
+        <div className="token drag-ghost" style={{ left: drag.x - drag.dx, top: drag.y - drag.dy, width: Math.min(drag.w, 320) }}>{dragged.text}</div>,
+        document.body,
       )}
     </section>
   )

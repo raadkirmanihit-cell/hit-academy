@@ -75,14 +75,14 @@ export function teamWords(kind) {
     inviteHelp: 'Type or paste their university email addresses, one per line or separated by commas. Each student gets an email with a link, and the course unlocks as soon as they sign up with that address.',
     placeholder: 'alex.morgan@student.example.edu\nsam.keller@student.example.edu',
     linkHelp: 'Anyone with this link can take a free seat, so share it only with your students, for example on your learning platform or in a course chat.',
-    edition: `The standard edition of ${course.displayName}, the same course individuals buy, with the Arena included.`,
+    edition: `The standard edition of ${course.title}, the same course individuals buy, with the Arena included.`,
     progress: 'Your students\' progress', nobody: 'Nobody yet. Invite your first students above.', role: 'Lecturer or careers office',
   } : {
     eyebrow: 'Your company team', people: 'people', person: 'person', invite: 'Invite colleagues by email',
     inviteHelp: 'Type or paste their work email addresses, one per line or separated by commas. Each person gets an email with a link, and the course unlocks as soon as they sign up with that address.',
     placeholder: 'alex@yourcompany.com\nsam@yourcompany.com',
     linkHelp: 'Anyone with this link can take a free seat, so share it only inside your company, for example on your intranet or in a team chat.',
-    edition: `HIT Academy for Business edition of ${course.displayName}: workplace examples and role-plays throughout.`,
+    edition: `HIT Academy for Business edition of ${course.title}: workplace examples and role-plays throughout.`,
     progress: 'Your team\'s progress', nobody: 'Nobody yet. Invite your first colleagues above.', role: 'Team manager',
   }
 }
@@ -124,7 +124,7 @@ function TrialManager({ go, notify, refreshUser }) {
     <>
       <div className="notice trial-note stack" style={{ gap: '.5rem' }}>
         <strong>Business trial: this is a sample manager page</strong>
-        <span>The people below are made up. With real seats you invite your colleagues here and follow their progress. You never see their HIT Mentor or Arena conversations.</span>
+        <span>The people below are made up. With real seats you invite your colleagues here and follow their progress. You never see their Arena conversations.</span>
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
           <button className="btn btn-sm btn-primary" onClick={() => go('teams')}>Choose seats</button>
           <button className="btn btn-sm" onClick={() => go('dashboard')}>Back to Module 1</button>
@@ -225,7 +225,7 @@ function ManagerView({ team, onChange, notify, go, sample = false }) {
       <div className="card team-card stack">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <h3>{w.progress}</h3>
-          <span className="small muted">Progress only. HIT Mentor and Arena conversations, reflections and answers stay private to each person.</span>
+          <span className="small muted">Progress only. Arena conversations, reflections and answers stay private to each person.</span>
         </div>
         {team.members.length === 0 ? <p className="muted">{w.nobody}</p> : (
           <div className="tablewrap">
@@ -268,8 +268,8 @@ function MemberCard({ membership, manages, onLeft }) {
       <h3>You're learning with {membership.teamName}</h3>
       <p className="muted">{membership.seated
         ? (uni
-          ? 'Your seat gives you the complete course, with the Arena included. Your lecturer or careers office sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.'
-          : 'Your seat gives you the complete course in the company edition, with the Arena included. Your team manager sees which modules you have finished and your quiz passes, never your HIT Mentor or Arena conversations or anything you write.')
+          ? 'Your seat gives you the complete course, with the Arena included. Your lecturer or careers office sees which modules you have finished and your quiz passes, never your Arena conversations or anything you write.'
+          : 'Your seat gives you the complete course in the company edition, with the Arena included. Your team manager sees which modules you have finished and your quiz passes, never your Arena conversations or anything you write.')
         : `Your ${uni ? 'group' : 'team'} has more people than seats at the moment, so the course is locked for you. Please ask your ${uni ? 'lecturer or careers office' : 'team manager'} to add a seat.`}</p>
       {err && <p className="error" role="alert">{err}</p>}
       <div className="row">
@@ -400,7 +400,7 @@ export function JoinTeam({ code, kind }) {
         <span className="eyebrow">{uni ? 'University invite' : 'Company team invite'}</span>
         {state === 'signin' && <>
           <h2>Your seat is waiting</h2>
-          <p>{uni ? 'Your university' : 'Your company'} has given you a seat on <b>{course.displayName}</b>: seven self-paced modules, the Arena for AI role-plays, and a certificate of completion.</p>
+          <p>{uni ? 'Your university' : 'Your company'} has given you a seat on <b>{course.title}</b>: seven self-paced modules, the Arena for AI role-plays, and a certificate of completion.</p>
           <p className="muted">{uni
             ? 'Create your free account or sign in, and you\'ll join your group straight away. Use your university email if you were invited by email.'
             : 'Create your free account or sign in, and you\'ll join the team straight away. Use your work email if your manager invited you by email.'}</p>
@@ -834,7 +834,7 @@ const TEAM_STEPS = [
 
 const TEAM_FAQ = [
   { q: 'Is there a money-back guarantee?', a: 'Yes. If you are not happy, choose "Request a refund" in your account menu within 14 days of buying seats and we refund the full price, without asking for a reason. The seats from that purchase then end.' },
-  { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their HIT Mentor or Arena conversations, reflections or answers.' },
+  { q: 'What does the manager see?', a: 'Who has joined, how many modules and quizzes each person has finished, and who has earned a certificate. Never their Arena conversations, reflections or answers.' },
   { q: 'What happens when someone leaves?', a: 'You can remove their access on your manager page. Each seat is for one person, so once someone has joined, their seat stays used. Invites nobody has accepted yet can be withdrawn and given to someone else.' },
   { q: 'How does the price work?', a: `You pay per seat, and the bigger the team, the bigger the discount on every seat: up to ${percent(maxDiscount('business'))} off for teams of more than ${Math.max(...TEAM_TIERS.map((t) => t.above))} people. Pick your team size, send the short form and we email you a private link with the full price, taxes included.${TEAM_PRICES_PLUS_VAT ? ' Prices are plus VAT. Companies in other EU countries can enter their VAT number and pay no German VAT.' : ''}` },
   { q: 'Can we pay by invoice or bank transfer?', a: `Yes. Request your price, then reply to the email and we send you an invoice for bank transfer or a purchase order. For more than ${TEAM_MAX_ONLINE} people, choose a custom course and we make you an offer.` },

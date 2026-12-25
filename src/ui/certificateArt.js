@@ -29,12 +29,12 @@ export async function loadFonts() {
   } catch { /* fonts are optional */ }
 }
 
-// QR code on a soft ivory tile inside the navy corner: navy modules, orange centres in the three
+// QR code on a white tile inside the navy corner: navy modules, orange centres in the three
 // corner squares. Dark-on-light keeps it readable by every phone camera.
 function qr(ctx, text, x, y, size) {
   const q = QRCode.create(text, { errorCorrectionLevel: 'Q' })
   const n = q.modules.size, pad = 2, cell = size / (n + pad * 2)
-  ctx.fillStyle = '#fbf3e4'; roundRect(ctx, x, y, size, size, 10); ctx.fill()
+  ctx.fillStyle = '#ffffff'; roundRect(ctx, x, y, size, size, 10); ctx.fill()
   const eye = (r, c) => [[0, 0], [0, n - 7], [n - 7, 0]].some(([r0, c0]) => r >= r0 + 2 && r <= r0 + 4 && c >= c0 + 2 && c <= c0 + 4)
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
     if (!q.modules.get(r, c)) continue
@@ -50,11 +50,9 @@ function fit(ctx, text, max, font, start, min) {
 
 // Everything except the seal and the preview effects.
 function body(ctx, { name, course, date, id, logo, verifyUrl, showQr, accLogo }) {
-  // navy edge, ivory card with a soft warm glow
+  // navy edge, plain white card
   ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H)
-  const card = ctx.createRadialGradient(W / 2, H * 0.42, 80, W / 2, H / 2, W * 0.7)
-  card.addColorStop(0, '#fffefb'); card.addColorStop(1, '#f6f1e6')
-  ctx.fillStyle = card; ctx.fillRect(24, 24, W - 48, H - 48)
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(24, 24, W - 48, H - 48)
   corners(ctx)
   // fine double frame in orange
   ctx.strokeStyle = 'rgba(247,134,27,.9)'; ctx.lineWidth = 2.5; ctx.strokeRect(48, 48, W - 96, H - 96)

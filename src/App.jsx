@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { course } from './content/course.js'
 import { modules as bundled } from 'virtual:course-modules'
 import { overlays } from 'virtual:company-overlays'
@@ -6,6 +6,7 @@ import { applyOverlay } from './content/company/apply.js'
 import { backend, isLive } from './platform/backend.js'
 import { emptyProgress, update } from './platform/progress.js'
 import { readJSON, writeJSON } from './platform/storage.js'
+import { cachedLessons, keepLessons, forgetLessons } from './platform/lessonCache.js'
 import Topbar from './ui/Topbar.jsx'
 import Landing from './ui/Landing.jsx'
 import AuthScreen from './ui/Auth.jsx'
@@ -19,20 +20,22 @@ import SelfEvalPage, { needsBeforeGate } from './ui/SelfEval.jsx'
 import { CoachLauncher, PracticeStudio } from './coach/Coach.jsx'
 import { refreshCoachPlan } from './coach/plan.jsx'
 import { forgetLastChat } from './coach/store.js'
-import AdminPage from './ui/Admin.jsx'
 import { TeamPage, JoinTeam, TeamsSales, takeJoinCode, takeBusinessTrial } from './ui/Team.jsx'
-import { Universities } from './ui/Universities.jsx'
 import { OfferPage, takeOffer } from './ui/Offer.jsx'
 import ContactPage from './ui/Contact.jsx'
 import RefundRequestPage from './ui/RefundRequest.jsx'
-import Community from './ui/Community.jsx'
 import ReviewsPage from './ui/Reviews.jsx'
 import TermsPage, { AcceptTerms, LegalLinks, LEGAL_PAGES } from './ui/Terms.jsx'
 import { TERMS_VERSION } from './content/terms.js'
 import { ownedModules, hasArena } from './content/pricing.js'
 import { practiceHistory } from './coach/practiceApi.js'
+import { Universities } from './ui/Universities.jsx'
+import Community from './ui/Community.jsx'
 import { fromHash, writeHash } from './platform/route.js'
 import { ThemeChoice } from './ui/ThemeSwitch.jsx'
+
+// The admin board loads on first use: students never download it.
+const AdminPage = lazy(() => import('./ui/Admin.jsx'))
 
 // Modules the student may open, and whether they bought anything at all.
 const ownedOf = (u) => ownedModules(u?.purchases)
@@ -128,7 +131,7 @@ export default function App() {
   const enter = useCallback(async (u, { welcome = false } = {}) => {
     loaded.current = false
     setUser(u)
-    if (!u) { forgetLastChat(); otherSlot.current = null; setEditionViewState(null); setProgress(emptyProgress()); setPracticeLive([]); return }
+    if (!u) { forgetLessons(); forgetLastChat(); otherSlot.current = null; setEditionViewState(null); setProgress(emptyProgress()); setPracticeLive([]); return }
     const saved = await backend.loadProgress(u.id).catch(() => null)
     let start = saved || emptyProgress()
     otherSlot.current = null
@@ -263,7 +266,15 @@ export default function App() {
     let on = true
     setContentError(false)
     const ed = edition
-    backend.loadModules(want, editionView || undefined).then((got) => { if (on) setLoadedAll((all) => ({ ...all, [ed]: { ...(all[ed] || {}), ...got } })) }, () => { if (on) setContentError(true) })
+    const add = (got) => setLoadedAll((all) => ({ ...all, [ed]: { ...(all[ed] || {}), ...got } }))
+    // Lessons already loaded in this tab (before a refresh) show at once; only the rest are fetched.
+    const { found, missing } = isLive ? cachedLessons(user.id, ed, want) : { found: {}, missing: want }
+    if (Object.keys(found).length) add(found)
+    if (!missing.length) return
+    backend.loadModules(missing, editionView || undefined).then((got) => {
+      if (isLive) keepLessons(user.id, ed, got)
+      if (on) add(got)
+    }, () => { if (on) setContentError(true) })
     return () => { on = false }
   }, [user, owned, edition]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -413,7 +424,7 @@ export default function App() {
     <Ctx.Provider value={api}>
       <div className={authorMode ? 'author-mode' : ''}>
         <Topbar />
-        <main>{screen}</main>
+        <main><Suspense fallback={<div className="boot" aria-busy="true"><span className="boot-dot" /></div>}>{screen}</Suspense></main>
         {view.name !== 'landing' && (
           <footer className="wrap site-footer small muted">
             © {new Date().getFullYear()} {course.org} · <LegalLinks />

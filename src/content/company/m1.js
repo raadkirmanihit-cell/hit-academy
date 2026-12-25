@@ -183,19 +183,5 @@ export default {
     }),
     'l6-roleplay': { title: 'Role-play: the deadline squeeze' },
     'a-roleplay-salary-v2': deadlineRolePlay,
-    'a-moscow': {
-      title: 'Prioritise a supplier contract renewal (MoSCoW)',
-      prompt: 'You are renewing the contract with your main IT support supplier and have one meeting to negotiate it. Sort the issues into Must, Should, Could and Won\'t. There is no single right answer; afterwards, compare with a common way to rank them.',
-      items: [
-        { id: 'm1', text: 'Annual price', answer: 'must', why: 'It hits your budget every year and anchors the next renewal.' },
-        { id: 'm2', text: 'Response time for urgent problems', answer: 'should', why: 'Often high value to you and cheap for a good supplier to promise.' },
-        { id: 'm3', text: 'Start date of the new terms', answer: 'should', why: 'Matters if the old contract runs out soon; usually easy to agree.' },
-        { id: 'm4', text: 'A one-off discount for signing early', answer: 'could', why: 'A useful trade if the annual price is capped.' },
-        { id: 'm5', text: 'Free training for your team', answer: 'could', why: 'Valuable, and easy for suppliers to say yes to.' },
-        { id: 'm6', text: 'Contract length', answer: 'should', why: 'Affects your flexibility next year, depending on your plans.' },
-        { id: 'm7', text: 'Branded merchandise', answer: 'wont', why: 'Low impact. Spending capital here costs goodwill.' },
-        { id: 'm8', text: 'Where the review meetings are held', answer: 'wont', why: 'Rarely worth raising in the main conversation.' },
-      ],
-    },
   },
 }

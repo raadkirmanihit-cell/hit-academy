@@ -3,7 +3,6 @@
 export const course = {
   id: 'hit-negotiation',
   title: 'Negotiation & Conflict Resolution',
-  displayName: 'Conflict Resolution & Negotiation', // the name shown on the student dashboard
   tagline: 'Master difficult conversations when the stakes are high',
   author: 'Human Interactions Translated',
   org: 'Human Interactions Translated',

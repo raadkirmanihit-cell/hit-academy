@@ -3,6 +3,7 @@ import { useApp } from '../App.jsx'
 import { moduleState } from '../platform/progress.js'
 import { Icon } from '../ui/icons.jsx'
 import { HitLetter } from '../ui/HitMethod.jsx'
+import { useMentorOn } from '../coach/plan.jsx'
 
 // The Module 7 capstone: the learner runs one real situation through Hold, Inquire and Translate and
 // leaves with a one-page H.I.T. plan. Same pattern as the module planners: answers save to the
@@ -27,7 +28,7 @@ const SECTIONS = [
     { id: 'ideal', type: 'text', label: 'My ideal outcome', lesson: ['m5', 'l2-goals'] },
     { id: 'walk', type: 'text', label: 'My walk-away point (I keep it to myself)', lesson: ['m5', 'l2-goals'] },
     { id: 'batna', type: 'text', label: 'My BATNA: if there is no deal, I will…', lesson: ['m5', 'l3-what'] },
-    { id: 'trade', label: 'What I could trade (Could and Won\'t items)', rows: 2, lesson: ['m1', 'l7-pareto'] },
+    { id: 'trade', label: 'What I could trade (Could and Won\'t items)', rows: 2, lesson: ['m5', 'l2-pareto'] },
   ] },
   { id: 'I', letter: 'I', title: 'Inquire: what do they really mean and need?', hint: 'About them. Every guess becomes a question to test, never a fact.', fields: [
     { id: 'know', label: 'What I know: things they actually said or did', rows: 2 },
@@ -98,6 +99,7 @@ export function gamePlan(vals) {
 }
 
 export default function HitPlan({ module }) {
+  const mentorOn = useMentorOn() // HIT Mentor set aside for now (Raad 2026-12-24)
   const { progress, saveActivity, user, go } = useApp()
   const saved = moduleState(progress, module.id).activities[ID]
   const [vals, setVals] = useState(saved?.values || {})
@@ -173,10 +175,10 @@ export default function HitPlan({ module }) {
 
       <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
         <button className="btn btn-primary" onClick={() => printPlan(module, vals, user)}><Icon.download /> Save as PDF or print</button>
-        <button className="btn" onClick={() => window.dispatchEvent(new CustomEvent('open-coach', { detail: { draft: mentorText(vals) } }))}>Ask HIT Mentor to review it</button>
+        {mentorOn && <button className="btn" onClick={() => window.dispatchEvent(new CustomEvent('open-coach', { detail: { draft: mentorText(vals) } }))}>Ask HIT Mentor to review it</button>}
         <button className="btn" onClick={() => go('practice')}>Rehearse it in the Arena</button>
       </div>
-      <p className="small muted">HIT Mentor gets your plan as a draft message: nothing is sent until you press Send, and the review uses one message.</p>
+      {mentorOn && <p className="small muted">HIT Mentor gets your plan as a draft message: nothing is sent until you press Send, and the review uses one message.</p>}
     </section>
   )
 }

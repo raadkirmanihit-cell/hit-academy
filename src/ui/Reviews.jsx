@@ -3,6 +3,7 @@ import { useApp } from '../App.jsx'
 import { backend } from '../platform/backend.js'
 import { GOOGLE_REVIEW_URL, REVIEW_LIMITS, REVIEW_TOPICS, topicLabel } from '../content/reviews.js'
 import { Icon } from './icons.jsx'
+import { MENTOR_ON } from '../content/pricing.js'
 
 // Course reviews: a student who bought the course rates it and writes a review. It is saved here
 // (and shown on the site once approved), then they can share the same text on Google in one paste.
@@ -73,7 +74,7 @@ export function ReviewPanel({ embedded = false }) {
           <div className="field">
             <label htmlFor="rv-topic">What is it about?</label>
             <select id="rv-topic" value={topic} onChange={(e) => setTopic(e.target.value)}>
-              {REVIEW_TOPICS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+              {REVIEW_TOPICS.filter((t) => MENTOR_ON || t.id !== 'coach').map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
             </select>
           </div>
           <div className="stack" style={{ gap: '.3rem' }}>

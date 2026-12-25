@@ -64,7 +64,11 @@ export default function MicCheck({ onClose, onContinue, first = false }) {
     dialog.current?.focus()
     const esc = (e) => { if (e.key === 'Escape') close() }
     document.addEventListener('keydown', esc)
-    return () => { document.removeEventListener('keydown', esc); stopRun() }
+    // A headset plugged in or paired while the test is open shows up without a reload.
+    const md = navigator.mediaDevices
+    const refresh = () => listDevices()
+    md?.addEventListener?.('devicechange', refresh)
+    return () => { document.removeEventListener('keydown', esc); md?.removeEventListener?.('devicechange', refresh); stopRun() }
   }, [])
 
   async function listDevices() {
@@ -188,7 +192,7 @@ export default function MicCheck({ onClose, onContinue, first = false }) {
       if (service && blob) {
         const t = await transcribeClip(blob, '')
         if (!t.code) { heard = t.text; transcriber = 'service' }
-        else note = t.code === 'voice_access' ? 'Our speech service comes with the Arena or HIT Mentor, so your browser\'s own recognition was tested.'
+        else note = t.code === 'voice_access' ? 'Our speech service comes with the Arena, so your browser\'s own recognition was tested.'
           : t.code === 'voice_limit' ? 'Today\'s voice time is used up, so your browser\'s own recognition was tested.' : ''
       }
       if (heard == null && deviceWords != null) { heard = deviceWords; transcriber = 'device' }
@@ -322,6 +326,13 @@ function Settings({ browser, devices, prefs, clean, onChange }) {
             {devices.filter((d) => d.deviceId !== 'default').map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Microphone ${i + 1}`}</option>)}
           </select>
         </label>
+      )}
+      {browser.pickDevice && devices.length <= 1 && (
+        <p className="small muted" style={{ margin: 0 }}>
+          {devices[0]?.label
+            ? <>Microphone: <strong>{devices[0].label.replace(/^(Default|Standard) - /, '')}</strong>. It is the only one your computer offers the browser right now.</>
+            : 'Your computer is not offering the browser a microphone yet. Start the test and allow the microphone, or check that one is connected and switched on.'}
+        </p>
       )}
       <label className="row small" style={{ gap: '.45rem', alignItems: 'center' }}>
         <input type="checkbox" checked={clean} onChange={(e) => onChange({ clean: e.target.checked })} />
