@@ -261,7 +261,7 @@ export function invitationPassHtml({ to, team, inviter, base }) {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #dfe4ef;border-radius:14px;">
     <tr><td style="background:#0b1a44;border-radius:13px 13px 0 0;border-bottom:3px solid #f7861b;padding:14px 18px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td width="44" valign="middle"><img src="${base}/img/brand/logo-email.png" width="38" height="36" alt="HIT Academy" style="display:block;border:0;background:#fff;border-radius:50%;padding:2px;"></td>
+        <td width="44" valign="middle"><img src="${base}/img/brand/logo-email.png" width="38" height="38" alt="HIT Academy" style="display:block;border:0;background:#fff;border-radius:50%;padding:2px;"></td>
         <td valign="middle" style="padding-left:10px;"><div style="font-size:17px;font-weight:bold;color:#ffffff;">Invitation pass</div><div style="font-size:12px;color:#c3cbe0;">HIT Academy · ${escHtml(team.name)}</div></td>
         <td align="right" valign="middle"><span style="display:inline-block;border:1px solid #56648a;border-radius:99px;padding:4px 9px;font-family:'Courier New',monospace;font-size:12px;color:#dfe4ef;">${term}</span></td>
       </tr></table>
