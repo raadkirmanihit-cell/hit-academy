@@ -251,7 +251,17 @@ export const liveBackend = {
   // choice: 'bundle' (all 7 modules) or a module id like 'm3'.
   // choice 'team': { seats, teamName } for company seats (new team, or more seats for the manager's team).
   async startCheckout(user, choice, { waiver, seats, teamName, kind } = {}) {
-    const r = await api('/api/checkout', { waiver: !!waiver, choice, ...(choice === 'team' ? { seats, teamName, kind } : {}) })
+    // The main website quiz's personal 10% offer (saved from ?offer= in App.jsx), complete course only.
+    let offer = null
+    try { offer = choice === 'bundle' ? localStorage.getItem('hit.quizOffer') : null } catch {}
+    let r
+    try {
+      r = await api('/api/checkout', { waiver: !!waiver, choice, ...(choice === 'team' ? { seats, teamName, kind } : {}), ...(offer ? { offer } : {}) })
+    } catch (e) {
+      // An offer that can't be used (expired, used, other email) is dropped, so the next try is the normal price.
+      if (offer) { try { localStorage.removeItem('hit.quizOffer') } catch {} ; e.message += ' You can still buy the course at the normal price.' }
+      throw e
+    }
     window.location.assign(r.url)
     return new Promise(() => {}) // the page is leaving
   },
@@ -336,6 +346,7 @@ export const liveBackend = {
   async coachPlan() { return api('/api/coach-plan') },
   // Whether the launch price for the complete course is still on.
   async launchStatus() { return api('/api/checkout') },
+  async quizOfferStatus(token) { return api('/api/checkout?offer=' + encodeURIComponent(token)) },
   async subscribeCoach({ consent }) {
     const r = await api('/api/coach-plan', { action: 'subscribe', consent: !!consent })
     if (r.alreadySubscribed) return r

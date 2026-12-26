@@ -1,6 +1,7 @@
 // Stripe calls this after a payment. It records the course purchase (which unlocks the course)
 // and keeps the AI coach subscription in sync: new, renewed, failed, cancelled, refunded.
 import Stripe from 'stripe'
+import { useQuizOffer } from './_quiz-offer.js'
 import { env, db, notifyOwner, sendEmail, siteUrl, markRefunded, saveSubscription, PRODUCT_ID, INVOICE_FOOTER, COACH_MONTHLY_LIMIT } from './_lib.js'
 import { moduleFromProduct, TOPUP_ID, TOPUP_MESSAGES, ARENA_ID, TEAM_ID } from '../src/content/pricing.js'
 import { teamPurchased } from './_team.js'
@@ -53,6 +54,7 @@ export default async function handler(req, res) {
         // Before database update 2 is run, the extra columns don't exist yet: save the purchase without them.
         if (error && /column|schema cache/i.test(error.message || '')) ({ error } = await db().from('purchases').upsert(row, { onConflict: 'stripe_session_id' }))
         if (error) throw error
+        if (s.metadata?.quiz_offer) await useQuizOffer(s.metadata.quiz_offer, userId)
         // The complete course comes with a pack of Arena tokens, counted in api/_lib.js (coachAccess).
         const { data: p } = await db().from('profiles').select('name, email').eq('id', userId).maybeSingle()
         const mod = moduleFromProduct(row.product_id)
