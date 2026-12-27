@@ -1519,7 +1519,7 @@ p.pitch-identity.small { font-size: .95rem; margin-top: .35rem; display: flex; f
 
 /* Trainer section on the landing page */
 .trainer { display: grid; grid-template-columns: 300px 1fr; gap: 2.5rem; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); padding: clamp(1.25rem, 3vw, 2rem); }
-.trainer-photo { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 12%; border-radius: var(--r-m); }
+.trainer-photo { width: 100%; aspect-ratio: 960/1475; object-fit: cover; object-position: 50% 50%; border-radius: var(--r-m); }
 .trainer h2 { margin: 0; }
 .trainer-role { margin: 0; font-weight: 600; color: var(--orange-ink); }
 .trainer .muted { max-width: 60ch; margin: 0; }
