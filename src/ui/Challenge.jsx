@@ -29,7 +29,6 @@ export function dropScholarship() { try { window.localStorage.removeItem(KEY) } 
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 const priceAfter = (pct) => Math.round(BUNDLE_PRICE * (100 - pct)) / 100
 const WAIT_MS = 60000
-const CHECK_MS = 3000 // how long a reply shows with "Fix it" before it sends itself (0 = off)
 
 async function call(token, body) {
   let r
@@ -80,26 +79,8 @@ function Challenge({ token, start }) {
   const [nowT, setNowT] = useState(Date.now())
   const secsLeft = endAt ? Math.max(0, Math.ceil((endAt - nowT) / 1000)) : null
   const [hint, setHint] = useState('')
-  // Before a reply is sent it shows for a moment with "Fix it", in case it was written down wrongly
-  // (Raad 28 Dec). Challenge only. Fixing keeps the voice measurements of what was really said, so an
-  // edited reply can't improve "How you sounded". To remove: set CHECK_MS to 0.
-  const [check, setCheck] = useState(null) // { text, d, editing }
-  const checkTimer = useRef(0)
-  // Live words while speaking: desktop Chrome and Edge use the browser's own recogniser (free, as in the
-  // course Arena); phones and Safari stream to the speech service's live transcription (live: true, see
-  // liveWords.js). If that fails, the words show after the pause, as before.
-  const [liveText, setLiveText] = useState('')
   const [quiet, setQuiet] = useState(0)
   const voice = useVoice({ alt: true, natural: { voices: sc.counterpart.voices, style: sc.counterpart.style } })
-  // "I've finished speaking" is only a backup for when background noise hides the pause: it shows once
-  // speech has been heard and the reply hasn't sent itself 8 seconds later (Raad 28 Dec: "Send now"
-  // showed while nothing was written).
-  const [backup, setBackup] = useState(false)
-  useEffect(() => {
-    if (!voice.hearing) { setBackup(false); return }
-    const id = setTimeout(() => setBackup(true), 8000)
-    return () => clearTimeout(id)
-  }, [voice.hearing])
   const turnsRef = useRef(turns); turnsRef.current = turns
   const endedRef = useRef(false); endedRef.current = ended
   const sending = useRef(false)
@@ -120,24 +101,14 @@ function Challenge({ token, start }) {
     setQuiet(0); setPaused(false)
     // After a minute of silence (or nothing understood) listening stops. Nothing is sent or charged, and
     // the visitor gets a clear way back in (Raad 28 Dec: there was no microphone to tap in hands-free).
-    setLiveText('')
-    voice.listen(setLiveText, (t, d) => { setLiveText(''); latest.current.heard(t, d) }, () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, live: true, onQuiet: setQuiet, context: context(), nothingMs: WAIT_MS })
+    voice.listen(() => {}, (t, d) => latest.current.heard(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: context(), nothingMs: WAIT_MS })
   }
   function heard(t, d) {
     const last = [...(turnsRef.current || [])].reverse().find((x) => x.role === 'assistant')?.content || ''
     if (isEcho(t, last)) { setHint(`That sounded like ${sc.counterpart.name}'s own line coming back through your speakers, so it wasn't sent. Please say your reply again.`); setTimeout(() => latest.current.listenNext(true), 50); return }
-    if (!CHECK_MS) return send(t, d)
-    setCheck({ text: t, d, editing: false })
-    clearTimeout(checkTimer.current)
-    checkTimer.current = setTimeout(() => { setCheck(null); latest.current.send(t, d) }, CHECK_MS)
+    send(t, d)
   }
-  function fixIt() { clearTimeout(checkTimer.current); setCheck((c) => c && { ...c, editing: true }) }
-  function sendFixed() {
-    const c = check; if (!c || !c.text.trim()) return
-    setCheck(null); send(c.text, c.d)
-  }
-  useEffect(() => () => clearTimeout(checkTimer.current), [])
-  latest.current = { heard, listenNext, send: (t, d) => send(t, d) }
+  latest.current = { heard, listenNext }
   const afterSpeech = () => latest.current.listenNext()
 
   function begin() {
@@ -204,7 +175,6 @@ function Challenge({ token, start }) {
   // Time's up: 5 or more replies are scored, fewer end the try with no score.
   function timeIsUp() {
     if (phase === 'done' || scoring) return
-    clearTimeout(checkTimer.current); setCheck(null)
     voice.stopSpeaking(); voice.cancelListen(); setPaused(false)
     setEnded(true); endedRef.current = true
     if ((turnsRef.current || []).filter((t) => t.role === 'user').length >= CHALLENGE.minReplies) getScore()
@@ -298,44 +268,19 @@ function Challenge({ token, start }) {
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
             <div ref={endRef} />
           </div>
-          {!ended && check ? (
-            <div className="ch-check" role="status">
-              {check.editing ? (
-                <>
-                  <label className="small" htmlFor="ch-fix">Correct what was written down, then send it. The microphone is off.</label>
-                  <textarea id="ch-fix" rows={3} value={check.text} autoFocus onChange={(e) => setCheck({ ...check, text: e.target.value })} />
-                  <div><button className="btn btn-primary btn-sm" onClick={sendFixed} disabled={!check.text.trim()}>Send</button></div>
-                </>
-              ) : (
-                <>
-                  <p className="small muted">We heard:</p>
-                  <p className="ch-check-text">{check.text}</p>
-                  <div className="row" style={{ gap: '.6rem', alignItems: 'center' }}>
-                    <span className="small muted">Sending…</span>
-                    <button className="btn btn-sm" onClick={fixIt}>Fix it</button>
-                  </div>
-                </>
-              )}
-            </div>
-          ) : !ended && voice.listening && liveText ? (
-            <div className="ch-check ch-live" role="status" aria-live="off">
-              <p className="small muted">We can hear you:</p>
-              <p className="ch-check-text">{liveText}</p>
-              {quiet ? <p className="small muted">Sending in {quiet}… (keep talking to carry on)</p> : null}
-            </div>
-          ) : !ended && paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing ? (
+          {!ended && paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing ? (
             <div className="ch-paused" role="status">
               <strong>Still there?</strong>
               <p className="small">We didn't hear anything, so we've paused. Your conversation is saved, but the {CHALLENGE.minutes}-minute clock keeps running. Carry on and {sc.counterpart.name} will be listening.</p>
               <div><button className="btn btn-primary" onClick={() => listenNext()}>Carry on</button></div>
             </div>
-          ) : !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + (voice.hearing ? `We can hear you. Your words appear once you pause for ${PAUSE_LABEL}, then your reply is sent.` : `Listening… speak now. Your words appear once you pause for ${PAUSE_LABEL}, then your reply is sent.`)) : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Your turn.'}</p>}
+          ) : !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your reply is sent after a ${PAUSE_LABEL} pause.`) : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Your turn.'}</p>}
           {!ended && secsLeft != null && <p className={'small ch-clock' + (secsLeft <= 120 ? ' low' : '')} role="timer">{Math.floor(secsLeft / 60)}:{String(secsLeft % 60).padStart(2, '0')} left{secsLeft <= 120 ? ': time to wrap up' : ''}</p>}
           {!ended && mine > 0 && <p className="small muted">{mine} of {CHALLENGE.limit} replies{left <= CHALLENGE.limit - CHALLENGE.warnAt ? <strong> · {left} {left === 1 ? 'reply' : 'replies'} left: time to wrap up</strong> : ''}</p>}
           {err && <p className="small coach-err" role="alert">{err}</p>}
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
-            {!ended && !check && !paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing && <button className="btn btn-sm" onClick={() => listenNext()}>Speak</button>}
-            {!ended && voice.listening && backup && <button className="btn btn-sm" onClick={() => voice.endTurn()}>I've finished speaking</button>}
+            {!ended && !paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing && <button className="btn btn-sm" onClick={() => listenNext()}>Speak</button>}
+            {!ended && voice.listening && <button className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>}
             {mine < CHALLENGE.minReplies && !ended
               ? <><button className="btn btn-sm ch-forfeit" onClick={() => giveUp()} disabled={busy}>Forfeit the negotiation</button>
                 <span className="small muted">From reply {CHALLENGE.minReplies}, this becomes "Finish and get my score".</span></>

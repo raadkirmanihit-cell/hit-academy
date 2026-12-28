@@ -176,46 +176,6 @@ export async function transcribeHandler(req, res) {
   }
 }
 
-// ---- Live words while speaking (scholarship challenge only, on phones and Safari) -----------------
-// POST /api/practice?live=1 { context } -> { key } : a one-minute pass for OpenAI's live transcription
-// (gpt-live-transcribe, $0.017 a minute). The browser streams the turn's audio there only once speech has
-// started, and only to show the words as they are said; the reply itself is still written down by the
-// accurate service above. Each pass counts 30 seconds towards the challenge's voice allowance.
-// If this fails, the page simply shows the words after the pause, as before (Raad 2026-12-28).
-const LIVE_MODEL = () => process.env.OPENAI_LIVE_STT_MODEL || 'gpt-live-transcribe'
-export async function liveWordsHandler(req, res) {
-  res.setHeader('Cache-Control', 'no-store')
-  try {
-    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-    const user = await challengeVoiceUser(req)
-    if (!user) return res.status(403).json({ error: 'Not available here.', code: 'voice_access' })
-    if (tooMany(user.id)) return res.status(429).json({ error: 'Too many voice turns in a short time.' })
-    if (!await withinDailyVoice(user.id, 30)) return res.status(429).json(LIMIT)
-    const { context } = await readJson(req)
-    const terms = contextTerms(String(context || '').slice(-1400))
-    const r = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${env('OPENAI_API_KEY')}`, 'Content-Type': 'application/json', 'OpenAI-Safety-Identifier': createHash('sha256').update(String(user.id)).digest('hex').slice(0, 32) },
-      body: JSON.stringify({
-        expires_after: { anchor: 'created_at', seconds: 60 },
-        session: { type: 'transcription', audio: { input: {
-          format: { type: 'audio/pcm', rate: 24000 },
-          transcription: { model: LIVE_MODEL(), delay: 'low', languages: ['en'], ...(terms.length ? { prompt: `A spoken reply in a workplace role-play. Names and terms: ${terms.join(', ')}.`.slice(0, 900) } : {}) },
-          turn_detection: null,
-        } } },
-      }),
-    })
-    if (!r.ok) {
-      console.error('live words pass failed', r.status, (await r.text().catch(() => '')).slice(0, 300))
-      return res.status(502).json({ error: 'The live words service did not answer.' })
-    }
-    const d = await r.json()
-    res.status(200).json({ key: d.value })
-  } catch (e) {
-    fail(res, e)
-  }
-}
-
 // ---- Natural voice (text-to-speech) for the Arena characters ----------------------------------
 // POST /api/practice?tts=1 { text, voice, style, tone } -> audio/wav (or audio/mpeg on the old model)
 // OpenAI shuts down gpt-4o-mini-tts (and tts-1) on 6 January 2027. Its recommended replacement,
