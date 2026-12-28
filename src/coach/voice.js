@@ -1,4 +1,4 @@
-import { unemphasise } from './stage.js'
+import { unemphasise, speakable } from './stage.js'
 // Voice for HIT Mentor and The Arena. Spoken replies use the browser's own voices. Speech-to-text uses
 // our speech service (api/_transcribe.js) on the live site when it is set up, else the browser's recogniser.
 import { useEffect, useRef, useState } from 'react'
@@ -10,15 +10,7 @@ import { isPhoneOrTablet, isAppleWebKit, speechFile, recordingType } from '../ac
 const synth = () => (typeof window !== 'undefined' ? window.speechSynthesis : null)
 const Recognition = () => (typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null)
 
-// Spoken text: no markdown, no *stage directions*, no bullet dashes.
-export function speakable(text) {
-  return unemphasise(text)
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*[^*]+\*/g, ' ')
-    .replace(/^\s*[-•]\s+/gm, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
+export { speakable } from './stage.js'
 
 // Prefer natural-sounding English voices where the browser has them.
 function pickVoice(alt) {

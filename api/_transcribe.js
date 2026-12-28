@@ -1,3 +1,4 @@
+import { unemphasise } from '../src/coach/stage.js'
 // Accurate speech-to-text for spoken turns (The Arena, HIT Mentor). Served at /api/practice?stt=1
 // (a separate route would go over the Vercel Hobby plan's limit of 12 server functions).
 // The browser records one turn, sends it here, and we pass it to OpenAI's transcription model.
@@ -322,7 +323,7 @@ function drift(text, said) {
 }
 async function realtimeSpeech(res, { key, voice, text, instructions, stream }) {
   // Stage directions (*smiles*) are never sent to be read; an unclosed asterisk is dropped too.
-  text = text.replace(/\*[^*]*\*/g, ' ').replace(/\*/g, '').replace(/\s+/g, ' ').trim()
+  text = unemphasise(text).replace(/\*[^*]*\*/g, ' ').replace(/\*/g, '').replace(/\s+/g, ' ').trim()
   if (!text) return res.status(400).json({ error: 'Nothing to say.' })
   if (stream) {
     // The first sentence plays as it arrives, so it can't be checked first; it is only logged.
