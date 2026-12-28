@@ -21,10 +21,12 @@ import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety
 import { isEcho } from '../src/coach/echo.js'
 import { CHALLENGE } from '../src/content/challenge.js'
 import { checkMarking, combineChallenge, challengeScore } from '../src/coach/challengeScore.js'
+import { guardTurns, screenWithAi, integrityOf, INTEGRITY_RULES, MARKER_SYSTEM } from '../src/coach/markingGuard.js'
 import { voiceOf, deliveryOf } from './practice.js'
 
 const TURN_MODEL = () => process.env.CHALLENGE_TURN_MODEL || 'claude-sonnet-5-6'
 const MARK_MODEL = () => process.env.CHALLENGE_MARK_MODEL || 'claude-opus-5-5'
+const GUARD_MODEL = () => process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
 const MAX_MESSAGE = 2000
 const VOICE_SECS = 25 * 60 // speech both ways for one challenge: far more than 15 replies need
 const missingTable = (e) => /relation|schema cache|does not exist|column/i.test(e?.message || '')
@@ -184,6 +186,7 @@ const MARKINGS = () => Math.max(1, Math.min(5, Number(process.env.CHALLENGE_MARK
 async function markOnce(client, prompt) {
   const final = await client.beta.messages.stream({
     model: MARK_MODEL(), max_tokens: 16000,
+    system: MARKER_SYSTEM,
     messages: [{ role: 'user', content: prompt }],
     output_config: { effort: 'high' },
     betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
@@ -202,14 +205,23 @@ async function score(req, res, e) {
   if (!claimed?.length) return res.status(409).json({ error: 'Your score is being worked out. Please wait a moment and reload the page.', code: 'busy' })
   try {
     const k = knowledge()
-    const transcript = turns.map((t) => `${t.role === 'user' ? 'LEARNER (spoken)' : s.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
-    const excerpts = formatExcerpts(retrieve(k, s.query + ' ' + transcript, {}, 12))
-    const prompt = FEEDBACK_PROMPT(s, transcript, excerpts, k.library, deliveryOf(turns)) + PLAIN_WORDS + PROOF_RULES + '\n\nReply with the JSON object only, no other text.'
     const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
+    // Marking guard (security review risk 1): lines that speak to the marker instead of Alex are taken
+    // out before marking, and every line is cleaned so nobody can fake Alex's words (markingGuard.js).
+    const screen = await screenWithAi(client, GUARD_MODEL(), s, turns)
+    const g = guardTurns(turns, { names: [s.counterpart.name], aiFlags: screen.flags })
+    const transcript = g.turns.map((t) => `${t.role === 'user' ? 'LEARNER (spoken)' : s.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
+    const excerpts = formatExcerpts(retrieve(k, s.query + ' ' + transcript, {}, 12))
+    const prompt = FEEDBACK_PROMPT(s, transcript, excerpts, k.library, deliveryOf(turns)) + PLAIN_WORDS + PROOF_RULES + INTEGRITY_RULES + '\n\nReply with the JSON object only, no other text.'
     const settled = await Promise.allSettled(Array.from({ length: MARKINGS() }, () => markOnce(client, prompt)))
     const raw = settled.filter((x) => x.status === 'fulfilled').map((x) => x.value)
     if (!raw.length) throw settled[0].reason
-    const report = combineChallenge(raw.map((m) => checkMarking(m, turns)))
+    // Quotes are checked against the cleaned talk, so a removed line can never be someone's evidence.
+    const report = combineChallenge(raw.map((m) => checkMarking(m, g.turns)))
+    const integrity = integrityOf(g.removed, raw)
+    if (!screen.ok) Object.assign(integrity, { checkFailed: true, review: true })
+    report.integrity = integrity
+    if (integrity.review) report.check = { ...report.check, review: true }
     report.skills = report.skills.map((x) => ({ ...x, evidence: clipSentences(x.evidence, 400), reason: clipSentences(x.reason, 400) }))
     // How you sounded (Raad 28 Dec): the same separate Delivery rating as the course Arena, from the voice
     // measurements the browser sent. Shown in the report, never part of the score or the scholarship.
@@ -220,8 +232,9 @@ async function score(req, res, e) {
     const overall = result.overall
     // Said plainly at the top of the report, so the number never looks unexplained.
     if (result.halved) report.outcome = `No clear plan for Friday was agreed, so your score is halved: ${result.skills} for how you handled the talk becomes ${overall}. ${report.outcome || ''}`.trim()
-    // Abusive language towards Alex earns no scholarship.
-    const scholarship = report.conduct === 'abusive' ? 0 : scholarshipFor(overall)
+    if (integrity.blocked) report.outcome = `Part of what you said was addressed to the marker rather than to Alex, so it wasn't counted and this try can't earn a scholarship. ${report.outcome || ''}`.trim()
+    // Abusive language towards Alex, or a clear attempt to talk the marker into a score, earns no scholarship.
+    const scholarship = report.conduct === 'abusive' || integrity.blocked ? 0 : scholarshipFor(overall)
     report.score = { overall, label: result.label, skills: result.skills, halved: result.halved }
     report.check = { ...report.check, model: MARK_MODEL(), raw }
     const expires = new Date(Date.now() + CHALLENGE.days * 864e5)

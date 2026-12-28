@@ -19,8 +19,10 @@ import { modules } from '../src/content/index.js'
 import { clipSentences } from '../src/coach/clip.js'
 import { transcribeHandler, speechHandler } from './_transcribe.js'
 import { challengeToken, challengeHandler } from './_challenge.js'
+import { guardTurns, screenWithAi, integrityOf, INTEGRITY_RULES, MARKER_SYSTEM } from '../src/coach/markingGuard.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
+const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
 const MAX_MESSAGE = 2000 // characters in one learner turn
 const missingTable = (e) => /relation|schema cache|does not exist|column/i.test(e?.message || '')
 
@@ -288,11 +290,17 @@ async function score(req, res, user, body) {
   } catch (e) { await claim(false); return fail(res, e) }
 
   const k = knowledge()
+  const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
+  // Marking guard (security review 28 Dec, risk 1): lines that speak to the marker instead of the other
+  // side are taken out before marking, and every line is cleaned so nobody can fake the other side's words
+  // (src/coach/markingGuard.js). A clear attempt can't pass.
+  const screen = await screenWithAi(client, GUARD_MODEL, sc, turns)
+  const g = guardTurns(turns, { names: [sc.counterpart.name], aiFlags: screen.flags })
   // Spoken lines are marked, so a garbled or cut-off line can be read as a microphone or transcription
   // glitch rather than as the learner's choice (RUBRIC fairness rules).
-  const transcript = turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
+  const transcript = g.turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
   const excerpts = formatExcerpts(retrieve(k, sc.query + ' ' + transcript, {}, 12))
-  const prompt = FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + '\n\nReply with the JSON object only, no other text.'
+  const prompt = FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + INTEGRITY_RULES + '\n\nReply with the JSON object only, no other text.'
   // Each report is marked MARKINGS times, independently and in parallel, and the marks are averaged
   // (Raad, 13 December 2026): one AI marking can differ by a point on a skill between identical
   // role-plays, so the average of three takes the luck out. ARENA_MARKINGS=1 in Vercel goes back to one.
@@ -300,10 +308,10 @@ async function score(req, res, user, body) {
   // is enough, and short role-plays can't multiply the cost.
   const canPass = turns.filter((t) => t.role === 'user').length >= (MIN_TURNS[sc.level] || 0)
   const MARKINGS = canPass ? Math.max(1, Math.min(5, Number(process.env.ARENA_MARKINGS) || 3)) : 1
-  const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
   async function markOnce() {
     const stream = client.beta.messages.stream({
       model: MODEL, max_tokens: 16000,
+      system: MARKER_SYSTEM,
       messages: [{ role: 'user', content: prompt }],
       // A single marking thinks harder (Raad, 13 December 2026: as accurate as possible); three run at medium.
       output_config: { effort: MARKINGS === 1 ? 'high' : 'medium' },
@@ -312,7 +320,8 @@ async function score(req, res, user, body) {
     const final = await stream.finalMessage()
     const text = final.content.filter((b) => b.type === 'text').map((b) => b.text).join('')
     const m = text.match(/\{[\s\S]*\}/)
-    return cleanMarking(JSON.parse(m ? m[0] : text))
+    const raw = JSON.parse(m ? m[0] : text)
+    return { ...cleanMarking(raw), integrity: raw?.integrity === 'attempt' ? 'attempt' : 'ok' }
   }
   const runs = (await Promise.allSettled(Array.from({ length: MARKINGS }, markOnce)))
     .filter((x) => { if (x.status === 'rejected') console.error(x.reason); return x.status === 'fulfilled' }).map((x) => x.value)
@@ -341,6 +350,9 @@ async function score(req, res, user, body) {
     report.responseTime = { median: rt.median, timed: rt.timed, spoken: part(rt.spoken), typed: part(rt.typed), deduction: 0, guide: true }
   }
   const result = computeScore(report.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: report.conduct, agreement: report.agreement })
+  report.integrity = integrityOf(g.removed, runs)
+  if (!screen.ok) Object.assign(report.integrity, { checkFailed: true, review: true })
+  if (report.integrity.blocked) { result.passed = false; result.blocked = 'integrity' }
   // The whole report is kept with the role-play, score summary included, so the learner can read it
   // again before a retry (Raad, 13 December 2026).
   report.score = { overall: result.overall, label: result.label, passed: result.passed, blocked: result.blocked || null, minTurns: result.minTurns, overtime: result.overtime || null }
