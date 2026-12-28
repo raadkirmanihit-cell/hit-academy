@@ -77,7 +77,7 @@ export const scenarios = [
     id: 'colleague',
     title: 'The frustrated colleague',
     level: 'Beginner',
-    img: 'img/practice/colleague.webp',
+    img: 'img/challenge/alex.webp',
     you: 'a project lead who needs a colleague to deliver their part of a report on time',
     brief: "A colleague has missed two deadlines on a shared client report, and you need to sort it out before Friday's presentation.",
     background: [
