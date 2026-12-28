@@ -215,24 +215,26 @@ function Challenge({ token, start }) {
           <p>{sc.brief}</p>
         </div>
       </div>
-      {sc.background?.length > 0 && (
-        <div className="spar-background">
-          {sc.background.map((b) => <div key={b.h}><h5>{b.h}</h5><ul>{b.items.map((t, i) => <li key={i}>{t}</li>)}</ul></div>)}
-        </div>
-      )}
+      {sc.background?.length > 0 && <BriefCards bg={sc.background} />}
       {phase === 'intro' && (
-        <div className="stack" style={{ gap: '.6rem' }}>
-          <h4>How it works</h4>
-          <ul className="prose">
-            <li>You talk to {sc.counterpart.name} out loud, like a phone call. {sc.counterpart.name} is played by our AI.</li>
-            <li>You have up to {CHALLENGE.limit} replies. You need at least {CHALLENGE.minReplies} to get your score, and a fuller conversation gives a fairer one.</li>
-            <li>You have <strong>{CHALLENGE.minutes} minutes</strong> from your first reply to close the negotiation, in one go. The clock keeps running if you close the page. When time is up, you get your score if you've given {CHALLENGE.minReplies} replies or more; with fewer, the try is over.</li>
-            <li>Before reply {CHALLENGE.minReplies} you can forfeit, but that uses up your one try with no score. From reply {CHALLENGE.minReplies} you can finish and get your score.</li>
-            <li>Your score is out of 100. <strong>Your scholarship % = your score × 0.5</strong> on the complete HIT Academy course, rounded up, with a <strong>maximum of 50%</strong>. For the complete HIT Academy course only.</li>
+        <div className="stack" style={{ gap: '.8rem' }}>
+          {/* Each rule once, in short lines (Raad 28 Dec: the brief has to be easy to take in). */}
+          <h4 className="ch-sec">How it works</h4>
+          <div className="ch-facts">
+            <div><strong>{CHALLENGE.minutes} min</strong><span>from your first reply, in one go</span></div>
+            <div><strong>{CHALLENGE.minReplies} to {CHALLENGE.limit}</strong><span>replies, spoken out loud</span></div>
+            <div><strong>Up to {CHALLENGE.maxPercent}%</strong><span>scholarship = score × 0.5</span></div>
+          </div>
+          <ul className="ch-rules">
+            <li>You talk to {sc.counterpart.name} like a phone call. {sc.counterpart.name} is played by our AI.</li>
+            <li>The clock keeps running if you close the page.</li>
+            <li>From reply {CHALLENGE.minReplies}, you can finish and get your score out of 100. Before that, you can only forfeit, which uses up your one try with no score. More replies give a fairer score.</li>
+            <li>When time is up, you're scored if you have {CHALLENGE.minReplies} replies or more. With fewer, the try ends without a score.</li>
+            <li>Your scholarship % = your score × 0.5, rounded up, with a maximum of {CHALLENGE.maxPercent}%. It is for the complete HIT Academy course only.</li>
             <li>You have one try, so find a quiet place and use headphones if you can.</li>
           </ul>
           {/* The Arena's do's and don'ts, in challenge terms (Raad, 28 Dec). */}
-          <h4>Do's and don'ts</h4>
+          <h4 className="ch-sec">Do's and don'ts</h4>
           <div className="dos-donts">
             <div className="dos">
               <h5><Icon.check /> Do</h5>
@@ -289,6 +291,20 @@ function Challenge({ token, start }) {
       )}
     </div>
   )
+}
+
+// The background as calm cards, goals first (Raad 28 Dec: the bullet wall was hard to read).
+const BRIEF_ICONS = { 'Your goals': 'target', 'The situation': 'doc', 'Who you are dealing with': 'users', 'What you know': 'compass', 'What is at stake': 'balance' }
+function BriefCards({ bg }) {
+  const goals = bg.find((b) => b.h === 'Your goals')
+  const rest = bg.filter((b) => b !== goals)
+  const card = (b, cls = '') => (
+    <div key={b.h} className={'ch-bcard ' + cls}>
+      <span className="ch-bico" aria-hidden="true">{(Icon[BRIEF_ICONS[b.h]] || Icon.doc)({ width: 18, height: 18 })}</span>
+      <div><h5>{b.h}</h5><ul>{b.items.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+    </div>
+  )
+  return <div className="ch-brief">{goals && card(goals, 'ch-bgoal')}<div className="ch-bgrid">{rest.map((b) => card(b))}</div></div>
 }
 
 function Result({ token, result, sc, turns, email }) {
