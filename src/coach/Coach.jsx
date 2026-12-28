@@ -1185,24 +1185,27 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
         </div>
       ) : hasSkills && <p className="small muted">This role-play was too short for an overall score: at least {MIN_SKILLS} of the 5 skills need to come up. Play it a little longer next time.</p>}
       {score?.passed && !past && !noPass && RANKS[sc.level] && <LevelUp level={sc.level} />}
-      <h4>{!hasSkills && r.rating ? `${r.rating}: ` : ''}{r.outcome}</h4>
+      {cards ? (r.outcome && <div className="rp-summary"><span className="rp-k">How it went</span><p>{r.outcome}</p></div>)
+        : <h4>{!hasSkills && r.rating ? `${r.rating}: ` : ''}{r.outcome}</h4>}
       {hasSkills && (
-        <div className="skill-bars">
+        <div className={'skill-bars' + (cards ? ' rp-skills' : '')}>
           {SKILLS.map((k) => {
             const s = skills.get(k.id) || {}
             return (
               <div key={k.id} className="skill-bar">
                 <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem' }}>
-                  <strong>{k.name}<span className="hit-skill-letters">{(SKILL_LETTERS[k.id] || []).map((l) => <HitLetter key={l} l={l} size="s" />)}</span></strong>
+                  <strong>{k.name}{!cards && <span className="hit-skill-letters">{(SKILL_LETTERS[k.id] || []).map((l) => <HitLetter key={l} l={l} size="s" />)}</span>}</strong>
                   <span className="tnum small">{s.score ? `${fmtScore(s.score)} / 5` : 'Not shown'}</span>
                 </div>
                 <div className="bar" aria-hidden="true"><span style={{ width: `${(s.score || 0) * 20}%` }} className={s.score && s.score < PASS_MIN_SKILL ? 'low' : ''} /></div>
                 {s.reason && <p className="small">{dropFragment(s.reason)}</p>}
-                {s.evidence && <p className="small muted">"{String(s.evidence).replace(/^"|"$/g, '')}"</p>}
+                {s.evidence && (cards
+                  ? <div className="rp-said"><span className="rp-k">You said</span>"{String(s.evidence).replace(/^"|"$/g, '')}"</div>
+                  : <p className="small muted">"{String(s.evidence).replace(/^"|"$/g, '')}"</p>)}
               </div>
             )
           })}
-          <NextLetter skills={skills} />
+          {!cards && <NextLetter skills={skills} />}
           {r.markings > 1 && <p className="small muted">Marked independently {r.markings} times and averaged, so your score doesn't depend on a single reading.</p>}
         </div>
       )}
