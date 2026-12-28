@@ -79,7 +79,7 @@ export const scenarios = [
     level: 'Beginner',
     img: 'img/challenge/alex.webp',
     you: 'a project lead who needs a colleague to deliver their part of a report on time',
-    brief: "A colleague has missed two deadlines on a shared client report, and you need to sort it out before Friday's presentation.",
+    brief: "A colleague, Alex, has missed two deadlines on a shared client report, and you need to sort it out before Friday's presentation.",
     background: [
       { h: "The situation", items: ["You lead the work on a report for one of your company's most important clients.", "It is Tuesday. The client presentation is on Friday morning, and you want the full draft by Thursday midday to review it.", "Alex owns the market analysis section and the data charts, and has missed two agreed deadlines for them."] },
       { h: "Who you are dealing with", items: ["Alex, a colleague of three years, usually reliable and well liked.", "Alex reports to a different manager, not to you.", "Lately Alex has seemed stressed and short in team meetings."] },
