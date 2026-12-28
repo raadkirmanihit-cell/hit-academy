@@ -190,7 +190,7 @@ function Challenge({ token, start }) {
           <h4>How it works</h4>
           <ul className="prose">
             <li>You talk to {sc.counterpart.name} out loud, like a phone call. {sc.counterpart.name} is played by our AI.</li>
-            <li>You have up to {CHALLENGE.limit} replies. You need at least {CHALLENGE.minReplies} to get your score.</li>
+            <li>You have up to {CHALLENGE.limit} replies. You need at least {CHALLENGE.minReplies} to get your score, and a fuller conversation gives a fairer one.</li>
             <li>Your score is out of 100. <strong>Your scholarship % = your score × 0.5</strong> on the complete HIT Academy course, rounded up, with a <strong>maximum of 50%</strong>. For the complete HIT Academy course only.</li>
             <li>You have one try, so find a quiet place and use headphones if you can.</li>
           </ul>
