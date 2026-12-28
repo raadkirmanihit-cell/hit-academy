@@ -209,7 +209,7 @@ function Challenge({ token, start }) {
       <span className="eyebrow">Scholarship challenge</span>
       <h2>{hello} conversation with {sc.counterpart.name}</h2>
       <div className="spar-brief">
-        <img src={sc.img} alt="" />
+        <img src="img/challenge/alex.webp" alt={`${sc.counterpart.name}, a frustrated colleague`} />
         <div>
           <p><strong>Your role:</strong> {sc.you}.</p>
           <p>{sc.brief}</p>
