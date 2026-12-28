@@ -240,7 +240,7 @@ function Result({ token, result, sc, turns, email }) {
               : <>
                 <p className="small muted">Valid until {day(result.expiresAt)}, once, for the complete course (all 7 modules and the Arena). Sign up or sign in with {email}, the address you took the challenge with.</p>
                 <div><button className="btn btn-primary" onClick={claim}>Claim my scholarship</button></div>
-                <GuaranteeBadge />
+                <GuaranteeBadge green />
               </>}
           </>
         ) : <p className="muted">There's no scholarship this time. Your feedback below shows what to work on, and Module 1 of the course is free to try.</p>}
