@@ -74,6 +74,10 @@ function Challenge({ token, start }) {
   const [scoring, setScoring] = useState(false)
   const [err, setErr] = useState('')
   const [paused, setPaused] = useState(false)
+  // The clock: the server's end time, moved onto this device's clock (the server checks it too).
+  const [endAt, setEndAt] = useState(start.endsAt ? Date.now() + (start.endsAt - (start.now || Date.now())) : null)
+  const [nowT, setNowT] = useState(Date.now())
+  const secsLeft = endAt ? Math.max(0, Math.ceil((endAt - nowT) / 1000)) : null
   const [hint, setHint] = useState('')
   const [quiet, setQuiet] = useState(0)
   const voice = useVoice({ alt: true, natural: { voices: sc.counterpart.voices, style: sc.counterpart.style } })
@@ -147,11 +151,13 @@ function Challenge({ token, start }) {
       const reply = text.replace('[END]', '').trim()
       const done = text.includes('[END]') || past.filter((t) => t.role === 'user').length + 1 >= CHALLENGE.limit
       setTurns([...past, me, { role: 'assistant', content: reply }])
+      setEndAt((x) => x || Date.now() + CHALLENGE.minutes * 60000)
       if (done) { setEnded(true); endedRef.current = true }
       if (sp) { sp.push(reply); sp.done() } else voice.speak(reply, done ? undefined : afterSpeech)
     } catch (e) {
       sp?.cancel()
       if (e.code === 'limit' || e.code === 'finished') { setEnded(true); endedRef.current = true }
+      if (e.code === 'time') { setTurns(past); latest.current.timeIsUp(); return }
       setErr(e.message); setTurns(past)
       if (e.code === 'echo') setTimeout(() => latest.current.listenNext(true), 50)
     } finally { sending.current = false; setBusy(false); setLive('') }
@@ -166,8 +172,27 @@ function Challenge({ token, start }) {
     } catch (e) { setErr(e.message) } finally { setScoring(false) }
   }
 
-  async function giveUp() {
-    if (!window.confirm(`Forfeit the negotiation? This uses up your one try: you won't get a score or a scholarship, and you can't start again.`)) return
+  // Time's up: 5 or more replies are scored, fewer end the try with no score.
+  function timeIsUp() {
+    if (phase === 'done' || scoring) return
+    voice.stopSpeaking(); voice.cancelListen(); setPaused(false)
+    setEnded(true); endedRef.current = true
+    if ((turnsRef.current || []).filter((t) => t.role === 'user').length >= CHALLENGE.minReplies) getScore()
+    else giveUp(true)
+  }
+  latest.current.timeIsUp = timeIsUp
+  useEffect(() => {
+    if (!endAt || phase === 'done') return
+    const id = setInterval(() => setNowT(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [endAt, phase])
+  const fired = useRef(false)
+  useEffect(() => {
+    if (secsLeft === 0 && !fired.current && phase !== 'done') { fired.current = true; timeIsUp() }
+  }, [secsLeft, phase])
+
+  async function giveUp(auto = false) {
+    if (!auto && !window.confirm(`Forfeit the negotiation? This uses up your one try: you won't get a score or a scholarship, and you can't start again.`)) return
     voice.stopSpeaking(); voice.cancelListen()
     setEnded(true); endedRef.current = true; setErr('')
     try {
@@ -201,6 +226,7 @@ function Challenge({ token, start }) {
           <ul className="prose">
             <li>You talk to {sc.counterpart.name} out loud, like a phone call. {sc.counterpart.name} is played by our AI.</li>
             <li>You have up to {CHALLENGE.limit} replies. You need at least {CHALLENGE.minReplies} to get your score, and a fuller conversation gives a fairer one.</li>
+            <li>You have <strong>{CHALLENGE.minutes} minutes</strong> from your first reply to close the negotiation, in one go. The clock keeps running if you close the page. When time is up, you get your score if you've given {CHALLENGE.minReplies} replies or more; with fewer, the try is over.</li>
             <li>Before reply {CHALLENGE.minReplies} you can forfeit, but that uses up your one try with no score. From reply {CHALLENGE.minReplies} you can finish and get your score.</li>
             <li>Your score is out of 100. <strong>Your scholarship % = your score × 0.5</strong> on the complete HIT Academy course, rounded up, with a <strong>maximum of 50%</strong>. For the complete HIT Academy course only.</li>
             <li>You have one try, so find a quiet place and use headphones if you can.</li>
@@ -243,17 +269,18 @@ function Challenge({ token, start }) {
           {!ended && paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing ? (
             <div className="ch-paused" role="status">
               <strong>Still there?</strong>
-              <p className="small">We didn't hear anything, so we've paused. Your conversation is saved. When you're ready, carry on and {sc.counterpart.name} will be listening.</p>
+              <p className="small">We didn't hear anything, so we've paused. Your conversation is saved, but the {CHALLENGE.minutes}-minute clock keeps running. Carry on and {sc.counterpart.name} will be listening.</p>
               <div><button className="btn btn-primary" onClick={() => listenNext()}>Carry on</button></div>
             </div>
           ) : !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your reply is sent after a ${PAUSE_LABEL} pause.`) : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Your turn.'}</p>}
+          {!ended && secsLeft != null && <p className={'small ch-clock' + (secsLeft <= 120 ? ' low' : '')} role="timer">{Math.floor(secsLeft / 60)}:{String(secsLeft % 60).padStart(2, '0')} left{secsLeft <= 120 ? ': time to wrap up' : ''}</p>}
           {!ended && mine > 0 && <p className="small muted">{mine} of {CHALLENGE.limit} replies{left <= CHALLENGE.limit - CHALLENGE.warnAt ? <strong> · {left} {left === 1 ? 'reply' : 'replies'} left: time to wrap up</strong> : ''}</p>}
           {err && <p className="small coach-err" role="alert">{err}</p>}
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
             {!ended && !paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing && <button className="btn btn-sm" onClick={() => listenNext()}>Speak</button>}
             {!ended && voice.listening && <button className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>}
             {mine < CHALLENGE.minReplies && !ended
-              ? <><button className="btn btn-sm ch-forfeit" onClick={giveUp} disabled={busy}>Forfeit the negotiation</button>
+              ? <><button className="btn btn-sm ch-forfeit" onClick={() => giveUp()} disabled={busy}>Forfeit the negotiation</button>
                 <span className="small muted">From reply {CHALLENGE.minReplies}, this becomes "Finish and get my score".</span></>
               : <button className="btn btn-dark" onClick={getScore} disabled={scoring || busy || mine < CHALLENGE.minReplies}>{scoring ? 'Working out your score…' : ended ? 'Get my score and scholarship' : 'Finish and get my score'}</button>}
           </div>
@@ -279,8 +306,8 @@ function Result({ token, result, sc, turns, email }) {
       <div className="card stack" style={{ padding: '1.6rem' }}>
         <span className="eyebrow">Scholarship challenge · your result</span>
         {result.report?.forfeited ? <>
-          <h2>You forfeited the negotiation</h2>
-          <p className="muted">There's no score or scholarship this time, because the conversation ended before reply {CHALLENGE.minReplies}. Module 1 of the course is free to try.</p>
+          <h2>{result.report.timeout ? 'Time ran out' : 'You forfeited the negotiation'}</h2>
+          <p className="muted">{result.report.timeout ? `Your ${CHALLENGE.minutes} minutes ran out before reply ${CHALLENGE.minReplies}, so` : `The conversation ended before reply ${CHALLENGE.minReplies}, so`} there's no score or scholarship this time. Module 1 of the course is free to try.</p>
         </> : <><h2>You scored {result.overall} out of 100</h2>
         {pct > 0 ? (
           <>

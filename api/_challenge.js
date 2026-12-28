@@ -69,6 +69,7 @@ function publicView(e) {
     firstName: e.first_name || '', email: e.email,
     turns: (e.turns || []).map((t) => ({ role: t.role, content: t.content, ...(t.delivery?.voice ? { delivery: { voice: t.delivery.voice } } : {}) })),
     scored: !!e.scored_at,
+    endsAt: endsAt(e), now: Date.now(),
     result: e.scored_at ? { overall: e.overall, scholarship: e.scholarship, expiresAt: e.expires_at, used: !!e.used_at, report: e.report } : null,
   }
 }
@@ -78,6 +79,8 @@ export async function challengeHandler(req, res, token) {
     const e = await loadEntry(token)
     if (req.method === 'GET') {
       if (!e.opened_at) await db().from('challenge_entries').update({ opened_at: new Date().toISOString() }).eq('id', e.id)
+      // Time ran out while they were away with fewer than 5 replies: the try is over, with no score.
+      if (!e.scored_at && timeUp(e) && learnerCount(e.turns || []) < CHALLENGE.minReplies) return await forfeit(req, res, e)
       return res.status(200).json(publicView(e))
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Use GET or POST.' })
@@ -93,10 +96,15 @@ export async function challengeHandler(req, res, token) {
 const sc = () => scenarioById(CHALLENGE.scenarioId)
 const transcriptOf = (s, turns) => turns.map((t) => `${t.role === 'user' ? 'LEARNER' : s.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
 const learnerCount = (turns) => turns.filter((t) => t.role === 'user').length
+// The 15-minute clock (Raad 28 Dec) starts with the first reply (started_at) and is checked here, on the
+// server. A short grace covers a reply that was already on its way when the clock ran out.
+const endsAt = (e) => (e.started_at ? new Date(e.started_at).getTime() + CHALLENGE.minutes * 60000 : null)
+const timeUp = (e, graceMs = 0) => { const t = endsAt(e); return t != null && Date.now() > t + graceMs }
 
 async function turn(req, res, e, body) {
   const s = sc()
   if (e.scored_at) return res.status(409).json({ error: 'Your challenge is finished. Your result is below.', code: 'finished' })
+  if (timeUp(e, 20000)) return res.status(409).json({ error: `Your ${CHALLENGE.minutes} minutes are up.`, code: 'time' })
   const message = String(body.message || '').trim().slice(0, MAX_MESSAGE)
   if (!message) return res.status(400).json({ error: 'Nothing to answer.' })
   if (soundsLikeCrisis(message)) {
@@ -159,7 +167,7 @@ WORDING FOR THIS REPORT: the learner is a website visitor who has NOT taken the 
 async function forfeit(req, res, e) {
   if (e.scored_at) return res.status(200).json(publicView(e))
   if (learnerCount(e.turns || []) >= CHALLENGE.minReplies) return res.status(400).json({ error: 'You can get your score now, so please use "Finish and get my score".' })
-  const row = { scored_at: new Date().toISOString(), scoring: false, overall: 0, scholarship: 0, report: { forfeited: true }, expires_at: null }
+  const row = { scored_at: new Date().toISOString(), scoring: false, overall: 0, scholarship: 0, report: { forfeited: true, ...(timeUp(e) ? { timeout: true } : {}) }, expires_at: null }
   const { data, error } = await db().from('challenge_entries').update(row).eq('id', e.id).eq('scoring', false).is('scored_at', null).select('*').maybeSingle()
   if (error) throw error
   return res.status(200).json(publicView(data || { ...e, ...row }))

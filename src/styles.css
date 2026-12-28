@@ -3103,3 +3103,5 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .ch-paused { display: grid; gap: .45rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 0 12px 12px 0; background: var(--surface-2); }
 .ch-paused p { margin: 0; line-height: 1.6; }
 .ch-forfeit { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.ch-clock { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--navy, inherit); }
+.ch-clock.low { color: var(--orange-ink, #c2410c); }
