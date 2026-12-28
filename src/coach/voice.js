@@ -155,7 +155,9 @@ export function useVoice({ alt = false, natural = null } = {}) {
   // Also kept in refs: listen() can be called from an older render (hands-free opens the microphone when the
   // reply has been spoken), where the state values are out of date and wrongly said "still busy".
   const listeningRef = useRef(false), transcribingRef = useRef(false)
-  const setListening = (v) => { listeningRef.current = v; setListeningState(v) }
+  // True once speech has been heard in the current turn (used by the challenge to show "We can hear you").
+  const [hearing, setHearing] = useState(false)
+  const setListening = (v) => { listeningRef.current = v; setListeningState(v); if (!v) setHearing(false) }
   const setTranscribing = (v) => { transcribingRef.current = v; setTranscribingState(v) }
   const accurate = useRef(false)
   const [voiceOn, setVoiceOn] = useState(false)
@@ -387,7 +389,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     stopAfter(nothingMs) // give up if nothing is said at all
     r.onresult = (e) => {
       if (rec.current !== r) return // the turn was sent or cancelled: late words must not refill the box
-      const now = performance.now(); if (!first) first = now; last = now
+      const now = performance.now(); if (!first) { first = now; setHearing(true) } last = now
       stopAfter(pauseMs)
       const j = joinResults(e.results)
       finalText = j.final
@@ -428,12 +430,13 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const turn = { stop: () => finish() } // stands in rec.current while this turn runs
     rec.current = turn
     setMicNote('')
-    let c = null, done = false, timer = 0, quietShown = -1
+    let c = null, done = false, timer = 0, quietShown = -1, heardSoFar = false
     const t0 = performance.now()
     const te = turnEnd({ pauseMs, nothingMs, maxMs: MAX_TURN_MS, t0 }) // see turnEnd.js
     const onLevel = (lv) => {
       if (done) return
       const { end, left } = te.step(lv, performance.now())
+      if (!heardSoFar && te.heard()) { heardSoFar = true; setHearing(true) }
       if (onQuiet && left !== quietShown) { quietShown = left; onQuiet(left) }
       if (end) finish()
     }
@@ -515,5 +518,5 @@ export function useVoice({ alt = false, natural = null } = {}) {
     setMicNote(`The microphone can't be used directly in this preview. To speak instead of typing, ${how}. Replies can still be read aloud with Voice on.`)
   }
 
-  return { speakStream, rate, setRate, canSpeak, naturalReady, canChooseVoice, gender, setGender, canListen, listening, transcribing, cancelListen, endTurn, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
+  return { hearing, speakStream, rate, setRate, canSpeak, naturalReady, canChooseVoice, gender, setGender, canListen, listening, transcribing, cancelListen, endTurn, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
 }
