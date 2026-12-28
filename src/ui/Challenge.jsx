@@ -234,7 +234,7 @@ function Result({ token, result, sc, turns, email }) {
         <h2>You scored {result.overall} out of 100</h2>
         {pct > 0 ? (
           <>
-            <p style={{ fontSize: '1.15rem', margin: 0 }}>That's a <strong>{pct}% scholarship</strong> on the complete HIT Academy course (maximum 50%): <strong>{euro(priceAfter(pct))}</strong> instead of {euro(BUNDLE_PRICE)}, including taxes.</p>
+            <p style={{ fontSize: '1.15rem', margin: 0 }}>That's a <strong className="ch-hl ch-hl-pct">{pct}% scholarship</strong> on the complete HIT Academy course (maximum 50%): <strong className="ch-hl ch-hl-price">{euro(priceAfter(pct))}</strong> instead of {euro(BUNDLE_PRICE)}, including taxes.</p>
             {result.used ? <p className="muted">You've already used this scholarship. Thank you!</p>
               : expired ? <p className="muted">This scholarship ran out on {day(result.expiresAt)}.</p>
               : <>

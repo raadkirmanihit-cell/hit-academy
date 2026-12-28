@@ -3044,3 +3044,8 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .emo-steps li { counter-increment: emostep; display: grid; grid-template-columns: 1.4rem 1fr; column-gap: .55rem; font-size: .95rem; color: var(--ink); }
 .emo-steps li::before { content: counter(emostep); grid-row: span 2; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--c); color: #fff; font: 700 .72rem/1 var(--f-body); }
 .emo-steps b { font: 700 .72rem/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+
+/* Scholarship challenge result: the scholarship (orange) and the price after it (green) stand out (Raad, 28 Dec). */
+.ch-hl { display: inline-block; padding: .05em .45em; border-radius: 8px; font-weight: 700; white-space: nowrap; }
+.ch-hl-pct { background: var(--orange-soft); color: var(--orange-ink); }
+.ch-hl-price { background: var(--good-soft); color: var(--good); }
