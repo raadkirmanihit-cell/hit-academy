@@ -3135,3 +3135,10 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .spar-brief.ch-premise { background: linear-gradient(150deg, #0b1a44, #1b2c66); color: #f4f6fb; padding: 1.1rem; }
 .spar-brief.ch-premise strong { color: #ffb26b; }
 .spar-brief.ch-premise p.small, .spar-brief.ch-premise .muted { color: rgba(244, 246, 251, .78); }
+
+/* Scholarship challenge: the reply shows for a moment with "Fix it" before it sends itself */
+.ch-check { border: 1px solid var(--line, #dfe3ea); border-radius: 12px; padding: .75rem .9rem; margin: .5rem 0; background: var(--card, #fff); display: grid; gap: .45rem; }
+.ch-check p { margin: 0; }
+.ch-check-text { font-size: 1.02rem; line-height: 1.55; }
+.ch-check textarea { width: 100%; font: inherit; font-size: 1rem; line-height: 1.5; padding: .55rem .65rem; border-radius: 10px; border: 1px solid var(--line, #dfe3ea); background: var(--bg, #fff); color: inherit; resize: vertical; }
+.ch-live .ch-check-text { color: var(--ink2, #445); }

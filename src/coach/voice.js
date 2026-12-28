@@ -4,6 +4,7 @@ import { unemphasise, speakable } from './stage.js'
 import { useEffect, useRef, useState } from 'react'
 import { startCapture, openMic, analyse, voiceSummary, joinResults, addSegment } from '../activities/speechMetrics.js'
 import { isLive, backend } from '../platform/backend.js'
+import { startLiveWords, liveWordsOn } from '../activities/liveWords.js'
 import { turnEnd } from './turnEnd.js'
 import { isPhoneOrTablet, isAppleWebKit, speechFile, recordingType } from '../activities/audioShared.js'
 
@@ -94,6 +95,16 @@ export async function transcribeClip(blob, context = '', { verbatim = false } = 
 }
 let sttOff = '' // set when the speech service said no for this page visit
 
+// A one-minute pass for live words (scholarship challenge, phones and Safari); null when not available.
+async function liveKey(context) {
+  try {
+    const token = await backend.getToken()
+    if (!token) return null
+    const r = await fetch('/api/practice?live=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ context: String(context || '').slice(-1400) }) })
+    return r.ok ? (await r.json()).key || null : null
+  } catch { return null }
+}
+
 // Natural-voice audio already made on this visit, so "Listen" and replays don't pay for the same line
 // again. Keyed by the line and how it is spoken; the oldest are dropped past MAX_CLIPS.
 const clips = new Map()
@@ -155,7 +166,9 @@ export function useVoice({ alt = false, natural = null } = {}) {
   // Also kept in refs: listen() can be called from an older render (hands-free opens the microphone when the
   // reply has been spoken), where the state values are out of date and wrongly said "still busy".
   const listeningRef = useRef(false), transcribingRef = useRef(false)
-  const setListening = (v) => { listeningRef.current = v; setListeningState(v) }
+  // True once speech has been heard in the current turn (used by the challenge to show "We can hear you").
+  const [hearing, setHearing] = useState(false)
+  const setListening = (v) => { listeningRef.current = v; setListeningState(v); if (!v) setHearing(false) }
   const setTranscribing = (v) => { transcribingRef.current = v; setTranscribingState(v) }
   const accurate = useRef(false)
   const [voiceOn, setVoiceOn] = useState(false)
@@ -373,11 +386,11 @@ export function useVoice({ alt = false, natural = null } = {}) {
   // (0 when they speak again). verbatim: fillers and sounds are written down too (The Arena).
   // auto: opened by hands-free rather than a tap. It never starts while the character is speaking; a tap
   // on the microphone does, and stops the character first.
-  function listen(onText, onFinal, onNothing, { pauseMs = PAUSE_MS, measure = false, context = '', nothingMs = NOTHING_MS, onStart, onQuiet, verbatim = false, auto = false } = {}) {
+  function listen(onText, onFinal, onNothing, { pauseMs = PAUSE_MS, measure = false, context = '', nothingMs = NOTHING_MS, onStart, onQuiet, verbatim = false, auto = false, live = false } = {}) {
     if (transcribingRef.current) return
     if (auto && speakingRef.current) return
     if (listeningRef.current || rec.current) { rec.current?.stop(); return } // a second tap ends the turn
-    if (accurate.current && !sttOff) return listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart, onQuiet, verbatim })
+    if (accurate.current && !sttOff) return listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart, onQuiet, verbatim, live })
     const R = Recognition(); if (!R) return
     stopSpeaking()
     const r = new R()
@@ -387,7 +400,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     stopAfter(nothingMs) // give up if nothing is said at all
     r.onresult = (e) => {
       if (rec.current !== r) return // the turn was sent or cancelled: late words must not refill the box
-      const now = performance.now(); if (!first) first = now; last = now
+      const now = performance.now(); if (!first) { first = now; setHearing(true) } last = now
       stopAfter(pauseMs)
       const j = joinResults(e.results)
       finalText = j.final
@@ -423,17 +436,18 @@ export function useVoice({ alt = false, natural = null } = {}) {
 
   // Records the turn, ends it after pauseMs of silence (judged from the microphone level), then has it
   // written down on the server.
-  function listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart, onQuiet, verbatim }) {
+  function listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart, onQuiet, verbatim, live }) {
     stopSpeaking()
     const turn = { stop: () => finish() } // stands in rec.current while this turn runs
     rec.current = turn
     setMicNote('')
-    let c = null, done = false, timer = 0, quietShown = -1
+    let c = null, done = false, timer = 0, quietShown = -1, heardSoFar = false, lw = null
     const t0 = performance.now()
     const te = turnEnd({ pauseMs, nothingMs, maxMs: MAX_TURN_MS, t0 }) // see turnEnd.js
     const onLevel = (lv) => {
       if (done) return
       const { end, left } = te.step(lv, performance.now())
+      if (!heardSoFar && te.heard()) { heardSoFar = true; setHearing(true); lw?.speechStarted() }
       if (onQuiet && left !== quietShown) { quietShown = left; onQuiet(left) }
       if (end) finish()
     }
@@ -443,9 +457,14 @@ export function useVoice({ alt = false, natural = null } = {}) {
     clearTimeout(micIdle.current)
     const streamP = mic.current ||= openMic(!canMeasureVoice()).catch((e) => { mic.current = null; throw e })
     // (No live preview from Safari's own recogniser: running next to the recording, it can stop the recording.)
-    streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, recognise: !isPhone() && !isAppleWebKit(), bits: 48000 })).then((x) => {
+    const ownWords = !isPhone() && !isAppleWebKit() // the browser's own live words are safe here
+    streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, recognise: ownWords, bits: 48000 }).then((x) => [x, stream])).then(([x, stream]) => {
       if (done || rec.current !== turn) { x.stop().catch(() => {}); return }
       c = x; cap.current = x
+      // Phones and Safari: live words from the speech service instead (scholarship challenge only).
+      if (live && !ownWords && liveWordsOn()) {
+        try { lw = startLiveWords({ stream, getKey: () => liveKey(context), onWords: preview }) } catch { lw = null }
+      }
       setListening(true); onStart?.() // shown only once recording really runs: "speak now" is then true
     }).catch(() => {
       rec.current = null; setListening(false); done = true
@@ -455,7 +474,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
 
     async function finish() {
       if (done) return
-      done = true; clearTimeout(timer); closeMicLater(); onQuiet?.(0)
+      done = true; clearTimeout(timer); closeMicLater(); onQuiet?.(0); lw?.stop()
       if (rec.current === turn) rec.current = null
       setListening(false)
       if (!c) return
@@ -515,5 +534,5 @@ export function useVoice({ alt = false, natural = null } = {}) {
     setMicNote(`The microphone can't be used directly in this preview. To speak instead of typing, ${how}. Replies can still be read aloud with Voice on.`)
   }
 
-  return { speakStream, rate, setRate, canSpeak, naturalReady, canChooseVoice, gender, setGender, canListen, listening, transcribing, cancelListen, endTurn, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
+  return { hearing, speakStream, rate, setRate, canSpeak, naturalReady, canChooseVoice, gender, setGender, canListen, listening, transcribing, cancelListen, endTurn, voiceOn, setVoiceOn, speaking, speak, stopSpeaking, listen, micNote, dictationTip }
 }
