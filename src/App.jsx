@@ -27,7 +27,7 @@ import RefundRequestPage from './ui/RefundRequest.jsx'
 import ReviewsPage from './ui/Reviews.jsx'
 import TermsPage, { AcceptTerms, LegalLinks, LEGAL_PAGES } from './ui/Terms.jsx'
 import { TERMS_VERSION } from './content/terms.js'
-import { ownedModules, hasArena } from './content/pricing.js'
+import { ownedModules, hasArena, euro, BUNDLE_PRICE } from './content/pricing.js'
 import { practiceHistory } from './coach/practiceApi.js'
 import { Universities } from './ui/Universities.jsx'
 import Community from './ui/Community.jsx'
@@ -175,6 +175,26 @@ export default function App() {
       const startView = page && !window.location.hash.startsWith('#/') ? { name: page } : fromHash(window.location.hash)
       const checkout = params.get('checkout')
       const item = params.get('item') // what they just paid for: 'bundle' or a module id
+      // The personal 10% offer from the main website quiz's follow-up email: kept until checkout.
+      const quizOffer = params.get('offer')
+      if (/^[0-9a-f-]{36}$/i.test(quizOffer || '')) {
+        const rest = new URLSearchParams(window.location.search); rest.delete('offer')
+        window.history.replaceState({}, '', window.location.pathname + (rest.toString() ? '?' + rest : '') + window.location.hash)
+        // Checked on the server: a used or expired link says so politely and the normal price stays.
+        backend.quizOfferStatus?.(quizOffer).then((st) => {
+          const full = euro(BUNDLE_PRICE), off = euro(Math.round(BUNDLE_PRICE * 90) / 100)
+          if (st?.ok) {
+            try { localStorage.setItem('hit.quizOffer', quizOffer) } catch {}
+            const until = st.expiresAt ? ` until ${new Date(st.expiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''
+            notify(`Your 10% quiz offer is ready: the complete course for ${off} instead of ${full}${until}. It comes off at checkout.`, 9000)
+          } else {
+            try { localStorage.removeItem('hit.quizOffer') } catch {}
+            const why = st?.reason === 'used' ? 'This offer link has already been used' : st?.reason === 'expired' ? 'Sorry, this offer has ended' : 'This offer link isn\'t valid'
+            notify(`${why}. The complete course is ${full}, and Module 1 stays free.`, 9000)
+          }
+        }, () => {})
+      }
+      if (checkout === 'success' && item === 'bundle') { try { localStorage.removeItem('hit.quizOffer') } catch {} }
       const coach = params.get('coach') // back from the HIT Mentor subscription checkout or Stripe's subscription page
       // Sign in first: links from confirmation and reset emails carry the login in the URL.
       backend.launchStatus().then(setLaunch, () => {})
