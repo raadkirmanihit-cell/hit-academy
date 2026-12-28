@@ -1,3 +1,4 @@
+import { unemphasise } from './stage.js'
 import { isLive } from '../platform/backend.js'
 import { makeServerSample } from './serverSample.js'
 import { buildMentorInput, JSON_ONLY } from './mentorInput.js'
@@ -985,7 +986,8 @@ function ScoreHistory({ attempts }) {
 }
 
 // The counterpart's reply: each *stage direction* on its own line, apart from what they say.
-function Spoken({ text }) {
+function Spoken({ text: raw }) {
+  const text = unemphasise(raw)
   const parts = []
   let speech = '', last = 0
   const flush = () => { if (speech.trim()) parts.push({ say: speech.trim() }); speech = '' }
@@ -1000,11 +1002,13 @@ function Spoken({ text }) {
 
 // Creating the report takes a while and can't report its own progress, so this estimates it from the time
 // taken: it slows down as it gets closer, and never reaches 100% until the report is there.
-function ReportProgress() {
+// steps: labels for the four quarters (the scholarship challenge passes its own).
+const REPORT_STEPS = ['Reading your conversation', 'Scoring the five skills with evidence', 'Writing your feedback and next steps', 'Almost done']
+export function ReportProgress({ steps = REPORT_STEPS }) {
   const [secs, setSecs] = useState(0)
   useEffect(() => { const id = setInterval(() => setSecs((x) => x + 0.5), 500); return () => clearInterval(id) }, [])
   const pct = Math.min(97, Math.round(100 * (1 - Math.exp(-secs / 25))))
-  const step = pct < 25 ? 'Reading your conversation' : pct < 55 ? 'Scoring the five skills with evidence' : pct < 85 ? 'Writing your feedback and next steps' : 'Almost done'
+  const step = steps[pct < 25 ? 0 : pct < 55 ? 1 : pct < 85 ? 2 : 3]
   return (
     <div className="report-progress" role="status" aria-live="polite">
       <div className="row" style={{ justifyContent: 'space-between' }}><span className="small">{step}…</span><span className="small tnum">{pct}%</span></div>

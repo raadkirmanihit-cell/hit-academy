@@ -1,3 +1,4 @@
+import { unemphasise } from './stage.js'
 // Voice for HIT Mentor and The Arena. Spoken replies use the browser's own voices. Speech-to-text uses
 // our speech service (api/_transcribe.js) on the live site when it is set up, else the browser's recogniser.
 import { useEffect, useRef, useState } from 'react'
@@ -11,7 +12,7 @@ const Recognition = () => (typeof window !== 'undefined' ? window.SpeechRecognit
 
 // Spoken text: no markdown, no *stage directions*, no bullet dashes.
 export function speakable(text) {
-  return String(text)
+  return unemphasise(text)
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\*[^*]+\*/g, ' ')
     .replace(/^\s*[-•]\s+/gm, '')
@@ -289,7 +290,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const add = (t) => { t = t.trim(); if (!t) return; const p = { text: t, src: parts.length || hold ? get(t) : streamUrl(t) }; parts.push(p); wake?.() }
     // Takes the newly finished sentences (never half a sentence, never inside an open *stage direction*).
     function take(final) {
-      if (!tone) tone = (raw.match(/\*([^*\n]{2,80})\*/) || [])[1] || ''
+      if (!tone) tone = (unemphasise(raw).match(/\*([^*\n]{2,80})\*/) || [])[1] || ''
       let cut = raw.length
       if (!final) {
         let end = -1

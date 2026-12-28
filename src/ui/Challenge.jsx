@@ -3,7 +3,7 @@ import { useApp } from '../App.jsx'
 import { backend } from '../platform/backend.js'
 import { scenarioById } from '../coach/scenarios.js'
 import { useVoice, resetVoiceTicket, PAUSE_LABEL } from '../coach/voice.js'
-import { SparLine, Report } from '../coach/Coach.jsx'
+import { SparLine, Report, ReportProgress } from '../coach/Coach.jsx'
 import MicCheck from '../activities/MicCheck.jsx'
 import { isEcho } from '../coach/echo.js'
 import { SAFETY_TOKEN } from '../coach/safety.js'
@@ -210,7 +210,7 @@ function Challenge({ token, start }) {
             <button className="btn btn-dark" onClick={getScore} disabled={scoring || busy || mine < CHALLENGE.minReplies}>{scoring ? 'Working out your score…' : ended ? 'Get my score and scholarship' : 'Finish and get my score'}</button>
             {mine < CHALLENGE.minReplies && <span className="small muted">Your score unlocks after {CHALLENGE.minReplies} replies.</span>}
           </div>
-          {scoring && <p className="small muted">This takes about a minute.</p>}
+          {scoring && <ReportProgress steps={['Reading your conversation with Alex', 'Scoring the five skills', 'Writing your feedback', 'Working out your scholarship']} />}
         </>
       )}
     </div>
