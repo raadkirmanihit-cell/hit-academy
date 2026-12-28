@@ -1,7 +1,7 @@
 // The scholarship challenge (Raad, 27-28 December 2026): a marketing campaign on the main website.
 // A visitor gives their first name and email there and gets a personal link by email. The link opens the
 // academy at #/challenge/<token>, where they have ONE spoken role-play with Alex (Beginner, "The frustrated
-// colleague"). Half their score is their scholarship on the complete course: 70 points = 35% off, 100 = 50%.
+// colleague"). Half their score is their scholarship on the complete course: score x 0.5, rounded up (71 = 36%), max 50%.
 // No pass or fail in the campaign. Not part of the Arena: nothing here changes the course role-plays.
 //
 // Decided by Raad: spoken only, at most 15 replies, Sonnet plays Alex (cheaper), Opus marks once, max 50%.
@@ -190,7 +190,7 @@ async function score(req, res, e) {
   }
 }
 
-export const scholarshipFor = (overall) => Math.max(0, Math.min(CHALLENGE.maxPercent, Math.floor((Number(overall) || 0) / 2)))
+export const scholarshipFor = (overall) => Math.max(0, Math.min(CHALLENGE.maxPercent, Math.ceil((Number(overall) || 0) / 2)))
 
 function cleanMarking(report) {
   const given = new Map((Array.isArray(report?.skills) ? report.skills : []).map((x) => [x?.id, x]))

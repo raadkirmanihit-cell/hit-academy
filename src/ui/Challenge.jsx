@@ -186,7 +186,7 @@ function Challenge({ token, start }) {
           <ul className="prose">
             <li>You talk to {sc.counterpart.name} out loud, like a phone call. {sc.counterpart.name} is played by our AI.</li>
             <li>You have up to {CHALLENGE.limit} replies. You need at least {CHALLENGE.minReplies} to get your score.</li>
-            <li>Your score is out of 100. <strong>Your scholarship % = your score × 0.5</strong> on the complete course, up to 50% (rounded down to a whole number).</li>
+            <li>Your score is out of 100. <strong>Your scholarship % = your score × 0.5</strong> on the complete course, up to 50% (rounded up to a whole number).</li>
             <li>You have one try, so find a quiet place and use headphones if you can.</li>
           </ul>
           {!voice.canListen && <p className="small coach-err">This browser can't use the microphone here. Please open this link in Chrome, Edge or Safari on a computer or phone, and allow the microphone.</p>}
