@@ -643,7 +643,7 @@ export function Spar({ scenarioId, compact }) {
       {setup && <ArenaSetup sc={sc} voice={voice} onCancel={() => setSetup(false)} onStart={begin} />}
       <span className="eyebrow" style={{ color: 'var(--orange-ink)' }}>Live sparring partner · AI role-play{isLive ? '' : ' (premium prototype)'} · {sc.level}</span>
       <h4>{sc.title}</h4>
-      <div className="spar-brief">
+      <div className="spar-brief ch-premise">
         <img src={sc.img} alt="" />
         <div>
           <p><strong>Your role:</strong> {sc.you}.</p>
