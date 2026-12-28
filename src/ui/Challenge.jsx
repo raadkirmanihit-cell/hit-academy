@@ -245,7 +245,7 @@ function Result({ token, result, sc, turns, email }) {
           </>
         ) : <p className="muted">There's no scholarship this time. Your feedback below shows what to work on, and Module 1 of the course is free to try.</p>}
       </div>
-      {result.report && <Report r={result.report} sc={sc} score={{ overall: result.overall, label: result.report.score?.label }} turns={turns} noPass />}
+      {result.report && <Report r={result.report} sc={sc} score={{ overall: result.overall, label: result.report.score?.label }} turns={turns} noPass cards />}
     </div>
   )
 }

@@ -1,4 +1,6 @@
 import { unemphasise } from './stage.js'
+import { FEEDBACK_TERMS } from '../content/feedback-terms.js'
+import { course as COURSE } from '../content/course.js'
 import { isLive } from '../platform/backend.js'
 import { makeServerSample } from './serverSample.js'
 import { buildMentorInput, JSON_ONLY } from './mentorInput.js'
@@ -1165,7 +1167,7 @@ function LevelUp({ level }) {
   )
 }
 
-export function Report({ r, sc, score, turns = [], past = false, noPass = false }) {
+export function Report({ r, sc, score, turns = [], past = false, noPass = false, cards = false }) {
   const list = (x) => (Array.isArray(x) ? x : [])
   const skills = new Map(list(r.skills).map((s) => [s?.id, s]))
   const hasSkills = skills.size > 0
@@ -1221,6 +1223,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false 
           })}
         </div>
       )}
+      {cards ? <FeedbackCards r={r} /> : <>
       {list(r.strengths).length > 0 && <><h5>What you did well</h5><ul>{list(r.strengths).map((s, i) => <li key={i}>{String(s)}</li>)}</ul></>}
       {list(r.improve).length > 0 && <><h5>Try next time</h5><ul>{list(r.improve).map((s, i) => <li key={i}>{s.tip}{s.say && <><br /><strong>"{String(s.say).replace(/^"|"$/g, '')}"</strong></>}</li>)}</ul></>}
       {list(r.review).length > 0 && <><h5>Lessons to review</h5><ul>{list(r.review).map((s, i) => (
@@ -1231,6 +1234,53 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false 
         </li>
       ))}</ul></>}
       {list(r.research).filter((x) => x?.insight && x?.source).length > 0 && <><h5>Beyond the course</h5><ul>{list(r.research).filter((x) => x?.insight && x?.source).map((x, i) => <li key={i}>{x.insight}<br /><span className="small muted">{x.source}</span></li>)}</ul></>}
+      </>}
+    </div>
+  )
+}
+
+// The four feedback lists as cards that are easier to scan (scholarship challenge, Raad 28 Dec). Same words
+// as the plain lists above, only laid out differently.
+export function FeedbackCards({ r }) {
+  const list = (x) => (Array.isArray(x) ? x : [])
+  const well = list(r.strengths), next = list(r.improve), review = list(r.review)
+  const research = list(r.research).filter((x) => x?.insight && x?.source)
+  // Course words that appear anywhere in this feedback, explained in plain words with their module.
+  const text = JSON.stringify([r.strengths, r.improve, r.review, r.research, r.tactics])
+  const terms = FEEDBACK_TERMS.filter((t) => t.match.test(text))
+  const modTitle = (n) => COURSE.modules.find((m) => m.number === n)?.title || ''
+  const head = (icon, tone, title) => <h5 className={`fb-head fb-${tone}`}><span className="fb-ico" aria-hidden="true">{Icon[icon]({ width: 16, height: 16 })}</span>{title}</h5>
+  return (
+    <div className="fb">
+      {well.length > 0 && <section>{head('check', 'good', 'What you did well')}
+        <div className="fb-grid">{well.map((s, i) => <div key={i} className="fb-card fb-card-good"><p>{String(s)}</p></div>)}</div></section>}
+      {terms.length > 0 && <section>{head('chat', 'navy', 'Words from the course')}
+        <div className="fb-terms">{terms.map((t) => (
+          <div key={t.term} className="fb-term">
+            <div className="fb-term-top"><strong>{t.term}</strong><span className="fb-mod">Module {t.m}: {modTitle(t.m)}</span></div>
+            <p>{t.say}</p>
+          </div>
+        ))}</div></section>}
+      {next.length > 0 && <section>{head('target', 'orange', 'Try next time')}
+        <div className="fb-list">{next.map((s, i) => (
+          <div key={i} className="fb-card fb-card-orange">
+            <p>{s.tip}</p>
+            {s.say && <div className="fb-say"><span className="fb-say-k">Try saying</span>"{String(s.say).replace(/^"|"$/g, '')}"</div>}
+          </div>
+        ))}</div></section>}
+      {review.length > 0 && <section>{head('layers', 'navy', 'Lessons to review')}
+        <div className="fb-list">{review.map((s, i) => (
+          <div key={i} className="fb-card fb-lesson">
+            <span className="fb-tag">{s.where}</span>
+            {s.page && <strong className="fb-title">{s.page}</strong>}
+            {s.observed && <div className="fb-row"><span className="fb-k">What we noticed</span><p>{s.observed}</p></div>}
+            {s.takeaway && <div className="fb-row fb-row-take"><span className="fb-k">Take from it</span><p>{s.takeaway}</p></div>}
+          </div>
+        ))}</div></section>}
+      {research.length > 0 && <section>{head('doc', 'navy', 'Beyond the course')}
+        <div className="fb-grid">{research.map((x, i) => (
+          <div key={i} className="fb-card fb-research"><p>{x.insight}</p><span className="fb-src">{x.source}</span></div>
+        ))}</div></section>}
     </div>
   )
 }

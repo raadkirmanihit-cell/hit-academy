@@ -145,6 +145,13 @@ async function turn(req, res, e, body) {
   res.end()
 }
 
+// The challenge is taken by visitors who haven't done the course (Raad, 28 Dec): the written feedback is in
+// plain words, and a course term is kept in quotation marks with a short meaning and its module, so it
+// points to the course. Wording only: it must never change how the role-play is scored.
+const PLAIN_WORDS = `
+
+WORDING FOR THIS REPORT: the learner is a website visitor who has NOT taken the course. Write every text field (strengths, tips, observed, takeaway, insights, reasons) in simple, everyday English a newcomer understands at once. When you use a course term (for example strawman, red herring, label, verbal mirror, counterfeit yes, BATNA, anchoring, transparent assertiveness), put it in quotation marks, explain it in a few plain words in brackets the first time, and name its module, like this: a "strawman" (twisting what you said into something more extreme, Module 7). Use at most one or two course terms per sentence. This changes only the wording of the feedback, never the scores or the evidence you mark on.`
+
 // One marking by Opus (Raad: Opus marks, once), the course's own marking rules. Half the score, rounded
 // down, is the scholarship. The result can't be marked twice: the row is claimed first.
 async function score(req, res, e) {
@@ -159,7 +166,7 @@ async function score(req, res, e) {
     const k = knowledge()
     const transcript = turns.map((t) => `${t.role === 'user' ? 'LEARNER (spoken)' : s.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
     const excerpts = formatExcerpts(retrieve(k, s.query + ' ' + transcript, {}, 12))
-    const prompt = FEEDBACK_PROMPT(s, transcript, excerpts, k.library, '') + '\n\nReply with the JSON object only, no other text.'
+    const prompt = FEEDBACK_PROMPT(s, transcript, excerpts, k.library, '') + PLAIN_WORDS + '\n\nReply with the JSON object only, no other text.'
     const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
     const final = await client.beta.messages.stream({
       model: MARK_MODEL(), max_tokens: 16000,
