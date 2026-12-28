@@ -3099,3 +3099,6 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .rp-skills .skill-bar p.small { font-size: .95rem; line-height: 1.65; }
 .rp-said { margin-top: .15rem; padding: .6rem .85rem; border-radius: 12px 12px 12px 4px; background: var(--surface-2); font-style: italic; line-height: 1.5; color: var(--ink-2, inherit); }
 .rp-said .rp-k { font-style: normal; }
+/* Challenge: paused after a minute of silence, with a clear way back in. */
+.ch-paused { display: grid; gap: .45rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 0 12px 12px 0; background: var(--surface-2); }
+.ch-paused p { margin: 0; line-height: 1.6; }

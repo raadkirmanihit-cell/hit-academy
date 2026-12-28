@@ -73,6 +73,7 @@ function Challenge({ token, start }) {
   const [ended, setEnded] = useState(false)
   const [scoring, setScoring] = useState(false)
   const [err, setErr] = useState('')
+  const [paused, setPaused] = useState(false)
   const [hint, setHint] = useState('')
   const [quiet, setQuiet] = useState(0)
   const voice = useVoice({ alt: true, natural: { voices: sc.counterpart.voices, style: sc.counterpart.style } })
@@ -93,8 +94,10 @@ function Challenge({ token, start }) {
   function listenNext(keepHint = false) {
     if (endedRef.current) return
     if (!keepHint) setHint('')
-    setQuiet(0)
-    voice.listen(() => {}, (t, d) => latest.current.heard(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak.'), { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: context(), nothingMs: WAIT_MS })
+    setQuiet(0); setPaused(false)
+    // After a minute of silence (or nothing understood) listening stops. Nothing is sent or charged, and
+    // the visitor gets a clear way back in (Raad 28 Dec: there was no microphone to tap in hands-free).
+    voice.listen(() => {}, (t, d) => latest.current.heard(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: context(), nothingMs: WAIT_MS })
   }
   function heard(t, d) {
     const last = [...(turnsRef.current || [])].reverse().find((x) => x.role === 'assistant')?.content || ''
@@ -226,11 +229,17 @@ function Challenge({ token, start }) {
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
             <div ref={endRef} />
           </div>
-          {!ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your reply is sent after a ${PAUSE_LABEL} pause.`) : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Your turn.'}</p>}
+          {!ended && paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing ? (
+            <div className="ch-paused" role="status">
+              <strong>Still there?</strong>
+              <p className="small">We didn't hear anything, so we've paused. Your conversation is saved. When you're ready, carry on and {sc.counterpart.name} will be listening.</p>
+              <div><button className="btn btn-primary" onClick={() => listenNext()}>Carry on</button></div>
+            </div>
+          ) : !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your reply is sent after a ${PAUSE_LABEL} pause.`) : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Your turn.'}</p>}
           {!ended && mine > 0 && <p className="small muted">{mine} of {CHALLENGE.limit} replies{left <= CHALLENGE.limit - CHALLENGE.warnAt ? <strong> · {left} {left === 1 ? 'reply' : 'replies'} left: time to wrap up</strong> : ''}</p>}
           {err && <p className="small coach-err" role="alert">{err}</p>}
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
-            {!ended && !busy && !voice.listening && !voice.speaking && !voice.transcribing && <button className="btn btn-sm" onClick={() => listenNext()}>Speak</button>}
+            {!ended && !paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing && <button className="btn btn-sm" onClick={() => listenNext()}>Speak</button>}
             {!ended && voice.listening && <button className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>}
             <button className="btn btn-dark" onClick={getScore} disabled={scoring || busy || mine < CHALLENGE.minReplies}>{scoring ? 'Working out your score…' : ended ? 'Get my score and scholarship' : 'Finish and get my score'}</button>
             {mine < CHALLENGE.minReplies && <span className="small muted">Your score unlocks after {CHALLENGE.minReplies} replies.</span>}
