@@ -48,7 +48,7 @@ export function ChallengePage({ token }) {
   const [state, setState] = useState({ loading: true })
   useEffect(() => {
     let on = true
-    call(token).then((r) => r.json()).then((d) => on && setState(d), (e) => on && setState({ error: e.message }))
+    call(token).then((r) => r.json().catch(() => { throw new Error('The challenge could not be loaded. Please try again in a moment.') })).then((d) => on && setState(d), (e) => on && setState({ error: e.message }))
     return () => { on = false }
   }, [token])
   return (
