@@ -85,6 +85,10 @@ function Challenge({ token, start }) {
   // edited reply can't improve "How you sounded". To remove: set CHECK_MS to 0.
   const [check, setCheck] = useState(null) // { text, d, editing }
   const checkTimer = useRef(0)
+  // Live words while speaking, where the device gives them for free (desktop Chrome and Edge: the
+  // browser's own recogniser runs beside the recording, as in the course Arena). Phones and Safari get
+  // the words after the pause, because a second recogniser there stops the recording.
+  const [liveText, setLiveText] = useState('')
   const [quiet, setQuiet] = useState(0)
   const voice = useVoice({ alt: true, natural: { voices: sc.counterpart.voices, style: sc.counterpart.style } })
   // "I've finished speaking" is only a backup for when background noise hides the pause: it shows once
@@ -116,7 +120,8 @@ function Challenge({ token, start }) {
     setQuiet(0); setPaused(false)
     // After a minute of silence (or nothing understood) listening stops. Nothing is sent or charged, and
     // the visitor gets a clear way back in (Raad 28 Dec: there was no microphone to tap in hands-free).
-    voice.listen(() => {}, (t, d) => latest.current.heard(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: context(), nothingMs: WAIT_MS })
+    setLiveText('')
+    voice.listen(setLiveText, (t, d) => { setLiveText(''); latest.current.heard(t, d) }, () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: context(), nothingMs: WAIT_MS })
   }
   function heard(t, d) {
     const last = [...(turnsRef.current || [])].reverse().find((x) => x.role === 'assistant')?.content || ''
@@ -311,6 +316,12 @@ function Challenge({ token, start }) {
                   </div>
                 </>
               )}
+            </div>
+          ) : !ended && voice.listening && liveText ? (
+            <div className="ch-check ch-live" role="status" aria-live="off">
+              <p className="small muted">We can hear you:</p>
+              <p className="ch-check-text">{liveText}</p>
+              {quiet ? <p className="small muted">Sending in {quiet}… (keep talking to carry on)</p> : null}
             </div>
           ) : !ended && paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing ? (
             <div className="ch-paused" role="status">

@@ -3141,3 +3141,4 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .ch-check p { margin: 0; }
 .ch-check-text { font-size: 1.02rem; line-height: 1.55; }
 .ch-check textarea { width: 100%; font: inherit; font-size: 1rem; line-height: 1.5; padding: .55rem .65rem; border-radius: 10px; border: 1px solid var(--line, #dfe3ea); background: var(--bg, #fff); color: inherit; resize: vertical; }
+.ch-live .ch-check-text { color: var(--ink2, #445); }
