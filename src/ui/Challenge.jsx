@@ -81,6 +81,14 @@ function Challenge({ token, start }) {
   const [hint, setHint] = useState('')
   const [quiet, setQuiet] = useState(0)
   const voice = useVoice({ alt: true, natural: { voices: sc.counterpart.voices, style: sc.counterpart.style } })
+  // "I've finished speaking" is only a backup for when background noise hides the pause: it shows after
+  // 12 seconds of listening, not from the start (Raad 28 Dec: "Send now" showed while nothing was written).
+  const [backup, setBackup] = useState(false)
+  useEffect(() => {
+    if (!voice.listening) { setBackup(false); return }
+    const id = setTimeout(() => setBackup(true), 12000)
+    return () => clearTimeout(id)
+  }, [voice.listening])
   const turnsRef = useRef(turns); turnsRef.current = turns
   const endedRef = useRef(false); endedRef.current = ended
   const sending = useRef(false)
@@ -274,13 +282,13 @@ function Challenge({ token, start }) {
               <p className="small">We didn't hear anything, so we've paused. Your conversation is saved, but the {CHALLENGE.minutes}-minute clock keeps running. Carry on and {sc.counterpart.name} will be listening.</p>
               <div><button className="btn btn-primary" onClick={() => listenNext()}>Carry on</button></div>
             </div>
-          ) : !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your reply is sent after a ${PAUSE_LABEL} pause.`) : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Your turn.'}</p>}
+          ) : !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your words appear once you pause for ${PAUSE_LABEL}, then your reply is sent.`) : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Your turn.'}</p>}
           {!ended && secsLeft != null && <p className={'small ch-clock' + (secsLeft <= 120 ? ' low' : '')} role="timer">{Math.floor(secsLeft / 60)}:{String(secsLeft % 60).padStart(2, '0')} left{secsLeft <= 120 ? ': time to wrap up' : ''}</p>}
           {!ended && mine > 0 && <p className="small muted">{mine} of {CHALLENGE.limit} replies{left <= CHALLENGE.limit - CHALLENGE.warnAt ? <strong> · {left} {left === 1 ? 'reply' : 'replies'} left: time to wrap up</strong> : ''}</p>}
           {err && <p className="small coach-err" role="alert">{err}</p>}
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
             {!ended && !paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing && <button className="btn btn-sm" onClick={() => listenNext()}>Speak</button>}
-            {!ended && voice.listening && <button className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>}
+            {!ended && voice.listening && backup && <button className="btn btn-sm" onClick={() => voice.endTurn()}>I've finished speaking</button>}
             {mine < CHALLENGE.minReplies && !ended
               ? <><button className="btn btn-sm ch-forfeit" onClick={() => giveUp()} disabled={busy}>Forfeit the negotiation</button>
                 <span className="small muted">From reply {CHALLENGE.minReplies}, this becomes "Finish and get my score".</span></>
