@@ -82,6 +82,7 @@ export async function challengeHandler(req, res, token) {
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Use GET or POST.' })
     const body = await readJson(req)
+    if (body.action === 'forfeit') return await forfeit(req, res, e)
     return body.action === 'score' ? await score(req, res, e) : await turn(req, res, e, body)
   } catch (err) {
     if (err.code && err.status < 500) return res.status(err.status).json({ error: err.message, code: err.code })
@@ -152,6 +153,17 @@ async function turn(req, res, e, body) {
 const PLAIN_WORDS = `
 
 WORDING FOR THIS REPORT: the learner is a website visitor who has NOT taken the course. Write every text field (strengths, tips, observed, takeaway, insights, reasons) in simple, everyday English a newcomer understands at once. When you use a course term (for example strawman, red herring, label, verbal mirror, counterfeit yes, BATNA, anchoring, transparent assertiveness), put it in quotation marks, explain it in a few plain words in brackets the first time, and name its module, like this: a "strawman" (twisting what you said into something more extreme, Module 7). Use at most one or two course terms per sentence. This changes only the wording of the feedback, never the scores or the evidence you mark on. Speak to the visitor as "you" everywhere, the outcome included: never write "the learner". Keep the outcome to two short sentences.`
+
+// Forfeit (Raad 28 Dec): before the score unlocks, the visitor can give up the negotiation. It ends the one
+// try with no score, no report and no scholarship. From the fifth reply they finish and get scored instead.
+async function forfeit(req, res, e) {
+  if (e.scored_at) return res.status(200).json(publicView(e))
+  if (learnerCount(e.turns || []) >= CHALLENGE.minReplies) return res.status(400).json({ error: 'You can get your score now, so please use "Finish and get my score".' })
+  const row = { scored_at: new Date().toISOString(), scoring: false, overall: 0, scholarship: 0, report: { forfeited: true }, expires_at: null }
+  const { data, error } = await db().from('challenge_entries').update(row).eq('id', e.id).eq('scoring', false).is('scored_at', null).select('*').maybeSingle()
+  if (error) throw error
+  return res.status(200).json(publicView(data || { ...e, ...row }))
+}
 
 // One marking by Opus (Raad: Opus marks, once), the course's own marking rules. Half the score, rounded
 // down, is the scholarship. The result can't be marked twice: the row is claimed first.

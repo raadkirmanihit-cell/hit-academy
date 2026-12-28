@@ -166,6 +166,16 @@ function Challenge({ token, start }) {
     } catch (e) { setErr(e.message) } finally { setScoring(false) }
   }
 
+  async function giveUp() {
+    if (!window.confirm(`Forfeit the negotiation? This uses up your one try: you won't get a score or a scholarship, and you can't start again.`)) return
+    voice.stopSpeaking(); voice.cancelListen()
+    setEnded(true); endedRef.current = true; setErr('')
+    try {
+      const d = await (await call(token, { action: 'forfeit' })).json()
+      setResult(d.result); setPhase('done')
+    } catch (e) { setErr(e.message); setEnded(false); endedRef.current = false }
+  }
+
   const hello = start.firstName ? `${start.firstName}, your` : 'Your'
   if (phase === 'done' && result) return <Result token={token} result={result} sc={sc} turns={turns || []} email={start.email} />
   return (
@@ -191,6 +201,7 @@ function Challenge({ token, start }) {
           <ul className="prose">
             <li>You talk to {sc.counterpart.name} out loud, like a phone call. {sc.counterpart.name} is played by our AI.</li>
             <li>You have up to {CHALLENGE.limit} replies. You need at least {CHALLENGE.minReplies} to get your score, and a fuller conversation gives a fairer one.</li>
+            <li>Before reply {CHALLENGE.minReplies} you can forfeit, but that uses up your one try with no score. From reply {CHALLENGE.minReplies} you can finish and get your score.</li>
             <li>Your score is out of 100. <strong>Your scholarship % = your score × 0.5</strong> on the complete HIT Academy course, rounded up, with a <strong>maximum of 50%</strong>. For the complete HIT Academy course only.</li>
             <li>You have one try, so find a quiet place and use headphones if you can.</li>
           </ul>
@@ -241,8 +252,10 @@ function Challenge({ token, start }) {
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
             {!ended && !paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing && <button className="btn btn-sm" onClick={() => listenNext()}>Speak</button>}
             {!ended && voice.listening && <button className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>}
-            <button className="btn btn-dark" onClick={getScore} disabled={scoring || busy || mine < CHALLENGE.minReplies}>{scoring ? 'Working out your score…' : ended ? 'Get my score and scholarship' : 'Finish and get my score'}</button>
-            {mine < CHALLENGE.minReplies && <span className="small muted">Your score unlocks after {CHALLENGE.minReplies} replies.</span>}
+            {mine < CHALLENGE.minReplies && !ended
+              ? <><button className="btn btn-sm ch-forfeit" onClick={giveUp} disabled={busy}>Forfeit the negotiation</button>
+                <span className="small muted">From reply {CHALLENGE.minReplies}, this becomes "Finish and get my score".</span></>
+              : <button className="btn btn-dark" onClick={getScore} disabled={scoring || busy || mine < CHALLENGE.minReplies}>{scoring ? 'Working out your score…' : ended ? 'Get my score and scholarship' : 'Finish and get my score'}</button>}
           </div>
           {scoring && <ReportProgress steps={['Reading your conversation with Alex', 'Scoring the five skills', 'Writing your feedback', 'Working out your scholarship']} />}
         </>
@@ -265,7 +278,10 @@ function Result({ token, result, sc, turns, email }) {
     <div className="stack" style={{ gap: '1.2rem' }}>
       <div className="card stack" style={{ padding: '1.6rem' }}>
         <span className="eyebrow">Scholarship challenge · your result</span>
-        <h2>You scored {result.overall} out of 100</h2>
+        {result.report?.forfeited ? <>
+          <h2>You forfeited the negotiation</h2>
+          <p className="muted">There's no score or scholarship this time, because the conversation ended before reply {CHALLENGE.minReplies}. Module 1 of the course is free to try.</p>
+        </> : <><h2>You scored {result.overall} out of 100</h2>
         {pct > 0 ? (
           <>
             <p style={{ fontSize: '1.15rem', margin: 0 }}>That's a <strong className="ch-hl ch-hl-pct">{pct}% scholarship</strong> on the complete HIT Academy course (maximum 50%): <strong className="ch-hl ch-hl-price">{euro(priceAfter(pct))}</strong> instead of {euro(BUNDLE_PRICE)}, including taxes.</p>
@@ -277,9 +293,9 @@ function Result({ token, result, sc, turns, email }) {
                 <GuaranteeBadge green />
               </>}
           </>
-        ) : <p className="muted">There's no scholarship this time. Your feedback below shows what to work on, and Module 1 of the course is free to try.</p>}
+        ) : <p className="muted">There's no scholarship this time. Your feedback below shows what to work on, and Module 1 of the course is free to try.</p>}</>}
       </div>
-      {result.report && <Report r={result.report} sc={sc} score={{ overall: result.overall, label: result.report.score?.label }} turns={turns} noPass cards />}
+      {result.report && !result.report.forfeited && <Report r={result.report} sc={sc} score={{ overall: result.overall, label: result.report.score?.label }} turns={turns} noPass cards />}
     </div>
   )
 }

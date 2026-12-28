@@ -3102,3 +3102,4 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 /* Challenge: paused after a minute of silence, with a clear way back in. */
 .ch-paused { display: grid; gap: .45rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 0 12px 12px 0; background: var(--surface-2); }
 .ch-paused p { margin: 0; line-height: 1.6; }
+.ch-forfeit { background: transparent; border: 1px solid var(--line); color: var(--muted); }
