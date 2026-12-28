@@ -386,6 +386,7 @@ export function Spar({ scenarioId, compact }) {
   const [reporting, setReporting] = useState(false)
   const [err, setErr] = useState('')
   const [handsFree, setHandsFree] = useState(false)
+  const [paused, setPaused] = useState(false) // hands-free paused after a minute of silence
   const [hint, setHint] = useState('')
   const [quiet, setQuiet] = useState(0) // hands-free: seconds left before a paused turn is sent
   const ctl = useRef(null)
@@ -415,8 +416,8 @@ export function Spar({ scenarioId, compact }) {
   function listenNext(keepHint = false) {
     if (!hf.current || endedRef.current || !voice.canListen) return
     if (!keepHint) setHint('')
-    setQuiet(0)
-    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
+    setQuiet(0); setPaused(false)
+    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
   }
   // A spoken turn goes into the box first, so the learner can fix or delete a slip before sending it
   // (in hands-free mode it is sent straight away, as the learner chose).
@@ -546,7 +547,7 @@ export function Spar({ scenarioId, compact }) {
   async function send(msg, delivery) {
     msg = msg.trim()
     if (!msg || busy || sending.current || ended || !sample) return
-    sending.current = true
+    sending.current = true; setPaused(false)
     spoken.current = null
     setCue('')
     voice.cancelListen() // sent while the microphone was still open: stop it, so the words don't come back into the box
@@ -651,16 +652,7 @@ export function Spar({ scenarioId, compact }) {
         </div>
       </div>
       {sc.styleKey && <StyleGapNote sc={sc} />}
-      {sc.background?.length > 0 && (
-        <div className="spar-background">
-          {sc.background.map((b) => (
-            <div key={b.h}>
-              <h5>{b.h}</h5>
-              <ul>{b.items.map((t, i) => <li key={i}>{t}</li>)}</ul>
-            </div>
-          ))}
-        </div>
-      )}
+      {sc.background?.length > 0 && <BriefCards bg={sc.background} />}
       {history.length > 0 && <ScoreHistory attempts={history} />}
       {lastScored && !report && !(turns || []).some((t) => t.role === 'user') && <LastAttempt x={lastScored} sc={sc} />}
       {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}
@@ -680,7 +672,13 @@ export function Spar({ scenarioId, compact }) {
           {reporting && <ReportProgress />}
           {err && <p className="small coach-err" role="alert">{err}</p>}
           <MicNote voice={voice} />
-          {handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
+          {handsFree && !ended && paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing ? (
+            <div className="ch-paused" role="status">
+              <strong>Still there?</strong>
+              <p className="small">We didn't hear anything, so we've paused listening. Your conversation is saved. Carry on when you're ready, or type your reply below.</p>
+              <div><button className="btn btn-primary btn-sm" onClick={() => listenNext()}>Carry on</button></div>
+            </div>
+          ) : handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
@@ -713,7 +711,7 @@ export function Spar({ scenarioId, compact }) {
             {voice.canListen && !ended && <MicTestButton />}
             {learnerTurns < MIN_REPORT_TURNS && !report && <span className="small muted">Feedback unlocks after {MIN_REPORT_TURNS} of your replies.</span>}
           </div>
-          {report && <Report r={report} sc={sc} score={score} turns={turns} />}
+          {report && <Report r={report} sc={sc} score={score} turns={turns} cards />}
           {report && <div className="row"><SavePdf sc={sc} turns={turns.filter(inPlay)} report={report} score={score} at={score?.at} /></div>}
         </>
       )}
@@ -884,7 +882,7 @@ function SavedRolePlay({ x, sc }) {
           {x.turns.map((t, i) => <SparLine key={i} t={t} sc={sc} />)}
         </div>
       </details>
-      {a?.report && <Report r={a.report} sc={sc} score={savedScore(x, sc)} turns={x.turns} past />}
+      {a?.report && <Report r={a.report} sc={sc} score={savedScore(x, sc)} turns={x.turns} past cards />}
     </div>
   )
 }
@@ -1006,6 +1004,20 @@ function Spoken({ text: raw }) {
 // taken: it slows down as it gets closer, and never reaches 100% until the report is there.
 // steps: labels for the four quarters (the scholarship challenge passes its own).
 const REPORT_STEPS = ['Reading your conversation', 'Scoring the five skills with evidence', 'Writing your feedback and next steps', 'Almost done']
+// The background as calm cards, goals first (Raad 28 Dec: the bullet wall was hard to read).
+const BRIEF_ICONS = { 'Your goals': 'target', 'The situation': 'doc', 'Who you are dealing with': 'users', 'What you know': 'compass', 'What is at stake': 'balance' }
+export function BriefCards({ bg }) {
+  const goals = bg.find((b) => b.h === 'Your goals')
+  const rest = bg.filter((b) => b !== goals)
+  const card = (b, cls = '') => (
+    <div key={b.h} className={'ch-bcard ' + cls}>
+      <span className="ch-bico" aria-hidden="true">{(Icon[BRIEF_ICONS[b.h]] || Icon.doc)({ width: 18, height: 18 })}</span>
+      <div><h5>{b.h}</h5><ul>{b.items.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+    </div>
+  )
+  return <div className="ch-brief">{goals && card(goals, 'ch-bgoal')}<div className="ch-bgrid">{rest.map((b) => card(b))}</div></div>
+}
+
 export function ReportProgress({ steps = REPORT_STEPS }) {
   const [secs, setSecs] = useState(0)
   useEffect(() => { const id = setInterval(() => setSecs((x) => x + 0.5), 500); return () => clearInterval(id) }, [])
@@ -1194,7 +1206,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
             return (
               <div key={k.id} className="skill-bar">
                 <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem' }}>
-                  <strong>{k.name}{!cards && <span className="hit-skill-letters">{(SKILL_LETTERS[k.id] || []).map((l) => <HitLetter key={l} l={l} size="s" />)}</span>}</strong>
+                  <strong>{k.name}{!noPass && <span className="hit-skill-letters">{(SKILL_LETTERS[k.id] || []).map((l) => <HitLetter key={l} l={l} size="s" />)}</span>}</strong>
                   <span className="tnum small">{s.score ? `${fmtScore(s.score)} / 5` : 'Not shown'}</span>
                 </div>
                 <div className="bar" aria-hidden="true"><span style={{ width: `${(s.score || 0) * 20}%` }} className={s.score && s.score < PASS_MIN_SKILL ? 'low' : ''} /></div>
@@ -1205,7 +1217,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
               </div>
             )
           })}
-          {!cards && <NextLetter skills={skills} />}
+          {!noPass && <NextLetter skills={skills} />}
           {r.markings > 1 && <p className="small muted">Marked independently {r.markings} times and averaged, so your score doesn't depend on a single reading.</p>}
         </div>
       )}

@@ -3,7 +3,7 @@ import { useApp } from '../App.jsx'
 import { backend } from '../platform/backend.js'
 import { scenarioById } from '../coach/scenarios.js'
 import { useVoice, resetVoiceTicket, PAUSE_LABEL } from '../coach/voice.js'
-import { SparLine, Report, ReportProgress } from '../coach/Coach.jsx'
+import { SparLine, Report, ReportProgress, BriefCards } from '../coach/Coach.jsx'
 import MicCheck from '../activities/MicCheck.jsx'
 import { isEcho } from '../coach/echo.js'
 import { SAFETY_TOKEN } from '../coach/safety.js'
@@ -291,20 +291,6 @@ function Challenge({ token, start }) {
       )}
     </div>
   )
-}
-
-// The background as calm cards, goals first (Raad 28 Dec: the bullet wall was hard to read).
-const BRIEF_ICONS = { 'Your goals': 'target', 'The situation': 'doc', 'Who you are dealing with': 'users', 'What you know': 'compass', 'What is at stake': 'balance' }
-function BriefCards({ bg }) {
-  const goals = bg.find((b) => b.h === 'Your goals')
-  const rest = bg.filter((b) => b !== goals)
-  const card = (b, cls = '') => (
-    <div key={b.h} className={'ch-bcard ' + cls}>
-      <span className="ch-bico" aria-hidden="true">{(Icon[BRIEF_ICONS[b.h]] || Icon.doc)({ width: 18, height: 18 })}</span>
-      <div><h5>{b.h}</h5><ul>{b.items.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
-    </div>
-  )
-  return <div className="ch-brief">{goals && card(goals, 'ch-bgoal')}<div className="ch-bgrid">{rest.map((b) => card(b))}</div></div>
 }
 
 function Result({ token, result, sc, turns, email }) {
