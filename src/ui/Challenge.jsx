@@ -85,9 +85,9 @@ function Challenge({ token, start }) {
   // edited reply can't improve "How you sounded". To remove: set CHECK_MS to 0.
   const [check, setCheck] = useState(null) // { text, d, editing }
   const checkTimer = useRef(0)
-  // Live words while speaking, where the device gives them for free (desktop Chrome and Edge: the
-  // browser's own recogniser runs beside the recording, as in the course Arena). Phones and Safari get
-  // the words after the pause, because a second recogniser there stops the recording.
+  // Live words while speaking: desktop Chrome and Edge use the browser's own recogniser (free, as in the
+  // course Arena); phones and Safari stream to the speech service's live transcription (live: true, see
+  // liveWords.js). If that fails, the words show after the pause, as before.
   const [liveText, setLiveText] = useState('')
   const [quiet, setQuiet] = useState(0)
   const voice = useVoice({ alt: true, natural: { voices: sc.counterpart.voices, style: sc.counterpart.style } })
@@ -121,7 +121,7 @@ function Challenge({ token, start }) {
     // After a minute of silence (or nothing understood) listening stops. Nothing is sent or charged, and
     // the visitor gets a clear way back in (Raad 28 Dec: there was no microphone to tap in hands-free).
     setLiveText('')
-    voice.listen(setLiveText, (t, d) => { setLiveText(''); latest.current.heard(t, d) }, () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: context(), nothingMs: WAIT_MS })
+    voice.listen(setLiveText, (t, d) => { setLiveText(''); latest.current.heard(t, d) }, () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, live: true, onQuiet: setQuiet, context: context(), nothingMs: WAIT_MS })
   }
   function heard(t, d) {
     const last = [...(turnsRef.current || [])].reverse().find((x) => x.role === 'assistant')?.content || ''

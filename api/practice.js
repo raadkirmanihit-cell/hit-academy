@@ -17,7 +17,7 @@ import { fillerRate, fillerBand } from '../src/activities/speechMetrics.js'
 import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { modules } from '../src/content/index.js'
 import { clipSentences } from '../src/coach/clip.js'
-import { transcribeHandler, speechHandler } from './_transcribe.js'
+import { transcribeHandler, speechHandler, liveWordsHandler } from './_transcribe.js'
 import { challengeToken, challengeHandler } from './_challenge.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
@@ -118,6 +118,7 @@ async function loadSession(id, userId) {
 export default async function handler(req, res) {
   if (/[?&]stt=1\b/.test(req.url || '')) return transcribeHandler(req, res) // speech-to-text, see _transcribe.js
   if (/[?&]tts=1\b/.test(req.url || '')) return speechHandler(req, res) // natural voices for the characters
+  if (/[?&]live=1\b/.test(req.url || '')) return liveWordsHandler(req, res) // live words while speaking (challenge)
   // The main website's scholarship challenge: a personal link instead of a login (see _challenge.js).
   const ch = challengeToken(req)
   if (ch) return challengeHandler(req, res, ch)
