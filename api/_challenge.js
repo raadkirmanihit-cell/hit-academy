@@ -13,13 +13,14 @@ import { env, db, readJson, fail } from './_lib.js'
 import { SPAR_RULES, FEEDBACK_PROMPT, pacingNote } from '../src/coach/prompts.js'
 import { scenarioById } from '../src/coach/scenarios.js'
 import { numberLedger } from '../src/coach/ledger.js'
-import { computeScore, SKILLS, LIMIT_TURNS } from '../src/coach/scoring.js'
+import { LIMIT_TURNS } from '../src/coach/scoring.js'
 import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/knowledge.js'
 import { modules } from '../src/content/index.js'
 import { clipSentences } from '../src/coach/clip.js'
 import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { isEcho } from '../src/coach/echo.js'
 import { CHALLENGE } from '../src/content/challenge.js'
+import { checkMarking, combineChallenge, challengeScore } from '../src/coach/challengeScore.js'
 import { voiceOf, deliveryOf } from './practice.js'
 
 const TURN_MODEL = () => process.env.CHALLENGE_TURN_MODEL || 'claude-sonnet-5-6'
@@ -173,8 +174,24 @@ async function forfeit(req, res, e) {
   return res.status(200).json(publicView(data || { ...e, ...row }))
 }
 
-// One marking by Opus (Raad: Opus marks, once), the course's own marking rules. Half the score, rounded
-// down, is the scholarship. The result can't be marked twice: the row is claimed first.
+// Marking (Raad 28 Dec, "the scoring has to be right"): Opus marks the talk three times in parallel with
+// the course's own rules plus the proof rules below. Each marking is checked against the talk (quotes must
+// really be there), each skill takes the middle mark, and with no real agreement the score is halved
+// (src/coach/challengeScore.js). Half the final score, rounded up, is the scholarship. The result can't be
+// marked twice: the row is claimed first. Every raw marking is saved with the report so a score can be
+// explained or re-marked later.
+const MARKINGS = () => Math.max(1, Math.min(5, Number(process.env.CHALLENGE_MARKINGS) || 3))
+async function markOnce(client, prompt) {
+  const final = await client.beta.messages.stream({
+    model: MARK_MODEL(), max_tokens: 16000,
+    messages: [{ role: 'user', content: prompt }],
+    output_config: { effort: 'high' },
+    betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+  }).finalMessage()
+  const text = final.content.filter((b) => b.type === 'text').map((b) => b.text).join('')
+  const m = text.match(/\{[\s\S]*\}/)
+  return JSON.parse(m ? m[0] : text)
+}
 async function score(req, res, e) {
   const s = sc()
   if (e.scored_at) return res.status(200).json(publicView(e))
@@ -187,29 +204,26 @@ async function score(req, res, e) {
     const k = knowledge()
     const transcript = turns.map((t) => `${t.role === 'user' ? 'LEARNER (spoken)' : s.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
     const excerpts = formatExcerpts(retrieve(k, s.query + ' ' + transcript, {}, 12))
-    const prompt = FEEDBACK_PROMPT(s, transcript, excerpts, k.library, deliveryOf(turns)) + PLAIN_WORDS + '\n\nReply with the JSON object only, no other text.'
+    const prompt = FEEDBACK_PROMPT(s, transcript, excerpts, k.library, deliveryOf(turns)) + PLAIN_WORDS + PROOF_RULES + '\n\nReply with the JSON object only, no other text.'
     const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
-    const final = await client.beta.messages.stream({
-      model: MARK_MODEL(), max_tokens: 16000,
-      messages: [{ role: 'user', content: prompt }],
-      output_config: { effort: 'high' },
-      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-    }).finalMessage()
-    const text = final.content.filter((b) => b.type === 'text').map((b) => b.text).join('')
-    const m = text.match(/\{[\s\S]*\}/)
-    const report = cleanMarking(JSON.parse(m ? m[0] : text))
-    report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
-    report.agreement = report.agreement === true
+    const settled = await Promise.allSettled(Array.from({ length: MARKINGS() }, () => markOnce(client, prompt)))
+    const raw = settled.filter((x) => x.status === 'fulfilled').map((x) => x.value)
+    if (!raw.length) throw settled[0].reason
+    const report = combineChallenge(raw.map((m) => checkMarking(m, turns)))
+    report.skills = report.skills.map((x) => ({ ...x, evidence: clipSentences(x.evidence, 400), reason: clipSentences(x.reason, 400) }))
     // How you sounded (Raad 28 Dec): the same separate Delivery rating as the course Arena, from the voice
     // measurements the browser sent. Shown in the report, never part of the score or the scholarship.
     const measured = turns.filter((t) => t.role === 'user' && t.delivery?.voice).length
     const d = report.delivery || {}, dn = Number(d.score)
     report.delivery = measured >= 2 && dn >= 1 && dn <= 5 ? { score: dn, reason: clipSentences(d.reason, 500), tip: clipSentences(d.tip, 300), turns: measured } : null
-    const result = computeScore(report.skills, { turns: learnerCount(turns), level: s.level, conduct: report.conduct, agreement: report.agreement })
-    const overall = result.overall ?? 0
+    const result = challengeScore(report, learnerCount(turns))
+    const overall = result.overall
+    // Said plainly at the top of the report, so the number never looks unexplained.
+    if (result.halved) report.outcome = `No clear plan for Friday was agreed, so your score is halved: ${result.skills} for how you handled the talk becomes ${overall}. ${report.outcome || ''}`.trim()
     // Abusive language towards Alex earns no scholarship.
     const scholarship = report.conduct === 'abusive' ? 0 : scholarshipFor(overall)
-    report.score = { overall, label: result.label }
+    report.score = { overall, label: result.label, skills: result.skills, halved: result.halved }
+    report.check = { ...report.check, model: MARK_MODEL(), raw }
     const expires = new Date(Date.now() + CHALLENGE.days * 864e5)
     const row = { scored_at: new Date().toISOString(), scoring: false, overall, scholarship, report, expires_at: scholarship > 0 ? expires.toISOString() : null }
     const { error } = await db().from('challenge_entries').update(row).eq('id', e.id)
@@ -222,20 +236,15 @@ async function score(req, res, e) {
   }
 }
 
-export const scholarshipFor = (overall) => Math.max(0, Math.min(CHALLENGE.maxPercent, Math.ceil((Number(overall) || 0) / 2)))
+// Proof rules for the challenge marking (Raad 28 Dec). They ask for exact quotes the server can check;
+// they never change the rubric itself.
+const PROOF_RULES = `
 
-function cleanMarking(report) {
-  const given = new Map((Array.isArray(report?.skills) ? report.skills : []).map((x) => [x?.id, x]))
-  report.skills = SKILLS.map(({ id }) => {
-    const x = given.get(id) || {}
-    const n = Math.round(Number(x.score))
-    const evidence = clipSentences(x.evidence, 400)
-    const reason = clipSentences(x.reason, 400)
-    const ok = n >= 1 && n <= 5 && (evidence || (n <= 2 && reason))
-    return { id, score: ok ? n : null, evidence, reason }
-  })
-  return report
-}
+PROOF RULES FOR THIS MARKING (the server checks them):
+- For any skill you score 3 or higher, "evidence" must contain the learner's own words copied EXACTLY from a LEARNER line, inside double quotes. A score of 3 or more without such a quote is lowered to 2. Low scores (1 or 2) may point to what was missing instead.
+- "agreement" is true only if Alex clearly agreed to a concrete plan for the report (who does what, and by when) and the learner proposed or confirmed it. Then add "agreement_proof": {"counterpart": "Alex's exact words agreeing, in double quotes", "learner": "the learner's exact words proposing or confirming the plan, in double quotes"}. Without both quotes the agreement does not count. A vague "I'll try", "let's see" or "let's talk later" is not an agreement.`
+
+export const scholarshipFor = (overall) => Math.max(0, Math.min(CHALLENGE.maxPercent, Math.ceil((Number(overall) || 0) / 2)))
 
 // ---- Using the scholarship at checkout --------------------------------------------------------
 // Only for the complete course at the full price, from a login with the same email, before it runs out,
