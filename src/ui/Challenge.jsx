@@ -119,10 +119,11 @@ function Challenge({ token, start }) {
     sending.current = true
     voice.cancelListen(); setErr(''); setHint('')
     const past = turnsRef.current || []
-    setTurns([...past, { role: 'user', content: msg }]); setBusy(true); setLive('')
+    const me = { role: 'user', content: msg, ...(delivery?.voice ? { delivery: { voice: delivery.voice } } : {}) }
+    setTurns([...past, me]); setBusy(true); setLive('')
     const sp = voice.naturalReady ? voice.speakStream(afterSpeech) : null
     try {
-      const r = await call(token, { action: 'turn', message: msg, delivery: delivery?.secs ? { secs: delivery.secs } : undefined })
+      const r = await call(token, { action: 'turn', message: msg, delivery: delivery?.secs ? { secs: delivery.secs, ...(delivery.voice ? { voice: delivery.voice } : {}) } : undefined })
       const reader = r.body.getReader(), dec = new TextDecoder()
       let text = ''
       for (;;) {
@@ -136,12 +137,12 @@ function Challenge({ token, start }) {
       }
       if (text.trimStart().startsWith(SAFETY_TOKEN)) {
         sp?.cancel(); voice.stopSpeaking()
-        setTurns([...past, { role: 'user', content: msg }, { role: 'safety', content: text.trimStart().slice(SAFETY_TOKEN.length).trim() }])
+        setTurns([...past, me, { role: 'safety', content: text.trimStart().slice(SAFETY_TOKEN.length).trim() }])
         return
       }
       const reply = text.replace('[END]', '').trim()
       const done = text.includes('[END]') || past.filter((t) => t.role === 'user').length + 1 >= CHALLENGE.limit
-      setTurns([...past, { role: 'user', content: msg }, { role: 'assistant', content: reply }])
+      setTurns([...past, me, { role: 'assistant', content: reply }])
       if (done) { setEnded(true); endedRef.current = true }
       if (sp) { sp.push(reply); sp.done() } else voice.speak(reply, done ? undefined : afterSpeech)
     } catch (e) {

@@ -34,7 +34,7 @@ const transcriptOf = (sc, turns) => turns.map((t) => `${t.role === 'user' ? 'LEA
 
 // Voice measurements from the browser (sentence endings, pauses, hedges): small whole numbers only.
 const count = (x) => (Number.isInteger(x) && x >= 0 && x < 1000 ? x : 0)
-function voiceOf(v) {
+export function voiceOf(v) {
   if (!v || typeof v !== 'object') return null
   return {
     wpm: Number.isInteger(v.wpm) && v.wpm > 0 && v.wpm < 600 ? v.wpm : null,
@@ -48,7 +48,7 @@ function voiceOf(v) {
 
 // Spoken turns: pace, sentence endings, pauses and hedges, as measured by the browser. Information only,
 // never trusted for anything else.
-function deliveryOf(turns) {
+export function deliveryOf(turns) {
   const spoken = turns.filter((t) => t.role === 'user' && t.delivery?.secs > 0)
   // Response time is never sent to the AI and never changes a score (Raad, 13 December 2026): the
   // measurement can be skewed by microphone or set-up problems. The report shows it as a guide only.

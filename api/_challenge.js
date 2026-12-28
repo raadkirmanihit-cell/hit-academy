@@ -20,6 +20,7 @@ import { clipSentences } from '../src/coach/clip.js'
 import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { isEcho } from '../src/coach/echo.js'
 import { CHALLENGE } from '../src/content/challenge.js'
+import { voiceOf, deliveryOf } from './practice.js'
 
 const TURN_MODEL = () => process.env.CHALLENGE_TURN_MODEL || 'claude-sonnet-5-6'
 const MARK_MODEL = () => process.env.CHALLENGE_MARK_MODEL || 'claude-opus-5-5'
@@ -66,7 +67,7 @@ export async function challengeVoiceWithin(id, secs) {
 function publicView(e) {
   return {
     firstName: e.first_name || '', email: e.email,
-    turns: (e.turns || []).map((t) => ({ role: t.role, content: t.content })),
+    turns: (e.turns || []).map((t) => ({ role: t.role, content: t.content, ...(t.delivery?.voice ? { delivery: { voice: t.delivery.voice } } : {}) })),
     scored: !!e.scored_at,
     result: e.scored_at ? { overall: e.overall, scholarship: e.scholarship, expiresAt: e.expires_at, used: !!e.used_at, report: e.report } : null,
   }
@@ -105,7 +106,7 @@ async function turn(req, res, e, body) {
   const lastLine = [...before].reverse().find((t) => t.role === 'assistant')?.content || ''
   if (isEcho(message, lastLine)) return res.status(422).json({ error: `That was ${s.counterpart.name}'s own line coming back through your microphone, so it wasn't sent. Please say your reply again.`, code: 'echo' })
   const secs = Number(body.delivery?.secs)
-  const turns = [...before, { role: 'user', content: message, ...(secs > 0 && secs < 600 ? { delivery: { secs, mode: 'voice' } } : {}) }]
+  const turns = [...before, { role: 'user', content: message, ...(secs > 0 && secs < 600 ? { delivery: { secs, mode: 'voice', ...(voiceOf(body.delivery.voice) ? { voice: voiceOf(body.delivery.voice) } : {}) } } : {}) }]
   const n = learnerCount(turns)
   if (n > CHALLENGE.limit) return res.status(409).json({ error: `The challenge has reached its ${CHALLENGE.limit} replies. Get your score below.`, code: 'limit' })
   // The last allowed reply gets the course's closing note: the character ends the meeting in character.
@@ -166,7 +167,7 @@ async function score(req, res, e) {
     const k = knowledge()
     const transcript = turns.map((t) => `${t.role === 'user' ? 'LEARNER (spoken)' : s.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
     const excerpts = formatExcerpts(retrieve(k, s.query + ' ' + transcript, {}, 12))
-    const prompt = FEEDBACK_PROMPT(s, transcript, excerpts, k.library, '') + PLAIN_WORDS + '\n\nReply with the JSON object only, no other text.'
+    const prompt = FEEDBACK_PROMPT(s, transcript, excerpts, k.library, deliveryOf(turns)) + PLAIN_WORDS + '\n\nReply with the JSON object only, no other text.'
     const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
     const final = await client.beta.messages.stream({
       model: MARK_MODEL(), max_tokens: 16000,
@@ -179,7 +180,11 @@ async function score(req, res, e) {
     const report = cleanMarking(JSON.parse(m ? m[0] : text))
     report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
     report.agreement = report.agreement === true
-    report.delivery = null
+    // How you sounded (Raad 28 Dec): the same separate Delivery rating as the course Arena, from the voice
+    // measurements the browser sent. Shown in the report, never part of the score or the scholarship.
+    const measured = turns.filter((t) => t.role === 'user' && t.delivery?.voice).length
+    const d = report.delivery || {}, dn = Number(d.score)
+    report.delivery = measured >= 2 && dn >= 1 && dn <= 5 ? { score: dn, reason: clipSentences(d.reason, 500), tip: clipSentences(d.tip, 300), turns: measured } : null
     const result = computeScore(report.skills, { turns: learnerCount(turns), level: s.level, conduct: report.conduct, agreement: report.agreement })
     const overall = result.overall ?? 0
     // Abusive language towards Alex earns no scholarship.
