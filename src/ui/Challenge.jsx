@@ -10,6 +10,7 @@ import { SAFETY_TOKEN } from '../coach/safety.js'
 import { CHALLENGE } from '../content/challenge.js'
 import { BUNDLE_PRICE, euro } from '../content/pricing.js'
 import { GuaranteeBadge } from './Guarantee.jsx'
+import { Icon } from './icons.jsx'
 
 // The scholarship challenge (#/challenge/<token>), opened from the email the main website sends
 // (Raad, 27-28 December 2026). One spoken role-play with Alex, at most CHALLENGE.limit replies; half the
@@ -190,6 +191,29 @@ function Challenge({ token, start }) {
             <li>Your score is out of 100. <strong>Your scholarship % = your score × 0.5</strong> on the complete HIT Academy course, rounded up, with a <strong>maximum of 50%</strong>. For the complete HIT Academy course only.</li>
             <li>You have one try, so find a quiet place and use headphones if you can.</li>
           </ul>
+          {/* The Arena's do's and don'ts, in challenge terms (Raad, 28 Dec). */}
+          <h4>Do's and don'ts</h4>
+          <div className="dos-donts">
+            <div className="dos">
+              <h5><Icon.check /> Do</h5>
+              <ul className="small">
+                <li>Treat it like a real meeting with a colleague and stay in your role.</li>
+                <li>Ask questions and listen to what {sc.counterpart.name} tells you.</li>
+                <li>Say your full point in one go. Your reply is sent after a short pause.</li>
+                <li>Answer at the pace of a real conversation. A short pause to think is fine.</li>
+                <li>Aim to end with a clear plan: who does what, and by when.</li>
+              </ul>
+            </div>
+            <div className="donts">
+              <h5><Icon.close width="18" height="18" /> Don't</h5>
+              <ul className="small">
+                <li>Insult or swear at {sc.counterpart.name}: the meeting ends and you get no scholarship.</li>
+                <li>Use strong swear words casually. One slip is forgiven; after that your score drops.</li>
+                <li>Test the AI or say random things: each one uses up a reply and lowers your score.</li>
+                <li>Read from notes or ask someone to help you. It is your own skills that count.</li>
+              </ul>
+            </div>
+          </div>
           {!voice.canListen && <p className="small coach-err">This browser can't use the microphone here. Please open this link in Chrome, Edge or Safari on a computer or phone, and allow the microphone.</p>}
           <div><button className="btn btn-primary" disabled={!voice.canListen} onClick={() => setPhase('mic')}>{turns ? 'Test my microphone and carry on' : 'Test my microphone and start'}</button></div>
           <p className="small muted">First a quick microphone test, then {sc.counterpart.name} speaks first.</p>
