@@ -1,3 +1,4 @@
+import { unemphasise, speakable } from './stage.js'
 // Voice for HIT Mentor and The Arena. Spoken replies use the browser's own voices. Speech-to-text uses
 // our speech service (api/_transcribe.js) on the live site when it is set up, else the browser's recogniser.
 import { useEffect, useRef, useState } from 'react'
@@ -9,15 +10,7 @@ import { isPhoneOrTablet, isAppleWebKit, speechFile, recordingType } from '../ac
 const synth = () => (typeof window !== 'undefined' ? window.speechSynthesis : null)
 const Recognition = () => (typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null)
 
-// Spoken text: no markdown, no *stage directions*, no bullet dashes.
-export function speakable(text) {
-  return String(text)
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*[^*]+\*/g, ' ')
-    .replace(/^\s*[-•]\s+/gm, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
+export { speakable } from './stage.js'
 
 // Prefer natural-sounding English voices where the browser has them.
 function pickVoice(alt) {
@@ -117,6 +110,8 @@ function keepClip(key, blob) {
 // A short-lived voice pass from the server, so the first sentence of a reply can stream straight into the
 // audio player (which can't send a sign-in header). Fetched ahead of time and renewed before it runs out.
 let ticket = null // { p: Promise<string|null>, until }
+// The scholarship challenge page swaps the sign-in for its link: a pass fetched for one must not serve the other.
+export function resetVoiceTicket() { ticket = null }
 function voiceTicket() {
   if (ticket && ticket.until > Date.now()) return ticket.p
   const p = backend.getToken()
@@ -287,7 +282,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const add = (t) => { t = t.trim(); if (!t) return; const p = { text: t, src: parts.length || hold ? get(t) : streamUrl(t) }; parts.push(p); wake?.() }
     // Takes the newly finished sentences (never half a sentence, never inside an open *stage direction*).
     function take(final) {
-      if (!tone) tone = (raw.match(/\*([^*\n]{2,80})\*/) || [])[1] || ''
+      if (!tone) tone = (unemphasise(raw).match(/\*([^*\n]{2,80})\*/) || [])[1] || ''
       let cut = raw.length
       if (!final) {
         let end = -1

@@ -1,3 +1,6 @@
+import { unemphasise } from './stage.js'
+import { FEEDBACK_TERMS } from '../content/feedback-terms.js'
+import { course as COURSE } from '../content/course.js'
 import { isLive } from '../platform/backend.js'
 import { makeServerSample } from './serverSample.js'
 import { buildMentorInput, JSON_ONLY } from './mentorInput.js'
@@ -383,6 +386,7 @@ export function Spar({ scenarioId, compact }) {
   const [reporting, setReporting] = useState(false)
   const [err, setErr] = useState('')
   const [handsFree, setHandsFree] = useState(false)
+  const [paused, setPaused] = useState(false) // hands-free paused after a minute of silence
   const [hint, setHint] = useState('')
   const [quiet, setQuiet] = useState(0) // hands-free: seconds left before a paused turn is sent
   const ctl = useRef(null)
@@ -412,8 +416,8 @@ export function Spar({ scenarioId, compact }) {
   function listenNext(keepHint = false) {
     if (!hf.current || endedRef.current || !voice.canListen) return
     if (!keepHint) setHint('')
-    setQuiet(0)
-    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak again.'), { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
+    setQuiet(0); setPaused(false)
+    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
   }
   // A spoken turn goes into the box first, so the learner can fix or delete a slip before sending it
   // (in hands-free mode it is sent straight away, as the learner chose).
@@ -543,7 +547,7 @@ export function Spar({ scenarioId, compact }) {
   async function send(msg, delivery) {
     msg = msg.trim()
     if (!msg || busy || sending.current || ended || !sample) return
-    sending.current = true
+    sending.current = true; setPaused(false)
     spoken.current = null
     setCue('')
     voice.cancelListen() // sent while the microphone was still open: stop it, so the words don't come back into the box
@@ -639,7 +643,7 @@ export function Spar({ scenarioId, compact }) {
       {setup && <ArenaSetup sc={sc} voice={voice} onCancel={() => setSetup(false)} onStart={begin} />}
       <span className="eyebrow" style={{ color: 'var(--orange-ink)' }}>Live sparring partner · AI role-play{isLive ? '' : ' (premium prototype)'} · {sc.level}</span>
       <h4>{sc.title}</h4>
-      <div className="spar-brief">
+      <div className="spar-brief ch-premise">
         <img src={sc.img} alt="" />
         <div>
           <p><strong>Your role:</strong> {sc.you}.</p>
@@ -648,16 +652,7 @@ export function Spar({ scenarioId, compact }) {
         </div>
       </div>
       {sc.styleKey && <StyleGapNote sc={sc} />}
-      {sc.background?.length > 0 && (
-        <div className="spar-background">
-          {sc.background.map((b) => (
-            <div key={b.h}>
-              <h5>{b.h}</h5>
-              <ul>{b.items.map((t, i) => <li key={i}>{t}</li>)}</ul>
-            </div>
-          ))}
-        </div>
-      )}
+      {sc.background?.length > 0 && <BriefCards bg={sc.background} />}
       {history.length > 0 && <ScoreHistory attempts={history} />}
       {lastScored && !report && !(turns || []).some((t) => t.role === 'user') && <LastAttempt x={lastScored} sc={sc} />}
       {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}
@@ -677,7 +672,13 @@ export function Spar({ scenarioId, compact }) {
           {reporting && <ReportProgress />}
           {err && <p className="small coach-err" role="alert">{err}</p>}
           <MicNote voice={voice} />
-          {handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
+          {handsFree && !ended && paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing ? (
+            <div className="ch-paused" role="status">
+              <strong>Still there?</strong>
+              <p className="small">We didn't hear anything, so we've paused listening. Your conversation is saved. Carry on when you're ready, or type your reply below.</p>
+              <div><button className="btn btn-primary btn-sm" onClick={() => listenNext()}>Carry on</button></div>
+            </div>
+          ) : handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
@@ -710,7 +711,7 @@ export function Spar({ scenarioId, compact }) {
             {voice.canListen && !ended && <MicTestButton />}
             {learnerTurns < MIN_REPORT_TURNS && !report && <span className="small muted">Feedback unlocks after {MIN_REPORT_TURNS} of your replies.</span>}
           </div>
-          {report && <Report r={report} sc={sc} score={score} turns={turns} />}
+          {report && <Report r={report} sc={sc} score={score} turns={turns} cards />}
           {report && <div className="row"><SavePdf sc={sc} turns={turns.filter(inPlay)} report={report} score={score} at={score?.at} /></div>}
         </>
       )}
@@ -881,7 +882,7 @@ function SavedRolePlay({ x, sc }) {
           {x.turns.map((t, i) => <SparLine key={i} t={t} sc={sc} />)}
         </div>
       </details>
-      {a?.report && <Report r={a.report} sc={sc} score={savedScore(x, sc)} turns={x.turns} past />}
+      {a?.report && <Report r={a.report} sc={sc} score={savedScore(x, sc)} turns={x.turns} past cards />}
     </div>
   )
 }
@@ -985,7 +986,8 @@ function ScoreHistory({ attempts }) {
 }
 
 // The counterpart's reply: each *stage direction* on its own line, apart from what they say.
-function Spoken({ text }) {
+function Spoken({ text: raw }) {
+  const text = unemphasise(raw)
   const parts = []
   let speech = '', last = 0
   const flush = () => { if (speech.trim()) parts.push({ say: speech.trim() }); speech = '' }
@@ -1000,11 +1002,27 @@ function Spoken({ text }) {
 
 // Creating the report takes a while and can't report its own progress, so this estimates it from the time
 // taken: it slows down as it gets closer, and never reaches 100% until the report is there.
-function ReportProgress() {
+// steps: labels for the four quarters (the scholarship challenge passes its own).
+const REPORT_STEPS = ['Reading your conversation', 'Scoring the five skills with evidence', 'Writing your feedback and next steps', 'Almost done']
+// The background as calm cards, goals first (Raad 28 Dec: the bullet wall was hard to read).
+const BRIEF_ICONS = { 'Your goals': 'target', 'The situation': 'doc', 'Who you are dealing with': 'users', 'What you know': 'compass', 'What is at stake': 'balance' }
+export function BriefCards({ bg }) {
+  const goals = bg.find((b) => b.h === 'Your goals')
+  const rest = bg.filter((b) => b !== goals)
+  const card = (b, cls = '') => (
+    <div key={b.h} className={'ch-bcard ' + cls}>
+      <span className="ch-bico" aria-hidden="true">{(Icon[BRIEF_ICONS[b.h]] || Icon.doc)({ width: 18, height: 18 })}</span>
+      <div><h5>{b.h}</h5><ul>{b.items.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+    </div>
+  )
+  return <div className="ch-brief">{goals && card(goals, 'ch-bgoal')}<div className="ch-bgrid">{rest.map((b) => card(b))}</div></div>
+}
+
+export function ReportProgress({ steps = REPORT_STEPS }) {
   const [secs, setSecs] = useState(0)
   useEffect(() => { const id = setInterval(() => setSecs((x) => x + 0.5), 500); return () => clearInterval(id) }, [])
   const pct = Math.min(97, Math.round(100 * (1 - Math.exp(-secs / 25))))
-  const step = pct < 25 ? 'Reading your conversation' : pct < 55 ? 'Scoring the five skills with evidence' : pct < 85 ? 'Writing your feedback and next steps' : 'Almost done'
+  const step = steps[pct < 25 ? 0 : pct < 55 ? 1 : pct < 85 ? 2 : 3]
   return (
     <div className="report-progress" role="status" aria-live="polite">
       <div className="row" style={{ justifyContent: 'space-between' }}><span className="small">{step}…</span><span className="small tnum">{pct}%</span></div>
@@ -1017,7 +1035,7 @@ function ReportProgress() {
 // Lines that belong to the role-play (not a safety pause or the message that caused it).
 const inPlay = (t) => !t.off && t.role !== 'safety'
 
-function SparLine({ t, sc, typing, voice }) {
+export function SparLine({ t, sc, typing, voice }) {
   if (t.role === 'safety') {
     return (
       <div className="spar-safety" role="alert">
@@ -1161,7 +1179,7 @@ function LevelUp({ level }) {
   )
 }
 
-function Report({ r, sc, score, turns = [], past = false }) {
+export function Report({ r, sc, score, turns = [], past = false, noPass = false, cards = false }) {
   const list = (x) => (Array.isArray(x) ? x : [])
   const skills = new Map(list(r.skills).map((s) => [s?.id, s]))
   const hasSkills = skills.size > 0
@@ -1169,34 +1187,37 @@ function Report({ r, sc, score, turns = [], past = false }) {
     <div className="spar-report fade-in">
       <span className="eyebrow">Feedback report</span>
       {score?.overall != null ? (
-        <div className={'score-head' + (score.passed ? ' pass' : '')}>
+        <div className={'score-head' + (score.passed && !noPass ? ' pass' : '')}>
           <div className="score-num"><strong className="tnum">{score.overall}</strong><span>/100</span></div>
           <div>
-            <h4>{score.label}{score.passed ? ' · Passed' : ' · Not passed yet'}</h4>
-            <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>
+            <h4>{score.label}{noPass ? '' : score.passed ? ' · Passed' : ' · Not passed yet'}</h4>
+            {!noPass && <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>}
             {score.overtime && <p className="small overtime-note">Includes {score.overtime.points} {score.overtime.points === 1 ? 'point' : 'points'} off for extra time ({score.overtime.turns} {score.overtime.turns === 1 ? 'exchange' : 'exchanges'} past {TARGET_TURNS}{score.overtime.agreement ? ', reduced because you closed with an agreement' : ''}). Score before: {score.overtime.before}.</p>}
           </div>
         </div>
       ) : hasSkills && <p className="small muted">This role-play was too short for an overall score: at least {MIN_SKILLS} of the 5 skills need to come up. Play it a little longer next time.</p>}
-      {score?.passed && !past && RANKS[sc.level] && <LevelUp level={sc.level} />}
-      <h4>{!hasSkills && r.rating ? `${r.rating}: ` : ''}{r.outcome}</h4>
+      {score?.passed && !past && !noPass && RANKS[sc.level] && <LevelUp level={sc.level} />}
+      {cards ? (r.outcome && <div className="rp-summary"><span className="rp-k">How it went</span><p>{r.outcome}</p></div>)
+        : <h4>{!hasSkills && r.rating ? `${r.rating}: ` : ''}{r.outcome}</h4>}
       {hasSkills && (
-        <div className="skill-bars">
+        <div className={'skill-bars' + (cards ? ' rp-skills' : '')}>
           {SKILLS.map((k) => {
             const s = skills.get(k.id) || {}
             return (
               <div key={k.id} className="skill-bar">
                 <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem' }}>
-                  <strong>{k.name}<span className="hit-skill-letters">{(SKILL_LETTERS[k.id] || []).map((l) => <HitLetter key={l} l={l} size="s" />)}</span></strong>
+                  <strong>{k.name}{!noPass && <span className="hit-skill-letters">{(SKILL_LETTERS[k.id] || []).map((l) => <HitLetter key={l} l={l} size="s" />)}</span>}</strong>
                   <span className="tnum small">{s.score ? `${fmtScore(s.score)} / 5` : 'Not shown'}</span>
                 </div>
                 <div className="bar" aria-hidden="true"><span style={{ width: `${(s.score || 0) * 20}%` }} className={s.score && s.score < PASS_MIN_SKILL ? 'low' : ''} /></div>
                 {s.reason && <p className="small">{dropFragment(s.reason)}</p>}
-                {s.evidence && <p className="small muted">"{String(s.evidence).replace(/^"|"$/g, '')}"</p>}
+                {s.evidence && (cards
+                  ? <div className="rp-said"><span className="rp-k">You said</span>"{String(s.evidence).replace(/^"|"$/g, '')}"</div>
+                  : <p className="small muted">"{String(s.evidence).replace(/^"|"$/g, '')}"</p>)}
               </div>
             )
           })}
-          <NextLetter skills={skills} />
+          {!noPass && <NextLetter skills={skills} />}
           {r.markings > 1 && <p className="small muted">Marked independently {r.markings} times and averaged, so your score doesn't depend on a single reading.</p>}
         </div>
       )}
@@ -1217,6 +1238,7 @@ function Report({ r, sc, score, turns = [], past = false }) {
           })}
         </div>
       )}
+      {cards ? <FeedbackCards r={r} /> : <>
       {list(r.strengths).length > 0 && <><h5>What you did well</h5><ul>{list(r.strengths).map((s, i) => <li key={i}>{String(s)}</li>)}</ul></>}
       {list(r.improve).length > 0 && <><h5>Try next time</h5><ul>{list(r.improve).map((s, i) => <li key={i}>{s.tip}{s.say && <><br /><strong>"{String(s.say).replace(/^"|"$/g, '')}"</strong></>}</li>)}</ul></>}
       {list(r.review).length > 0 && <><h5>Lessons to review</h5><ul>{list(r.review).map((s, i) => (
@@ -1227,6 +1249,56 @@ function Report({ r, sc, score, turns = [], past = false }) {
         </li>
       ))}</ul></>}
       {list(r.research).filter((x) => x?.insight && x?.source).length > 0 && <><h5>Beyond the course</h5><ul>{list(r.research).filter((x) => x?.insight && x?.source).map((x, i) => <li key={i}>{x.insight}<br /><span className="small muted">{x.source}</span></li>)}</ul></>}
+      </>}
+    </div>
+  )
+}
+
+// The four feedback lists as cards that are easier to scan (scholarship challenge, Raad 28 Dec). Same words
+// as the plain lists above, only laid out differently.
+export function FeedbackCards({ r }) {
+  const list = (x) => (Array.isArray(x) ? x : [])
+  const well = list(r.strengths), next = list(r.improve), review = list(r.review)
+  const research = list(r.research).filter((x) => x?.insight && x?.source)
+  // A course word is explained right under the first card that uses it (plain meaning + module), so the
+  // reader sees it where it matters (Raad 28 Dec: a separate list of words had no connection).
+  const modTitle = (n) => COURSE.modules.find((m) => m.number === n)?.title || ''
+  const seen = new Set()
+  const defs = (...texts) => {
+    const t = texts.filter(Boolean).join(' ')
+    const found = FEEDBACK_TERMS.filter((x) => !seen.has(x.term) && x.match.test(t))
+    found.forEach((x) => seen.add(x.term))
+    return found.length ? <div className="fb-defs">{found.map((x) => (
+      <p key={x.term} className="fb-def"><strong>{x.term}:</strong> {x.say} <span className="fb-mod">Module {x.m}: {modTitle(x.m)}</span></p>
+    ))}</div> : null
+  }
+  const head = (icon, tone, title) => <h5 className={`fb-head fb-${tone}`}><span className="fb-ico" aria-hidden="true">{Icon[icon]({ width: 16, height: 16 })}</span>{title}</h5>
+  return (
+    <div className="fb">
+      {well.length > 0 && <section>{head('check', 'good', 'What you did well')}
+        <div className="fb-grid">{well.map((s, i) => <div key={i} className="fb-card fb-card-good"><p>{String(s)}</p>{defs(String(s))}</div>)}</div></section>}
+      {next.length > 0 && <section>{head('target', 'orange', 'Try next time')}
+        <div className="fb-list">{next.map((s, i) => (
+          <div key={i} className="fb-card fb-card-orange">
+            <p>{s.tip}</p>
+            {s.say && <div className="fb-say"><span className="fb-say-k">Try saying</span>"{String(s.say).replace(/^"|"$/g, '')}"</div>}
+            {defs(s.tip)}
+          </div>
+        ))}</div></section>}
+      {review.length > 0 && <section>{head('layers', 'navy', 'Lessons to review')}
+        <div className="fb-list">{review.map((s, i) => (
+          <div key={i} className="fb-card fb-lesson">
+            <span className="fb-tag">{s.where}</span>
+            {s.page && <strong className="fb-title">{s.page}</strong>}
+            {s.observed && <div className="fb-row"><span className="fb-k">What we noticed</span><p>{s.observed}</p></div>}
+            {s.takeaway && <div className="fb-row fb-row-take"><span className="fb-k">Take from it</span><p>{s.takeaway}</p></div>}
+            {defs(s.page, s.observed, s.takeaway)}
+          </div>
+        ))}</div></section>}
+      {research.length > 0 && <section>{head('doc', 'navy', 'Beyond the course')}
+        <div className="fb-grid">{research.map((x, i) => (
+          <div key={i} className="fb-card fb-research"><p>{x.insight}</p><span className="fb-src">{x.source}</span></div>
+        ))}</div></section>}
     </div>
   )
 }

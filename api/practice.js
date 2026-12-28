@@ -18,6 +18,7 @@ import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety
 import { modules } from '../src/content/index.js'
 import { clipSentences } from '../src/coach/clip.js'
 import { transcribeHandler, speechHandler } from './_transcribe.js'
+import { challengeToken, challengeHandler } from './_challenge.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const MAX_MESSAGE = 2000 // characters in one learner turn
@@ -33,7 +34,7 @@ const transcriptOf = (sc, turns) => turns.map((t) => `${t.role === 'user' ? 'LEA
 
 // Voice measurements from the browser (sentence endings, pauses, hedges): small whole numbers only.
 const count = (x) => (Number.isInteger(x) && x >= 0 && x < 1000 ? x : 0)
-function voiceOf(v) {
+export function voiceOf(v) {
   if (!v || typeof v !== 'object') return null
   return {
     wpm: Number.isInteger(v.wpm) && v.wpm > 0 && v.wpm < 600 ? v.wpm : null,
@@ -47,7 +48,7 @@ function voiceOf(v) {
 
 // Spoken turns: pace, sentence endings, pauses and hedges, as measured by the browser. Information only,
 // never trusted for anything else.
-function deliveryOf(turns) {
+export function deliveryOf(turns) {
   const spoken = turns.filter((t) => t.role === 'user' && t.delivery?.secs > 0)
   // Response time is never sent to the AI and never changes a score (Raad, 13 December 2026): the
   // measurement can be skewed by microphone or set-up problems. The report shows it as a guide only.
@@ -117,6 +118,9 @@ async function loadSession(id, userId) {
 export default async function handler(req, res) {
   if (/[?&]stt=1\b/.test(req.url || '')) return transcribeHandler(req, res) // speech-to-text, see _transcribe.js
   if (/[?&]tts=1\b/.test(req.url || '')) return speechHandler(req, res) // natural voices for the characters
+  // The main website's scholarship challenge: a personal link instead of a login (see _challenge.js).
+  const ch = challengeToken(req)
+  if (ch) return challengeHandler(req, res, ch)
   let user
   try { user = await requireUser(req) } catch (e) { return fail(res, e) }
 

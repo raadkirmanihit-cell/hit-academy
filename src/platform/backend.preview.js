@@ -192,6 +192,7 @@ export const previewBackend = {
   async saveProgress(userId, data) { writeJSON(K.progress(userId), data) },
   async resetProgress(userId) { remove(K.progress(userId)) },
   async getToken() { return null },
+  setChallengeAuth() {},
   async isAdmin() { return false },
   async loadModules() { return {} }, // the preview carries the whole course
   async gradeQuiz() { return null }, // marked in the browser

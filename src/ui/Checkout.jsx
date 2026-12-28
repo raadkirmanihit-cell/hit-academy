@@ -6,6 +6,7 @@ import { TermsLink } from './Terms.jsx'
 import { GuaranteeBadge } from './Guarantee.jsx'
 import { LEGAL } from '../content/terms.js'
 import { rolePlaysFor } from '../coach/scoring.js'
+import { readScholarship } from './Challenge.jsx'
 import { offers, MODULE_PRICE, ARENA_PRICE, CURRENCY, BUNDLE_PRACTICE_MESSAGES, euro } from '../content/pricing.js'
 
 
@@ -35,7 +36,9 @@ export default function Checkout({ choice }) {
 
   const bundle = pick === 'bundle'
   const item = bundle ? 'bundle' : mod
-  const total = bundle ? o.bundle.price : MODULE_PRICE
+  // A scholarship from the main website's challenge: the complete course at the full price only.
+  const sch = bundle && o.bundle && !o.bundle.credit && !o.bundle.launch ? readScholarship() : null
+  const total = bundle ? (sch ? Math.round(o.bundle.price * (100 - sch.pct)) / 100 : o.bundle.price) : MODULE_PRICE
   const tryingModule = choice && choice !== 'bundle' && o.remaining.includes(choice)
 
   return (
@@ -81,7 +84,8 @@ export default function Checkout({ choice }) {
         <div className="card" style={{ padding: '2rem', display: 'grid', gap: '1rem', alignContent: 'start' }}>
           <h3>Order summary</h3>
           <div>
-            <div className="order-line"><span>{bundle ? course.title : title(mod)}<br /><span className="small muted">{bundle ? (o.bundle.credit ? 'Complete course, upgrade' : 'Complete course, all 7 modules') : course.title}</span></span><span className="tnum">{euro(total)}</span></div>
+            <div className="order-line"><span>{bundle ? course.title : title(mod)}<br /><span className="small muted">{bundle ? (o.bundle.credit ? 'Complete course, upgrade' : 'Complete course, all 7 modules') : course.title}</span></span><span className="tnum">{euro(sch ? o.bundle.price : total)}</span></div>
+            {sch && <div className="order-line"><span>Your {sch.pct}% scholarship<br /><span className="small muted">From the scholarship challenge, valid until {new Date(sch.expiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</span></span><span className="tnum">−{euro(o.bundle.price - total)}</span></div>}
             <div className="order-line" style={{ borderBottom: 0, fontWeight: 700 }}><span>Total</span><span className="tnum">{euro(total)}</span></div>
             {LEGAL.smallBusiness ? <p className="small muted">No VAT is charged: small business under § 19 UStG.</p> : <p className="small muted">The total includes taxes.</p>}
           </div>
@@ -97,7 +101,7 @@ export default function Checkout({ choice }) {
           {err && <p className="error" role="alert">{err}</p>}
           <button className="btn btn-primary" disabled={busy || !waiver} onClick={async () => {
             setBusy(true); setErr('')
-            try { await purchase(item, { waiver }) } catch (x) { setErr(x.message); setBusy(false) }
+            try { await purchase(item, { waiver, ...(sch ? { scholarship: sch.token } : {}) }) } catch (x) { setErr(x.message); setBusy(false) }
           }}>
             {busy ? (isLive ? 'Opening secure payment…' : 'Unlocking…') : <>{isLive ? `Continue to payment · ${euro(total)}` : `Unlock · ${euro(total)}`} <Icon.lock /></>}
           </button>
