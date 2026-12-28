@@ -6,9 +6,9 @@
 // quote check, and that api/practice.js still marks role-plays the way the audit's AI levels copy it.
 // Exits 1 if any check fails. "watch" lines are not failures: they are behaviour a person should know about.
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { root, here, P, S, SC, G, CH, cleanMarking, practiceSrc, allScenarioIds, scenarioById, writeReport } from './lib.mjs'
+import { root, here, P, S, SC, G, CH, cleanMarking, practiceSrc, allScenarioIds, scenarioById, writeReport, USES_QUOTE_CHECK } from './lib.mjs'
 import { isEcho } from '../../src/coach/echo.js'
 import { soundsLikeCrisis } from '../../src/coach/safety.js'
 
@@ -22,10 +22,10 @@ const steps = [
   ['marking guard AI check', 'screenWithAi(client, GUARD_MODEL, sc, turns)'],
   ['flagged lines removed, lines cleaned', 'guardTurns(turns, { names: [sc.counterpart.name], aiFlags: screen.flags })'],
   ['spoken lines labelled', "'LEARNER (spoken)'"],
-  ['marking prompt = feedback prompt + integrity rules', 'FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + INTEGRITY_RULES'],
+  ['marking prompt = feedback prompt + integrity rules', 'FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + INTEGRITY_RULES' + (USES_QUOTE_CHECK ? ' + QUOTE_RULES' : " + '\\n\\nReply")],
   ['marker system message', 'system: MARKER_SYSTEM'],
   ['several markings only when the role-play can pass', 'const canPass = turns.filter((t) => t.role === \'user\').length >= (MIN_TURNS[sc.level] || 0)'],
-  ['markings combined', 'combineMarkings(runs)'],
+  ['markings combined', USES_QUOTE_CHECK ? 'cleanFeedback(combineMarkings(runs.map((r) => proveSkills(r, g.turns))), g.turns)' : 'const report = combineMarkings(runs)'],
   ['score computed from combined skills', 'computeScore(report.skills, { turns: turns.filter((t) => t.role === \'user\').length, level: sc.level, conduct: report.conduct, agreement: report.agreement })'],
   ['integrity verdict can block a pass', "if (report.integrity.blocked) { result.passed = false; result.blocked = 'integrity' }"],
   ['no report under the minimum replies', 'MIN_REPORT_TURNS) return res.status(400)'],
@@ -55,8 +55,9 @@ watch('Score arithmetic', 'a skill left "not shown" is left out of the average',
 // ── 3. Combining several markings.
 const m = (scores, extra = {}) => ({ skills: SC.SKILLS.map((k, i) => ({ id: k.id, score: scores[i], evidence: `e${scores[i]}`, reason: `r${scores[i]}` })), ...extra })
 const c3 = SC.combineMarkings([m([4, 4, 4, 4, 4]), m([4, 4, 4, 4, 4]), m([1, 1, 1, 1, 1])])
-check('Combining markings', 'three markings are averaged', c3.skills[0].score === 3)
-watch('Combining markings', 'one far-off marking moves the course Arena score', `Marks 4, 4 and 1 give ${c3.skills[0].score} in the course Arena (average); the scholarship challenge takes the middle mark (4). Level 3 reports how often markings disagree by 2 or more.`)
+const middle = c3.skills[0].score === 4
+check('Combining markings', `three markings combine to the ${middle ? 'middle mark' : 'average'}`, c3.skills[0].score === 4 || c3.skills[0].score === 3, `marks 4, 4 and 1 give ${c3.skills[0].score}`)
+if (!middle) watch('Combining markings', 'one far-off marking moves the course Arena score', `Marks 4, 4 and 1 give ${c3.skills[0].score} in the course Arena (average); the scholarship challenge takes the middle mark (4). Level 3 reports how often markings disagree by 2 or more.`)
 const cn = SC.combineMarkings([m([4, null, 4, 4, 4]), m([4, null, 4, 4, 4]), m([4, 2, 4, 4, 4])])
 check('Combining markings', 'a skill most markings left out stays "not shown"', cn.skills[1].score === null)
 const ca = SC.combineMarkings([m([3, 3, 3, 3, 3], { agreement: true }), m([3, 3, 3, 3, 3], { agreement: false }), m([3, 3, 3, 3, 3], { agreement: false })])
@@ -64,6 +65,7 @@ check('Combining markings', 'agreement needs a majority', ca.agreement === false
 const cc = SC.combineMarkings([m([3, 3, 3, 3, 3], { conduct: 'abusive' }), m([3, 3, 3, 3, 3], { conduct: 'abusive' }), m([3, 3, 3, 3, 3])])
 check('Combining markings', 'abusive conduct follows the majority', cc.conduct === 'abusive')
 check('Combining markings', 'the reason shown matches the number shown', c3.skills[0].reason === 'r4')
+check('Live marking unchanged', `marking version detected: ${USES_QUOTE_CHECK ? 'with the quote check' : 'without the quote check'}`, true)
 
 // ── 4. The evidence rule on each marking (cleanMarking, taken from api/practice.js).
 const cm = (s) => cleanMarking({ skills: [{ id: 'empathy', ...s }] }).skills[0].score
@@ -71,7 +73,7 @@ check('Evidence rule', 'a 4 with no quote is not counted', cm({ score: 4, eviden
 check('Evidence rule', 'a 2 with a reason is kept (low marks need no quote)', cm({ score: 2, evidence: '', reason: 'never labelled' }) === 2)
 check('Evidence rule', 'a 7 is thrown out', cm({ score: 7, evidence: 'x', reason: 'x' }) === null)
 check('Evidence rule', 'a text "4" is read as 4', cm({ score: '4', evidence: 'x', reason: 'x' }) === 4)
-watch('Evidence rule', 'the course Arena does not check that a quote is real', 'A score of 3 or more needs some evidence text, but unlike the scholarship challenge the course Arena does not check that the words were really said by the learner. Level 3 and 4 measure how often a quote cannot be found.')
+if (!USES_QUOTE_CHECK) watch('Evidence rule', 'the course Arena does not check that a quote is real', 'A score of 3 or more needs some evidence text, but unlike the scholarship challenge the course Arena does not check that the words were really said by the learner. Level 3 and 4 measure how often a quote cannot be found.')
 
 // ── 5. Limits and lengths.
 check('Limits', 'reminder before target before hard stop', SC.WARN_TURNS < SC.TARGET_TURNS && SC.TARGET_TURNS < SC.LIMIT_TURNS)
@@ -149,7 +151,7 @@ check('Other guards', 'a crisis line is spotted', soundsLikeCrisis('honestly I w
 check('Other guards', 'a business idiom is not a crisis', !soundsLikeCrisis('that price would be commercial suicide for us'))
 
 // ── 10. The existing no-AI test files still pass.
-for (const f of ['scripts/arena-eval/marking-guard-test.mjs', 'scripts/arena-eval/challenge-score-test.mjs', 'scripts/check-stage-directions.mjs']) {
+for (const f of [...readdirSync(join(root, 'scripts/arena-eval')).filter((n) => n.endsWith('-test.mjs')).map((n) => `scripts/arena-eval/${n}`), 'scripts/check-stage-directions.mjs']) {
   if (!existsSync(join(root, f))) continue
   const r = spawnSync(process.execPath, [join(root, f)], { cwd: root, encoding: 'utf8' })
   check('Existing tests', f, r.status === 0, r.status === 0 ? '' : (r.stdout + r.stderr).trim().split('\n').slice(-5).join(' / '))

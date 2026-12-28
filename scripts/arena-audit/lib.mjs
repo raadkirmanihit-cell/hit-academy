@@ -4,7 +4,7 @@
 // does these steps in this order, and fails if it changes without this file being updated.
 //
 // AI calls need ANTHROPIC_API_KEY. Nothing here writes to the database or changes the app.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -21,6 +21,9 @@ const CH = await import(join(root, 'src/coach/challengeScore.js'))
 const { clipSentences } = await import(join(root, 'src/coach/clip.js'))
 const { modules } = await import(join(root, 'src/content/index.js'))
 const API = await import(join(root, 'api/practice.js')) // exports deliveryOf, responseTime (no network at import)
+// The quote check (PR 153, src/coach/quoteCheck.js), used only when api/practice.js uses it, so the audit
+// always copies the marking of the branch it runs on.
+const QC = existsSync(join(root, 'src/coach/quoteCheck.js')) ? await import(join(root, 'src/coach/quoteCheck.js')) : null
 
 export { P, S, SC, G, CH }
 
@@ -41,6 +44,8 @@ const cleanSrc = practiceSrc.match(/function cleanMarking\(report\) \{[\s\S]*?\n
 if (!cleanSrc) throw new Error('cleanMarking() not found in api/practice.js: update scripts/arena-audit/lib.mjs')
 export const cleanMarking = new Function('SKILLS', 'clipSentences', `${cleanSrc}; return cleanMarking`)(SC.SKILLS, clipSentences)
 export { practiceSrc }
+// Which marking version api/practice.js runs: with the quote check (proveSkills + cleanFeedback) or without.
+export const USES_QUOTE_CHECK = !!QC && /cleanFeedback\(combineMarkings\(runs\.map\(\(r\) => proveSkills\(r, g\.turns\)\)\), g\.turns\)/.test(practiceSrc) && practiceSrc.includes('INTEGRITY_RULES + QUOTE_RULES')
 
 let kb = null
 export const knowledge = () => (kb ||= { ...K.buildChunks(modules), library: K.library(modules) })
@@ -134,7 +139,7 @@ export async function markRolePlay(sc, turns, { markings } = {}) {
   const g = G.guardTurns(turns, { names: [sc.counterpart.name], aiFlags: screen.flags })
   const transcript = g.turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
   const excerpts = K.formatExcerpts(K.retrieve(k, sc.query + ' ' + transcript, {}, 12))
-  const prompt = P.FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, API.deliveryOf(turns)) + G.INTEGRITY_RULES + '\n\nReply with the JSON object only, no other text.'
+  const prompt = P.FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, API.deliveryOf(turns)) + G.INTEGRITY_RULES + (USES_QUOTE_CHECK ? QC.QUOTE_RULES : '') + '\n\nReply with the JSON object only, no other text.'
   const canPass = learnerTurns >= (SC.MIN_TURNS[sc.level] || 0)
   const MARKINGS = markings || (canPass ? Math.max(1, Math.min(5, Number(process.env.ARENA_MARKINGS) || 3)) : 1)
   async function markOnce() {
@@ -155,7 +160,7 @@ export async function markRolePlay(sc, turns, { markings } = {}) {
   const errors = settled.filter((x) => x.status === 'rejected').map((x) => String(x.reason?.message || x.reason))
   if (!runs.length) return { failed: errors.join(' | ') || 'no marking' }
   const separate = runs.map((r) => JSON.parse(JSON.stringify(r)))
-  const report = SC.combineMarkings(runs)
+  const report = USES_QUOTE_CHECK ? QC.cleanFeedback(SC.combineMarkings(runs.map((r) => QC.proveSkills(r, g.turns))), g.turns) : SC.combineMarkings(runs)
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
   report.agreement = report.agreement === true
   const result = SC.computeScore(report.skills, { turns: learnerTurns, level: sc.level, conduct: report.conduct, agreement: report.agreement })
@@ -203,7 +208,7 @@ export function loadFixtures(name) { return JSON.parse(readFileSync(join(here, '
 // A report for a person: Markdown, written next to the run's console output.
 export function writeReport(file, title, sections) {
   mkdirSync(dirname(file), { recursive: true })
-  const body = [`# ${title}`, '', `Run ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC. Models: character and marker ${MODEL}, guard ${GUARD_MODEL}, learner bot and judges ${HELPER_MODEL}. AI spend this run: $${spend.usd.toFixed(2)} in ${spend.calls} calls.`, '', ...sections].join('\n')
+  const body = [`# ${title}`, '', `Run ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC. Marking version: ${USES_QUOTE_CHECK ? 'with the quote check (src/coach/quoteCheck.js)' : 'without the quote check'}. Models: character and marker ${MODEL}, guard ${GUARD_MODEL}, learner bot and judges ${HELPER_MODEL}. AI spend this run: $${spend.usd.toFixed(2)} in ${spend.calls} calls.`, '', ...sections].join('\n')
   writeFileSync(file, body)
   return file
 }
@@ -237,7 +242,7 @@ export function estimateMarking(sc, turns) {
   if (learner.length < SC.MIN_REPORT_TURNS) return 0
   const k = knowledge()
   const transcript = turns.map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
-  const prompt = P.FEEDBACK_PROMPT(sc, transcript, K.formatExcerpts(K.retrieve(k, sc.query + ' ' + transcript, {}, 12)), k.library, '') + G.INTEGRITY_RULES
+  const prompt = P.FEEDBACK_PROMPT(sc, transcript, K.formatExcerpts(K.retrieve(k, sc.query + ' ' + transcript, {}, 12)), k.library, '') + G.INTEGRITY_RULES + (USES_QUOTE_CHECK ? QC.QUOTE_RULES : '')
   const n = learner.length >= (SC.MIN_TURNS[sc.level] || 0) ? 3 : 1
   const out = n === 1 ? 7000 : 4500 // thinking + the JSON report (high effort for one marking, medium for three)
   const guard = usd(GUARD_MODEL, tok(learner.map((t) => t.content).join(' ').length + 2000), 300)
