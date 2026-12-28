@@ -186,7 +186,7 @@ function Challenge({ token, start }) {
           <ul className="prose">
             <li>You talk to {sc.counterpart.name} out loud, like a phone call. {sc.counterpart.name} is played by our AI.</li>
             <li>You have up to {CHALLENGE.limit} replies. You need at least {CHALLENGE.minReplies} to get your score.</li>
-            <li>Your score is out of 100. <strong>Your scholarship % = your score × 0.5</strong> on the complete course, up to 50% (rounded up to a whole number).</li>
+            <li>Your score is out of 100. <strong>Your scholarship % = your score × 0.5</strong> on the complete HIT Academy course, rounded up, with a <strong>maximum of 50%</strong>. It applies only to HIT Academy, not to coaching or other services.</li>
             <li>You have one try, so find a quiet place and use headphones if you can.</li>
           </ul>
           {!voice.canListen && <p className="small coach-err">This browser can't use the microphone here. Please open this link in Chrome, Edge or Safari on a computer or phone, and allow the microphone.</p>}
@@ -234,7 +234,7 @@ function Result({ token, result, sc, turns, email }) {
         <h2>You scored {result.overall} out of 100</h2>
         {pct > 0 ? (
           <>
-            <p style={{ fontSize: '1.15rem', margin: 0 }}>That's a <strong>{pct}% scholarship</strong> on the complete course: <strong>{euro(priceAfter(pct))}</strong> instead of {euro(BUNDLE_PRICE)}, including taxes.</p>
+            <p style={{ fontSize: '1.15rem', margin: 0 }}>That's a <strong>{pct}% scholarship</strong> on the complete HIT Academy course (maximum 50%): <strong>{euro(priceAfter(pct))}</strong> instead of {euro(BUNDLE_PRICE)}, including taxes.</p>
             {result.used ? <p className="muted">You've already used this scholarship. Thank you!</p>
               : expired ? <p className="muted">This scholarship ran out on {day(result.expiresAt)}.</p>
               : <>
