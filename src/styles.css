@@ -3084,3 +3084,8 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 
 /* Green shield only, like the main website's badge; side line and label stay HIT orange (Raad 28 Dec). */
 .guarantee-badge.green .gb-icon { background: linear-gradient(160deg, #2ecc71, #16a34a); color: #fff; box-shadow: 0 0 0 5px rgba(34, 197, 94, .18); }
+
+/* Course words explained under the card that uses them. */
+.fb-defs { display: grid; gap: .3rem; padding-top: .55rem; border-top: 1px dashed var(--line); }
+.fb-def { margin: 0; font-size: .84rem; line-height: 1.45; color: var(--ink-2, var(--ink)); }
+.fb-def .fb-mod { white-space: nowrap; }

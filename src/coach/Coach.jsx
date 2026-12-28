@@ -1245,27 +1245,29 @@ export function FeedbackCards({ r }) {
   const list = (x) => (Array.isArray(x) ? x : [])
   const well = list(r.strengths), next = list(r.improve), review = list(r.review)
   const research = list(r.research).filter((x) => x?.insight && x?.source)
-  // Course words that appear anywhere in this feedback, explained in plain words with their module.
-  const text = JSON.stringify([r.strengths, r.improve, r.review, r.research, r.tactics])
-  const terms = FEEDBACK_TERMS.filter((t) => t.match.test(text))
+  // A course word is explained right under the first card that uses it (plain meaning + module), so the
+  // reader sees it where it matters (Raad 28 Dec: a separate list of words had no connection).
   const modTitle = (n) => COURSE.modules.find((m) => m.number === n)?.title || ''
+  const seen = new Set()
+  const defs = (...texts) => {
+    const t = texts.filter(Boolean).join(' ')
+    const found = FEEDBACK_TERMS.filter((x) => !seen.has(x.term) && x.match.test(t))
+    found.forEach((x) => seen.add(x.term))
+    return found.length ? <div className="fb-defs">{found.map((x) => (
+      <p key={x.term} className="fb-def"><strong>{x.term}:</strong> {x.say} <span className="fb-mod">Module {x.m}: {modTitle(x.m)}</span></p>
+    ))}</div> : null
+  }
   const head = (icon, tone, title) => <h5 className={`fb-head fb-${tone}`}><span className="fb-ico" aria-hidden="true">{Icon[icon]({ width: 16, height: 16 })}</span>{title}</h5>
   return (
     <div className="fb">
       {well.length > 0 && <section>{head('check', 'good', 'What you did well')}
-        <div className="fb-grid">{well.map((s, i) => <div key={i} className="fb-card fb-card-good"><p>{String(s)}</p></div>)}</div></section>}
-      {terms.length > 0 && <section>{head('chat', 'navy', 'Words from the course')}
-        <div className="fb-terms">{terms.map((t) => (
-          <div key={t.term} className="fb-term">
-            <div className="fb-term-top"><strong>{t.term}</strong><span className="fb-mod">Module {t.m}: {modTitle(t.m)}</span></div>
-            <p>{t.say}</p>
-          </div>
-        ))}</div></section>}
+        <div className="fb-grid">{well.map((s, i) => <div key={i} className="fb-card fb-card-good"><p>{String(s)}</p>{defs(String(s))}</div>)}</div></section>}
       {next.length > 0 && <section>{head('target', 'orange', 'Try next time')}
         <div className="fb-list">{next.map((s, i) => (
           <div key={i} className="fb-card fb-card-orange">
             <p>{s.tip}</p>
             {s.say && <div className="fb-say"><span className="fb-say-k">Try saying</span>"{String(s.say).replace(/^"|"$/g, '')}"</div>}
+            {defs(s.tip)}
           </div>
         ))}</div></section>}
       {review.length > 0 && <section>{head('layers', 'navy', 'Lessons to review')}
@@ -1275,6 +1277,7 @@ export function FeedbackCards({ r }) {
             {s.page && <strong className="fb-title">{s.page}</strong>}
             {s.observed && <div className="fb-row"><span className="fb-k">What we noticed</span><p>{s.observed}</p></div>}
             {s.takeaway && <div className="fb-row fb-row-take"><span className="fb-k">Take from it</span><p>{s.takeaway}</p></div>}
+            {defs(s.page, s.observed, s.takeaway)}
           </div>
         ))}</div></section>}
       {research.length > 0 && <section>{head('doc', 'navy', 'Beyond the course')}
