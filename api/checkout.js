@@ -6,6 +6,7 @@ import Stripe from 'stripe'
 import { env, db, requireUser, coursePurchases, readJson, siteUrl, fail, invoiceData, launchStatus, coachAccess } from './_lib.js'
 import { quote, teamQuote, uniQuote, TEAM_PRICES_PLUS_VAT, UNI_PRICES_PLUS_VAT, UNI_KIND } from '../src/content/pricing.js'
 import { teamSeat, seatCount, requireSide, isUniversity } from './_team.js'
+import { checkScholarship } from './_challenge.js'
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
@@ -24,6 +25,16 @@ export default async function handler(req, res) {
     const [purchases, launch] = await Promise.all([coursePurchases(user.id), launchStatus()])
     const q = quote(body.choice || 'bundle', purchases, { launch: launch.launch })
     if (q.error) return res.status(400).json({ error: q.error })
+    // Scholarship from the main website's challenge (Raad, 28 December 2026): the complete course at the
+    // full price only, from the email the challenge was taken with, once, before it runs out.
+    let scholarship = null
+    if (body.scholarship) {
+      if ((body.choice || 'bundle') !== 'bundle' || !q.full) return res.status(400).json({ error: 'The scholarship is for the complete course at the full price only.' })
+      scholarship = await checkScholarship(body.scholarship, user)
+      if (scholarship.error) return res.status(400).json({ error: scholarship.error })
+      q.cents = Math.round(q.cents * (100 - scholarship.pct) / 100)
+      q.name = `${q.name} (${scholarship.pct}% scholarship)`
+    }
     if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Online payment isn\'t switched on yet. Please try again later.' })
 
     const stripe = new Stripe(env('STRIPE_SECRET_KEY'))
@@ -41,13 +52,13 @@ export default async function handler(req, res) {
         : { quantity: 1, price_data: { currency: 'eur', unit_amount: q.cents, tax_behavior: 'inclusive', product_data: { name: q.name } } }],
       customer_email: user.email,
       client_reference_id: user.id,
-      metadata: { user_id: user.id, product_id: q.productId, withdrawal_waiver: 'yes', waiver_at: new Date().toISOString() },
+      metadata: { user_id: user.id, product_id: q.productId, withdrawal_waiver: 'yes', waiver_at: new Date().toISOString(), ...(scholarship ? { scholarship_entry: scholarship.entryId, scholarship_pct: String(scholarship.pct) } : {}) },
       payment_intent_data: { metadata: { user_id: user.id, product_id: q.productId } },
       // Prices for individuals include VAT (tax_behavior inclusive); Stripe Tax shows it on the invoice.
       invoice_creation: { enabled: true, invoice_data: invoiceData() },
       automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
       ...(process.env.STRIPE_AUTOMATIC_TAX === 'true' ? { billing_address_collection: 'required' } : {}),
-      allow_promotion_codes: true,
+      allow_promotion_codes: !scholarship, // no codes on top of a scholarship
       success_url: `${base}/?checkout=success&item=${encodeURIComponent(choice)}${choice === 'practice' ? `&had=${had}` : ''}`,
       cancel_url: `${base}/?checkout=cancel`,
     })

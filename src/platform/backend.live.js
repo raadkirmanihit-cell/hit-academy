@@ -48,6 +48,9 @@ async function readProgress(userId) {
 }
 let progressAhead = null // { id, at, p }: the progress read started by init()
 
+// The scholarship challenge page (#/challenge/<token>) talks to the role-play and voice services with its
+// emailed link instead of a login, while that page is open (see api/_challenge.js).
+let challengeAuth = null
 async function token() {
   const { data } = await client().auth.getSession()
   return data.session?.access_token || null
@@ -250,8 +253,8 @@ export const liveBackend = {
   // Sends the student to Stripe's payment page. They come back to /?checkout=success.
   // choice: 'bundle' (all 7 modules) or a module id like 'm3'.
   // choice 'team': { seats, teamName } for company seats (new team, or more seats for the manager's team).
-  async startCheckout(user, choice, { waiver, seats, teamName, kind } = {}) {
-    const r = await api('/api/checkout', { waiver: !!waiver, choice, ...(choice === 'team' ? { seats, teamName, kind } : {}) })
+  async startCheckout(user, choice, { waiver, seats, teamName, kind, scholarship } = {}) {
+    const r = await api('/api/checkout', { waiver: !!waiver, choice, ...(choice === 'team' ? { seats, teamName, kind } : {}), ...(scholarship ? { scholarship } : {}) })
     window.location.assign(r.url)
     return new Promise(() => {}) // the page is leaving
   },
@@ -272,7 +275,8 @@ export const liveBackend = {
   async resetProgress(userId) {
     await client().from('progress').upsert({ user_id: userId, data: {}, updated_at: new Date().toISOString() })
   },
-  getToken: token,
+  getToken: () => (challengeAuth ? Promise.resolve('ch.' + challengeAuth) : token()),
+  setChallengeAuth(t) { challengeAuth = t || null },
   // AI coach chats and profile (database update 11). Errors (e.g. update not run yet) go to the caller,
   // which then keeps them in the browser instead (src/coach/store.js).
   async coachChats(userId) {

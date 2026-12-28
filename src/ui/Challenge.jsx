@@ -1,0 +1,251 @@
+import { useEffect, useRef, useState } from 'react'
+import { useApp } from '../App.jsx'
+import { backend } from '../platform/backend.js'
+import { scenarioById } from '../coach/scenarios.js'
+import { useVoice, resetVoiceTicket, PAUSE_LABEL } from '../coach/voice.js'
+import { SparLine, Report } from '../coach/Coach.jsx'
+import MicCheck from '../activities/MicCheck.jsx'
+import { isEcho } from '../coach/echo.js'
+import { SAFETY_TOKEN } from '../coach/safety.js'
+import { CHALLENGE } from '../content/challenge.js'
+import { BUNDLE_PRICE, euro } from '../content/pricing.js'
+import { GuaranteeBadge } from './Guarantee.jsx'
+
+// The scholarship challenge (#/challenge/<token>), opened from the email the main website sends
+// (Raad, 27-28 December 2026). One spoken role-play with Alex, at most CHALLENGE.limit replies; half the
+// score is a scholarship on the complete course. No pass or fail here. Server side: api/_challenge.js.
+
+const KEY = 'hit.scholarship' // kept while they sign up or sign in, then used at checkout
+export function keepScholarship(s) { try { window.localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* private mode */ } }
+export function readScholarship() {
+  try {
+    const s = JSON.parse(window.localStorage.getItem(KEY) || 'null')
+    return s && s.pct > 0 && new Date(s.expiresAt) > new Date() ? s : null
+  } catch { return null }
+}
+export function dropScholarship() { try { window.localStorage.removeItem(KEY) } catch { /* private mode */ } }
+
+const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+const priceAfter = (pct) => Math.round(BUNDLE_PRICE * (100 - pct)) / 100
+const WAIT_MS = 60000
+
+async function call(token, body) {
+  let r
+  try {
+    r = await fetch('/api/practice', { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ch.${token}` }, ...(body ? { body: JSON.stringify(body) } : {}) })
+  } catch { throw Object.assign(new Error('Connection problem. Please check your internet and try again.'), { code: 'network' }) }
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}))
+    throw Object.assign(new Error(d.error || 'Something went wrong. Please try again.'), { code: d.code || 'server' })
+  }
+  return r
+}
+
+export function ChallengePage({ token }) {
+  // The role-play and voice services use the emailed link instead of a login while this page is open.
+  useState(() => { backend.setChallengeAuth(token); resetVoiceTicket() })
+  useEffect(() => () => { backend.setChallengeAuth(null); resetVoiceTicket() }, [])
+  const [state, setState] = useState({ loading: true })
+  useEffect(() => {
+    let on = true
+    call(token).then((r) => r.json()).then((d) => on && setState(d), (e) => on && setState({ error: e.message }))
+    return () => { on = false }
+  }, [token])
+  return (
+    <div className="offer-page home-premium">
+      <section className="section"><div className="wrap" style={{ maxWidth: 860 }}>
+        {state.loading ? <div aria-busy="true"><span className="boot-dot" /></div>
+          : state.error ? <div className="card stack" style={{ padding: '2rem' }}><span className="eyebrow">Scholarship challenge</span><h2>This link doesn't work</h2><p className="muted">{state.error}</p><p className="small muted">Questions? Email us at info@humaninteractionstranslated.com.</p></div>
+          : <Challenge token={token} start={state} />}
+      </div></section>
+    </div>
+  )
+}
+
+function Challenge({ token, start }) {
+  const sc = scenarioById(CHALLENGE.scenarioId)
+  const [turns, setTurns] = useState(start.turns?.length ? start.turns : null)
+  const [result, setResult] = useState(start.result)
+  const [phase, setPhase] = useState(start.scored ? 'done' : 'intro') // intro | mic | talk | done
+  const [busy, setBusy] = useState(false)
+  const [live, setLive] = useState('')
+  const [ended, setEnded] = useState(false)
+  const [scoring, setScoring] = useState(false)
+  const [err, setErr] = useState('')
+  const [hint, setHint] = useState('')
+  const [quiet, setQuiet] = useState(0)
+  const voice = useVoice({ alt: true, natural: { voices: sc.counterpart.voices, style: sc.counterpart.style } })
+  const turnsRef = useRef(turns); turnsRef.current = turns
+  const endedRef = useRef(false); endedRef.current = ended
+  const sending = useRef(false)
+  const endRef = useRef(null)
+  useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest' }) }, [turns, live])
+  const mine = (turns || []).filter((t) => t.role === 'user').length
+  const left = CHALLENGE.limit - mine
+
+  function context() {
+    const said = (turnsRef.current || []).filter((t) => t.role === 'assistant').slice(-2).map((t) => t.content).join(' ')
+    const facts = (sc.background || []).flatMap((b) => b.items).join(' ')
+    return `${sc.title}. ${sc.brief} ${facts} ${sc.counterpart.name} (${sc.counterpart.role}) just said: ${said}`.slice(-1400)
+  }
+  const latest = useRef({})
+  function listenNext(keepHint = false) {
+    if (endedRef.current) return
+    if (!keepHint) setHint('')
+    setQuiet(0)
+    voice.listen(() => {}, (t, d) => latest.current.heard(t, d), () => setHint('I didn\'t catch that. Tap the microphone and speak.'), { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: context(), nothingMs: WAIT_MS })
+  }
+  function heard(t, d) {
+    const last = [...(turnsRef.current || [])].reverse().find((x) => x.role === 'assistant')?.content || ''
+    if (isEcho(t, last)) { setHint(`That sounded like ${sc.counterpart.name}'s own line coming back through your speakers, so it wasn't sent. Please say your reply again.`); setTimeout(() => latest.current.listenNext(true), 50); return }
+    send(t, d)
+  }
+  latest.current = { heard, listenNext }
+  const afterSpeech = () => latest.current.listenNext()
+
+  function begin() {
+    setPhase('talk')
+    voice.setVoiceOn(true)
+    const now = turns || [{ role: 'assistant', content: sc.opening }]
+    setTurns(now)
+    const last = now[now.length - 1]
+    if (last.role === 'assistant') voice.speak(last.content, afterSpeech)
+    else listenNext()
+  }
+
+  async function send(msg, delivery) {
+    msg = String(msg || '').trim()
+    if (!msg || sending.current || endedRef.current) return
+    sending.current = true
+    voice.cancelListen(); setErr(''); setHint('')
+    const past = turnsRef.current || []
+    setTurns([...past, { role: 'user', content: msg }]); setBusy(true); setLive('')
+    const sp = voice.naturalReady ? voice.speakStream(afterSpeech) : null
+    try {
+      const r = await call(token, { action: 'turn', message: msg, delivery: delivery?.secs ? { secs: delivery.secs } : undefined })
+      const reader = r.body.getReader(), dec = new TextDecoder()
+      let text = ''
+      for (;;) {
+        const { value, done } = await reader.read()
+        if (done) break
+        text += dec.decode(value, { stream: true })
+        const t = text.replace('[END]', '')
+        setLive(t)
+        const head = t.trimStart().slice(0, SAFETY_TOKEN.length)
+        if (sp && head.length && !SAFETY_TOKEN.startsWith(head)) sp.push(t)
+      }
+      if (text.trimStart().startsWith(SAFETY_TOKEN)) {
+        sp?.cancel(); voice.stopSpeaking()
+        setTurns([...past, { role: 'user', content: msg }, { role: 'safety', content: text.trimStart().slice(SAFETY_TOKEN.length).trim() }])
+        return
+      }
+      const reply = text.replace('[END]', '').trim()
+      const done = text.includes('[END]') || past.filter((t) => t.role === 'user').length + 1 >= CHALLENGE.limit
+      setTurns([...past, { role: 'user', content: msg }, { role: 'assistant', content: reply }])
+      if (done) { setEnded(true); endedRef.current = true }
+      if (sp) { sp.push(reply); sp.done() } else voice.speak(reply, done ? undefined : afterSpeech)
+    } catch (e) {
+      sp?.cancel()
+      if (e.code === 'limit' || e.code === 'finished') { setEnded(true); endedRef.current = true }
+      setErr(e.message); setTurns(past)
+      if (e.code === 'echo') setTimeout(() => latest.current.listenNext(true), 50)
+    } finally { sending.current = false; setBusy(false); setLive('') }
+  }
+
+  async function getScore() {
+    voice.stopSpeaking(); voice.cancelListen()
+    setEnded(true); endedRef.current = true; setScoring(true); setErr('')
+    try {
+      const d = await (await call(token, { action: 'score' })).json()
+      setResult(d.result); setPhase('done')
+    } catch (e) { setErr(e.message) } finally { setScoring(false) }
+  }
+
+  const hello = start.firstName ? `${start.firstName}, your` : 'Your'
+  if (phase === 'done' && result) return <Result token={token} result={result} sc={sc} turns={turns || []} email={start.email} />
+  return (
+    <div className="card stack challenge" style={{ padding: '1.6rem' }}>
+      {phase === 'mic' && <MicCheck first onClose={() => setPhase('intro')} onContinue={begin} />}
+      <span className="eyebrow">Scholarship challenge</span>
+      <h2>{hello} conversation with {sc.counterpart.name}</h2>
+      <div className="spar-brief">
+        <img src={sc.img} alt="" />
+        <div>
+          <p><strong>Your role:</strong> {sc.you}.</p>
+          <p>{sc.brief}</p>
+        </div>
+      </div>
+      {sc.background?.length > 0 && (
+        <div className="spar-background">
+          {sc.background.map((b) => <div key={b.h}><h5>{b.h}</h5><ul>{b.items.map((t, i) => <li key={i}>{t}</li>)}</ul></div>)}
+        </div>
+      )}
+      {phase === 'intro' && (
+        <div className="stack" style={{ gap: '.6rem' }}>
+          <h4>How it works</h4>
+          <ul className="prose">
+            <li>You talk to {sc.counterpart.name} out loud, like a phone call. {sc.counterpart.name} is played by our AI.</li>
+            <li>You have up to {CHALLENGE.limit} replies. You need at least {CHALLENGE.minReplies} to get your score.</li>
+            <li>Your score is out of 100. <strong>Half of it is your scholarship</strong> on the complete course: 70 points means 35% off, 100 points means 50% off.</li>
+            <li>You have one try, so find a quiet place and use headphones if you can.</li>
+          </ul>
+          {!voice.canListen && <p className="small coach-err">This browser can't use the microphone here. Please open this link in Chrome, Edge or Safari on a computer or phone, and allow the microphone.</p>}
+          <div><button className="btn btn-primary" disabled={!voice.canListen} onClick={() => setPhase('mic')}>{turns ? 'Test my microphone and carry on' : 'Test my microphone and start'}</button></div>
+          <p className="small muted">First a quick microphone test, then {sc.counterpart.name} speaks first.</p>
+        </div>
+      )}
+      {phase !== 'intro' && turns && (
+        <>
+          <div className="spar-log" aria-live="polite">
+            {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} />)}
+            {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
+            <div ref={endRef} />
+          </div>
+          {!ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your reply is sent after a ${PAUSE_LABEL} pause.`) : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Your turn.'}</p>}
+          {!ended && mine > 0 && <p className="small muted">{mine} of {CHALLENGE.limit} replies{left <= CHALLENGE.limit - CHALLENGE.warnAt ? <strong> · {left} {left === 1 ? 'reply' : 'replies'} left: time to wrap up</strong> : ''}</p>}
+          {err && <p className="small coach-err" role="alert">{err}</p>}
+          <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
+            {!ended && !busy && !voice.listening && !voice.speaking && !voice.transcribing && <button className="btn btn-sm" onClick={() => listenNext()}>Speak</button>}
+            {!ended && voice.listening && <button className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>}
+            <button className="btn btn-dark" onClick={getScore} disabled={scoring || busy || mine < CHALLENGE.minReplies}>{scoring ? 'Working out your score…' : ended ? 'Get my score and scholarship' : 'Finish and get my score'}</button>
+            {mine < CHALLENGE.minReplies && <span className="small muted">Your score unlocks after {CHALLENGE.minReplies} replies.</span>}
+          </div>
+          {scoring && <p className="small muted">This takes about a minute.</p>}
+        </>
+      )}
+    </div>
+  )
+}
+
+function Result({ token, result, sc, turns, email }) {
+  const { user, go } = useApp()
+  const pct = result.scholarship || 0
+  const expired = result.expiresAt && new Date(result.expiresAt) < new Date()
+  function claim() {
+    keepScholarship({ token, pct, expiresAt: result.expiresAt, email })
+    backend.setChallengeAuth(null); resetVoiceTicket()
+    if (user) go('checkout', { choice: 'bundle' })
+    else go('signup')
+  }
+  return (
+    <div className="stack" style={{ gap: '1.2rem' }}>
+      <div className="card stack" style={{ padding: '1.6rem' }}>
+        <span className="eyebrow">Scholarship challenge · your result</span>
+        <h2>You scored {result.overall} out of 100</h2>
+        {pct > 0 ? (
+          <>
+            <p style={{ fontSize: '1.15rem', margin: 0 }}>That's a <strong>{pct}% scholarship</strong> on the complete course: <strong>{euro(priceAfter(pct))}</strong> instead of {euro(BUNDLE_PRICE)}, including taxes.</p>
+            {result.used ? <p className="muted">You've already used this scholarship. Thank you!</p>
+              : expired ? <p className="muted">This scholarship ran out on {day(result.expiresAt)}.</p>
+              : <>
+                <p className="small muted">Valid until {day(result.expiresAt)}, once, for the complete course (all 7 modules and the Arena). Sign up or sign in with {email}, the address you took the challenge with.</p>
+                <div><button className="btn btn-primary" onClick={claim}>Claim my scholarship</button></div>
+                <GuaranteeBadge />
+              </>}
+          </>
+        ) : <p className="muted">There's no scholarship this time. Your feedback below shows what to work on, and Module 1 of the course is free to try.</p>}
+      </div>
+      {result.report && <Report r={result.report} sc={sc} score={{ overall: result.overall, label: result.report.score?.label }} turns={turns} noPass />}
+    </div>
+  )
+}

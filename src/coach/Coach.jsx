@@ -1017,7 +1017,7 @@ function ReportProgress() {
 // Lines that belong to the role-play (not a safety pause or the message that caused it).
 const inPlay = (t) => !t.off && t.role !== 'safety'
 
-function SparLine({ t, sc, typing, voice }) {
+export function SparLine({ t, sc, typing, voice }) {
   if (t.role === 'safety') {
     return (
       <div className="spar-safety" role="alert">
@@ -1161,7 +1161,7 @@ function LevelUp({ level }) {
   )
 }
 
-function Report({ r, sc, score, turns = [], past = false }) {
+export function Report({ r, sc, score, turns = [], past = false, noPass = false }) {
   const list = (x) => (Array.isArray(x) ? x : [])
   const skills = new Map(list(r.skills).map((s) => [s?.id, s]))
   const hasSkills = skills.size > 0
@@ -1169,16 +1169,16 @@ function Report({ r, sc, score, turns = [], past = false }) {
     <div className="spar-report fade-in">
       <span className="eyebrow">Feedback report</span>
       {score?.overall != null ? (
-        <div className={'score-head' + (score.passed ? ' pass' : '')}>
+        <div className={'score-head' + (score.passed && !noPass ? ' pass' : '')}>
           <div className="score-num"><strong className="tnum">{score.overall}</strong><span>/100</span></div>
           <div>
-            <h4>{score.label}{score.passed ? ' · Passed' : ' · Not passed yet'}</h4>
-            <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>
+            <h4>{score.label}{noPass ? '' : score.passed ? ' · Passed' : ' · Not passed yet'}</h4>
+            {!noPass && <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>}
             {score.overtime && <p className="small overtime-note">Includes {score.overtime.points} {score.overtime.points === 1 ? 'point' : 'points'} off for extra time ({score.overtime.turns} {score.overtime.turns === 1 ? 'exchange' : 'exchanges'} past {TARGET_TURNS}{score.overtime.agreement ? ', reduced because you closed with an agreement' : ''}). Score before: {score.overtime.before}.</p>}
           </div>
         </div>
       ) : hasSkills && <p className="small muted">This role-play was too short for an overall score: at least {MIN_SKILLS} of the 5 skills need to come up. Play it a little longer next time.</p>}
-      {score?.passed && !past && RANKS[sc.level] && <LevelUp level={sc.level} />}
+      {score?.passed && !past && !noPass && RANKS[sc.level] && <LevelUp level={sc.level} />}
       <h4>{!hasSkills && r.rating ? `${r.rating}: ` : ''}{r.outcome}</h4>
       {hasSkills && (
         <div className="skill-bars">

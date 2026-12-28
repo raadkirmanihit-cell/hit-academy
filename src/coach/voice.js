@@ -117,6 +117,8 @@ function keepClip(key, blob) {
 // A short-lived voice pass from the server, so the first sentence of a reply can stream straight into the
 // audio player (which can't send a sign-in header). Fetched ahead of time and renewed before it runs out.
 let ticket = null // { p: Promise<string|null>, until }
+// The scholarship challenge page swaps the sign-in for its link: a pass fetched for one must not serve the other.
+export function resetVoiceTicket() { ticket = null }
 function voiceTicket() {
   if (ticket && ticket.until > Date.now()) return ticket.p
   const p = backend.getToken()

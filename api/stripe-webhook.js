@@ -53,6 +53,11 @@ export default async function handler(req, res) {
         // Before database update 2 is run, the extra columns don't exist yet: save the purchase without them.
         if (error && /column|schema cache/i.test(error.message || '')) ({ error } = await db().from('purchases').upsert(row, { onConflict: 'stripe_session_id' }))
         if (error) throw error
+        // A challenge scholarship can only be used once.
+        if (s.metadata?.scholarship_entry) {
+          const { error: se } = await db().from('challenge_entries').update({ used_at: new Date().toISOString(), used_by: userId }).eq('id', s.metadata.scholarship_entry)
+          if (se) console.error('scholarship not marked used', se)
+        }
         // The complete course comes with a pack of Arena tokens, counted in api/_lib.js (coachAccess).
         const { data: p } = await db().from('profiles').select('name, email').eq('id', userId).maybeSingle()
         const mod = moduleFromProduct(row.product_id)

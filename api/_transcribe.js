@@ -9,6 +9,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { requireUser, readJson, fail, env, db, isAdmin, coachAccess } from './_lib.js'
 import { isEcho } from '../src/coach/echo.js'
 import { MENTOR_ON } from '../src/content/pricing.js'
+import { challengeVoiceUser, challengeVoiceWithin } from './_challenge.js'
 
 const MODEL = () => process.env.OPENAI_STT_MODEL || 'gpt-4o-transcribe'
 const MAX_BYTES = 3 * 1024 * 1024 // a turn is at most 2.5 minutes; some phones record at a higher quality than asked
@@ -38,6 +39,7 @@ async function usedToday(userId) {
   return false
 }
 export async function voiceAllowed(user) {
+  if (user?.challenge) return true // checked when the challenge link was read (challengeVoiceUser)
   if (isAdmin(user)) { allowed.set(user.id, { ok: true, paid: true, until: Date.now() + ACCESS_MS }); return true }
   const hit = allowed.get(user.id)
   if (hit && hit.until > Date.now()) return hit.ok
@@ -73,6 +75,7 @@ const LIMIT = { error: 'You have reached today\'s limit for natural voices. Your
 // Adds secs to today's count; true while the account is within its daily limit.
 // Before update 14 is run the table is missing: the per-server brake (tooMany) is then the only limit.
 async function withinDailyVoice(userId, secs, admin = false) {
+  if (String(userId).startsWith('ch:')) return challengeVoiceWithin(userId, secs) // scholarship challenge: its own allowance
   const { data, error } = await db().rpc('bump_voice_usage', { p_user: userId, p_secs: Math.ceil(secs) })
   if (error) { console.warn('voice usage not counted (run supabase/update-14-voice-usage.sql)', error.message); return true }
   const minutes = admin || await paidVoice(userId) ? VOICE_DAILY_MINUTES : VOICE_FREE_DAILY_MINUTES
@@ -140,7 +143,7 @@ export async function transcribeHandler(req, res) {
   try {
     if (req.method === 'GET') return res.status(200).json({ enabled: !!process.env.OPENAI_API_KEY })
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-    const user = await requireUser(req)
+    const user = await challengeVoiceUser(req) || await requireUser(req)
     if (tooMany(user.id)) return res.status(429).json({ error: 'Too many voice turns in a short time. Please wait a little, or type.' })
     if (!await voiceAllowed(user)) return res.status(403).json(NO_ACCESS)
     const key = env('OPENAI_API_KEY')
@@ -222,7 +225,7 @@ export async function speechHandler(req, res) {
       if (!userId) return res.status(401).json({ error: 'Please sign in again.' })
       opts = { text: q.get('text'), voice: q.get('v'), style: q.get('s'), tone: q.get('tone') }
     } else if (req.method === 'POST') {
-      const user = await requireUser(req)
+      const user = await challengeVoiceUser(req) || await requireUser(req)
       // Checked here, and when a voice pass is given out (the pass then lasts 10 minutes).
       if (!await voiceAllowed(user)) return res.status(403).json(NO_ACCESS)
       const body = await readJson(req)

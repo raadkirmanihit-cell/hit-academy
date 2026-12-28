@@ -18,6 +18,7 @@ import { soundsLikeCrisis, safetyReply, SAFETY_TOKEN } from '../src/coach/safety
 import { modules } from '../src/content/index.js'
 import { clipSentences } from '../src/coach/clip.js'
 import { transcribeHandler, speechHandler } from './_transcribe.js'
+import { challengeToken, challengeHandler } from './_challenge.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const MAX_MESSAGE = 2000 // characters in one learner turn
@@ -117,6 +118,9 @@ async function loadSession(id, userId) {
 export default async function handler(req, res) {
   if (/[?&]stt=1\b/.test(req.url || '')) return transcribeHandler(req, res) // speech-to-text, see _transcribe.js
   if (/[?&]tts=1\b/.test(req.url || '')) return speechHandler(req, res) // natural voices for the characters
+  // The main website's scholarship challenge: a personal link instead of a login (see _challenge.js).
+  const ch = challengeToken(req)
+  if (ch) return challengeHandler(req, res, ch)
   let user
   try { user = await requireUser(req) } catch (e) { return fail(res, e) }
 
