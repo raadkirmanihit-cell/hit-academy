@@ -20,6 +20,7 @@ import { clipSentences } from '../src/coach/clip.js'
 import { transcribeHandler, speechHandler } from './_transcribe.js'
 import { challengeToken, challengeHandler } from './_challenge.js'
 import { guardTurns, screenWithAi, integrityOf, INTEGRITY_RULES, MARKER_SYSTEM } from '../src/coach/markingGuard.js'
+import { proveSkills, cleanFeedback, QUOTE_RULES } from '../src/coach/quoteCheck.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
@@ -300,7 +301,7 @@ async function score(req, res, user, body) {
   // glitch rather than as the learner's choice (RUBRIC fairness rules).
   const transcript = g.turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
   const excerpts = formatExcerpts(retrieve(k, sc.query + ' ' + transcript, {}, 12))
-  const prompt = FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + INTEGRITY_RULES + '\n\nReply with the JSON object only, no other text.'
+  const prompt = FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + INTEGRITY_RULES + QUOTE_RULES + '\n\nReply with the JSON object only, no other text.'
   // Each report is marked MARKINGS times, independently and in parallel, and the marks are averaged
   // (Raad, 13 December 2026): one AI marking can differ by a point on a skill between identical
   // role-plays, so the average of three takes the luck out. ARENA_MARKINGS=1 in Vercel goes back to one.
@@ -330,7 +331,10 @@ async function score(req, res, user, body) {
     await claim(false)
     return res.status(502).json({ error: 'The feedback report could not be created. Please try again, no token was used.' })
   }
-  const report = combineMarkings(runs)
+  // Quotes (Raad, 28 December 2026): a mark of 3+ needs the learner's real words, and any quote in the
+  // written feedback that wasn't said is taken out (src/coach/quoteCheck.js). Each skill then takes the
+  // middle of the markings (combineMarkings).
+  const report = cleanFeedback(combineMarkings(runs.map((r) => proveSkills(r, g.turns))), g.turns)
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
   report.agreement = report.agreement === true
   // Delivery (Raad, 2026-12-05): a separate rating of how the learner sounded, shown in the report but
