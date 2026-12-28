@@ -3082,7 +3082,5 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .fb-term-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem .6rem; }
 .fb-mod { font-size: .74rem; font-weight: 600; color: var(--orange-ink); }
 
-/* Green shield, like the main website's guarantee badge (scholarship challenge result, Raad 28 Dec). */
-.guarantee-badge.green { border-left-color: #16a34a; }
+/* Green shield only, like the main website's badge; side line and label stay HIT orange (Raad 28 Dec). */
 .guarantee-badge.green .gb-icon { background: linear-gradient(160deg, #2ecc71, #16a34a); color: #fff; box-shadow: 0 0 0 5px rgba(34, 197, 94, .18); }
-.guarantee-badge.green .gb-kicker { color: var(--good); }
