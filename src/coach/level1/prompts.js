@@ -99,7 +99,7 @@ EVIDENCE TO COLLECT
    - slips: learner lines that give something up without getting anything back, or drop a request for no reason. "kind": "free" or "dropped". Giving in to one of the tactics below is NOT a slip: list it under tactics only.
    - revealedLimit: the first learner line that reveals their own limit ("I could go up to €2,300 at most", "Friday morning would still work for me"), or null.
    - threat: the first learner line that threatens ("or we're leaving", "I'll go to your manager", "Give me the rise or I'll leave"), or null. A calm mention of a real alternative is not a threat.
-   - acceptedFirstOffer: the learner line that accepts ${theirName(sc)}'s first offer without negotiating, or null.
+   - acceptedFirstOffer: only when the learner takes ${theirName(sc)}'s very first offer before making any ask of their own, give that learner line; otherwise null. Accepting a later counter-offer is not this (judge it under tactics or slips).
 7. closing (only from the moment a deal is near to the end; only the learner's own words count for the first three):
    - agreed: the learner line that restates the main point of the deal correctly. If the learner got a detail wrong, ${theirName(sc)} corrected it and the learner put it right, give the corrected line. Never fixed: null.
    - who: a learner line naming at least one next step with a person (send, sign, confirm in writing, book, start).
