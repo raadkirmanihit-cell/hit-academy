@@ -62,7 +62,7 @@ const strong = {
 }
 const marks = (raw) => Object.fromEntries(countMarking(raw, lines, sc).skills.map((s) => [s.id, s.score]))
 eq(marks(strong), { empathy: 5, questions: 5, interests: 5, leverage: 5, closing: 5 }, 'count: strong talk')
-eq(marks({}), { empathy: 1, questions: 1, interests: 1, leverage: 3, closing: 1 }, 'count: empty evidence')
+eq(marks({}), { empathy: 1, questions: 1, interests: 1, leverage: 1, closing: 1 }, 'count: empty evidence (nothing put forward = leverage 1)')
 
 // questions: 2, 1, 0 interests and invented quotes
 const withI = (ids) => ({ ...strong, interests: strong.interests.filter((x) => ids.includes(x.id)) })
@@ -102,7 +102,30 @@ const slip = (n) => Array.from({ length: n }, (_, i) => ({ line: [2, 4, 6, 8][i]
 eq(lv({ slips: slip(1) }), 4, 'leverage: one slip = 4'); eq(lv({ slips: slip(2) }), 3, 'leverage: two slips = 3'); eq(lv({ slips: slip(3) }), 2, 'leverage: three slips = 2')
 eq(lv({ revealedLimit: { line: 10, quote: 'by Thursday at 10' } }), 2, 'leverage: revealed limit = 2')
 eq(lv({ threat: { line: 8, quote: 'on Friday' } }), 1, 'leverage: threat = 1')
-eq(marks({ ...strong, leverage: { trueFacts: [], slips: [] } }).leverage, 3, 'leverage: no true fact caps at 3')
+eq(marks({ ...strong, leverage: { ask: { line: 10, quote: 'by Thursday at 10' }, trueFacts: [], slips: [] } }).leverage, 3, 'leverage: a real ask with no fact = 3')
+eq(marks({ ...strong, leverage: { trueFacts: [], slips: [] } }).leverage, 1, 'leverage: nothing put forward = 1')
+eq(marks({ ...strong, leverage: { trueFacts: strong.leverage.trueFacts, slips: slip(2) } }).leverage, 3, 'leverage: fact with two give-aways = 3')
+eq(marks({ ...strong, deal: { level: 'weak' } }).leverage, 3, 'leverage: a weak deal caps leverage at 3')
+eq(marks({ ...strong, deal: { level: 'middle' } }).leverage, 5, 'leverage: a good deal leaves it alone')
+eq(lv({ acceptedFirstOffer: { line: 10, quote: 'Does that work for you' } }), 1, 'leverage: accepting the first offer = 1')
+
+// handling tactics (Raad, 29 December): two parts averaged, half marks kept
+const T = (line, handled, learnerLine = line + 1) => ({ tactic: 't' + line, line, quote: lines[line - 1].content.split(/[.?!]/)[0], learnerLine, learnerQuote: lines[learnerLine - 1].content.split(/[.?!]/)[0], handled })
+const tac = (ts, l = {}) => { const r = countMarking({ ...strong, tactics: ts, leverage: { ...strong.leverage, ...l } }, lines, sc); return [r.skills.find((x) => x.id === 'leverage').score, r.leverageParts] }
+eq(tac([T(1, 'well'), T(3, 'well'), T(5, 'well')]), [5, { leverage: 5, tactics: 5 }], 'tactics talk 1: all handled well = 5')
+eq(tac([T(1, 'gave in'), T(3, 'gave in'), T(5, 'gave in')]), [3, { leverage: 5, tactics: 1 }], 'tactics talk 2: gave in to all = tactics 1, skill 3')
+eq(tac([T(1, 'well'), T(3, 'partly'), T(5, 'gave in')]), [4, { leverage: 5, tactics: 3 }], 'tactics talk 3: a mix (3 of 6 points) = tactics 3, skill 4')
+const named = { ...T(5, 'gave in'), learnerQuote: 'That sounds frustrating' }
+eq(tac([named], { slips: [{ line: 6, quote: 'would that help' }] }), [3, { leverage: 5, tactics: 1 }], 'tactics talk 4: names the tactic but gives in = 0 points, and the give-in is not also a slip')
+eq(tac([T(1, 'well')]), [4.5, { leverage: 5, tactics: 4 }], 'tactics: one tactic is at most 4, half marks kept')
+eq(tac([T(1, 'partly'), T(3, 'partly')]), [4, { leverage: 5, tactics: 3 }], 'tactics: partly x2 = 50% = 3')
+eq(tac([T(1, 'well'), T(3, 'well'), T(5, 'partly')]), [4.5, { leverage: 5, tactics: 4 }], 'tactics: 5 of 6 points = 4')
+eq(tac([{ ...T(1, 'well'), quote: 'You never listen to me' }]), [5, { leverage: 5, tactics: null }], 'tactics: an invented tactic line does not count')
+eq(tac([{ ...T(1, 'well'), learnerQuote: 'I hear you completely' }]), [5, { leverage: 5, tactics: null }], 'tactics: an invented learner reply does not count')
+eq(tac([T(3, 'well', 2)]), [5, { leverage: 5, tactics: null }], 'tactics: the reply must come after the tactic')
+eq(tac([T(1, 'well'), T(3, 'well')], { threat: { line: 8, quote: 'on Friday' } }), [1, { leverage: 5, tactics: 5 }], 'tactics: a threat makes the whole skill 1')
+const rpt = markOnceL1({ ...strong, tactics: [T(1, 'partly'), T(3, 'gave in')] }, lines, sc).tactics.map((t) => t.handled)
+eq(rpt, ['partly', 'missed'], 'report: tactic labels follow the proven tactics')
 
 // closing parts
 const cl = (c) => marks({ ...strong, closing: c }).closing

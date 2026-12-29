@@ -75,6 +75,31 @@ export function rentDeal(schedule) {
   return { steps, months, total, average, lowest, withinLimits, level }
 }
 
+// ---- Tactics: both the character's tactic line and the learner's reply must be in the transcript ----------
+
+const HANDLED_IN = { well: 'well', answered: 'well', partly: 'partly', 'gave in': 'gave in', missed: 'gave in' }
+function provenTactics(lines, xs) {
+  const out = []
+  for (const t of Array.isArray(xs) ? xs : []) {
+    if (!t?.tactic || !HANDLED_IN[t.handled]) continue
+    const said = proven(lines, t, 'them', 'line', 'quote')
+    const reply = proven(lines, t, 'learner', 'learnerLine', 'learnerQuote')
+    if (!said || !reply || reply.learnerLine <= said.line) continue
+    if (out.some((o) => o.line === said.line)) continue
+    out.push({ tactic: String(t.tactic).slice(0, 80), line: said.line, quote: said.quote, learnerLine: reply.learnerLine, learnerQuote: reply.learnerQuote, handled: HANDLED_IN[t.handled], note: clipSentences(t.note || '', 240) })
+    if (out.length === 3) break // at most three planned tactics
+  }
+  return out
+}
+
+// The deal level, worked out the same way for the marks and the report (Chris's rent by code).
+function dealOf(ev, sc) {
+  const deal = ev.deal && typeof ev.deal === 'object' ? ev.deal : {}
+  const rent = sc.rentDeal ? rentDeal(deal.rent) : null
+  const level = rent ? rent.level : ['best', 'middle', 'weak', 'poor', 'none'].includes(deal.level) ? deal.level : 'none'
+  return { deal, rent, level }
+}
+
 // ---- Counting ---------------------------------------------------------------
 
 const ORDER = ['i1', 'i2', 'i3']
@@ -172,19 +197,42 @@ export function countMarking(raw, lines, sc) {
     return { id: 'interests', score, quotes, why, nothing: !quotes.length && 'Nothing to quote: no option or proposal beyond your first position.' }
   })()
 
-  // 4. Leverage and handling tactics: counted in slips (decided). If two steps fit, the lower one counts.
+  // 4. Leverage and handling tactics (Raad, call 29 December 2026): two marks, averaged with half marks kept.
+  //    A: leverage, counted in free give-aways; B: each tactic the character used, judged on the learner's reply.
   const lv = ev.leverage && typeof ev.leverage === 'object' ? ev.leverage : {}
+  const tactics = provenTactics(lines, ev.tactics)
   const leverage = (() => {
-    const facts = provenList(lines, lv.trueFacts), slips = provenList(lines, lv.slips)
+    const gaveInLines = new Set(tactics.filter((t) => t.handled === 'gave in').map((t) => t.learnerLine))
+    const facts = provenList(lines, lv.trueFacts)
+    const slips = provenList(lines, lv.slips).filter((x) => !gaveInLines.has(x.line)) // a give-in counts under tactics only
+    const ask = proven(lines, lv.ask) || facts[0] || null
     const limit = proven(lines, lv.revealedLimit), threat = proven(lines, lv.threat), first = proven(lines, lv.acceptedFirstOffer)
-    const score = threat || first ? 1 : slips.length >= 3 || limit ? 2 : slips.length === 2 || !facts.length ? 3 : slips.length === 1 ? 4 : 5
-    const why = threat ? `A threat (${q(threat.quote)}) puts this at 1.`
-      : first ? `You accepted ${name}'s first offer without negotiating (${q(first.quote)}).`
-        : limit ? `You revealed your own limit (${q(limit.quote)}), which puts this at 2.`
-          : slips.length >= 3 ? `${slips.length} slips: you gave something up, or dropped a request, without getting anything back.`
-            : `${facts.length ? 'A true fact from your brief backed your request' : 'No true fact from your brief backed your request (that caps it at 3)'}${slips.length ? `, with ${slips.length === 1 ? 'one slip' : 'two slips'}: ${slips.map((s) => q(s.quote)).join(' and ')}` : facts.length ? ', and you gave nothing away for free' : ''}.`
-    const quotes = [facts[0]?.quote, ...slips.slice(0, 2).map((s) => s.quote), limit?.quote, threat?.quote, first?.quote].filter(Boolean)
-    return { id: 'leverage', score, quotes, why, slips: slips.length, nothing: !quotes.length && 'Nothing to quote: no fact or position was put forward.' }
+    const level = dealOf(ev, sc).level
+    // Part A. If two steps fit, the lower one counts.
+    let a = !ask ? 1 : slips.length >= 3 || limit ? 2 : !facts.length || slips.length === 2 ? 3 : slips.length === 1 ? 4 : 5
+    const capped = a > 3 && ['weak', 'poor'].includes(level)
+    if (capped) a = 3
+    const aWhy = !ask ? 'Leverage 1: you put nothing forward, no real ask of your own.'
+      : limit ? `Leverage 2: you revealed your own limit (${q(limit.quote)}).`
+        : slips.length >= 3 ? `Leverage 2: ${slips.length} free give-aways, where you gave something up without getting anything back.`
+          : `Leverage ${a}: ${facts.length ? 'a true fact from your brief backed your ask' : 'a real ask, but no true fact from your brief behind it'}${slips.length ? `, with ${slips.length === 1 ? 'one free give-away' : 'two free give-aways'} (${slips.map((x) => q(x.quote)).join(' and ')})` : facts.length ? ', and you gave nothing away for free' : ''}.${capped ? ' A weak deal caps it at 3.' : ''}`
+    // Part B: 2 points handled well, 1 partly, 0 gave in; marked by share; one tactic alone is at most 4.
+    let b = null, bWhy = ''
+    if (tactics.length) {
+      const pts = tactics.reduce((x, t) => x + (t.handled === 'well' ? 2 : t.handled === 'partly' ? 1 : 0), 0)
+      const share = pts / (2 * tactics.length)
+      b = share >= 1 ? 5 : share >= 0.75 ? 4 : share >= 0.5 ? 3 : share >= 0.25 ? 2 : 1
+      if (tactics.length === 1 && b > 4) b = 4
+      const word = { well: 'handled well', partly: 'partly handled', 'gave in': 'gave in' }
+      bWhy = `Handling tactics ${b}: ${name} used ${tactics.length === 1 ? 'one tactic' : `${tactics.length} tactics`} (${tactics.map((t) => `${t.tactic}, ${word[t.handled]}`).join('; ')}).${tactics.length === 1 && share >= 1 ? ' Only one came up, so this part is 4 at most.' : ''}`
+    }
+    const both = b == null ? a : Math.round(((a + b) / 2) * 2) / 2
+    const score = threat || first ? 1 : both
+    const why = threat ? `A threat (${q(threat.quote)}) makes this skill 1.`
+      : first ? `You accepted ${name}'s first offer without asking for anything (${q(first.quote)}), which makes this skill 1.`
+        : b == null ? `${aWhy} No tactic came up, so leverage alone sets this mark.` : `${aWhy} ${bWhy} The skill mark is the average of the two.`
+    const quotes = [ask?.quote, ...slips.slice(0, 2).map((x) => x.quote), limit?.quote, ...tactics.slice(0, 2).map((t) => t.learnerQuote), threat?.quote, first?.quote].filter(Boolean)
+    return { id: 'leverage', score, quotes: [...new Set(quotes)], why, slips: slips.length, parts: { leverage: a, tactics: b }, nothing: !quotes.length && 'Nothing to quote: no ask or position was put forward.' }
   })()
 
   // 5. Closing: four parts counted (decided). The yes counts only after the learner's own summary held a part.
@@ -209,7 +257,7 @@ export function countMarking(raw, lines, sc) {
     const said = s.quotes.length ? s.quotes.map(q).join(' … ') : s.nothing
     return { id, score: s.score, evidence: clipSentences(said, 600), reason: clipSentences(s.why, 600), ...part3(id, s.score), quotes: s.quotes }
   })
-  return { skills, found: [...found.values()], techniques, leverageSlips: leverage.slips }
+  return { skills, found: [...found.values()], techniques, tactics, leverageSlips: leverage.slips, leverageParts: leverage.parts }
 }
 
 // ---- One marking -> report pieces; several markings -> one report ----------------
@@ -219,14 +267,9 @@ const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.lengt
 export function markOnceL1(raw, lines, sc) {
   const counted = countMarking(raw, lines, sc)
   const ev = raw && typeof raw === 'object' ? raw : {}
-  const deal = ev.deal && typeof ev.deal === 'object' ? ev.deal : {}
-  const rent = sc.rentDeal ? rentDeal(deal.rent) : null
-  const level = rent ? (rent.level === 'outside' ? 'outside' : rent.level) : ['best', 'middle', 'weak', 'poor', 'none'].includes(deal.level) ? deal.level : 'none'
+  const { deal, rent, level } = dealOf(ev, sc)
   const movement = provenList(lines, ev.movement).map((m) => ({ quote: m.quote, move: clipSentences(m.move, 200) })).slice(0, 8)
-  const tactics = (Array.isArray(ev.tactics) ? ev.tactics : []).filter((t) => t?.tactic).map((t) => {
-    const said = proven(lines, t, 'them')
-    return { tactic: String(t.tactic).slice(0, 80), moment: said ? said.quote : '', handled: t.handled === 'gave in' ? 'missed' : 'well', note: clipSentences(t.note, 240) }
-  }).slice(0, 4)
+  const tactics = counted.tactics.map((t) => ({ tactic: t.tactic, moment: t.quote, handled: t.handled === 'gave in' ? 'missed' : t.handled, note: t.note }))
   return {
     design: 'l1',
     ...counted,

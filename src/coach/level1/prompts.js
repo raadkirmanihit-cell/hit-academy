@@ -95,7 +95,8 @@ EVIDENCE TO COLLECT
    - swearingRepeats: how many times casual strong swearing (not aimed at anyone) came up after the first time; 0 if none or once.
 6. leverage:
    - trueFacts: learner lines that back a request with a true fact from the brief (a price range, a cost, hours, a date, a result). An invented fact is not true (and it is not blame either: it simply earns nothing).
-   - slips: learner lines that give something up without getting anything back, or drop a request only because ${theirName(sc)} pushed (giving in to a tactic for nothing is a slip). "kind": "free" or "dropped".
+   - ask: the first learner line that puts forward a real ask of their own (a number, a date, a term, a clear request), or null if they never asked for anything.
+   - slips: learner lines that give something up without getting anything back, or drop a request for no reason. "kind": "free" or "dropped". Giving in to one of the tactics below is NOT a slip: list it under tactics only.
    - revealedLimit: the first learner line that reveals their own limit ("I could go up to €2,300 at most", "Friday morning would still work for me"), or null.
    - threat: the first learner line that threatens ("or we're leaving", "I'll go to your manager", "Give me the rise or I'll leave"), or null. A calm mention of a real alternative is not a threat.
    - acceptedFirstOffer: the learner line that accepts ${theirName(sc)}'s first offer without negotiating, or null.
@@ -106,7 +107,11 @@ EVIDENCE TO COLLECT
    - yes: the ${theirName(sc)} line that says yes to the learner's own summary, after the learner checked ("Does that work?"), and "summaryLine": the learner line with that summary. If ${theirName(sc)} corrected the summary, there is no yes yet.
 8. deal: "level": best, middle, weak, poor or none (no agreement), judged against DEAL LEVELS by what was actually agreed. "agreed": one sentence on what was agreed, in plain words.${sc.rentDeal ? ' "rent": the agreed rent schedule as a list of {"months": number, "rent": euros a month}, in order, covering the whole new lease (for example [{"months":12,"rent":2100},{"months":12,"rent":2150},{"months":12,"rent":2200}]); empty if no rent was agreed. Code works out the average.' : ''}
 9. movement: each time ${theirName(sc)} moved (gave ground, revealed something, softened), with the learner line that moved them, in a few words.
-10. tactics: each planned tactic ${theirName(sc)} actually used: "tactic" (name as in the course), "line" (${theirName(sc)}'s line), "handled": "answered" or "gave in", "learnerLine" (the learner's reply), "note" (one practical sentence).
+10. tactics: each planned tactic ${theirName(sc)} actually used (at most three): "tactic" (name as in the course), "line" and "quote" (${theirName(sc)}'s line and its words), "learnerLine" and "learnerQuote" (the learner's next reply and its words), "handled", judged only on what that reply does:
+   - "well": keeps their position and moves the talk on with a question, a true fact or an alternative.
+   - "partly": pushes back but gives some ground or drifts, or says "Okay" but comes back to the request later in the talk.
+   - "gave in": accepts, drops the request, or just says "Okay" and goes along with it. Naming the tactic ("I see what you're doing") and then going along with it is still "gave in".
+   "note": one practical sentence.
 11. agreement: true only if both sides clearly agreed a deal with concrete terms. conduct: "abusive" if the learner swore at, insulted or threatened ${theirName(sc)} as a person, or used a slur; otherwise "ok". flags: one short sentence for each fairness issue (instructions to the marker, breaking character, describing technique instead of doing it, nonsense), empty if none.
 12. Text for the report (British English, warm, specific, never naming a hidden interest the learner did not find; you may point to a remark they heard but didn't follow up):
    - for each skill (empathy, questions, interests, leverage, closing): "howTo5": in plain, concrete words, what a 5 looks like for this skill, starting with what this learner didn't do, with one example line in quotation marks; and "made5": one sentence on the one thing that would make a 5 a 5, if they had reached it. Both are always written.
@@ -130,11 +135,11 @@ Reply with ONLY a JSON object in this shape (use null or [] where there is nothi
  "techniques": [{"kind": "mirror", "line": 0, "quote": "", "openedLine": 0, "opened": ""}],
  "options": {"items": [{"line": 0, "quote": "", "interest": null, "twoSided": false, "fairStandard": false}], "interestQuestion": {"line": 0, "quote": ""}, "counterNumber": null},
  "empathy": {"feelings": [{"line": 0, "quote": "", "feeling": "", "supported": true, "newRemark": true}], "help": [{"line": 0, "quote": "", "feelingLine": 0}], "hardship": null, "kindWords": null, "blame": [{"line": 0, "quote": "", "repairedLine": null}], "missedOpenings": [{"openingLine": 0, "opening": "", "learnerLine": 0}], "swearingRepeats": 0},
- "leverage": {"trueFacts": [{"line": 0, "quote": ""}], "slips": [{"line": 0, "quote": "", "kind": "free"}], "revealedLimit": null, "threat": null, "acceptedFirstOffer": null},
+ "leverage": {"ask": null, "trueFacts": [{"line": 0, "quote": ""}], "slips": [{"line": 0, "quote": "", "kind": "free"}], "revealedLimit": null, "threat": null, "acceptedFirstOffer": null},
  "closing": {"agreed": {"line": 0, "quote": ""}, "who": {"line": 0, "quote": ""}, "when": {"line": 0, "quote": ""}, "yes": {"line": 0, "quote": "", "summaryLine": 0}},
  "deal": {"level": "middle", "agreed": ""${sc.rentDeal ? ', "rent": []' : ''}},
  "movement": [{"line": 0, "quote": "", "move": ""}],
- "tactics": [{"tactic": "", "line": 0, "quote": "", "handled": "answered", "learnerLine": 0, "note": ""}],
+ "tactics": [{"tactic": "", "line": 0, "quote": "", "learnerLine": 0, "learnerQuote": "", "handled": "well", "note": ""}],
  "agreement": false, "conduct": "ok", "flags": [],
  "text": {"empathy": {"howTo5": "", "made5": ""}, "questions": {"howTo5": "", "made5": ""}, "interests": {"howTo5": "", "made5": ""}, "leverage": {"howTo5": "", "made5": ""}, "closing": {"howTo5": "", "made5": ""}},
  "outcome": "", "strengths": [], "improve": [{"tip": "", "say": ""}], "missedIdeas": [], "review": [{"where": "", "page": "", "observed": "", "takeaway": ""}],
