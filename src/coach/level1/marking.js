@@ -2,7 +2,7 @@
 // (numbered lines + the learner's exact words, see L1_MARK_PROMPT); this file checks every quote against the
 // transcript and COUNTS the five marks from what survives. Same evidence in, same marks out, every time.
 // The skill ids stay empathy / questions / interests / leverage / closing, so saved results keep working.
-import { SKILLS } from '../scoring.js'
+import { SKILLS, PASS_SCORE } from '../scoring.js'
 import { clipSentences } from '../clip.js'
 
 // Names on the new Level 1 (decided, Raad 29 December: "Leverage and handling tactics" and "Closing").
@@ -325,3 +325,10 @@ export function movementCheck(r) {
   if (level === 'outside') why.push('The agreed rent is outside the character\'s limits.')
   return why.length ? { review: true, why } : { review: false, why: [] }
 }
+
+// Close to the pass mark (Raad, 29 December 2026: "if it's exactly on the border, then we run five checks"):
+// when the overall from three markings is within 5 points of the pass mark (60 to 70), two more markings run
+// and each skill takes the middle of all five. Clear passes and clear fails stay at three.
+export const BORDER_BAND = 5
+export const BORDER_EXTRA = 2
+export const nearPassMark = (overall) => Number.isFinite(Number(overall)) && Math.abs(Number(overall) - PASS_SCORE) <= BORDER_BAND
