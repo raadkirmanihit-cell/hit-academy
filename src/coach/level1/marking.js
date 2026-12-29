@@ -103,6 +103,7 @@ function dealOf(ev, sc) {
 // ---- Counting ---------------------------------------------------------------
 
 const ORDER = ['i1', 'i2', 'i3']
+const ACCEPT_START = /^(?:ok|okay|fine|deal|yes|yeah|sure|alright|all right|agreed)\b/
 const BARE_YES = /^(?:(?:ok|okay|fine|deal|yes|yeah|sure|alright|all right|agreed|sounds good|that works|great|good|then|so|right|well)\s*)+$/
 
 // One marking (the AI's evidence) -> five counted marks, each with its three report parts.
@@ -250,7 +251,11 @@ export function countMarking(raw, lines, sc) {
     const yesRaw = proven(lines, cl.yes, 'them')
     const sumLine = Math.round(Number(cl.yes?.summaryLine))
     const partLines = [agreed, who, when].filter(Boolean).map((p) => p.line)
-    const yes = yesRaw && lineOk(lines, sumLine, 'learner') && yesRaw.line > sumLine && partLines.includes(sumLine) ? yesRaw : null
+    // The yes must confirm the learner's own summary: a line that opens with a short acceptance ("Okay, 8% then")
+    // only unlocks the yes if it also holds a second part, such as a date (audit, 29 December 2026).
+    const onSum = partLines.filter((n) => n === sumLine).length
+    const shortAccept = lineOk(lines, sumLine, 'learner') && ACCEPT_START.test(norm(lines[sumLine - 1].content))
+    const yes = yesRaw && lineOk(lines, sumLine, 'learner') && yesRaw.line > sumLine && onSum >= (shortAccept ? 2 : 1) ? yesRaw : null
     const parts = [['what was agreed', agreed], ['who does what', who], ['by when', when], [`${name}'s clear yes`, yes]]
     const n = parts.filter(([, p]) => p).length
     const score = n + 1
