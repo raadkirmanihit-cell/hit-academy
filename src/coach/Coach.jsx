@@ -18,7 +18,10 @@ import { MOVE_LETTERS, SKILL_LETTERS, letterWord } from '../content/hit-method.j
 import { HitLetter } from '../ui/HitMethod.jsx'
 import { CoachPanel } from './CoachPanel.jsx'
 import { SAFETY_TOKEN } from './safety.js'
-import { scenariosFor, scenarioById, baseScenarioId } from './scenarios.js'
+import { scenariosFor, scenarioById, baseScenarioId, designTag } from './scenarios.js'
+import { L1Skills, L1Debrief, GradedCard } from './level1/Level1Report.jsx'
+import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from './level1/prompts.js'
+import { numberLines, markOnceL1, combineL1 } from './level1/marking.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
 import { hasStyleProfile } from '../content/style-profile.js'
 import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL } from './voice.js'
@@ -579,7 +582,8 @@ export function Spar({ scenarioId, compact }) {
         const transcript = history.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
         const ledger = numberLedger(history.filter(inPlay), sc.counterpart.name)
         const pace = pacingNote(history.filter((t) => inPlay(t) && t.role === 'user').length, sc.counterpart.name)
-        const input = SPAR_RULES(sc) + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
+        const l1note = sc.design === 'l1' ? l1TurnNote(history.filter((t) => inPlay(t) && t.role === 'user').length) + '\n\n' : ''
+        const input = (sc.design === 'l1' ? L1_SPAR_RULES(sc) : SPAR_RULES(sc)) + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${l1note}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
         text = (await sample(input, { cache: false, modelTier: 'quick', purpose: 'practice', signal: ctl.current.signal, onText: ({ text }) => onLive(text) })).text
       }
       if (text.trimStart().startsWith(SAFETY_TOKEN)) {
@@ -620,7 +624,10 @@ export function Spar({ scenarioId, compact }) {
       } else {
         const transcript = turns.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
         const excerpts = formatExcerpts(retrieve(kb, sc.query + ' ' + transcript, {}, 12))
-        r = await sample.json(FEEDBACK_PROMPT(sc, transcript, excerpts, kb.library), { cache: false, purpose: 'practice' })
+        if (sc.design === 'l1') {
+          const numbered = numberLines(turns.filter(inPlay), sc.counterpart.name)
+          r = combineL1([markOnceL1(await sample.json(L1_MARK_PROMPT(sc, numbered.text, excerpts), { cache: false, purpose: 'practice' }), numbered.lines, sc)])
+        } else r = await sample.json(FEEDBACK_PROMPT(sc, transcript, excerpts, kb.library), { cache: false, purpose: 'practice' })
         s = { ...computeScore(r?.skills, { turns: turns.filter((t) => inPlay(t) && t.role === 'user').length, level: sc.level, conduct: r?.conduct, agreement: r?.agreement === true }), level: sc.level, saved: true, at: new Date().toISOString() }
       }
       usedOnePractice(REPORT_TOKENS)
@@ -653,6 +660,7 @@ export function Spar({ scenarioId, compact }) {
       </div>
       {sc.styleKey && <StyleGapNote sc={sc} />}
       {sc.background?.length > 0 && <BriefCards bg={sc.background} />}
+      {sc.design === 'l1' && <GradedCard />}
       {history.length > 0 && <ScoreHistory attempts={history} />}
       {lastScored && !report && !(turns || []).some((t) => t.role === 'user') && <LastAttempt x={lastScored} sc={sc} />}
       {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}
@@ -1199,7 +1207,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
       {score?.passed && !past && !noPass && RANKS[sc.level] && <LevelUp level={sc.level} />}
       {cards ? (r.outcome && <div className="rp-summary"><span className="rp-k">How it went</span><p>{r.outcome}</p></div>)
         : <h4>{!hasSkills && r.rating ? `${r.rating}: ` : ''}{r.outcome}</h4>}
-      {hasSkills && (
+      {hasSkills && r.design === 'l1' ? <L1Skills r={r} sc={sc} /> : hasSkills && (
         <div className={'skill-bars' + (cards ? ' rp-skills' : '')}>
           {SKILLS.map((k) => {
             const s = skills.get(k.id) || {}
@@ -1221,6 +1229,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
           {r.markings > 1 && <p className="small muted">Marked independently {r.markings} times and averaged, so your score doesn't depend on a single reading.</p>}
         </div>
       )}
+      {r.design === 'l1' && <L1Debrief r={r} sc={sc} />}
       <VoiceReport turns={turns} delivery={r.delivery} rt={r.responseTime} />
       {list(r.flags).length > 0 && <p className="small report-flags"><strong>Noted:</strong> {list(r.flags).join(' ')}</p>}
       {list(r.tactics).length > 0 && (
@@ -1307,7 +1316,7 @@ export function FeedbackCards({ r }) {
 
 export function PracticeStudio() {
   const { go, view, practice, course, admin, progress, edition } = useApp()
-  const scenarios = scenariosFor(edition) // the company edition has "The contract renewal" instead of "The salary offer"
+  const scenarios = scenariosFor(edition, { admin }) // the company edition has "The contract renewal" instead of "The salary offer"; admins see both Level 1 designs
   // A style-gap role-play (Advanced) opens in the style furthest from the learner's saved quiz style.
   const picked = view.scenarioId && scenarioById(view.scenarioId)
   const gapStyle = counterpartStyle(progress)
@@ -1451,7 +1460,7 @@ export function PracticeStudio() {
                       <button key={s.id} className="card studio-card" disabled={!canPlay} onClick={() => go('practice', { scenarioId: s.id })}>
                         <span className="studio-img"><img src={s.img} alt="" />{!unlocked && <span className="studio-lock"><Icon.lock width="28" height="28" /></span>}</span>
                         <span className="studio-card-text">
-                          <span className="eyebrow">{s.level}{r?.passed ? ' · Passed' : ''}</span>
+                          <span className="eyebrow">{s.level}{r?.passed ? ' · Passed' : ''}{admin && designTag(s) ? ` · ${designTag(s)}` : ''}</span>
                           <h4>{s.title}</h4>
                           <span className="small muted">Play {s.you}. Opposite you: {s.counterpart.name} ({s.counterpart.role}){s.styles ? ', in a communication style that differs from yours' : ''}.</span>
                           {r && <span className="small tnum"><strong>{r.best ?? '–'}</strong> best · <strong>{r.latest ?? '–'}</strong> latest</span>}
