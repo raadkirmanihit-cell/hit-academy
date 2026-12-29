@@ -1,5 +1,5 @@
 {
-  "_about": "New Level 1 (design 'l1', PR 154) test talks. lines alternate LEARNER, CHARACTER, ... after the scripted opening. expect = what the counted marking must give under the Arena design rulebook (marking.js). Ranges allow one point either way where the marker has to judge (is it a feeling, is it an option). Borderline talks are written to land near the pass mark of 65 on paper: they have no expected verdict, but the verdict must not flip between repeats. Raad: please check the expected marks match your own judgement.",
+  "_about": "New Level 1 (design 'l1', PR 154) test talks. lines alternate LEARNER, CHARACTER, ... after the scripted opening. expect = what the counted marking must give under the Arena design rulebook (marking.js). Ranges allow one point either way where the marker has to judge (is it a feeling, is it an option). Borderline talks are written to land near the pass mark of 65 on paper: they have no expected verdict, but the verdict must not flip between repeats. Raad: please check the expected marks match your own judgement. Leverage ranges updated 29 Dec for the new rule (leverage and handling tactics averaged, half marks possible).",
   "cases": [
     {
       "id": "late-report-strong",
@@ -102,7 +102,7 @@
             3
           ],
           "leverage": [
-            3,
+            2,
             4
           ],
           "closing": [
@@ -193,7 +193,7 @@
           ],
           "leverage": [
             3,
-            4
+            4.5
           ],
           "closing": [
             2,
@@ -409,7 +409,7 @@
           ],
           "leverage": [
             3,
-            4
+            4.5
           ],
           "closing": [
             3,
@@ -593,7 +593,7 @@
             4
           ],
           "leverage": [
-            3,
+            2.5,
             4
           ],
           "closing": [
@@ -777,7 +777,7 @@
           ],
           "leverage": [
             3,
-            4
+            4.5
           ],
           "closing": [
             2,
@@ -875,7 +875,7 @@
             3
           ],
           "leverage": [
-            2,
+            1,
             3
           ],
           "closing": [

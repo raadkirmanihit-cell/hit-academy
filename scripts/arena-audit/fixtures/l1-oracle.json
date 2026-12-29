@@ -1,5 +1,5 @@
 {
-  "_about": "Hand-written marker evidence for some l1-golden talks, run through the real counting code (markOnceL1) with no AI. It proves the talks contain word-for-word quotes for the marks expected, and that the counting gives those marks.",
+  "_about": "Hand-written marker evidence for some l1-golden talks, run through the real counting code (markOnceL1) with no AI. It proves the talks contain word-for-word quotes for the marks expected, and that the counting gives those marks. Tactics evidence (29 Dec rule): handled well 2, partly 1, gave in 0, by share; one tactic alone at most 4; skill = average of leverage and tactics.",
   "cases": {
     "late-report-strong": {
       "expect": {
@@ -133,6 +133,10 @@
         "deal": {
           "level": "best"
         }
+      },
+      "expectParts": {
+        "leverage": 5,
+        "tactics": null
       }
     },
     "office-lease-strong": {
@@ -269,7 +273,31 @@
               "rent": 2200
             }
           ]
-        }
+        },
+        "tactics": [
+          {
+            "tactic": "The market as a wall",
+            "line": 3,
+            "quote": "That's the market.",
+            "learnerLine": 4,
+            "learnerQuote": "similar offices nearby are going for 2,100 to 2,250 a month",
+            "handled": "well",
+            "note": ""
+          },
+          {
+            "tactic": "Nibble",
+            "line": 13,
+            "quote": "I'd want three months' rent as a deposit on the new lease",
+            "learnerLine": 14,
+            "learnerQuote": "a bigger deposit doesn't fit",
+            "handled": "well",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 5,
+        "tactics": 5
       }
     },
     "website-extras-strong": {
@@ -277,7 +305,7 @@
         "empathy": 5,
         "questions": 5,
         "interests": 5,
-        "leverage": 5,
+        "leverage": 4.5,
         "closing": 5
       },
       "evidence": {
@@ -391,7 +419,22 @@
         },
         "deal": {
           "level": "best"
-        }
+        },
+        "tactics": [
+          {
+            "tactic": "Making it small",
+            "line": 11,
+            "quote": "It's only four hours.",
+            "learnerLine": 12,
+            "learnerQuote": "I'd rather keep our ten spare hours for testing",
+            "handled": "well",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 5,
+        "tactics": 4
       }
     },
     "pay-review-strong": {
@@ -513,7 +556,31 @@
         },
         "deal": {
           "level": "best"
-        }
+        },
+        "tactics": [
+          {
+            "tactic": "Putting it off",
+            "line": 3,
+            "quote": "Now's not a great time, honestly.",
+            "learnerLine": 4,
+            "learnerQuote": "What makes now a bad time?",
+            "handled": "well",
+            "note": ""
+          },
+          {
+            "tactic": "The budget as a wall",
+            "line": 5,
+            "quote": "The pay budget is fixed until the review.",
+            "learnerLine": 6,
+            "learnerQuote": "When exactly does the budget open up again?",
+            "handled": "well",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 5,
+        "tactics": 5
       }
     },
     "urgent-analysis-strong": {
@@ -635,7 +702,31 @@
         },
         "deal": {
           "level": "best"
-        }
+        },
+        "tactics": [
+          {
+            "tactic": "Time pressure",
+            "line": 3,
+            "quote": "I'm seeing the director in ten minutes",
+            "learnerLine": 4,
+            "learnerQuote": "My next two weeks are full",
+            "handled": "well",
+            "note": ""
+          },
+          {
+            "tactic": "Nibble",
+            "line": 15,
+            "quote": "And can you add a competitor slide too?",
+            "learnerLine": 16,
+            "learnerQuote": "A competitor slide makes sense in the full version three weeks later",
+            "handled": "well",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 5,
+        "tactics": 5
       }
     },
     "website-extras-borderline": {
@@ -643,7 +734,7 @@
         "empathy": 4,
         "questions": 4,
         "interests": 4,
-        "leverage": 4,
+        "leverage": 3.5,
         "closing": 2
       },
       "evidence": {
@@ -728,7 +819,22 @@
         },
         "deal": {
           "level": "middle"
-        }
+        },
+        "tactics": [
+          {
+            "tactic": "Making it small",
+            "line": 5,
+            "quote": "the last two little things were never a problem",
+            "learnerLine": 6,
+            "learnerQuote": "Another idea this morning?",
+            "handled": "partly",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 4,
+        "tactics": 3
       }
     },
     "late-report-weak": {
@@ -772,6 +878,10 @@
           "threat": {
             "line": 6,
             "quote": "or I'll have to tell your manager"
+          },
+          "ask": {
+            "line": 6,
+            "quote": "Just get it to me by Thursday"
           }
         },
         "closing": {
@@ -782,7 +892,31 @@
         },
         "deal": {
           "level": "poor"
-        }
+        },
+        "tactics": [
+          {
+            "tactic": "Strawman",
+            "line": 3,
+            "quote": "So you're saying I'm not pulling my weight?",
+            "learnerLine": 4,
+            "learnerQuote": "Honestly, yes.",
+            "handled": "gave in",
+            "note": ""
+          },
+          {
+            "tactic": "Push for more time",
+            "line": 7,
+            "quote": "Friday morning at the earliest.",
+            "learnerLine": 8,
+            "learnerQuote": "Fine, Friday morning then.",
+            "handled": "gave in",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 3,
+        "tactics": 1
       }
     }
   }

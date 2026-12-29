@@ -54,6 +54,10 @@ for (const [id, o] of Object.entries(oracle.cases)) {
   const m = L1.markOnceL1(o.evidence, lines, sc)
   const got = Object.fromEntries(m.skills.map((s) => [s.id, s.score]))
   for (const [k, v] of Object.entries(o.expect)) check('oracle', `${id}: ${k} counts to ${v}`, got[k] === v, `got ${got[k]}`)
+  if (o.expectParts) {
+    const parts = m.leverageParts || m.skills.find((s) => s.id === 'leverage')?.parts || {}
+    for (const [k, v] of Object.entries(o.expectParts)) check('oracle', `${id}: leverage part "${k}" counts to ${v}`, parts[k] === v, `got ${parts[k]}`)
+  }
   if (o.rentLevel) check('oracle', `${id}: rent deal is "${o.rentLevel}"`, m.deal.rent?.level === o.rentLevel, JSON.stringify(m.deal.rent))
   const r = SC.computeScore(m.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level })
   const range = c.expect || {}
