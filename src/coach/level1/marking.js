@@ -206,7 +206,11 @@ export function countMarking(raw, lines, sc) {
     const facts = provenList(lines, lv.trueFacts)
     const slips = provenList(lines, lv.slips).filter((x) => !gaveInLines.has(x.line)) // a give-in counts under tactics only
     const ask = proven(lines, lv.ask) || facts[0] || null
-    const limit = proven(lines, lv.revealedLimit), threat = proven(lines, lv.threat), first = proven(lines, lv.acceptedFirstOffer)
+    const limit = proven(lines, lv.revealedLimit), threat = proven(lines, lv.threat)
+    // Taking the very first offer counts only if no ask or true fact of the learner's came before it.
+    const firstRaw = proven(lines, lv.acceptedFirstOffer)
+    const askedBefore = (x) => [proven(lines, lv.ask), ...facts].some((y) => y && y.line < x.line)
+    const first = firstRaw && !askedBefore(firstRaw) ? firstRaw : null
     const level = dealOf(ev, sc).level
     // Part A. If two steps fit, the lower one counts.
     let a = !ask ? 1 : slips.length >= 3 || limit ? 2 : !facts.length || slips.length === 2 ? 3 : slips.length === 1 ? 4 : 5

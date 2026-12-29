@@ -107,7 +107,9 @@ eq(marks({ ...strong, leverage: { trueFacts: [], slips: [] } }).leverage, 1, 'le
 eq(marks({ ...strong, leverage: { trueFacts: strong.leverage.trueFacts, slips: slip(2) } }).leverage, 3, 'leverage: fact with two give-aways = 3')
 eq(marks({ ...strong, deal: { level: 'weak' } }).leverage, 3, 'leverage: a weak deal caps leverage at 3')
 eq(marks({ ...strong, deal: { level: 'middle' } }).leverage, 5, 'leverage: a good deal leaves it alone')
-eq(lv({ acceptedFirstOffer: { line: 10, quote: 'Does that work for you' } }), 1, 'leverage: accepting the first offer = 1')
+eq(marks({ ...strong, leverage: { trueFacts: [{ line: 10, quote: 'by Thursday at 10' }], slips: [], acceptedFirstOffer: { line: 4, quote: 'Tell me more' } } }).leverage, 1, 'leverage: taking the first offer before any ask = 1')
+eq(marks({ ...strong, leverage: { trueFacts: [{ line: 2, quote: 'under pressure this week' }], slips: [], acceptedFirstOffer: { line: 10, quote: 'Does that work for you' } } }).leverage, 5, 'leverage: accepting a counter-offer after a real ask is not a first offer (late-report-borderline)')
+eq(marks({ ...strong, leverage: { ask: { line: 2, quote: 'What is going on' }, trueFacts: [], slips: [], acceptedFirstOffer: { line: 10, quote: 'Does that work for you' } } }).leverage, 3, 'leverage: an ask before the acceptance also rules it out (pay-review-borderline)')
 
 // handling tactics (Raad, 29 December): two parts averaged, half marks kept
 const T = (line, handled, learnerLine = line + 1) => ({ tactic: 't' + line, line, quote: lines[line - 1].content.split(/[.?!]/)[0], learnerLine, learnerQuote: lines[learnerLine - 1].content.split(/[.?!]/)[0], handled })
