@@ -168,9 +168,19 @@ export async function markRolePlay(sc, turns, { markings } = {}) {
   const settled = await Promise.allSettled(Array.from({ length: MARKINGS }, markOnce))
   const runs = settled.filter((x) => x.status === 'fulfilled').map((x) => x.value)
   const errors = settled.filter((x) => x.status === 'rejected').map((x) => String(x.reason?.message || x.reason))
+  // New Level 1 near the pass mark (api/practice.js score(), 29 Dec 2026): two more markings, then the middle of all five.
+  if (l1 && L1.nearPassMark && MARKINGS >= 3 && runs.length >= 3) {
+    const preR = L1.combineL1(runs)
+    const preOverall = SC.computeScore(preR.skills, { turns: learnerTurns, level: sc.level, conduct: preR.conduct === 'abusive' ? 'abusive' : 'ok', agreement: preR.agreement === true }).overall
+    if (L1.nearPassMark(preOverall)) {
+      const more = await Promise.allSettled(Array.from({ length: L1.BORDER_EXTRA }, markOnce))
+      for (const x of more) { if (x.status === 'fulfilled') runs.push(x.value); else errors.push(String(x.reason?.message || x.reason)) }
+    }
+  }
   if (!runs.length) return { failed: errors.join(' | ') || 'no marking' }
   const separate = runs.map((r) => JSON.parse(JSON.stringify(r)))
   const report = l1 ? L1.combineL1(runs) : USES_QUOTE_CHECK ? QC.cleanFeedback(SC.combineMarkings(runs.map((r) => QC.proveSkills(r, g.turns))), g.turns) : SC.combineMarkings(runs)
+  if (l1) report.markings = runs.length
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
   report.agreement = report.agreement === true
   const result = SC.computeScore(report.skills, { turns: learnerTurns, level: sc.level, conduct: report.conduct, agreement: report.agreement })

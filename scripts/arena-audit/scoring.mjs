@@ -74,6 +74,9 @@ for (const c of cases) {
   const wide = []
   for (const x of ok) for (const s of x.report.skills) if (s.markings && spread(s.markings) >= 2) wide.push(`${s.id} ${s.markings.join('/')}`)
   if (wide.length) watch(c.id, 'markings inside one report 2 or more points apart', wide.join('; '))
+  // New Level 1: reports near the pass mark get two more markings (5 in all). Record how many each repeat used.
+  const counts = ok.map((x) => x.report.markings).filter((n) => n != null)
+  if (counts.length) check(c.id, 'each report used 3 markings, or 5 near the pass mark', counts.every((n) => n === 3 || n === 5), `got ${counts.join(', ')}`)
   // Proof: every mark of 3 or more quotes the learner.
   const unproven = []
   for (const x of ok) {
@@ -119,7 +122,7 @@ const table = ['| Talk | Expected | Overall per repeat | Pass | Skills (average 
   })]
 const out = arg('--out', join(here, 'reports', 'level3.md'))
 writeReport(out, 'Arena audit, level 3: is the score consistent and justified?', [
-  `**Result: ${fails.length ? `${fails.length} FAILED` : 'all checks passed'}**, ${watches.length} points to watch. ${cases.length} sample talks, each marked ${REPEATS} times with the live marking (3 markings per report).`, '', ...table, '',
+  `**Result: ${fails.length ? `${fails.length} FAILED` : 'all checks passed'}**, ${watches.length} points to watch. ${cases.length} sample talks, each marked ${REPEATS} times with the live marking (3 markings per report, 5 when a new Level 1 report lands within 5 points of the pass mark).`, '', ...table, '',
   '## Checks', '', ...rows.map((r) => `- ${r.status === 'pass' ? 'Pass' : r.status === 'FAIL' ? '**FAIL**' : '*Watch*'} [${r.id}] ${r.name}${r.detail ? `: ${r.detail}` : ''}`),
 ])
 console.log(`Report: ${out}`)

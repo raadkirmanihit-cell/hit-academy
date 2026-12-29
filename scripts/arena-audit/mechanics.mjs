@@ -28,6 +28,7 @@ const steps = [
   ...(L1 ? [
     ['new Level 1: numbered lines for the marker', "const numbered = l1 ? numberLines(g.turns, sc.counterpart.name) : null"],
     ['new Level 1: each marking counted in code', 'markOnceL1(raw, numbered.lines, sc)'],
+    ...(L1.nearPassMark ? [['new Level 1: two more markings near the pass mark', 'if (l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)))) {'], ['new Level 1: markings counted on the report', 'if (l1) report.markings = runs.length']] : []),
   ] : []),
   ['marker system message', 'system: MARKER_SYSTEM'],
   ['several markings only when the role-play can pass', 'const canPass = turns.filter((t) => t.role === \'user\').length >= (MIN_TURNS[sc.level] || 0)'],
