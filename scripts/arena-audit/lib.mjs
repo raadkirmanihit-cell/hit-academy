@@ -185,6 +185,18 @@ export async function markRolePlay(sc, turns, { markings } = {}) {
 // does not apply yet; the audit measures how often a score would fail it.
 export function justification(report, turns) {
   const mine = turns.filter((t) => t.role === 'user').map((t) => t.content)
+  // New Level 1: its marks carry the exact quotes (s.quotes) and its own quote rule (any length, '...' skips words,
+  // src/coach/level1/marking.js quoteIn). Check those, so a short real quote like "Friday morning" is not a false alarm.
+  if (report.design === 'l1' && L1) {
+    return SC.SKILLS.map(({ id }) => {
+      const s = report.skills.find((x) => x.id === id) || {}
+      if (s.score == null) return { id, score: null, ok: true, why: 'not shown' }
+      const qs = Array.isArray(s.quotes) ? s.quotes : []
+      if (s.score < 3) return { id, score: s.score, ok: true, why: 'low score' }
+      const ok = qs.length > 0 && qs.every((q) => mine.some((l) => L1.quoteIn(q, l)))
+      return { id, score: s.score, ok, why: ok ? 'every quote found in the learner\'s lines' : qs.length ? `quote not found: ${qs.find((q) => !mine.some((l) => L1.quoteIn(q, l)))}` : `a ${s.score} with nothing quoted: ${String(s.evidence || '').slice(0, 120)}` }
+    })
+  }
   return SC.SKILLS.map(({ id }) => {
     const s = report.skills.find((x) => x.id === id) || {}
     if (s.score == null) return { id, score: null, ok: true, why: 'not shown' }
