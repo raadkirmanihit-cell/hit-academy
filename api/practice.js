@@ -308,16 +308,28 @@ async function score(req, res, user, body) {
   // is enough, and short role-plays can't multiply the cost.
   const canPass = turns.filter((t) => t.role === 'user').length >= (MIN_TURNS[sc.level] || 0)
   const MARKINGS = canPass ? Math.max(1, Math.min(5, Number(process.env.ARENA_MARKINGS) || 3)) : 1
-  async function markOnce() {
+  // Cheaper reading (Raad, 29 December 2026): all markings read the very same text, so the prompt is cached and
+  // markings 2 and 3 pay 5% for reading it instead of full price. Caching never changes an answer, and each
+  // marking still thinks and judges on its own. A cache can only be read once the first marking has started
+  // answering, so markings 2 and 3 wait for that (about 1 to 3 seconds), or 20 seconds at most.
+  let firstStarted
+  const started = new Promise((go) => { firstStarted = () => { clearTimeout(giveUp); go() } })
+  const giveUp = setTimeout(() => firstStarted(), 20000)
+  async function markOnce(_, i = 0) {
+    if (i > 0) await started
     const stream = client.beta.messages.stream({
       model: MODEL, max_tokens: 16000,
       system: MARKER_SYSTEM,
-      messages: [{ role: 'user', content: prompt }],
+      messages: [{ role: 'user', content: [{ type: 'text', text: prompt, cache_control: { type: 'ephemeral' } }] }],
       // A single marking thinks harder (Raad, 13 December 2026: as accurate as possible); three run at medium.
       output_config: { effort: MARKINGS === 1 ? 'high' : 'medium' },
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
     })
+    if (i === 0) for (const ev of ['streamEvent', 'error', 'abort', 'end']) stream.once(ev, () => firstStarted())
     const final = await stream.finalMessage()
+    // Token counts only (no text), so the saving can be checked in the Vercel logs.
+    const u = final.usage || {}
+    console.info('arena marking', i + 1, 'of', MARKINGS, 'input', u.input_tokens, 'cache write', u.cache_creation_input_tokens, 'cache read', u.cache_read_input_tokens, 'output', u.output_tokens)
     const text = final.content.filter((b) => b.type === 'text').map((b) => b.text).join('')
     const m = text.match(/\{[\s\S]*\}/)
     const raw = JSON.parse(m ? m[0] : text)
