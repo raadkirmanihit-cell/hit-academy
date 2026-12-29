@@ -37,11 +37,13 @@ export function helpLines(country) {
 // For the prompts, which don't know the learner's country: the model names the right lines itself.
 export const HELP_LINES = `If you know or can tell which country they are in (from the conversation or PROFILE), give that country's emergency number and a free crisis line you are sure of; never guess a number. Otherwise tell them to call their local emergency number if they are in immediate danger. Always add that findahelpline.com lists free helplines in every country.`
 
-export const safetyReply = (country) => `I'm going to pause here, because what you wrote matters more than any negotiation. It sounds like you may be going through something really painful, and you don't have to handle it alone.
+// The Arena (role-plays and the challenge) leaves out the line that introduces HIT Mentor (Raad, 29 December
+// 2026: HIT Mentor is set aside, and a learner in a role-play would be confused by it). The help lines stay.
+export const safetyReply = (country, { arena = false } = {}) => `I'm going to pause here, because what you wrote matters more than any negotiation. It sounds like you may be going through something really painful, and you don't have to handle it alone.
 
 Please talk to someone who can help right now. ${helpLines(country)}
 
-If you can, reach out to someone you trust and tell them how you're feeling. I'm HIT Mentor, an AI mentor, so I can't give you the support you deserve, but a person on a helpline can. This message did not use up any of your messages.`
+If you can, reach out to someone you trust and tell them how you're feeling.${arena ? '' : " I'm HIT Mentor, an AI mentor, so I can't give you the support you deserve, but a person on a helpline can."} This message did not use up any of your messages.`
 
 // Clear statements only. Everyday phrases such as "this deal is killing me" or "I could kill him"
 // are not matched; the prompts handle anything subtler.

@@ -163,7 +163,7 @@ async function turn(req, res, user, body) {
   // no model call, no token used, and the line is not added to the role-play.
   if (soundsLikeCrisis(message)) {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Safety': '1', ...(body.sessionId ? { 'X-Session-Id': String(body.sessionId) } : {}) })
-    return res.end(`${SAFETY_TOKEN} ${safetyReply(req.headers['x-vercel-ip-country'])}`)
+    return res.end(`${SAFETY_TOKEN} ${safetyReply(req.headers['x-vercel-ip-country'], { arena: true })}`)
   }
   const secs = Number(body.delivery?.secs)
   const wait = Number(body.delivery?.wait)

@@ -112,7 +112,7 @@ async function turn(req, res, e, body) {
   if (!message) return res.status(400).json({ error: 'Nothing to answer.' })
   if (soundsLikeCrisis(message)) {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Safety': '1' })
-    return res.end(`${SAFETY_TOKEN} ${safetyReply(req.headers['x-vercel-ip-country'])}`)
+    return res.end(`${SAFETY_TOKEN} ${safetyReply(req.headers['x-vercel-ip-country'], { arena: true })}`)
   }
   const before = e.turns?.length ? e.turns : [{ role: 'assistant', content: s.opening }]
   const lastLine = [...before].reverse().find((t) => t.role === 'assistant')?.content || ''
