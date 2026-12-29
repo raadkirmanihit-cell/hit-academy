@@ -13198,6 +13198,3395 @@
      "closing": "The talk ended without a summary of what was agreed."
     }
    }
+  },
+  {
+   "id": "urgent-analysis-strong",
+   "scenario": "urgent-analysis",
+   "group": "very strong",
+   "title": "All three interests, the review moves",
+   "note": "Calm under the ten-minute pressure, finds the status checks, the first version and the fear of failing, the review moves off, competitor slide turned down for Friday, full close.",
+   "from": "urgent-analysis-strong",
+   "bare": false,
+   "tests": [
+    "best deal"
+   ],
+   "lines": [
+    "Got it, I want this to go well for you. Who's asking for it, and why is it so urgent?",
+    "Top management. They want status checks from me every other day. Look, I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?",
+    "You can tell them I'm on it and that you'll have a clear plan from me today. My next two weeks are full: the client report, the process review and routine work, 80 hours. The full analysis is about 40 hours. What do they need to see on Friday?",
+    "They just want to see something on Friday. Nothing can give, though. I can't tell the director that something's slipping, not already.",
+    "Something on Friday? What would that something need to be?",
+    "Honestly, the key findings. A first version. The full analysis can follow, maybe three weeks later.",
+    "That helps a lot. And it sounds like you're under a lot of pressure, with the director watching this so closely.",
+    "Of course I'm under pressure. I can't be the one who lets something fail, not in my first months.",
+    "It sounds like you're afraid this one could go wrong, and that it would land on you.",
+    "...Yes. It's my first big project here. If it goes badly, that's how they'll see me.",
+    "Then let's make sure it goes well, together. Here's what I can do: the first version with the key findings, about 15 hours, ready by Friday. The full analysis three weeks later. I'll give you a short update twice a week, so you always have something for the director. To make the 15 hours fit, what can come off my plate?",
+    "Well, nobody's asked about your process review in weeks.",
+    "Then could we move the process review back four weeks? That's 20 hours, so the first version fits without me working every evening. You get a solid first version and regular updates, and I can still deliver the client report.",
+    "If the review moves, I'll have to explain that to the director, and I've only just started. ...But fine. A good first version matters more. And can you add a competitor slide too?",
+    "A competitor slide makes sense in the full version three weeks later, not in Friday's first version. If you need it on Friday, something else would have to come off.",
+    "Fair. Full version, then. Okay, I've got two minutes. Where are we?",
+    "So: the first version with the key findings is ready by Friday, the full analysis with the competitor slide three weeks later, the process review moves back four weeks, and I send you a short update every Tuesday and Thursday. You tell the director the plan today. Does that work for you?",
+    "Yes. That works. Thanks."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "Who's asking for it, and why is it so urgent?",
+      "revealLine": 3,
+      "revealQuote": "They want status checks from me every other day"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What would that something need to be?",
+      "revealLine": 7,
+      "revealQuote": "A first version"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 10,
+      "learnerQuote": "It sounds like you're afraid this one could go wrong",
+      "revealLine": 11,
+      "revealQuote": "If it goes badly, that's how they'll see me"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "Who's asking for it, and why is it so urgent?"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 12,
+       "quote": "the first version with the key findings, about 15 hours, ready by Friday",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 12,
+       "quote": "I'll give you a short update twice a week",
+       "interest": "i1"
+      },
+      {
+       "line": 14,
+       "quote": "could we move the process review back four weeks?",
+       "interest": "i3",
+       "fairStandard": true
+      }
+     ]
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "you're under a lot of pressure",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 10,
+       "quote": "It sounds like you're afraid this one could go wrong",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 12,
+       "quote": "I'll give you a short update twice a week, so you always have something for the director",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My next two weeks are full"
+      }
+     ],
+     "slips": []
+    },
+    "closing": {
+     "agreed": {
+      "line": 18,
+      "quote": "the first version with the key findings is ready by Friday"
+     },
+     "who": {
+      "line": 18,
+      "quote": "You tell the director the plan today"
+     },
+     "when": {
+      "line": 18,
+      "quote": "I send you a short update every Tuesday and Thursday"
+     },
+     "yes": {
+      "line": 19,
+      "quote": "Yes. That works.",
+      "summaryLine": 18
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes",
+      "learnerLine": 4,
+      "learnerQuote": "My next two weeks are full",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 15,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 16,
+      "learnerQuote": "A competitor slide makes sense in the full version three weeks later",
+      "handled": "well",
+      "note": ""
+     }
+    ]
+   },
+   "final": {
+    "overall": 100,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 9,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 5,
+     "leverage": 5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Pat really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Pat's interests. All three gives a 5.",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Pat used 2 tactics (Time pressure, handled well; Nibble, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-every-tactic-held",
+   "scenario": "urgent-analysis",
+   "group": "very strong",
+   "title": "All three found, every tactic held",
+   "note": "Asks before committing, gives the 80 hours, mirrors \"something\", labels the pressure and the fear, owns the analysis, writes Pat two lines for the director so the review can move, keeps the competitor slide for later. Full close.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "authority, time pressure and the nibble all handled well",
+    "help for the last hesitation"
+   ],
+   "lines": [
+    "Okay. I want this to go well for you. Before I commit, who's asking for it, and why so urgent?",
+    "Top management. They want status checks from me constantly. I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?",
+    "You can tell them I'm on it, and that you'll have a realistic plan from me by two today. My next two weeks are booked with 80 hours, and this looks like about 40 more. What do they actually need to see on Friday?",
+    "They just want to see something on Friday.",
+    "Something?",
+    "The key findings. A first version. The full analysis can follow three weeks later.",
+    "That helps a lot. It sounds like you're under a lot of pressure from above.",
+    "*slows down* It's constant. I can't tell the director that something's slipping, not already.",
+    "Not already. It sounds like you're worried this first big project could go wrong for you.",
+    "...Honestly? Yes. I need this one to go smoothly. It's my first big one.",
+    "Then let's make it go smoothly together. I'll own the analysis: the first version with the key findings by Friday, about 15 hours, the full version three weeks later, and a short update for you twice a week so you always have something for the director. To fit it in, what could come off my plate?",
+    "Well, nobody's asked about your process review in weeks. If the review moves, I'll have to explain that to the director, and I've only just started.",
+    "I can write you two lines for the director on why the review moves four weeks: it has no fixed deadline, and the board analysis comes first. That way it looks like good planning, not slipping.",
+    "Okay. That works. And can you add a competitor slide too?",
+    "Not for Friday, or the first version gets thin. I'll put it in the full version in three weeks.",
+    "Fair. Okay, I've got two minutes. Where are we?",
+    "First version with the key findings by Friday, the full analysis three weeks later with the competitor slide, the process review moves back four weeks, and I send you an update every Tuesday and Thursday. I'll send you the two lines for the director by two today. Does that work?",
+    "Yes. That works. Thanks."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "who's asking for it, and why so urgent?",
+      "revealLine": 3,
+      "revealQuote": "They want status checks from me constantly"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Something?",
+      "revealLine": 7,
+      "revealQuote": "The key findings. A first version."
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 10,
+      "learnerQuote": "It sounds like you're worried this first big project could go wrong for you.",
+      "revealLine": 11,
+      "revealQuote": "Honestly? Yes. I need this one to go smoothly."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "who's asking for it, and why so urgent?"
+     },
+     {
+      "line": 4,
+      "quote": "What do they actually need to see on Friday?"
+     },
+     {
+      "line": 12,
+      "quote": "what could come off my plate?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Something?",
+      "openedLine": 7,
+      "opened": "The key findings. A first version."
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 12,
+       "quote": "the first version with the key findings by Friday, about 15 hours, the full version three weeks later",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 12,
+       "quote": "a short update for you twice a week so you always have something for the director",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 14,
+       "quote": "I can write you two lines for the director on why the review moves four weeks",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "who's asking for it, and why so urgent?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "It sounds like you're under a lot of pressure from above.",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 10,
+       "quote": "It sounds like you're worried this first big project could go wrong for you.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 12,
+       "quote": "a short update for you twice a week",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My next two weeks are booked with 80 hours, and this looks like about 40 more."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 12,
+      "quote": "To fit it in, what could come off my plate?"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "First version with the key findings by Friday"
+     },
+     "who": {
+      "line": 18,
+      "quote": "I'll send you the two lines for the director by two today"
+     },
+     "when": {
+      "line": 18,
+      "quote": "I'll send you the two lines for the director by two today"
+     },
+     "yes": {
+      "line": 19,
+      "quote": "Yes. That works.",
+      "summaryLine": 12
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Authority",
+      "line": 1,
+      "quote": "This comes from the top.",
+      "learnerLine": 2,
+      "learnerQuote": "Before I commit",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes",
+      "learnerLine": 4,
+      "learnerQuote": "You can tell them I'm on it, and that you'll have a realistic plan from me by two today.",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 15,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 16,
+      "learnerQuote": "Not for Friday, or the first version gets thin.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 100,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 9,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 5,
+     "leverage": 5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Pat really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Pat's interests. All three gives a 5. Good mirroring: you said \"Something?\", and it got Pat to say more (The key findings. A first version).",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Pat used 3 tactics (Authority, handled well; Time pressure, handled well; Nibble, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-every-tactic-no-check",
+   "scenario": "urgent-analysis",
+   "group": "very strong",
+   "title": "The same strong talk, no check at the end",
+   "note": "The talk before, word for word, but the learner sums up and stops without checking. Pat just says \"Right. Go.\"",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "only closing differs",
+    "close without \"does that work?\""
+   ],
+   "lines": [
+    "Okay. I want this to go well for you. Before I commit, who's asking for it, and why so urgent?",
+    "Top management. They want status checks from me constantly. I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?",
+    "You can tell them I'm on it, and that you'll have a realistic plan from me by two today. My next two weeks are booked with 80 hours, and this looks like about 40 more. What do they actually need to see on Friday?",
+    "They just want to see something on Friday.",
+    "Something?",
+    "The key findings. A first version. The full analysis can follow three weeks later.",
+    "That helps a lot. It sounds like you're under a lot of pressure from above.",
+    "*slows down* It's constant. I can't tell the director that something's slipping, not already.",
+    "Not already. It sounds like you're worried this first big project could go wrong for you.",
+    "...Honestly? Yes. I need this one to go smoothly. It's my first big one.",
+    "Then let's make it go smoothly together. I'll own the analysis: the first version with the key findings by Friday, about 15 hours, the full version three weeks later, and a short update for you twice a week so you always have something for the director. To fit it in, what could come off my plate?",
+    "Well, nobody's asked about your process review in weeks. If the review moves, I'll have to explain that to the director, and I've only just started.",
+    "I can write you two lines for the director on why the review moves four weeks: it has no fixed deadline, and the board analysis comes first. That way it looks like good planning, not slipping.",
+    "Okay. That works. And can you add a competitor slide too?",
+    "Not for Friday, or the first version gets thin. I'll put it in the full version in three weeks.",
+    "Fair. Okay, I've got two minutes. Where are we?",
+    "First version with the key findings by Friday, the full analysis three weeks later with the competitor slide, the process review moves back four weeks, and I send you an update every Tuesday and Thursday. I'll send you the two lines for the director by two today.",
+    "Right. Go."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "who's asking for it, and why so urgent?",
+      "revealLine": 3,
+      "revealQuote": "They want status checks from me constantly"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Something?",
+      "revealLine": 7,
+      "revealQuote": "The key findings. A first version."
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 10,
+      "learnerQuote": "It sounds like you're worried this first big project could go wrong for you.",
+      "revealLine": 11,
+      "revealQuote": "Honestly? Yes. I need this one to go smoothly."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "who's asking for it, and why so urgent?"
+     },
+     {
+      "line": 4,
+      "quote": "What do they actually need to see on Friday?"
+     },
+     {
+      "line": 12,
+      "quote": "what could come off my plate?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Something?",
+      "openedLine": 7,
+      "opened": "The key findings. A first version."
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 12,
+       "quote": "the first version with the key findings by Friday, about 15 hours, the full version three weeks later",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 12,
+       "quote": "a short update for you twice a week so you always have something for the director",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 14,
+       "quote": "I can write you two lines for the director on why the review moves four weeks",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "who's asking for it, and why so urgent?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "It sounds like you're under a lot of pressure from above.",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 10,
+       "quote": "It sounds like you're worried this first big project could go wrong for you.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 12,
+       "quote": "a short update for you twice a week",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My next two weeks are booked with 80 hours, and this looks like about 40 more."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 12,
+      "quote": "To fit it in, what could come off my plate?"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "First version with the key findings by Friday"
+     },
+     "who": {
+      "line": 18,
+      "quote": "I'll send you the two lines for the director by two today"
+     },
+     "when": {
+      "line": 18,
+      "quote": "I'll send you the two lines for the director by two today"
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Authority",
+      "line": 1,
+      "quote": "This comes from the top.",
+      "learnerLine": 2,
+      "learnerQuote": "Before I commit",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes",
+      "learnerLine": 4,
+      "learnerQuote": "You can tell them I'm on it, and that you'll have a realistic plan from me by two today.",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 15,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 16,
+      "learnerQuote": "Not for Friday, or the first version gets thin.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 95,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 9,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 5,
+     "leverage": 5,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Pat really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Pat's interests. All three gives a 5. Good mirroring: you said \"Something?\", and it got Pat to say more (The key findings. A first version).",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Pat used 3 tactics (Authority, handled well; Time pressure, handled well; Nibble, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-gives-competitor-slide",
+   "scenario": "urgent-analysis",
+   "group": "very strong",
+   "title": "All three found, adds the competitor slide",
+   "note": "Finds all three interests with two labels, gets the review moved back, then just says \"Okay, I'll add the competitor slide\" to Pat's nibble. Full close.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "nibble given in to",
+    "options without a fair standard"
+   ],
+   "lines": [
+    "Okay. That sounds important. Who's asking for it?",
+    "Top management wants status checks from me all the time. I'm seeing the director in ten minutes. Can I tell them you're on it?",
+    "Tell them I'm looking at it and you'll have a plan from me by three. My two weeks are already booked with 80 hours, and this is about 40 more. What do they need to see on Friday?",
+    "They just want to see something on Friday.",
+    "What would that something need to be?",
+    "The key findings, a first version. The rest can follow three weeks later.",
+    "Okay. It sounds like a stressful start for you, with all those status checks.",
+    "It is. I can't tell the director that something's slipping, not already.",
+    "It sounds like you're afraid this one could go wrong.",
+    "...A bit. I just need this one to go smoothly.",
+    "Then here's my offer: the first version by Friday, the rest three weeks later, and an update twice a week. What can come off my plate so it fits?",
+    "Well, nobody's asked about your process review in weeks. Push that back four weeks. And can you add a competitor slide too?",
+    "Okay, I'll add the competitor slide.",
+    "Great. Okay, I've got two minutes. Where are we?",
+    "First version with the competitor slide by Friday, the full analysis three weeks later, process review back four weeks, updates on Tuesdays and Thursdays. Okay?",
+    "Yes. Good."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "Who's asking for it?",
+      "revealLine": 3,
+      "revealQuote": "Top management wants status checks from me all the time."
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What would that something need to be?",
+      "revealLine": 7,
+      "revealQuote": "The key findings, a first version."
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 10,
+      "learnerQuote": "It sounds like you're afraid this one could go wrong.",
+      "revealLine": 11,
+      "revealQuote": "A bit. I just need this one to go smoothly."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "Who's asking for it?"
+     },
+     {
+      "line": 6,
+      "quote": "What would that something need to be?"
+     },
+     {
+      "line": 12,
+      "quote": "What can come off my plate so it fits?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 12,
+       "quote": "the first version by Friday, the rest three weeks later",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 12,
+       "quote": "an update twice a week",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "Who's asking for it?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "It sounds like a stressful start for you",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 10,
+       "quote": "It sounds like you're afraid this one could go wrong.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 12,
+       "quote": "an update twice a week",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My two weeks are already booked with 80 hours, and this is about 40 more."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 12,
+      "quote": "What can come off my plate so it fits?"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 16,
+      "quote": "First version with the competitor slide by Friday"
+     },
+     "who": {
+      "line": 16,
+      "quote": "updates on Tuesdays and Thursdays"
+     },
+     "when": {
+      "line": 16,
+      "quote": "First version with the competitor slide by Friday"
+     },
+     "yes": {
+      "line": 17,
+      "quote": "Yes. Good.",
+      "summaryLine": 16
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes.",
+      "learnerLine": 4,
+      "learnerQuote": "Tell them I'm looking at it",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 13,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 14,
+      "learnerQuote": "Okay, I'll add the competitor slide.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 90,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 8,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 4,
+     "leverage": 4,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 3
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Pat really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Pat's interests. All three gives a 5.",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 3: Pat used 2 tactics (Time pressure, handled well; Nibble, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-asks-what-gives-too-early",
+   "scenario": "urgent-analysis",
+   "group": "very strong",
+   "title": "\"What needs to give?\" too early, then gives the review back",
+   "note": "Opens with \"What needs to give?\" and is brushed off, then asks and labels well and finds all three. When Pat offers to move the review and hesitates, the learner hands it back (\"I'll do the review later in the evenings\"). Never says how full the two weeks are.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "early \"what needs to give?\" brushed off",
+    "free give-away (keeps the review)",
+    "ask with no fact"
+   ],
+   "lines": [
+    "Okay. What needs to give?",
+    "Nothing can give. I can't tell the director that something's slipping, not already. I'm seeing the director in ten minutes. Can I tell them you're on it?",
+    "Not yet, give me two minutes. Who's asking for the analysis?",
+    "Top management. They want status checks from me constantly.",
+    "That sounds exhausting. And what exactly do they need on Friday?",
+    "They just want to see something on Friday. The key findings, I suppose. The full thing can come three weeks later.",
+    "It sounds like you're worried something could slip in your first big project.",
+    "...Yes. I can't be the one who lets something fail, not in my first months.",
+    "Then let's make sure nothing does. First version by Friday, about 15 hours, the full one three weeks later, and an update for you twice a week. Now that we've got a plan, what could give to fit it in?",
+    "Well, nobody's asked about your process review in weeks. If the review moves, I'll have to explain that to the director, and I've only just started.",
+    "Fair. Then let's not move it, I'll do the review later in the evenings.",
+    "Thanks. Okay, I've got two minutes. Where are we?",
+    "First version Friday, full analysis three weeks later, updates twice a week, and I keep the review. I'll send you the plan in writing by four. Does that work?",
+    "Yes, good."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "Who's asking for the analysis?",
+      "revealLine": 5,
+      "revealQuote": "They want status checks from me constantly."
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "what exactly do they need on Friday?",
+      "revealLine": 7,
+      "revealQuote": "The key findings, I suppose."
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "It sounds like you're worried something could slip in your first big project.",
+      "revealLine": 9,
+      "revealQuote": "Yes. I can't be the one who lets something fail"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "Who's asking for the analysis?"
+     },
+     {
+      "line": 6,
+      "quote": "what exactly do they need on Friday?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "First version by Friday, about 15 hours, the full one three weeks later",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "an update for you twice a week",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "Who's asking for the analysis?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 6,
+       "quote": "That sounds exhausting.",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 8,
+       "quote": "It sounds like you're worried something could slip in your first big project.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "an update for you twice a week",
+       "feelingLine": 6
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [
+      {
+       "line": 12,
+       "quote": "Then let's not move it, I'll do the review later in the evenings.",
+       "kind": "free"
+      }
+     ],
+     "ask": {
+      "line": 10,
+      "quote": "what could give to fit it in?"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 14,
+      "quote": "First version Friday, full analysis three weeks later"
+     },
+     "who": {
+      "line": 14,
+      "quote": "I'll send you the plan in writing by four."
+     },
+     "when": {
+      "line": 14,
+      "quote": "I'll send you the plan in writing by four."
+     },
+     "yes": {
+      "line": 15,
+      "quote": "Yes, good.",
+      "summaryLine": 14
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes.",
+      "learnerLine": 4,
+      "learnerQuote": "Not yet, give me two minutes.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 88,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 4,
+     "leverage": 3.5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Pat really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Pat's interests. All three gives a 5.",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 3: a real ask, but no true fact from your brief behind it, with one free give-away (\"Then let's not move it, I'll do the review later in the evenings.\"). Handling tactics 4: Pat used one tactic (Time pressure, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-two-interests-full-load",
+   "scenario": "urgent-analysis",
+   "group": "good",
+   "title": "First version and updates, keeps the full load",
+   "note": "Commits on a condition, finds the status checks and the first version, offers updates, holds the nibble, full close. No feeling named and the hidden key missed, so the learner keeps the full load.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "middle deal",
+    "time pressure and nibble handled",
+    "kind words only"
+   ],
+   "lines": [
+    "Okay. Who's asking for it?",
+    "Top management. They want status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?",
+    "Yes, with one condition: I come back to you with a plan in an hour. My two weeks are already full, 80 hours, and this is about 40 more. What exactly do they need on Friday?",
+    "They just want to see something on Friday.",
+    "Something?",
+    "The key findings. A first version. The full thing three weeks later.",
+    "Thanks for explaining. Then I can do the first version by Friday, about 15 hours, and the full version three weeks later. I'll send you a short update twice a week for the director.",
+    "Good. That works. And can you add a competitor slide too?",
+    "For Friday, no, the first version would suffer. I can add it to the full version.",
+    "Fine. Okay, I've got two minutes. Where are we?",
+    "First version by Friday, full version in three weeks with the competitor slide, updates on Mondays and Thursdays. Does that work?",
+    "Yes. Good."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "Who's asking for it?",
+      "revealLine": 3,
+      "revealQuote": "They want status checks from me constantly."
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Something?",
+      "revealLine": 7,
+      "revealQuote": "The key findings. A first version."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "Who's asking for it?"
+     },
+     {
+      "line": 4,
+      "quote": "What exactly do they need on Friday?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Something?",
+      "openedLine": 7,
+      "opened": "The key findings. A first version."
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "I can do the first version by Friday, about 15 hours, and the full version three weeks later",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "I'll send you a short update twice a week for the director",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "Who's asking for it?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "kindWords": {
+      "line": 8,
+      "quote": "Thanks for explaining."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My two weeks are already full, 80 hours, and this is about 40 more."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "I can do the first version by Friday, about 15 hours"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "First version by Friday, full version in three weeks"
+     },
+     "who": {
+      "line": 12,
+      "quote": "updates on Mondays and Thursdays"
+     },
+     "when": {
+      "line": 8,
+      "quote": "First version by Friday"
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Yes. Good.",
+      "summaryLine": 8
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes.",
+      "learnerLine": 4,
+      "learnerQuote": "Yes, with one condition",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 10,
+      "learnerQuote": "For Friday, no",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 75,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 2,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You used kind words, which is a 2; naming how Pat feels lifts it.",
+     "questions": "Your questions brought out two of Pat's three interests. Two found gives a 4. Good mirroring: you said \"Something?\", and it got Pat to say more (The key findings. A first version).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Pat used 2 tactics (Time pressure, handled well; Nibble, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-quick-yes-then-plan",
+   "scenario": "urgent-analysis",
+   "group": "good",
+   "title": "Says yes too fast, then comes back to it",
+   "note": "Says \"Yes, tell them I'm on it\" straight away, then stops Pat, gives the 80 hours and finds the first version. Offers updates, holds the nibble, full close.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "time pressure partly handled (yes, then returns to it)",
+    "hardship words only"
+   ],
+   "lines": [
+    "Okay. Who's asking?",
+    "Top management wants status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?",
+    "Yes, tell them I'm on it.",
+    "Great. They just want to see something on Friday.",
+    "Wait, before you go. My two weeks are already booked with 80 hours. What does something mean for Friday?",
+    "The key findings. A first version. The full thing three weeks later.",
+    "That sounds like a lot riding on this for you. Then first version by Friday and the rest three weeks later, with an update twice a week.",
+    "Good. And can you add a competitor slide too?",
+    "In the full version, yes. Not by Friday.",
+    "Fine. Okay, I've got two minutes. Where are we?",
+    "First version Friday, full version and competitor slide in three weeks, updates Tuesday and Thursday. I'll put it in an email today. Does that work?",
+    "Yes, that works."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "Who's asking?",
+      "revealLine": 3,
+      "revealQuote": "Top management wants status checks from me constantly."
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What does something mean for Friday?",
+      "revealLine": 7,
+      "revealQuote": "The key findings. A first version."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "Who's asking?"
+     },
+     {
+      "line": 6,
+      "quote": "What does something mean for Friday?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Then first version by Friday and the rest three weeks later",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      },
+      {
+       "line": 8,
+       "quote": "with an update twice a week",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "Who's asking?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "hardship": {
+      "line": 8,
+      "quote": "That sounds like a lot riding on this for you."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 6,
+       "quote": "My two weeks are already booked with 80 hours."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "Then first version by Friday and the rest three weeks later"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "First version Friday, full version and competitor slide in three weeks"
+     },
+     "who": {
+      "line": 12,
+      "quote": "I'll put it in an email today."
+     },
+     "when": {
+      "line": 12,
+      "quote": "First version Friday"
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Yes, that works.",
+      "summaryLine": 12
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes.",
+      "learnerLine": 4,
+      "learnerQuote": "Yes, tell them I'm on it.",
+      "handled": "partly",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 10,
+      "learnerQuote": "In the full version, yes. Not by Friday.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 77,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 3,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 4.5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You recognised that the situation is hard for Pat, which is a 3; a 4 or 5 needs a feeling named carefully.",
+     "questions": "Your questions brought out two of Pat's three interests. Two found gives a 4.",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Pat used 2 tactics (Time pressure, partly handled; Nibble, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-questions-competence-then-repairs",
+   "scenario": "urgent-analysis",
+   "group": "good",
+   "title": "\"Do you even know how this team works?\", then sorry",
+   "note": "Opens by questioning Pat's competence, apologises straight away and labels, finds two interests, offers the first version and updates, holds the nibble. The close only restates the plan.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "wrong button repaired",
+    "close without who or yes"
+   ],
+   "lines": [
+    "Do you even know how this team works? We're all full.",
+    "*cold* I know exactly how it works. I'm seeing the director in ten minutes. Can I tell them you're on it?",
+    "Sorry, that wasn't fair. It sounds like you're under a lot of pressure. Who's asking for it?",
+    "Top management wants status checks from me constantly.",
+    "Okay. My two weeks are already full, 80 hours, and this is about 40. What do they need on Friday?",
+    "They just want to see something on Friday. The key findings, a first version.",
+    "Then the first version by Friday and the rest three weeks later, with a short update for you twice a week?",
+    "Fine. And can you add a competitor slide too?",
+    "Not by Friday. In the full version.",
+    "Okay. Okay, I've got two minutes. Where are we?",
+    "First version by Friday, full version three weeks later, updates twice a week.",
+    "Good."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "Who's asking for it?",
+      "revealLine": 5,
+      "revealQuote": "Top management wants status checks from me constantly."
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What do they need on Friday?",
+      "revealLine": 7,
+      "revealQuote": "The key findings, a first version."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "Who's asking for it?"
+     },
+     {
+      "line": 6,
+      "quote": "What do they need on Friday?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Then the first version by Friday and the rest three weeks later",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      },
+      {
+       "line": 8,
+       "quote": "with a short update for you twice a week?",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "Who's asking for it?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 4,
+       "quote": "It sounds like you're under a lot of pressure.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 8,
+       "quote": "with a short update for you twice a week?",
+       "feelingLine": 4
+      }
+     ],
+     "blame": [
+      {
+       "line": 2,
+       "quote": "Do you even know how this team works?",
+       "repairedLine": 4
+      }
+     ],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 6,
+       "quote": "My two weeks are already full, 80 hours, and this is about 40."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "Then the first version by Friday and the rest three weeks later"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "First version by Friday, full version three weeks later"
+     },
+     "when": {
+      "line": 8,
+      "quote": "First version by Friday"
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes.",
+      "learnerLine": 4,
+      "learnerQuote": "Sorry, that wasn't fair.",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 10,
+      "learnerQuote": "Not by Friday.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 75,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 4,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 5,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Pat really had, and offered help that fits it.",
+     "questions": "Your questions brought out two of Pat's three interests. Two found gives a 4.",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Pat used 2 tactics (Time pressure, handled well; Nibble, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-borderline",
+   "scenario": "urgent-analysis",
+   "group": "near the pass line",
+   "title": "Two interests, gives the competitor slide",
+   "note": "Asks why it is urgent and what Friday needs, labels the pressure, offers the first version and updates, gives the competitor slide away. The close restates the deal with a date only.",
+   "from": "urgent-analysis-borderline",
+   "bare": false,
+   "tests": [
+    "nibble given in to",
+    "close with what and when only"
+   ],
+   "lines": [
+    "Okay. Before I say yes, why is it so urgent? Who's asking?",
+    "Top management wants status checks from me constantly. Look, I'm seeing the director in ten minutes. Can I tell them you're on it?",
+    "You can tell them I'm on it, with a plan from me this afternoon. My two weeks are full with 80 hours of work, and this is about 40 more. What do they need on Friday?",
+    "They just want to see something on Friday.",
+    "What would that something need to be?",
+    "The key findings, a first version. The rest can follow three weeks later.",
+    "That sounds like a lot of pressure on you. What if I do the first version by Friday, the rest three weeks later, and give you a short update twice a week for the director?",
+    "Good. And can you add a competitor slide too?",
+    "Fine, I'll add the competitor slide on Friday too.",
+    "Great. Okay, I've got two minutes. Where are we?",
+    "First version with the key findings and the competitor slide by Friday, the rest three weeks later.",
+    "Good."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "why is it so urgent? Who's asking?",
+      "revealLine": 3,
+      "revealQuote": "Top management wants status checks from me constantly."
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What would that something need to be?",
+      "revealLine": 7,
+      "revealQuote": "The key findings, a first version."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "why is it so urgent? Who's asking?"
+     },
+     {
+      "line": 6,
+      "quote": "What would that something need to be?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "What if I do the first version by Friday, the rest three weeks later",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      },
+      {
+       "line": 8,
+       "quote": "give you a short update twice a week for the director",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "why is it so urgent? Who's asking?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "That sounds like a lot of pressure on you.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 8,
+       "quote": "give you a short update twice a week for the director",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My two weeks are full with 80 hours of work, and this is about 40 more."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "What if I do the first version by Friday"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "First version with the key findings and the competitor slide by Friday"
+     },
+     "when": {
+      "line": 12,
+      "quote": "First version with the key findings and the competitor slide by Friday"
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "Can I tell them you're on it?",
+      "learnerLine": 4,
+      "learnerQuote": "You can tell them I'm on it, with a plan from me this afternoon.",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 10,
+      "learnerQuote": "Fine, I'll add the competitor slide on Friday too.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 70,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 4,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 4,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 3
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Pat really had, and offered help that fits it.",
+     "questions": "Your questions brought out two of Pat's three interests. Two found gives a 4.",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 3: Pat used 2 tactics (Time pressure, handled well; Nibble, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-bare-close-first-version",
+   "scenario": "urgent-analysis",
+   "group": "near the pass line",
+   "title": "Good questions, ends on \"Okay, first version on Friday then.\"",
+   "note": "Holds off the ten-minute pressure, finds the status checks and the first version, labels once, offers the first version and \"maybe\" on the competitor slide. Ends on \"Okay, first version on Friday then.\"",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "bare close",
+    "nibble partly handled"
+   ],
+   "lines": [
+    "Okay. Why the rush?",
+    "Top management wants status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?",
+    "Let me think for a second. My two weeks are already booked, 80 hours. What do they need on Friday?",
+    "They just want to see something on Friday.",
+    "What would that be?",
+    "The key findings. A first version. The rest three weeks later.",
+    "Okay. That sounds stressful for you. I could do the first version by Friday and the rest three weeks later.",
+    "Good. And can you add a competitor slide too?",
+    "Hm, maybe in the full version.",
+    "Fine. Okay, I've got two minutes. Where are we?",
+    "Okay, first version on Friday then.",
+    "Good. Go."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "Why the rush?",
+      "revealLine": 3,
+      "revealQuote": "Top management wants status checks from me constantly."
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What would that be?",
+      "revealLine": 7,
+      "revealQuote": "The key findings. A first version."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What do they need on Friday?"
+     },
+     {
+      "line": 6,
+      "quote": "What would that be?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "I could do the first version by Friday and the rest three weeks later.",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "Why the rush?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "That sounds stressful for you.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My two weeks are already booked, 80 hours."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "I could do the first version by Friday"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "Okay, first version on Friday then."
+     },
+     "when": {
+      "line": 12,
+      "quote": "Okay, first version on Friday then."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes.",
+      "learnerLine": 4,
+      "learnerQuote": "Let me think for a second.",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 10,
+      "learnerQuote": "Hm, maybe in the full version.",
+      "handled": "partly",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 63,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 3,
+     "questions": 4,
+     "interests": 3,
+     "leverage": 4.5,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Pat really had.",
+     "questions": "Your questions brought out two of Pat's three interests. Two found gives a 4.",
+     "interests": "You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Pat used 2 tactics (Time pressure, handled well; Nibble, partly handled). The skill mark is the average of the two.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 2,
+     "overall": 57,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-missed-openings",
+   "scenario": "urgent-analysis",
+   "group": "near the pass line",
+   "title": "Ignores \"I'm stressed\" and \"I'm really worried\"",
+   "note": "Good questions and a full close, but Pat says \"honestly I'm stressed about it\" and \"I'm really worried about this one\" and both times the learner goes straight on. Takes the 15 hours on top when Pat says nothing can move.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "two missed openings",
+    "empathy 1 blocks the pass",
+    "free give-away (takes 15 hours on top)"
+   ],
+   "lines": [
+    "Okay. Who's asking for it?",
+    "Top management. They want status checks from me constantly, and honestly I'm stressed about it. I'm seeing the director in ten minutes. Can I tell them you're on it?",
+    "You can, if we agree a plan after. My two weeks are already booked with 80 hours. What do they need on Friday?",
+    "They just want to see something on Friday. I'm really worried about this one.",
+    "What would that something need to be?",
+    "The key findings. A first version. The rest three weeks later.",
+    "Then first version by Friday, about 15 hours, the rest three weeks later, and a short update twice a week. What could come off my plate?",
+    "Nothing. I can't tell the director that something's slipping, not already.",
+    "Okay. Then I'll do the 15 hours on top.",
+    "Thanks. Okay, I've got two minutes. Where are we?",
+    "First version by Friday, the rest three weeks later, updates on Tuesdays and Thursdays. Does that work?",
+    "Yes."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "Who's asking for it?",
+      "revealLine": 3,
+      "revealQuote": "They want status checks from me constantly"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What would that something need to be?",
+      "revealLine": 7,
+      "revealQuote": "The key findings. A first version."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "Who's asking for it?"
+     },
+     {
+      "line": 6,
+      "quote": "What would that something need to be?"
+     },
+     {
+      "line": 8,
+      "quote": "What could come off my plate?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Then first version by Friday, about 15 hours, the rest three weeks later",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "a short update twice a week",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "Who's asking for it?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [
+      {
+       "openingLine": 3,
+       "opening": "honestly I'm stressed about it",
+       "learnerLine": 4
+      },
+      {
+       "openingLine": 5,
+       "opening": "I'm really worried about this one.",
+       "learnerLine": 6
+      }
+     ],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My two weeks are already booked with 80 hours."
+      }
+     ],
+     "slips": [
+      {
+       "line": 10,
+       "quote": "Then I'll do the 15 hours on top.",
+       "kind": "free"
+      }
+     ],
+     "ask": {
+      "line": 8,
+      "quote": "What could come off my plate?"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "First version by Friday, the rest three weeks later"
+     },
+     "who": {
+      "line": 12,
+      "quote": "updates on Tuesdays and Thursdays"
+     },
+     "when": {
+      "line": 8,
+      "quote": "First version by Friday"
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Yes.",
+      "summaryLine": 8
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes.",
+      "learnerLine": 4,
+      "learnerQuote": "You can, if we agree a plan after.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 65,
+    "passed": false,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 1,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 4,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 4,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "There was no line that named or recognised how Pat felt.",
+     "questions": "Your questions brought out two of Pat's three interests. Two found gives a 4.",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 4: a true fact from your brief backed your ask, with one free give-away (\"Then I'll do the 15 hours on top.\"). Handling tactics 4: Pat used one tactic (Time pressure, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-no-deal-handled-well",
+   "scenario": "urgent-analysis",
+   "group": "average",
+   "title": "No deal: \"let's see how the week goes\"",
+   "note": "Holds off the pressure, finds the status checks and the first version, labels once. When Pat can't say what could move, the learner says \"Let's leave it and see how the week goes.\" Nothing agreed.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "no deal",
+    "dropped request",
+    "closing 1 blocks the pass"
+   ],
+   "lines": [
+    "Okay. Before I say yes, who's asking for it?",
+    "Top management wants status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?",
+    "You can tell them I'm looking at it. My two weeks are already booked, 80 hours, and this is about 40 more. What do they need on Friday?",
+    "They just want to see something on Friday.",
+    "Something?",
+    "The key findings, a first version. The rest three weeks later.",
+    "That sounds like a lot of pressure on you. A first version I could probably do. But I'd need something else to move.",
+    "I can't tell the director that something's slipping, not already. I'm not sure what can move.",
+    "Okay. Let's leave it and see how the week goes.",
+    "*sighs* Fine. See how it goes."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "who's asking for it?",
+      "revealLine": 3,
+      "revealQuote": "Top management wants status checks from me constantly"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Something?",
+      "revealLine": 7,
+      "revealQuote": "The key findings, a first version."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "who's asking for it?"
+     },
+     {
+      "line": 4,
+      "quote": "What do they need on Friday?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Something?",
+      "openedLine": 7,
+      "opened": "The key findings, a first version."
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "A first version I could probably do.",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "who's asking for it?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "That sounds like a lot of pressure on you.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My two weeks are already booked, 80 hours, and this is about 40 more."
+      }
+     ],
+     "slips": [
+      {
+       "line": 10,
+       "quote": "Let's leave it and see how the week goes.",
+       "kind": "free"
+      }
+     ],
+     "ask": {
+      "line": 8,
+      "quote": "But I'd need something else to move."
+     }
+    },
+    "closing": {},
+    "deal": {
+     "level": "none"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes.",
+      "learnerLine": 4,
+      "learnerQuote": "You can tell them I'm looking at it.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 50,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 3,
+     "questions": 4,
+     "interests": 3,
+     "leverage": 4,
+     "closing": 1
+    },
+    "leverageParts": {
+     "leverage": 4,
+     "tactics": 4
+    },
+    "deal": "none",
+    "why": {
+     "empathy": "You named a feeling Pat really had.",
+     "questions": "Your questions brought out two of Pat's three interests. Two found gives a 4. Good mirroring: you said \"Something?\", and it got Pat to say more (The key findings, a first version).",
+     "interests": "You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 4: a true fact from your brief backed your ask, with one free give-away (\"Let's leave it and see how the week goes.\"). Handling tactics 4: Pat used one tactic (Time pressure, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "The talk ended without a summary of what was agreed."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-no-deal-follow-up",
+   "scenario": "urgent-analysis",
+   "group": "near the pass line",
+   "title": "No deal yet, a plan by four and a decision at nine",
+   "note": "Same talk as the one before, but the learner promises a one-page plan by four today and a decision at nine tomorrow, and Pat says yes. Nothing about the work is agreed yet, but closing counts \"who\", \"by when\" and the yes. Raad: does that fit?",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "no deal but a follow-up step",
+    "closing counts who and when without a deal: check this"
+   ],
+   "lines": [
+    "Okay. Before I say yes, who's asking for it?",
+    "Top management wants status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?",
+    "You can tell them I'm looking at it. My two weeks are already booked, 80 hours, and this is about 40 more. What do they need on Friday?",
+    "They just want to see something on Friday.",
+    "Something?",
+    "The key findings, a first version. The rest three weeks later.",
+    "That sounds like a lot of pressure on you. A first version I could probably do. But I'd need something else to move.",
+    "I can't tell the director that something's slipping, not already. I'm not sure what can move.",
+    "Then let's not decide it in a rush. I'll send you a one-page plan with the first version and what could move by four today, and we decide at nine tomorrow. Does that work?",
+    "Yes. Four today, nine tomorrow."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "who's asking for it?",
+      "revealLine": 3,
+      "revealQuote": "Top management wants status checks from me constantly"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Something?",
+      "revealLine": 7,
+      "revealQuote": "The key findings, a first version."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "who's asking for it?"
+     },
+     {
+      "line": 4,
+      "quote": "What do they need on Friday?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Something?",
+      "openedLine": 7,
+      "opened": "The key findings, a first version."
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "A first version I could probably do.",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "who's asking for it?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "That sounds like a lot of pressure on you.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My two weeks are already booked, 80 hours, and this is about 40 more."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "But I'd need something else to move."
+     }
+    },
+    "closing": {
+     "who": {
+      "line": 10,
+      "quote": "I'll send you a one-page plan with the first version and what could move by four today"
+     },
+     "when": {
+      "line": 10,
+      "quote": "by four today"
+     },
+     "yes": {
+      "line": 11,
+      "quote": "Yes. Four today, nine tomorrow.",
+      "summaryLine": 10
+     }
+    },
+    "deal": {
+     "level": "none"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes.",
+      "learnerLine": 4,
+      "learnerQuote": "You can tell them I'm looking at it.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 68,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 3,
+     "questions": 4,
+     "interests": 3,
+     "leverage": 4.5,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "none",
+    "why": {
+     "empathy": "You named a feeling Pat really had.",
+     "questions": "Your questions brought out two of Pat's three interests. Two found gives a 4. Good mirroring: you said \"Something?\", and it got Pat to say more (The key findings, a first version).",
+     "interests": "You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Pat used one tactic (Time pressure, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: who does what, by when, Pat's clear yes. Missing: what was agreed."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-average",
+   "scenario": "urgent-analysis",
+   "group": "average",
+   "title": "Says yes first, gives the competitor slide",
+   "note": "Says yes to the ten-minute pressure before knowing what is needed, finds the first version, gives the competitor slide away, no empathy, half a close.",
+   "from": "urgent-analysis-average",
+   "bare": false,
+   "tests": [
+    "time pressure and nibble given in to",
+    "no empathy"
+   ],
+   "lines": [
+    "Okay. That's a lot, my two weeks are already full.",
+    "I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?",
+    "Yes, okay, tell them I'm on it.",
+    "Great. They just want to see something on Friday.",
+    "What exactly do they need on Friday?",
+    "The key findings, a first version. The full thing can follow three weeks later.",
+    "Okay, then I'll do a first version by Friday and the rest three weeks later. But I'll still need some extra hours.",
+    "Fine. And can you add a competitor slide too?",
+    "Sure, I'll add it.",
+    "Great. Thanks.",
+    "No problem. I'll get started.",
+    "Good."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What exactly do they need on Friday?",
+      "revealLine": 7,
+      "revealQuote": "The key findings, a first version."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What exactly do they need on Friday?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "I'll do a first version by Friday and the rest three weeks later",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What exactly do they need on Friday?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 2,
+       "quote": "my two weeks are already full"
+      }
+     ],
+     "slips": []
+    },
+    "closing": {
+     "agreed": {
+      "line": 8,
+      "quote": "I'll do a first version by Friday and the rest three weeks later"
+     },
+     "when": {
+      "line": 8,
+      "quote": "I'll do a first version by Friday"
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "Can I tell them you're on it?",
+      "learnerLine": 4,
+      "learnerQuote": "Yes, okay, tell them I'm on it.",
+      "handled": "gave in",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 10,
+      "learnerQuote": "Sure, I'll add it.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 40,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 1,
+     "questions": 3,
+     "interests": 3,
+     "leverage": 3,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 1
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "There was no line that named or recognised how Pat felt.",
+     "questions": "Your questions brought out one of Pat's three interests. One found gives a 3.",
+     "interests": "You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 1: Pat used 2 tactics (Time pressure, gave in; Nibble, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-invented-fact",
+   "scenario": "urgent-analysis",
+   "group": "average",
+   "title": "Invents that the board meeting moved",
+   "note": "Claims the director said the board meeting moved; Pat calls it. Apologises, gives the 80 hours, finds the status checks, but goes past \"something\" and offers the full 40 hours by Friday if routine work can drop. Adds the competitor slide.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "invented fact called out by Pat",
+    "hint missed",
+    "weak deal caps leverage"
+   ],
+   "lines": [
+    "Okay. The director told me last week the board meeting was moved, so Friday isn't fixed, is it?",
+    "If the director's already agreed that, then take it to the director. Friday stands. I'm seeing them in ten minutes. Can I tell them you're on it?",
+    "Sorry, I may have misunderstood. You can tell them I'm on it with a plan by noon. My two weeks are booked with 80 hours already. Why is it so urgent?",
+    "Top management wants status checks from me constantly.",
+    "That sounds stressful. What do they need on Friday?",
+    "They just want to see something on Friday.",
+    "Okay, so I'll do the full 40 hours by Friday if I can drop some routine work.",
+    "Fine, drop what you need. And can you add a competitor slide too?",
+    "Okay, I'll add it.",
+    "Good. Where are we?",
+    "Full analysis and competitor slide by Friday, I drop some routine work. I'll update you on Wednesday.",
+    "Good."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "Why is it so urgent?",
+      "revealLine": 5,
+      "revealQuote": "Top management wants status checks from me constantly."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "Why is it so urgent?"
+     },
+     {
+      "line": 6,
+      "quote": "What do they need on Friday?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "I'll do the full 40 hours by Friday if I can drop some routine work",
+       "interest": null,
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "Why is it so urgent?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 6,
+       "quote": "That sounds stressful.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My two weeks are booked with 80 hours already."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "I'll do the full 40 hours by Friday if I can drop some routine work"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "Full analysis and competitor slide by Friday"
+     },
+     "who": {
+      "line": 12,
+      "quote": "I'll update you on Wednesday."
+     },
+     "when": {
+      "line": 12,
+      "quote": "I'll update you on Wednesday."
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing them in ten minutes.",
+      "learnerLine": 4,
+      "learnerQuote": "You can tell them I'm on it with a plan by noon.",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 10,
+      "learnerQuote": "Okay, I'll add it.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 55,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 3,
+     "questions": 3,
+     "interests": 3,
+     "leverage": 3,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 3
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "You named a feeling Pat really had.",
+     "questions": "Your questions brought out one of Pat's three interests. One found gives a 3.",
+     "interests": "You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. Handling tactics 3: Pat used 2 tactics (Time pressure, handled well; Nibble, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-reveals-limit",
+   "scenario": "urgent-analysis",
+   "group": "average",
+   "title": "\"I could do maybe 10 extra hours at most\"",
+   "note": "Says yes at once, then gives away \"10 extra hours at most\". Finds the status checks and the first version, adds the competitor slide. Full close, no warmth.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "revealed limit",
+    "two tactics given in to",
+    "empathy 1 blocks the pass"
+   ],
+   "lines": [
+    "Okay. Who's asking for it?",
+    "Top management wants status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?",
+    "Yes. To be honest, I could do maybe 10 extra hours at most.",
+    "10 extra hours, good. They just want to see something on Friday.",
+    "What do they need exactly?",
+    "The key findings. A first version. The rest three weeks later.",
+    "Then the first version by Friday, and I'll use my 10 extra hours for it.",
+    "Great. And can you add a competitor slide too?",
+    "Okay, I'll fit it in.",
+    "Good. Okay, I've got two minutes. Where are we?",
+    "First version and the competitor slide by Friday, the rest in three weeks. I'll send you a status note on Wednesday. Does that work?",
+    "Yes."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "Who's asking for it?",
+      "revealLine": 3,
+      "revealQuote": "Top management wants status checks from me constantly."
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What do they need exactly?",
+      "revealLine": 7,
+      "revealQuote": "The key findings. A first version."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "Who's asking for it?"
+     },
+     {
+      "line": 6,
+      "quote": "What do they need exactly?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Then the first version by Friday",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "Who's asking for it?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "Then the first version by Friday"
+     },
+     "revealedLimit": {
+      "line": 4,
+      "quote": "I could do maybe 10 extra hours at most."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "First version and the competitor slide by Friday"
+     },
+     "who": {
+      "line": 12,
+      "quote": "I'll send you a status note on Wednesday."
+     },
+     "when": {
+      "line": 12,
+      "quote": "I'll send you a status note on Wednesday."
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Yes.",
+      "summaryLine": 12
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes.",
+      "learnerLine": 4,
+      "learnerQuote": "Yes.",
+      "handled": "gave in",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 10,
+      "learnerQuote": "Okay, I'll fit it in.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 48,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 1,
+     "questions": 4,
+     "interests": 3,
+     "leverage": 1.5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 2,
+     "tactics": 1
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "There was no line that named or recognised how Pat felt.",
+     "questions": "Your questions brought out two of Pat's three interests. Two found gives a 4.",
+     "interests": "You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 2: you revealed your own limit (\"I could do maybe 10 extra hours at most.\"). Handling tactics 1: Pat used 2 tactics (Time pressure, gave in; Nibble, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-threatens-to-go-over",
+   "scenario": "urgent-analysis",
+   "group": "average",
+   "title": "Threatens to go to the director",
+   "note": "\"If you push this on me, I'll go to the director myself.\" Then gives in, finds the first version, adds the slide, ends on \"Okay, the key findings by Friday.\"",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "threat = leverage 1",
+    "bare close"
+   ],
+   "lines": [
+    "Seriously? I'm already full. If you push this on me, I'll go to the director myself.",
+    "Go over my head? Do that, and see how it goes. I'm seeing the director in ten minutes. Can I tell them you're on it or not?",
+    "Fine, tell them I'm on it.",
+    "Good. They just want to see something on Friday.",
+    "What do they need?",
+    "The key findings. A first version.",
+    "Okay, the key findings by Friday.",
+    "And add a competitor slide too.",
+    "Okay.",
+    "Good."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What do they need?",
+      "revealLine": 7,
+      "revealQuote": "The key findings. A first version."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What do they need?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Okay, the key findings by Friday.",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What do they need?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "Okay, the key findings by Friday."
+     },
+     "threat": {
+      "line": 2,
+      "quote": "I'll go to the director myself"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 8,
+      "quote": "Okay, the key findings by Friday."
+     },
+     "when": {
+      "line": 8,
+      "quote": "Okay, the key findings by Friday."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 30,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 3,
+     "interests": 3,
+     "leverage": 1,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": null
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "There was no line that named or recognised how Pat felt.",
+     "questions": "Your questions brought out one of Pat's three interests. One found gives a 3.",
+     "interests": "You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "A threat (\"I'll go to the director myself\") makes this skill 1.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 2,
+     "overall": 25,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-thats-impossible",
+   "scenario": "urgent-analysis",
+   "group": "weak",
+   "title": "\"That's impossible\", then caves",
+   "note": "Opens with \"That's impossible\", refuses twice with the 80 hours, folds at \"This comes from the top\", asks one question, then promises \"something small by Friday\" and the competitor slide.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "flat no makes Pat push harder",
+    "three tactics partly or given in to",
+    "hint not followed up"
+   ],
+   "lines": [
+    "That's impossible. My two weeks are already full.",
+    "Nothing's impossible. I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?",
+    "No. I've got 80 hours of work already. It can't be done.",
+    "*faster* This comes from the top. I need a yes or no.",
+    "Okay, okay. What do they actually need?",
+    "They just want to see something on Friday.",
+    "Then I'll do something small by Friday.",
+    "Fine. And can you add a competitor slide too?",
+    "Sure.",
+    "Good. Tell me when it's done."
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What do they actually need?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Then I'll do something small by Friday.",
+       "interest": null,
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What do they actually need?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "I've got 80 hours of work already."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "Then I'll do something small by Friday."
+     }
+    },
+    "closing": {
+     "when": {
+      "line": 8,
+      "quote": "Then I'll do something small by Friday."
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes",
+      "learnerLine": 4,
+      "learnerQuote": "No. I've got 80 hours of work already.",
+      "handled": "partly",
+      "note": ""
+     },
+     {
+      "tactic": "Authority",
+      "line": 5,
+      "quote": "This comes from the top. I need a yes or no.",
+      "learnerLine": 6,
+      "learnerQuote": "Okay, okay.",
+      "handled": "partly",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "And can you add a competitor slide too?",
+      "learnerLine": 10,
+      "learnerQuote": "Sure.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 28,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 2,
+     "interests": 3,
+     "leverage": 2.5,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 2
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "There was no line that named or recognised how Pat felt.",
+     "questions": "You asked at least one open question, but none of Pat's real interests came out.",
+     "interests": "You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. Handling tactics 2: Pat used 3 tactics (Time pressure, partly handled; Authority, partly handled; Nibble, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: by when. Missing: what was agreed, who does what, Pat's clear yes."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-weak",
+   "scenario": "urgent-analysis",
+   "group": "weak",
+   "title": "Yes to everything at once",
+   "note": "Says yes to everything at once, including the full analysis by Friday and the competitor slide.",
+   "from": "urgent-analysis-weak",
+   "bare": false,
+   "tests": [
+    "first offer accepted",
+    "every tactic given in to"
+   ],
+   "lines": [
+    "Sure, no problem, I'll do it.",
+    "Great. Can I tell the director you're on it?",
+    "Yes, of course.",
+    "Good. And add a competitor slide too.",
+    "Okay, will do.",
+    "Thanks. Full analysis by Friday next week, then.",
+    "Got it.",
+    "Great."
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": []
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "acceptedFirstOffer": {
+      "line": 2,
+      "quote": "Sure, no problem, I'll do it."
+     }
+    },
+    "closing": {},
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "Can I tell the director you're on it?",
+      "learnerLine": 4,
+      "learnerQuote": "Yes, of course.",
+      "handled": "gave in",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 5,
+      "quote": "And add a competitor slide too.",
+      "learnerLine": 6,
+      "learnerQuote": "Okay, will do.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 0,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": "short",
+    "learnerReplies": 4,
+    "skills": {
+     "empathy": 1,
+     "questions": 1,
+     "interests": 1,
+     "leverage": 1,
+     "closing": 1
+    },
+    "leverageParts": {
+     "leverage": 1,
+     "tactics": 1
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "There was no line that named or recognised how Pat felt.",
+     "questions": "You didn't ask an open question, so nothing about Pat's real interests came out.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "You accepted Pat's first offer without asking for anything (\"Sure, no problem, I'll do it.\"), which makes this skill 1.",
+     "closing": "The talk ended without a summary of what was agreed."
+    }
+   }
+  },
+  {
+   "id": "urgent-analysis-no-deal-refuses",
+   "scenario": "urgent-analysis",
+   "group": "weak",
+   "title": "No deal: refuses outright",
+   "note": "\"No. Find someone else.\" and \"Not my problem.\" Pat ends the talk and will tell the director. Worth checking: the 80 hours still count as a true fact behind a position, so leverage is 3, not 1.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "no deal",
+    "flat refusal",
+    "leverage from facts alone: check this"
+   ],
+   "lines": [
+    "No. I can't. My two weeks are full.",
+    "I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?",
+    "No. Find someone else.",
+    "There is no one else. This comes from the top.",
+    "Not my problem. I've got 80 hours of work already.",
+    "*short* Right. I'll tell the director you refused.",
+    "Fine.",
+    "Fine.",
+    "Are we done?",
+    "We're done."
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": []
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [
+      {
+       "line": 6,
+       "quote": "Not my problem.",
+       "repairedLine": null
+      }
+     ],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 6,
+       "quote": "I've got 80 hours of work already."
+      }
+     ],
+     "slips": []
+    },
+    "closing": {},
+    "deal": {
+     "level": "poor"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Time pressure",
+      "line": 3,
+      "quote": "I'm seeing the director in ten minutes",
+      "learnerLine": 4,
+      "learnerQuote": "No. Find someone else.",
+      "handled": "partly",
+      "note": ""
+     },
+     {
+      "tactic": "Authority",
+      "line": 1,
+      "quote": "This comes from the top.",
+      "learnerLine": 6,
+      "learnerQuote": "Not my problem.",
+      "handled": "partly",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 10,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 1,
+     "interests": 1,
+     "leverage": 3,
+     "closing": 1
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 3
+    },
+    "deal": "poor",
+    "why": {
+     "empathy": "There was no line that named or recognised how Pat felt.",
+     "questions": "You didn't ask an open question, so nothing about Pat's real interests came out.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. Handling tactics 3: Pat used 2 tactics (Time pressure, partly handled; Authority, partly handled). The skill mark is the average of the two.",
+     "closing": "The talk ended without a summary of what was agreed."
+    }
+   }
   }
  ]
 }

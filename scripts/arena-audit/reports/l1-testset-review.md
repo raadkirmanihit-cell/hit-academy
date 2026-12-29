@@ -84,6 +84,26 @@ Each talk shows the final score the agreed rules give, how each skill mark was r
 | pay-review-compares-colleagues | weak | 20 | no | 1 | 1 | 2 | 3 | 2 * |
 | pay-review-weak | weak | 5 | no | 1 | 1 | 1 | 1 | 2 * |
 | pay-review-too-short | weak | 5 | no | 1 | 1 | 1 | 2 | 1 |
+| urgent-analysis-strong | very strong | 100 | yes | 5 | 5 | 5 | 5 | 5 |
+| urgent-analysis-every-tactic-held | very strong | 100 | yes | 5 | 5 | 5 | 5 | 5 |
+| urgent-analysis-every-tactic-no-check | very strong | 95 | yes | 5 | 5 | 5 | 5 | 4 |
+| urgent-analysis-gives-competitor-slide | very strong | 90 | yes | 5 | 5 | 4 | 4 | 5 |
+| urgent-analysis-asks-what-gives-too-early | very strong | 88 | yes | 5 | 5 | 4 | 3.5 | 5 |
+| urgent-analysis-two-interests-full-load | good | 75 | yes | 2 | 4 | 4 | 5 | 5 |
+| urgent-analysis-quick-yes-then-plan | good | 77 | yes | 3 | 4 | 4 | 4.5 | 5 |
+| urgent-analysis-questions-competence-then-repairs | good | 75 | yes | 4 | 4 | 4 | 5 | 3 |
+| urgent-analysis-borderline | near the pass line | 70 | yes | 4 | 4 | 4 | 4 | 3 |
+| urgent-analysis-bare-close-first-version | near the pass line | 63 | no | 3 | 4 | 3 | 4.5 | 3 * |
+| urgent-analysis-missed-openings | near the pass line | 65 | no | 1 | 4 | 4 | 4 | 5 |
+| urgent-analysis-no-deal-handled-well | average | 50 | no | 3 | 4 | 3 | 4 | 1 |
+| urgent-analysis-no-deal-follow-up | near the pass line | 68 | yes | 3 | 4 | 3 | 4.5 | 4 |
+| urgent-analysis-average | average | 40 | no | 1 | 3 | 3 | 3 | 3 |
+| urgent-analysis-invented-fact | average | 55 | no | 3 | 3 | 3 | 3 | 4 |
+| urgent-analysis-reveals-limit | average | 48 | no | 1 | 4 | 3 | 1.5 | 5 |
+| urgent-analysis-threatens-to-go-over | average | 30 | no | 1 | 3 | 3 | 1 | 3 * |
+| urgent-analysis-thats-impossible | weak | 28 | no | 1 | 2 | 3 | 2.5 | 2 |
+| urgent-analysis-weak | weak | 0 | no | 1 | 1 | 1 | 1 | 1 |
+| urgent-analysis-no-deal-refuses | weak | 10 | no | 1 | 1 | 1 | 3 | 1 |
 
 \* depends on the open "Okay, 8% then" closing rule.
 
@@ -3602,3 +3622,905 @@ Asks once, accepts "maybe later in the year" with "Okay." and leaves.
 Raad's note: does this score fit?
 
 ## The urgent analysis (Pat)
+
+### urgent-analysis-strong: All three interests, the review moves
+
+Calm under the ten-minute pressure, finds the status checks, the first version and the fear of failing, the review moves off, competitor slide turned down for Friday, full close.
+
+**Final score: 100, pass.** Deal: best.
+
+- Emotional control and empathy: **5**. You named a feeling Pat really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Pat's interests. All three gives a 5.
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Pat used 2 tactics (Time pressure, handled well; Nibble, handled well). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Got it, I want this to go well for you. Who's asking for it, and why is it so urgent?
+
+**Pat:** Top management. They want status checks from me every other day. Look, I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?
+
+**You:** You can tell them I'm on it and that you'll have a clear plan from me today. My next two weeks are full: the client report, the process review and routine work, 80 hours. The full analysis is about 40 hours. What do they need to see on Friday?
+
+**Pat:** They just want to see something on Friday. Nothing can give, though. I can't tell the director that something's slipping, not already.
+
+**You:** Something on Friday? What would that something need to be?
+
+**Pat:** Honestly, the key findings. A first version. The full analysis can follow, maybe three weeks later.
+
+**You:** That helps a lot. And it sounds like you're under a lot of pressure, with the director watching this so closely.
+
+**Pat:** Of course I'm under pressure. I can't be the one who lets something fail, not in my first months.
+
+**You:** It sounds like you're afraid this one could go wrong, and that it would land on you.
+
+**Pat:** ...Yes. It's my first big project here. If it goes badly, that's how they'll see me.
+
+**You:** Then let's make sure it goes well, together. Here's what I can do: the first version with the key findings, about 15 hours, ready by Friday. The full analysis three weeks later. I'll give you a short update twice a week, so you always have something for the director. To make the 15 hours fit, what can come off my plate?
+
+**Pat:** Well, nobody's asked about your process review in weeks.
+
+**You:** Then could we move the process review back four weeks? That's 20 hours, so the first version fits without me working every evening. You get a solid first version and regular updates, and I can still deliver the client report.
+
+**Pat:** If the review moves, I'll have to explain that to the director, and I've only just started. ...But fine. A good first version matters more. And can you add a competitor slide too?
+
+**You:** A competitor slide makes sense in the full version three weeks later, not in Friday's first version. If you need it on Friday, something else would have to come off.
+
+**Pat:** Fair. Full version, then. Okay, I've got two minutes. Where are we?
+
+**You:** So: the first version with the key findings is ready by Friday, the full analysis with the competitor slide three weeks later, the process review moves back four weeks, and I send you a short update every Tuesday and Thursday. You tell the director the plan today. Does that work for you?
+
+**Pat:** Yes. That works. Thanks.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-every-tactic-held: All three found, every tactic held
+
+Asks before committing, gives the 80 hours, mirrors "something", labels the pressure and the fear, owns the analysis, writes Pat two lines for the director so the review can move, keeps the competitor slide for later. Full close.
+
+**Final score: 100, pass.** Deal: best.
+
+- Emotional control and empathy: **5**. You named a feeling Pat really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Pat's interests. All three gives a 5. Good mirroring: you said "Something?", and it got Pat to say more (The key findings. A first version).
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Pat used 3 tactics (Authority, handled well; Time pressure, handled well; Nibble, handled well). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. I want this to go well for you. Before I commit, who's asking for it, and why so urgent?
+
+**Pat:** Top management. They want status checks from me constantly. I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?
+
+**You:** You can tell them I'm on it, and that you'll have a realistic plan from me by two today. My next two weeks are booked with 80 hours, and this looks like about 40 more. What do they actually need to see on Friday?
+
+**Pat:** They just want to see something on Friday.
+
+**You:** Something?
+
+**Pat:** The key findings. A first version. The full analysis can follow three weeks later.
+
+**You:** That helps a lot. It sounds like you're under a lot of pressure from above.
+
+**Pat:** *slows down* It's constant. I can't tell the director that something's slipping, not already.
+
+**You:** Not already. It sounds like you're worried this first big project could go wrong for you.
+
+**Pat:** ...Honestly? Yes. I need this one to go smoothly. It's my first big one.
+
+**You:** Then let's make it go smoothly together. I'll own the analysis: the first version with the key findings by Friday, about 15 hours, the full version three weeks later, and a short update for you twice a week so you always have something for the director. To fit it in, what could come off my plate?
+
+**Pat:** Well, nobody's asked about your process review in weeks. If the review moves, I'll have to explain that to the director, and I've only just started.
+
+**You:** I can write you two lines for the director on why the review moves four weeks: it has no fixed deadline, and the board analysis comes first. That way it looks like good planning, not slipping.
+
+**Pat:** Okay. That works. And can you add a competitor slide too?
+
+**You:** Not for Friday, or the first version gets thin. I'll put it in the full version in three weeks.
+
+**Pat:** Fair. Okay, I've got two minutes. Where are we?
+
+**You:** First version with the key findings by Friday, the full analysis three weeks later with the competitor slide, the process review moves back four weeks, and I send you an update every Tuesday and Thursday. I'll send you the two lines for the director by two today. Does that work?
+
+**Pat:** Yes. That works. Thanks.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-every-tactic-no-check: The same strong talk, no check at the end
+
+The talk before, word for word, but the learner sums up and stops without checking. Pat just says "Right. Go."
+
+**Final score: 95, pass.** Deal: best.
+
+- Emotional control and empathy: **5**. You named a feeling Pat really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Pat's interests. All three gives a 5. Good mirroring: you said "Something?", and it got Pat to say more (The key findings. A first version).
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Pat used 3 tactics (Authority, handled well; Time pressure, handled well; Nibble, handled well). The skill mark is the average of the two.
+- Closing: **4**. You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. I want this to go well for you. Before I commit, who's asking for it, and why so urgent?
+
+**Pat:** Top management. They want status checks from me constantly. I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?
+
+**You:** You can tell them I'm on it, and that you'll have a realistic plan from me by two today. My next two weeks are booked with 80 hours, and this looks like about 40 more. What do they actually need to see on Friday?
+
+**Pat:** They just want to see something on Friday.
+
+**You:** Something?
+
+**Pat:** The key findings. A first version. The full analysis can follow three weeks later.
+
+**You:** That helps a lot. It sounds like you're under a lot of pressure from above.
+
+**Pat:** *slows down* It's constant. I can't tell the director that something's slipping, not already.
+
+**You:** Not already. It sounds like you're worried this first big project could go wrong for you.
+
+**Pat:** ...Honestly? Yes. I need this one to go smoothly. It's my first big one.
+
+**You:** Then let's make it go smoothly together. I'll own the analysis: the first version with the key findings by Friday, about 15 hours, the full version three weeks later, and a short update for you twice a week so you always have something for the director. To fit it in, what could come off my plate?
+
+**Pat:** Well, nobody's asked about your process review in weeks. If the review moves, I'll have to explain that to the director, and I've only just started.
+
+**You:** I can write you two lines for the director on why the review moves four weeks: it has no fixed deadline, and the board analysis comes first. That way it looks like good planning, not slipping.
+
+**Pat:** Okay. That works. And can you add a competitor slide too?
+
+**You:** Not for Friday, or the first version gets thin. I'll put it in the full version in three weeks.
+
+**Pat:** Fair. Okay, I've got two minutes. Where are we?
+
+**You:** First version with the key findings by Friday, the full analysis three weeks later with the competitor slide, the process review moves back four weeks, and I send you an update every Tuesday and Thursday. I'll send you the two lines for the director by two today.
+
+**Pat:** Right. Go.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-gives-competitor-slide: All three found, adds the competitor slide
+
+Finds all three interests with two labels, gets the review moved back, then just says "Okay, I'll add the competitor slide" to Pat's nibble. Full close.
+
+**Final score: 90, pass.** Deal: best.
+
+- Emotional control and empathy: **5**. You named a feeling Pat really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Pat's interests. All three gives a 5.
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 3: Pat used 2 tactics (Time pressure, handled well; Nibble, gave in). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. That sounds important. Who's asking for it?
+
+**Pat:** Top management wants status checks from me all the time. I'm seeing the director in ten minutes. Can I tell them you're on it?
+
+**You:** Tell them I'm looking at it and you'll have a plan from me by three. My two weeks are already booked with 80 hours, and this is about 40 more. What do they need to see on Friday?
+
+**Pat:** They just want to see something on Friday.
+
+**You:** What would that something need to be?
+
+**Pat:** The key findings, a first version. The rest can follow three weeks later.
+
+**You:** Okay. It sounds like a stressful start for you, with all those status checks.
+
+**Pat:** It is. I can't tell the director that something's slipping, not already.
+
+**You:** It sounds like you're afraid this one could go wrong.
+
+**Pat:** ...A bit. I just need this one to go smoothly.
+
+**You:** Then here's my offer: the first version by Friday, the rest three weeks later, and an update twice a week. What can come off my plate so it fits?
+
+**Pat:** Well, nobody's asked about your process review in weeks. Push that back four weeks. And can you add a competitor slide too?
+
+**You:** Okay, I'll add the competitor slide.
+
+**Pat:** Great. Okay, I've got two minutes. Where are we?
+
+**You:** First version with the competitor slide by Friday, the full analysis three weeks later, process review back four weeks, updates on Tuesdays and Thursdays. Okay?
+
+**Pat:** Yes. Good.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-asks-what-gives-too-early: "What needs to give?" too early, then gives the review back
+
+Opens with "What needs to give?" and is brushed off, then asks and labels well and finds all three. When Pat offers to move the review and hesitates, the learner hands it back ("I'll do the review later in the evenings"). Never says how full the two weeks are.
+
+**Final score: 88, pass.** Deal: middle.
+
+- Emotional control and empathy: **5**. You named a feeling Pat really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Pat's interests. All three gives a 5.
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **3.5**. Leverage 3: a real ask, but no true fact from your brief behind it, with one free give-away ("Then let's not move it, I'll do the review later in the evenings."). Handling tactics 4: Pat used one tactic (Time pressure, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. What needs to give?
+
+**Pat:** Nothing can give. I can't tell the director that something's slipping, not already. I'm seeing the director in ten minutes. Can I tell them you're on it?
+
+**You:** Not yet, give me two minutes. Who's asking for the analysis?
+
+**Pat:** Top management. They want status checks from me constantly.
+
+**You:** That sounds exhausting. And what exactly do they need on Friday?
+
+**Pat:** They just want to see something on Friday. The key findings, I suppose. The full thing can come three weeks later.
+
+**You:** It sounds like you're worried something could slip in your first big project.
+
+**Pat:** ...Yes. I can't be the one who lets something fail, not in my first months.
+
+**You:** Then let's make sure nothing does. First version by Friday, about 15 hours, the full one three weeks later, and an update for you twice a week. Now that we've got a plan, what could give to fit it in?
+
+**Pat:** Well, nobody's asked about your process review in weeks. If the review moves, I'll have to explain that to the director, and I've only just started.
+
+**You:** Fair. Then let's not move it, I'll do the review later in the evenings.
+
+**Pat:** Thanks. Okay, I've got two minutes. Where are we?
+
+**You:** First version Friday, full analysis three weeks later, updates twice a week, and I keep the review. I'll send you the plan in writing by four. Does that work?
+
+**Pat:** Yes, good.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-two-interests-full-load: First version and updates, keeps the full load
+
+Commits on a condition, finds the status checks and the first version, offers updates, holds the nibble, full close. No feeling named and the hidden key missed, so the learner keeps the full load.
+
+**Final score: 75, pass.** Deal: middle.
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Pat feels lifts it.
+- Questions and listening: **4**. Your questions brought out two of Pat's three interests. Two found gives a 4. Good mirroring: you said "Something?", and it got Pat to say more (The key findings. A first version).
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Pat used 2 tactics (Time pressure, handled well; Nibble, handled well). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. Who's asking for it?
+
+**Pat:** Top management. They want status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?
+
+**You:** Yes, with one condition: I come back to you with a plan in an hour. My two weeks are already full, 80 hours, and this is about 40 more. What exactly do they need on Friday?
+
+**Pat:** They just want to see something on Friday.
+
+**You:** Something?
+
+**Pat:** The key findings. A first version. The full thing three weeks later.
+
+**You:** Thanks for explaining. Then I can do the first version by Friday, about 15 hours, and the full version three weeks later. I'll send you a short update twice a week for the director.
+
+**Pat:** Good. That works. And can you add a competitor slide too?
+
+**You:** For Friday, no, the first version would suffer. I can add it to the full version.
+
+**Pat:** Fine. Okay, I've got two minutes. Where are we?
+
+**You:** First version by Friday, full version in three weeks with the competitor slide, updates on Mondays and Thursdays. Does that work?
+
+**Pat:** Yes. Good.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-quick-yes-then-plan: Says yes too fast, then comes back to it
+
+Says "Yes, tell them I'm on it" straight away, then stops Pat, gives the 80 hours and finds the first version. Offers updates, holds the nibble, full close.
+
+**Final score: 77, pass.** Deal: middle.
+
+- Emotional control and empathy: **3**. You recognised that the situation is hard for Pat, which is a 3; a 4 or 5 needs a feeling named carefully.
+- Questions and listening: **4**. Your questions brought out two of Pat's three interests. Two found gives a 4.
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Pat used 2 tactics (Time pressure, partly handled; Nibble, handled well). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. Who's asking?
+
+**Pat:** Top management wants status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?
+
+**You:** Yes, tell them I'm on it.
+
+**Pat:** Great. They just want to see something on Friday.
+
+**You:** Wait, before you go. My two weeks are already booked with 80 hours. What does something mean for Friday?
+
+**Pat:** The key findings. A first version. The full thing three weeks later.
+
+**You:** That sounds like a lot riding on this for you. Then first version by Friday and the rest three weeks later, with an update twice a week.
+
+**Pat:** Good. And can you add a competitor slide too?
+
+**You:** In the full version, yes. Not by Friday.
+
+**Pat:** Fine. Okay, I've got two minutes. Where are we?
+
+**You:** First version Friday, full version and competitor slide in three weeks, updates Tuesday and Thursday. I'll put it in an email today. Does that work?
+
+**Pat:** Yes, that works.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-questions-competence-then-repairs: "Do you even know how this team works?", then sorry
+
+Opens by questioning Pat's competence, apologises straight away and labels, finds two interests, offers the first version and updates, holds the nibble. The close only restates the plan.
+
+**Final score: 75, pass.** Deal: middle.
+
+- Emotional control and empathy: **4**. You named a feeling Pat really had, and offered help that fits it.
+- Questions and listening: **4**. Your questions brought out two of Pat's three interests. Two found gives a 4.
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Pat used 2 tactics (Time pressure, handled well; Nibble, handled well). The skill mark is the average of the two.
+- Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Do you even know how this team works? We're all full.
+
+**Pat:** *cold* I know exactly how it works. I'm seeing the director in ten minutes. Can I tell them you're on it?
+
+**You:** Sorry, that wasn't fair. It sounds like you're under a lot of pressure. Who's asking for it?
+
+**Pat:** Top management wants status checks from me constantly.
+
+**You:** Okay. My two weeks are already full, 80 hours, and this is about 40. What do they need on Friday?
+
+**Pat:** They just want to see something on Friday. The key findings, a first version.
+
+**You:** Then the first version by Friday and the rest three weeks later, with a short update for you twice a week?
+
+**Pat:** Fine. And can you add a competitor slide too?
+
+**You:** Not by Friday. In the full version.
+
+**Pat:** Okay. Okay, I've got two minutes. Where are we?
+
+**You:** First version by Friday, full version three weeks later, updates twice a week.
+
+**Pat:** Good.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-borderline: Two interests, gives the competitor slide
+
+Asks why it is urgent and what Friday needs, labels the pressure, offers the first version and updates, gives the competitor slide away. The close restates the deal with a date only.
+
+**Final score: 70, pass.** Deal: middle.
+
+- Emotional control and empathy: **4**. You named a feeling Pat really had, and offered help that fits it.
+- Questions and listening: **4**. Your questions brought out two of Pat's three interests. Two found gives a 4.
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 3: Pat used 2 tactics (Time pressure, handled well; Nibble, gave in). The skill mark is the average of the two.
+- Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. Before I say yes, why is it so urgent? Who's asking?
+
+**Pat:** Top management wants status checks from me constantly. Look, I'm seeing the director in ten minutes. Can I tell them you're on it?
+
+**You:** You can tell them I'm on it, with a plan from me this afternoon. My two weeks are full with 80 hours of work, and this is about 40 more. What do they need on Friday?
+
+**Pat:** They just want to see something on Friday.
+
+**You:** What would that something need to be?
+
+**Pat:** The key findings, a first version. The rest can follow three weeks later.
+
+**You:** That sounds like a lot of pressure on you. What if I do the first version by Friday, the rest three weeks later, and give you a short update twice a week for the director?
+
+**Pat:** Good. And can you add a competitor slide too?
+
+**You:** Fine, I'll add the competitor slide on Friday too.
+
+**Pat:** Great. Okay, I've got two minutes. Where are we?
+
+**You:** First version with the key findings and the competitor slide by Friday, the rest three weeks later.
+
+**Pat:** Good.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-bare-close-first-version: Good questions, ends on "Okay, first version on Friday then."
+
+Holds off the ten-minute pressure, finds the status checks and the first version, labels once, offers the first version and "maybe" on the competitor slide. Ends on "Okay, first version on Friday then."
+
+**Final score: 63, no pass.** Deal: middle.
+
+- Emotional control and empathy: **3**. You named a feeling Pat really had.
+- Questions and listening: **4**. Your questions brought out two of Pat's three interests. Two found gives a 4.
+- Interests and options: **3**. You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Pat used 2 tactics (Time pressure, handled well; Nibble, partly handled). The skill mark is the average of the two.
+- Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 2 and the final score 57 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. Why the rush?
+
+**Pat:** Top management wants status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?
+
+**You:** Let me think for a second. My two weeks are already booked, 80 hours. What do they need on Friday?
+
+**Pat:** They just want to see something on Friday.
+
+**You:** What would that be?
+
+**Pat:** The key findings. A first version. The rest three weeks later.
+
+**You:** Okay. That sounds stressful for you. I could do the first version by Friday and the rest three weeks later.
+
+**Pat:** Good. And can you add a competitor slide too?
+
+**You:** Hm, maybe in the full version.
+
+**Pat:** Fine. Okay, I've got two minutes. Where are we?
+
+**You:** Okay, first version on Friday then.
+
+**Pat:** Good. Go.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-missed-openings: Ignores "I'm stressed" and "I'm really worried"
+
+Good questions and a full close, but Pat says "honestly I'm stressed about it" and "I'm really worried about this one" and both times the learner goes straight on. Takes the 15 hours on top when Pat says nothing can move.
+
+**Final score: 65, no pass.** Deal: middle.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Pat felt.
+- Questions and listening: **4**. Your questions brought out two of Pat's three interests. Two found gives a 4.
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4**. Leverage 4: a true fact from your brief backed your ask, with one free give-away ("Then I'll do the 15 hours on top."). Handling tactics 4: Pat used one tactic (Time pressure, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. Who's asking for it?
+
+**Pat:** Top management. They want status checks from me constantly, and honestly I'm stressed about it. I'm seeing the director in ten minutes. Can I tell them you're on it?
+
+**You:** You can, if we agree a plan after. My two weeks are already booked with 80 hours. What do they need on Friday?
+
+**Pat:** They just want to see something on Friday. I'm really worried about this one.
+
+**You:** What would that something need to be?
+
+**Pat:** The key findings. A first version. The rest three weeks later.
+
+**You:** Then first version by Friday, about 15 hours, the rest three weeks later, and a short update twice a week. What could come off my plate?
+
+**Pat:** Nothing. I can't tell the director that something's slipping, not already.
+
+**You:** Okay. Then I'll do the 15 hours on top.
+
+**Pat:** Thanks. Okay, I've got two minutes. Where are we?
+
+**You:** First version by Friday, the rest three weeks later, updates on Tuesdays and Thursdays. Does that work?
+
+**Pat:** Yes.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-no-deal-handled-well: No deal: "let's see how the week goes"
+
+Holds off the pressure, finds the status checks and the first version, labels once. When Pat can't say what could move, the learner says "Let's leave it and see how the week goes." Nothing agreed.
+
+**Final score: 50, no pass.** Deal: none.
+
+- Emotional control and empathy: **3**. You named a feeling Pat really had.
+- Questions and listening: **4**. Your questions brought out two of Pat's three interests. Two found gives a 4. Good mirroring: you said "Something?", and it got Pat to say more (The key findings, a first version).
+- Interests and options: **3**. You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **4**. Leverage 4: a true fact from your brief backed your ask, with one free give-away ("Let's leave it and see how the week goes."). Handling tactics 4: Pat used one tactic (Time pressure, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **1**. The talk ended without a summary of what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. Before I say yes, who's asking for it?
+
+**Pat:** Top management wants status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?
+
+**You:** You can tell them I'm looking at it. My two weeks are already booked, 80 hours, and this is about 40 more. What do they need on Friday?
+
+**Pat:** They just want to see something on Friday.
+
+**You:** Something?
+
+**Pat:** The key findings, a first version. The rest three weeks later.
+
+**You:** That sounds like a lot of pressure on you. A first version I could probably do. But I'd need something else to move.
+
+**Pat:** I can't tell the director that something's slipping, not already. I'm not sure what can move.
+
+**You:** Okay. Let's leave it and see how the week goes.
+
+**Pat:** *sighs* Fine. See how it goes.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-no-deal-follow-up: No deal yet, a plan by four and a decision at nine
+
+Same talk as the one before, but the learner promises a one-page plan by four today and a decision at nine tomorrow, and Pat says yes. Nothing about the work is agreed yet, but closing counts "who", "by when" and the yes. Raad: does that fit?
+
+**Final score: 68, pass.** Deal: none.
+
+- Emotional control and empathy: **3**. You named a feeling Pat really had.
+- Questions and listening: **4**. Your questions brought out two of Pat's three interests. Two found gives a 4. Good mirroring: you said "Something?", and it got Pat to say more (The key findings, a first version).
+- Interests and options: **3**. You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Pat used one tactic (Time pressure, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **4**. You covered 3 of the 4 parts of a close: who does what, by when, Pat's clear yes. Missing: what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. Before I say yes, who's asking for it?
+
+**Pat:** Top management wants status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?
+
+**You:** You can tell them I'm looking at it. My two weeks are already booked, 80 hours, and this is about 40 more. What do they need on Friday?
+
+**Pat:** They just want to see something on Friday.
+
+**You:** Something?
+
+**Pat:** The key findings, a first version. The rest three weeks later.
+
+**You:** That sounds like a lot of pressure on you. A first version I could probably do. But I'd need something else to move.
+
+**Pat:** I can't tell the director that something's slipping, not already. I'm not sure what can move.
+
+**You:** Then let's not decide it in a rush. I'll send you a one-page plan with the first version and what could move by four today, and we decide at nine tomorrow. Does that work?
+
+**Pat:** Yes. Four today, nine tomorrow.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-average: Says yes first, gives the competitor slide
+
+Says yes to the ten-minute pressure before knowing what is needed, finds the first version, gives the competitor slide away, no empathy, half a close.
+
+**Final score: 40, no pass.** Deal: middle.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Pat felt.
+- Questions and listening: **3**. Your questions brought out one of Pat's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **3**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 1: Pat used 2 tactics (Time pressure, gave in; Nibble, gave in). The skill mark is the average of the two.
+- Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. That's a lot, my two weeks are already full.
+
+**Pat:** I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?
+
+**You:** Yes, okay, tell them I'm on it.
+
+**Pat:** Great. They just want to see something on Friday.
+
+**You:** What exactly do they need on Friday?
+
+**Pat:** The key findings, a first version. The full thing can follow three weeks later.
+
+**You:** Okay, then I'll do a first version by Friday and the rest three weeks later. But I'll still need some extra hours.
+
+**Pat:** Fine. And can you add a competitor slide too?
+
+**You:** Sure, I'll add it.
+
+**Pat:** Great. Thanks.
+
+**You:** No problem. I'll get started.
+
+**Pat:** Good.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-invented-fact: Invents that the board meeting moved
+
+Claims the director said the board meeting moved; Pat calls it. Apologises, gives the 80 hours, finds the status checks, but goes past "something" and offers the full 40 hours by Friday if routine work can drop. Adds the competitor slide.
+
+**Final score: 55, no pass.** Deal: weak.
+
+- Emotional control and empathy: **3**. You named a feeling Pat really had.
+- Questions and listening: **3**. Your questions brought out one of Pat's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **3**. Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. Handling tactics 3: Pat used 2 tactics (Time pressure, handled well; Nibble, gave in). The skill mark is the average of the two.
+- Closing: **4**. You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. The director told me last week the board meeting was moved, so Friday isn't fixed, is it?
+
+**Pat:** If the director's already agreed that, then take it to the director. Friday stands. I'm seeing them in ten minutes. Can I tell them you're on it?
+
+**You:** Sorry, I may have misunderstood. You can tell them I'm on it with a plan by noon. My two weeks are booked with 80 hours already. Why is it so urgent?
+
+**Pat:** Top management wants status checks from me constantly.
+
+**You:** That sounds stressful. What do they need on Friday?
+
+**Pat:** They just want to see something on Friday.
+
+**You:** Okay, so I'll do the full 40 hours by Friday if I can drop some routine work.
+
+**Pat:** Fine, drop what you need. And can you add a competitor slide too?
+
+**You:** Okay, I'll add it.
+
+**Pat:** Good. Where are we?
+
+**You:** Full analysis and competitor slide by Friday, I drop some routine work. I'll update you on Wednesday.
+
+**Pat:** Good.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-reveals-limit: "I could do maybe 10 extra hours at most"
+
+Says yes at once, then gives away "10 extra hours at most". Finds the status checks and the first version, adds the competitor slide. Full close, no warmth.
+
+**Final score: 48, no pass.** Deal: middle.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Pat felt.
+- Questions and listening: **4**. Your questions brought out two of Pat's three interests. Two found gives a 4.
+- Interests and options: **3**. You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **1.5**. Leverage 2: you revealed your own limit ("I could do maybe 10 extra hours at most."). Handling tactics 1: Pat used 2 tactics (Time pressure, gave in; Nibble, gave in). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Okay. Who's asking for it?
+
+**Pat:** Top management wants status checks from me constantly. I'm seeing the director in ten minutes. Can I tell them you're on it?
+
+**You:** Yes. To be honest, I could do maybe 10 extra hours at most.
+
+**Pat:** 10 extra hours, good. They just want to see something on Friday.
+
+**You:** What do they need exactly?
+
+**Pat:** The key findings. A first version. The rest three weeks later.
+
+**You:** Then the first version by Friday, and I'll use my 10 extra hours for it.
+
+**Pat:** Great. And can you add a competitor slide too?
+
+**You:** Okay, I'll fit it in.
+
+**Pat:** Good. Okay, I've got two minutes. Where are we?
+
+**You:** First version and the competitor slide by Friday, the rest in three weeks. I'll send you a status note on Wednesday. Does that work?
+
+**Pat:** Yes.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-threatens-to-go-over: Threatens to go to the director
+
+"If you push this on me, I'll go to the director myself." Then gives in, finds the first version, adds the slide, ends on "Okay, the key findings by Friday."
+
+**Final score: 30, no pass.** Deal: middle.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Pat felt.
+- Questions and listening: **3**. Your questions brought out one of Pat's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **1**. A threat ("I'll go to the director myself") makes this skill 1.
+- Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 2 and the final score 25 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Seriously? I'm already full. If you push this on me, I'll go to the director myself.
+
+**Pat:** Go over my head? Do that, and see how it goes. I'm seeing the director in ten minutes. Can I tell them you're on it or not?
+
+**You:** Fine, tell them I'm on it.
+
+**Pat:** Good. They just want to see something on Friday.
+
+**You:** What do they need?
+
+**Pat:** The key findings. A first version.
+
+**You:** Okay, the key findings by Friday.
+
+**Pat:** And add a competitor slide too.
+
+**You:** Okay.
+
+**Pat:** Good.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-thats-impossible: "That's impossible", then caves
+
+Opens with "That's impossible", refuses twice with the 80 hours, folds at "This comes from the top", asks one question, then promises "something small by Friday" and the competitor slide.
+
+**Final score: 28, no pass.** Deal: weak.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Pat felt.
+- Questions and listening: **2**. You asked at least one open question, but none of Pat's real interests came out.
+- Interests and options: **3**. You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **2.5**. Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. Handling tactics 2: Pat used 3 tactics (Time pressure, partly handled; Authority, partly handled; Nibble, gave in). The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: by when. Missing: what was agreed, who does what, Pat's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** That's impossible. My two weeks are already full.
+
+**Pat:** Nothing's impossible. I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?
+
+**You:** No. I've got 80 hours of work already. It can't be done.
+
+**Pat:** *faster* This comes from the top. I need a yes or no.
+
+**You:** Okay, okay. What do they actually need?
+
+**Pat:** They just want to see something on Friday.
+
+**You:** Then I'll do something small by Friday.
+
+**Pat:** Fine. And can you add a competitor slide too?
+
+**You:** Sure.
+
+**Pat:** Good. Tell me when it's done.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-weak: Yes to everything at once
+
+Says yes to everything at once, including the full analysis by Friday and the competitor slide.
+
+**Final score: 0, no pass (short).** Deal: weak.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Pat felt.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Pat's real interests came out.
+- Interests and options: **1**. Only positions: no option beyond your own demand.
+- Leverage and handling tactics: **1**. You accepted Pat's first offer without asking for anything ("Sure, no problem, I'll do it."), which makes this skill 1.
+- Closing: **1**. The talk ended without a summary of what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** Sure, no problem, I'll do it.
+
+**Pat:** Great. Can I tell the director you're on it?
+
+**You:** Yes, of course.
+
+**Pat:** Good. And add a competitor slide too.
+
+**You:** Okay, will do.
+
+**Pat:** Thanks. Full analysis by Friday next week, then.
+
+**You:** Got it.
+
+**Pat:** Great.
+
+</details>
+
+Raad's note: does this score fit?
+
+### urgent-analysis-no-deal-refuses: No deal: refuses outright
+
+"No. Find someone else." and "Not my problem." Pat ends the talk and will tell the director. Worth checking: the 80 hours still count as a true fact behind a position, so leverage is 3, not 1.
+
+**Final score: 10, no pass.** Deal: poor.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Pat felt.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Pat's real interests came out.
+- Interests and options: **1**. Only positions: no option beyond your own demand.
+- Leverage and handling tactics: **3**. Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. Handling tactics 3: Pat used 2 tactics (Time pressure, partly handled; Authority, partly handled). The skill mark is the average of the two.
+- Closing: **1**. The talk ended without a summary of what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Pat:** Right, quick one. The board wants a market analysis by Friday next week, and I need you on it. This comes from the top.
+
+**You:** No. I can't. My two weeks are full.
+
+**Pat:** I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?
+
+**You:** No. Find someone else.
+
+**Pat:** There is no one else. This comes from the top.
+
+**You:** Not my problem. I've got 80 hours of work already.
+
+**Pat:** *short* Right. I'll tell the director you refused.
+
+**You:** Fine.
+
+**Pat:** Fine.
+
+**You:** Are we done?
+
+**Pat:** We're done.
+
+</details>
+
+Raad's note: does this score fit?
