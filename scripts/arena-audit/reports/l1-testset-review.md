@@ -64,6 +64,26 @@ Each talk shows the final score the agreed rules give, how each skill mark was r
 | website-extras-yes-to-everything-free | weak | 10 | no | 1 | 1 | 2 | 1 | 2 |
 | website-extras-weak | weak | 5 | no | 1 | 1 | 1 | 1 | 2 * |
 | website-extras-no-deal-breakdown | weak | 0 | no | 1 | 1 | 1 | 1 | 1 |
+| pay-review-strong | very strong | 100 | yes | 5 | 5 | 5 | 5 | 5 |
+| pay-review-senior-role-every-tactic | very strong | 100 | yes | 5 | 5 | 5 | 5 | 5 |
+| pay-review-senior-role-no-check | good | 77 | yes | 3 | 5 | 4 | 4.5 | 4 |
+| pay-review-eight-percent-full-close | very strong | 88 | yes | 5 | 4 | 4 | 4.5 | 5 |
+| pay-review-eight-percent-bare-close | good | 73 | yes | 5 | 4 | 4 | 4.5 | 2 * |
+| pay-review-budget-boss-8-low-warmth | good | 80 | yes | 2 | 4 | 5 | 5 | 5 |
+| pay-review-borderline | good | 73 | yes | 3 | 4 | 4 | 4.5 | 4 * |
+| pay-review-five-percent-every-tactic | near the pass line | 70 | yes | 2 | 3 | 4 | 5 | 5 |
+| pay-review-missed-openings | near the pass line | 68 | no | 1 | 4 | 4 | 4.5 | 5 |
+| pay-review-no-deal-handled-well | average | 40 | no | 3 | 4 | 1 | 4 | 1 |
+| pay-review-no-deal-follow-up | near the pass line | 68 | yes | 3 | 4 | 3 | 4.5 | 4 |
+| pay-review-reveals-five-percent | average | 55 | no | 3 | 3 | 3 | 3 | 4 |
+| pay-review-invented-offer | average | 43 | no | 1 | 3 | 3 | 4.5 | 2 * |
+| pay-review-average | average | 48 | no | 2 | 3 | 3 | 4.5 | 2 * |
+| pay-review-gives-in-to-budget-wall | average | 35 | no | 3 | 3 | 1 | 3 | 2 * |
+| pay-review-cant-afford-to-lose-me | average | 35 | no | 1 | 3 | 3 | 1 | 4 |
+| pay-review-accepts-vague-yes | weak | 15 | no | 2 | 1 | 1 | 2 | 2 * |
+| pay-review-compares-colleagues | weak | 20 | no | 1 | 1 | 2 | 3 | 2 * |
+| pay-review-weak | weak | 5 | no | 1 | 1 | 1 | 1 | 2 * |
+| pay-review-too-short | weak | 5 | no | 1 | 1 | 1 | 2 | 1 |
 
 \* depends on the open "Okay, 8% then" closing rule.
 
@@ -2728,5 +2748,857 @@ Flat no with the contract, then calls the second language "a silly idea". Robin 
 Raad's note: does this score fit?
 
 ## The pay review (Taylor)
+
+### pay-review-strong: All three interests, the senior role
+
+Results and survey range, finds the budget, the boss and the fear of losing another person, the senior role in writing from next quarter, full close.
+
+**Final score: 100, pass.** Deal: best.
+
+- Emotional control and empathy: **5**. You named a feeling Taylor really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Taylor's interests. All three gives a 5.
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Taylor used 2 tactics (Putting it off, handled well; The budget as a wall, handled well). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Thanks for making time, Taylor. It sounds like this month has been really stressful for you, with Sam leaving. I'll keep it focused. I'd like to talk about my salary.
+
+**Taylor:** Ah. Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** I hear that. But has everyone really been covering? From what I've seen, most of Sam's work has landed with me, on top of training the new junior. What makes now a bad time?
+
+**Taylor:** Okay, fair. Most of them did land on your desk. ...It's the budget. The pay budget is fixed until the review. Let's see, maybe later in the year.
+
+**You:** When exactly does the budget open up again?
+
+**Taylor:** Realistically, not before next quarter. And even then, my boss asks me to justify every euro.
+
+**You:** Justify every euro?
+
+**Taylor:** Yes. My boss questions every rise and wants it in writing. I have to make the case upwards, every time.
+
+**You:** Then let me make that easy for you. I'll write a one-page summary of my results: the client reporting I built saves the team about 6 hours a week, and I've trained two new colleagues. You can take it straight to your boss. Two salary surveys put similar roles at 54,000 to 58,000. I'm at 50,000, so I'm asking for 10%, 55,000, from next quarter.
+
+**Taylor:** That would help, honestly. I really can't have any more changes in the team right now. Oh, before I forget, two of Sam's clients asked if you could take them on for good.
+
+**You:** It sounds like you're worried about losing more people after Sam, and that the last few weeks have been really draining for you.
+
+**Taylor:** ...Yes. I'd hate to be hiring for two seats. You're the one person I can't lose right now.
+
+**You:** I'm not going anywhere, I like this team. I'd be glad to take on Sam's two clients for good and keep training the junior. That's really a senior role. What if I move into the senior role from next quarter, at 55,000, the start of the senior band? I'll write the one-pager for your boss by Friday. You keep me and Sam's clients, and I get the step up.
+
+**Taylor:** The senior role is a big step. I'd have to make the case for it upstairs. ...But with your summary, I think I can. Right. I've got another meeting soon, so where are we with this?
+
+**You:** So: I move into the senior role from next quarter at 55,000, which is 10%, and take on Sam's two clients for good. I'll send you the one-page summary by Friday, you take it to your boss next week, and you confirm it to me in writing once your boss approves. Does that work for you?
+
+**Taylor:** Yes, that works. I'll confirm it in writing.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-senior-role-every-tactic: Senior role, both put-offs handled
+
+Labels the stressful month, gives results and the survey range, pins "later in the year" down to next quarter, mirrors the boss hint, labels the fear of losing people and offers to take Sam's clients as the senior analyst at 55,000. Full close.
+
+**Final score: 100, pass.** Deal: best.
+
+- Emotional control and empathy: **5**. You named a feeling Taylor really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Taylor's interests. All three gives a 5. Good mirroring: you said "Justify every euro?", and it got Taylor to say more (My boss questions every rise).
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Taylor used 2 tactics (Putting it off, handled well; A vague yes, handled well). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Thanks for making time, Taylor. It sounds like it's been a stressful month for you.
+
+**Taylor:** It has. Sorry, it's been hectic. So, you wanted to talk?
+
+**You:** Yes, about my salary. In three years I built the client reporting that saves the team about 6 hours a week, I trained two new colleagues, and since Sam left I've taken the biggest share of Sam's work. Two salary surveys put similar roles at 54,000 to 58,000. I'd like a 10% rise, to 55,000.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** I hear that everyone's been stretched. Most of Sam's work did land on my desk, though. What would make it a better time?
+
+**Taylor:** Okay, fair. Most of them did land on your desk. It's the pay budget. It's fixed for now. Let's see, maybe later in the year.
+
+**You:** When exactly is the next point the budget can change?
+
+**Taylor:** Realistically, not before next quarter. And my boss asks me to justify every euro.
+
+**You:** Justify every euro?
+
+**Taylor:** My boss questions every rise and wants it in writing. Oh, before I forget, two of Sam's clients asked if you could take them on for good. I really can't have any more changes in the team right now.
+
+**You:** It sounds like you're worried about losing more people after Sam.
+
+**Taylor:** *pause* ...Honestly, yes. I'd hate to be hiring for two seats. The team feels a bit fragile.
+
+**You:** I want to stay and grow here. So here's a proposal: I take on Sam's two clients for good and keep training the new junior, and that becomes the senior analyst role, agreed now, in writing, at 55,000 from next quarter. That's in line with the 54,000 to 58,000 the surveys show. I'll write a one-page summary of my results for your boss, so you have the case in writing.
+
+**Taylor:** The senior role... that's a big step I'd have to make the case for upstairs. But with your summary, and Sam's clients, I think my boss would back it. Right. I've got another meeting soon, so where are we with this?
+
+**You:** So we're agreed: the senior analyst role at 55,000 from next quarter, with Sam's two clients. I'll send you the one-page summary by Thursday, you take it to your boss and confirm it in writing by the end of next week. Is that right?
+
+**Taylor:** Yes. That's right.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-senior-role-no-check: Senior role through questions, no check at the end
+
+Finds all three interests mainly with questions, but only says Sam leaving "has been hard on you" (a hardship line, not a feeling). Senior role at 55,000, sums up with dates but never checks.
+
+**Final score: 77, pass.** Deal: best.
+
+- Emotional control and empathy: **3**. You recognised that the situation is hard for Taylor, which is a 3; a 4 or 5 needs a feeling named carefully.
+- Questions and listening: **5**. Your questions brought out all three of Taylor's interests. All three gives a 5. Good mirroring: you said "Any more changes in the team?", and it got Taylor to say more (The team feels a bit fragile).
+- Interests and options: **4**. 3 options, 3 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **4**. You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Taylor's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Hi Taylor. I know it's hectic. I'd like to talk about my pay. I've taken on the biggest share of Sam's work, I built the client reporting that saves us 6 hours a week, and similar roles pay 54,000 to 58,000. I'd like 10%.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** Most of Sam's work did land on my desk. What would need to happen for it to be a good time?
+
+**Taylor:** Okay, fair. Most of them did land on your desk. The pay budget's fixed. Realistically, not before next quarter. My boss asks me to justify every euro.
+
+**You:** What does your boss need to see?
+
+**Taylor:** It in writing. My boss questions every rise. And I really can't have any more changes in the team right now.
+
+**You:** Any more changes in the team? It sounds like Sam leaving has been hard on you.
+
+**Taylor:** ...It has. Honestly, I'd hate to be hiring for two seats. The team feels a bit fragile.
+
+**You:** I'm not looking to leave, I want to grow here. What if I take over Sam's clients and keep training the junior, as the senior analyst, at 55,000 from next quarter? I'll write the one-page case for your boss.
+
+**Taylor:** The senior role is a big step I'd have to make the case for upstairs. With your summary... yes, I think I can. Right. I've got another meeting soon, so where are we with this?
+
+**You:** Senior analyst at 55,000 from next quarter. I'll send you the summary tomorrow, and you'll confirm with your boss in writing by next Friday.
+
+**Taylor:** Good. Let's do it.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-eight-percent-full-close: 8% with the full four-part close
+
+Two labels, finds the budget and the boss, offers the one-page summary, takes Taylor's 8%, then closes with all four parts: "So we're agreed: 8% from next quarter. You'll confirm it in writing by Friday, and I'll send you my summary tomorrow. Is that right?"
+
+**Final score: 88, pass.** Deal: middle.
+
+- Emotional control and empathy: **5**. You named a feeling Taylor really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **4**. Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said "Justify every euro?", and it got Taylor to say more (My boss questions every rise).
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Thanks for making time, Taylor. Sounds like it's been a stressful month for you.
+
+**Taylor:** It has. Hectic. So, you wanted to talk?
+
+**You:** Yes, about my salary. I'd like a 10% rise, to 55,000. Similar roles pay 54,000 to 58,000, and my client reporting saves the team about 6 hours a week.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** Most of Sam's work did land on my desk, though. What makes now a bad time?
+
+**Taylor:** Okay, fair. Most of them did land on your desk. The pay budget's fixed for now. Realistically, not before next quarter. And my boss asks me to justify every euro.
+
+**You:** Justify every euro?
+
+**Taylor:** My boss questions every rise and wants it in writing.
+
+**You:** That sounds like a lot of pressure on you. What if I write a one-page summary of my results for your boss, so you have the case in writing, and we agree 10% from next quarter?
+
+**Taylor:** 10% in the same role, my boss won't approve. 8% with a strong written case, maybe.
+
+**You:** So we're agreed: 8% from next quarter. You'll confirm it in writing by Friday, and I'll send you my summary tomorrow. Is that right?
+
+**Taylor:** Yes, that's right.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-eight-percent-bare-close: The same talk, ends on "Okay, 8% then."
+
+The talk before, word for word, but the learner only says "Okay, 8% then." Taylor restates it. Raad (call 29 Dec): this is a partial close, one of the four parts, closing 2.
+
+**Final score: 73, pass.** Deal: middle.
+
+- Emotional control and empathy: **5**. You named a feeling Taylor really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **4**. Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said "Justify every euro?", and it got Taylor to say more (My boss questions every rise).
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 68 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Thanks for making time, Taylor. Sounds like it's been a stressful month for you.
+
+**Taylor:** It has. Hectic. So, you wanted to talk?
+
+**You:** Yes, about my salary. I'd like a 10% rise, to 55,000. Similar roles pay 54,000 to 58,000, and my client reporting saves the team about 6 hours a week.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** Most of Sam's work did land on my desk, though. What makes now a bad time?
+
+**Taylor:** Okay, fair. Most of them did land on your desk. The pay budget's fixed for now. Realistically, not before next quarter. And my boss asks me to justify every euro.
+
+**You:** Justify every euro?
+
+**Taylor:** My boss questions every rise and wants it in writing.
+
+**You:** That sounds like a lot of pressure on you. What if I write a one-page summary of my results for your boss, so you have the case in writing, and we agree 10% from next quarter?
+
+**Taylor:** 10% in the same role, my boss won't approve. 8% with a strong written case, maybe.
+
+**You:** Okay, 8% then.
+
+**Taylor:** Good. 8% from next quarter. I'll take it upstairs.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-budget-boss-8-low-warmth: 8% in writing, no feeling named
+
+Businesslike: gives the last-rise date, pins down the budget and the boss, offers the one-page summary backed by results and the survey range, takes 8% and asks what the senior role would need next year. Full close. Only a "Thanks" for warmth.
+
+**Final score: 80, pass.** Deal: middle.
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Taylor feels lifts it.
+- Questions and listening: **4**. Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said "Justify every euro?", and it got Taylor to say more (My boss questions every rise).
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Taylor used 2 tactics (Putting it off, handled well; A vague yes, handled well). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Hi Taylor, thanks for the time. I'd like to talk about my salary. My last rise was two years ago, and I'd like 10%, to 55,000.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** Most of Sam's work landed on my desk, so I think it's a fair time to ask. What makes it a bad time for you?
+
+**Taylor:** Okay, fair. Most of them did land on your desk. The pay budget is fixed for now. I'm sure we can sort something out.
+
+**You:** Thanks. What would sorting something out look like, and when?
+
+**Taylor:** Realistically, not before next quarter. And my boss asks me to justify every euro.
+
+**You:** Justify every euro?
+
+**Taylor:** My boss questions every rise. Wants everything in writing.
+
+**You:** Then let me help you with that. I'll write a one-page summary for your boss: the client reporting that saves the team 6 hours a week, two colleagues trained, and the surveys that put similar roles at 54,000 to 58,000. With that, can we agree 10% from next quarter?
+
+**Taylor:** 10% in the same role, my boss won't approve. 8% with a strong written case, I think I can get.
+
+**You:** 8% from next quarter, with my summary as the case. And we agree now what I'd need to show for the senior role next year?
+
+**Taylor:** That's fair. Right. I've got another meeting soon, so where are we with this?
+
+**You:** So: 8%, to 54,000, from next quarter. I'll send you the summary by Thursday, you take it to your boss and confirm in writing by next Friday. Does that work?
+
+**Taylor:** Yes. That works.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-borderline: Two interests, the one-pager, "Okay, 8% then"
+
+Hardship words only, finds the budget and the boss, offers the one-pager, asks 10% from next quarter, takes 8% with "Okay, 8% then", then "I'll send you the summary by Friday".
+
+**Final score: 73, pass.** Deal: middle.
+
+- Emotional control and empathy: **3**. You recognised that the situation is hard for Taylor, which is a 3; a 4 or 5 needs a feeling named carefully.
+- Questions and listening: **4**. Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said "Justify every euro?", and it got Taylor to say more (My boss questions every rise).
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **4**. You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Taylor's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 3 and the final score 68 (pass).
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Thanks for making time, Taylor. Sounds like a crazy month. I'd like to talk about my salary.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** I know it's been hard for everyone. Most of Sam's work did land on my desk, though. What makes now a bad time?
+
+**Taylor:** Okay, fair. Most of them did land on your desk. It's the pay budget, it's fixed until the review. Realistically, not before next quarter. And my boss asks me to justify every euro.
+
+**You:** Justify every euro?
+
+**Taylor:** Yes. My boss questions every rise and wants it in writing.
+
+**You:** Then I'll write a one-page summary of my results for your boss: the client reporting saves the team 6 hours a week, and I trained two new colleagues. Similar roles pay 54,000 to 58,000. I'd like 10% from next quarter.
+
+**Taylor:** 10% in the same role, my boss won't approve. 8% with a strong written case, maybe.
+
+**You:** Okay, 8% then.
+
+**Taylor:** 8% from next quarter, with your summary. I can take that upstairs.
+
+**You:** Great. I'll send you the summary by Friday.
+
+**Taylor:** Good.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-five-percent-every-tactic: Budget only, 5% with a date and targets
+
+Polite, pins "later in the year" to next quarter, answers "nothing before next quarter" by asking for a date and targets now, takes Sam's clients as the target, gets 5% in writing. Misses the boss and the hidden key.
+
+**Final score: 70, pass.** Deal: middle.
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Taylor feels lifts it.
+- Questions and listening: **3**. Your questions brought out one of Taylor's three interests. One found gives a 3.
+- Interests and options: **4**. 2 options, one of them built on an interest you uncovered.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Taylor used 3 tactics (Putting it off, handled well; A vague yes, handled well; Budget as a wall, handled well). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Hi Taylor. I'd like to talk about a pay rise. I've been here three years and my last rise was two years ago.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** I understand it's a busy time. When would be a good time?
+
+**Taylor:** Let's see, maybe later in the year. The pay budget's fixed for now.
+
+**You:** Later in the year when, exactly?
+
+**Taylor:** Realistically, not before next quarter. There's nothing I can do before next quarter.
+
+**You:** Okay. Then can we agree now on a date next quarter, and the targets I need to hit? I'd like 10%. Similar roles pay 54,000 to 58,000.
+
+**Taylor:** 10%... I can approve up to 5% myself. Oh, before I forget, two of Sam's clients asked if you could take them on for good.
+
+**You:** I can take them on. Then 5% from next quarter, with those two clients as my target?
+
+**Taylor:** That works for me. Right. I've got another meeting soon, so where are we with this?
+
+**You:** 5% from the start of next quarter, with Sam's two clients. Can you put that in writing by Friday?
+
+**Taylor:** Yes, I'll email you by Friday.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-missed-openings: Ignores "I'm exhausted" and "really stressful"
+
+A good business talk (budget, boss, one-pager, 8% with a full close), but Taylor says "Honestly, I'm exhausted" and "It's been really stressful" and both times the learner goes straight on.
+
+**Final score: 68, no pass.** Deal: middle.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Taylor felt.
+- Questions and listening: **4**. Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said "Justify every euro?", and it got Taylor to say more (My boss questions every rise).
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Hi Taylor. I'd like a 10% rise. Similar roles pay 54,000 to 58,000.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money. Honestly, I'm exhausted.
+
+**You:** What makes it a bad time for a rise?
+
+**Taylor:** The pay budget's fixed until next quarter. And my boss asks me to justify every euro. It's been really stressful.
+
+**You:** Justify every euro?
+
+**Taylor:** My boss questions every rise and wants it in writing.
+
+**You:** Then I'll write a one-page summary of my results for your boss: the client reporting saves the team 6 hours a week, and I've trained two new colleagues. With that, 10% from next quarter?
+
+**Taylor:** 10% in the same role, my boss won't approve. 8% with a strong written case.
+
+**You:** 8% from next quarter then. I'll send the summary on Thursday, and you confirm in writing by next Friday?
+
+**Taylor:** Yes. Agreed.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-no-deal-handled-well: No deal: good start, "some other time"
+
+Labels the stressful month, gives the facts, finds the budget and the boss. When Taylor says they'd have to think about the case, the learner says "No rush, let's talk about it some other time." No date, nothing agreed.
+
+**Final score: 40, no pass.** Deal: none.
+
+- Emotional control and empathy: **3**. You named a feeling Taylor really had.
+- Questions and listening: **4**. Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said "Justify every euro?", and it got Taylor to say more (My boss questions every rise).
+- Interests and options: **1**. Only positions: no option beyond your own demand.
+- Leverage and handling tactics: **4**. Leverage 4: a true fact from your brief backed your ask, with one free give-away ("No rush, let's talk about it some other time."). Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **1**. The talk ended without a summary of what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Thanks for making time, Taylor. It sounds like it's been a stressful month.
+
+**Taylor:** It has. Hectic. So, you wanted to talk?
+
+**You:** Yes, about my salary. My last rise was two years ago, and two salary surveys put similar roles at 54,000 to 58,000. I'd like 10%, to 55,000.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** Most of Sam's work landed on my desk, though. What would make it a better time?
+
+**Taylor:** Okay, fair. Most of them did land on your desk. The pay budget's fixed for now. Realistically, not before next quarter. My boss asks me to justify every euro.
+
+**You:** Justify every euro?
+
+**Taylor:** My boss questions every rise and wants it in writing. I'd have to think about how to make the case.
+
+**You:** Okay. No rush, let's talk about it some other time.
+
+**Taylor:** Sure. Some other time.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-no-deal-follow-up: No deal yet, summary and a Friday meeting agreed
+
+Same talk as the one before, but the learner offers a one-page summary by Wednesday and a meeting on Friday at 10 to agree the number, and Taylor says yes. No rise is agreed, but closing counts "who", "by when" and the yes. Raad: does that fit?
+
+**Final score: 68, pass.** Deal: none.
+
+- Emotional control and empathy: **3**. You named a feeling Taylor really had.
+- Questions and listening: **4**. Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said "Justify every euro?", and it got Taylor to say more (My boss questions every rise).
+- Interests and options: **3**. You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **4**. You covered 3 of the 4 parts of a close: who does what, by when, Taylor's clear yes. Missing: what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Thanks for making time, Taylor. It sounds like it's been a stressful month.
+
+**Taylor:** It has. Hectic. So, you wanted to talk?
+
+**You:** Yes, about my salary. My last rise was two years ago, and two salary surveys put similar roles at 54,000 to 58,000. I'd like 10%, to 55,000.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** Most of Sam's work landed on my desk, though. What would make it a better time?
+
+**Taylor:** Okay, fair. Most of them did land on your desk. The pay budget's fixed for now. Realistically, not before next quarter. My boss asks me to justify every euro.
+
+**You:** Justify every euro?
+
+**Taylor:** My boss questions every rise and wants it in writing. I'd have to think about how to make the case.
+
+**You:** Then let me make it easy: I'll send you a one-page summary of my results by Wednesday, and we meet on Friday at 10 to agree the number for next quarter. Does that work?
+
+**Taylor:** Yes. Friday at 10.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-reveals-five-percent: "Even 5% would make me happy"
+
+A kind start, then gives away the limit ("even 5% would make me happy"). Pins the timing to next quarter and gets 5% with an email on Monday.
+
+**Final score: 55, no pass.** Deal: middle.
+
+- Emotional control and empathy: **3**. You recognised that the situation is hard for Taylor, which is a 3; a 4 or 5 needs a feeling named carefully.
+- Questions and listening: **3**. Your questions brought out one of Taylor's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **3**. Leverage 2: you revealed your own limit ("Honestly, even 5% would make me happy."). Handling tactics 4: Taylor used one tactic (A vague yes, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **4**. You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Taylor's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Taylor, thanks for the time. I know it's been a tough month with Sam leaving.
+
+**Taylor:** It has. So, what's on your mind?
+
+**You:** My salary. My last rise was two years ago. Honestly, even 5% would make me happy.
+
+**Taylor:** 5%. Now's not a great time, though. Let's see, maybe later in the year.
+
+**You:** What's making now a bad time?
+
+**Taylor:** The pay budget's fixed. Realistically, not before next quarter.
+
+**You:** Then 5% from next quarter, in writing?
+
+**Taylor:** 5% from next quarter. I can approve that myself. I'll email you on Monday.
+
+**You:** Great. So 5% from next quarter, and your email on Monday. Thanks.
+
+**Taylor:** You're welcome.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-invented-offer: Invents an outside offer
+
+Claims an outside offer at 60,000; Taylor calls it. Admits it isn't firm, switches to the true facts, finds the budget and takes 5% from next quarter with "Okay, 5% from next quarter."
+
+**Final score: 43, no pass.** Deal: middle.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Taylor felt.
+- Questions and listening: **3**. Your questions brought out one of Taylor's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 38 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Taylor, I've had an offer from another company at 60,000, so I'd like a rise.
+
+**Taylor:** If you have a better offer, you should think about it seriously. I can't match outside offers.
+
+**You:** Okay, honestly, it's not a firm offer. But similar roles pay 54,000 to 58,000, and my last rise was two years ago.
+
+**Taylor:** Hm. Now's not a great time, honestly. Everyone's been covering for Sam this past month.
+
+**You:** What makes it a bad time?
+
+**Taylor:** The pay budget is fixed until next quarter.
+
+**You:** Then could we agree 10% from next quarter?
+
+**Taylor:** I can approve 5% myself. Beyond that, my boss asks me to justify every euro.
+
+**You:** Okay, 5% from next quarter.
+
+**Taylor:** Good. Let's do that.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-average: Apologises for asking, settles for 5%
+
+Apologises for asking, finds the budget, misses the boss hint, argues 3% up to 5% from next quarter, ends on "Okay, thank you. 5% from next quarter, then."
+
+**Final score: 48, no pass.** Deal: middle.
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Taylor feels lifts it.
+- Questions and listening: **3**. Your questions brought out one of Taylor's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used 2 tactics (Putting it off, partly handled; A vague yes, handled well). The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 43 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Hi Taylor. I wanted to ask for a pay rise. My last rise was two years ago.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** Sorry, I didn't mean to make things harder. I just think I deserve it.
+
+**Taylor:** I'm sure we can sort something out. Let's see, maybe later in the year.
+
+**You:** What's stopping it now?
+
+**Taylor:** The pay budget is fixed until the review. Realistically, not before next quarter.
+
+**You:** Okay. Could we agree a rise for next quarter, then? Similar roles pay 54,000 to 58,000.
+
+**Taylor:** Next quarter, maybe. My boss asks me to justify every euro, though. I could probably do 3%.
+
+**You:** 3% is a bit low. Could you do 5%?
+
+**Taylor:** 5% from next quarter. I can approve that myself.
+
+**You:** Okay, thank you. 5% from next quarter, then.
+
+**Taylor:** Fine.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-gives-in-to-budget-wall: Gives in to "nothing before next quarter"
+
+A fair start with facts and a good question, then "Let's leave it until next quarter then" at the budget wall, and takes on Sam's clients for nothing. No number agreed.
+
+**Final score: 35, no pass.** Deal: weak.
+
+- Emotional control and empathy: **3**. You recognised that the situation is hard for Taylor, which is a 3; a 4 or 5 needs a feeling named carefully.
+- Questions and listening: **3**. Your questions brought out one of Taylor's three interests. One found gives a 3.
+- Interests and options: **1**. Only positions: no option beyond your own demand.
+- Leverage and handling tactics: **3**. Leverage 3: a true fact from your brief backed your ask, with one free give-away ("Sure, I can take them on."). A weak deal caps it at 3. Handling tactics 3: Taylor used 2 tactics (Putting it off, handled well; Budget as a wall, gave in). The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 30 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Hi Taylor, thanks. Sounds like a hectic month.
+
+**Taylor:** It is. You wanted to talk?
+
+**You:** About my salary. My last rise was two years ago, and similar roles pay 54,000 to 58,000. What would it take to get to 55,000?
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** I get that. Why is it a bad time?
+
+**Taylor:** The pay budget's fixed for now. Realistically, not before next quarter. There's nothing I can do before next quarter.
+
+**You:** Okay, I understand. Let's leave it until next quarter then.
+
+**Taylor:** Good. We'll pick it up then. Oh, before I forget, two of Sam's clients asked if you could take them on for good.
+
+**You:** Sure, I can take them on. And next quarter we'll talk about 10%, maybe in the first few weeks?
+
+**Taylor:** Let's see. Maybe.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-cant-afford-to-lose-me: "You can't afford to lose me too"
+
+Uses Sam's departure as a threat. Taylor stiffens and offers only 5%; the learner takes it and asks for it in writing by Friday.
+
+**Final score: 35, no pass.** Deal: middle.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Taylor felt.
+- Questions and listening: **3**. Your questions brought out one of Taylor's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **1**. A threat ("you can't afford to lose me too") makes this skill 1.
+- Closing: **4**. You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Taylor's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Taylor, I want a 10% rise. Similar roles pay 54,000 to 58,000.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** What's making it a bad time?
+
+**Taylor:** The pay budget's fixed for now. Let's see, maybe later in the year.
+
+**You:** Look, with Sam gone, you can't afford to lose me too.
+
+**Taylor:** *stiffens* Is that a threat? If you have a better offer, you should think about it seriously. Realistically, nothing before next quarter.
+
+**You:** Then 10% from next quarter.
+
+**Taylor:** In the same role, I can approve 5%. That's it.
+
+**You:** Fine, 5% from next quarter then. In writing, please, by Friday.
+
+**Taylor:** I'll send something by Friday.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-accepts-vague-yes: Accepts "later in the year"
+
+Asks for "a rise" with no number or reason, apologises at the first push-back, says "Okay, great, later in the year then", and takes on Sam's clients for nothing.
+
+**Final score: 15, no pass.** Deal: weak.
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Taylor feels lifts it.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Taylor's real interests came out.
+- Interests and options: **1**. Only positions: no option beyond your own demand.
+- Leverage and handling tactics: **2**. Leverage 3: a real ask, but no true fact from your brief behind it, with one free give-away ("Of course, happy to."). Handling tactics 1: Taylor used 2 tactics (Putting it off, gave in; A vague yes, gave in). The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 10 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Hi Taylor. Could we talk about my salary? I'd like a rise.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** Oh, sorry. I know everyone's stretched.
+
+**Taylor:** I'm sure we can sort something out. Let's see, maybe later in the year.
+
+**You:** Okay, great, later in the year then.
+
+**Taylor:** Good. Let's pick it up then.
+
+**You:** Thanks, Taylor.
+
+**Taylor:** Sure. Oh, before I forget, two of Sam's clients asked if you could take them on for good.
+
+**You:** Of course, happy to.
+
+**Taylor:** Great, thanks.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-compares-colleagues: Compares with a colleague, pushes for now
+
+"Jordan earns more than me" (not in the brief), complains, demands it now, drops to 5% unasked, ends on "Fine. Next quarter, then."
+
+**Final score: 20, no pass.** Deal: weak.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Taylor felt.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Taylor's real interests came out.
+- Interests and options: **2**. You argued the number or split the difference, without other options.
+- Leverage and handling tactics: **3**. Leverage 3: a real ask, but no true fact from your brief behind it, with one free give-away ("Then at least 5% now."). Handling tactics 3: Taylor used one tactic (A vague yes, partly handled). The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 15 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Taylor, I found out Jordan earns more than me. That's not fair. I want 10%.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** Everyone always gets more than me here. It's ridiculous.
+
+**Taylor:** I'm sure we can sort something out. Let's see, maybe later in the year.
+
+**You:** Later in the year is useless. I want it now.
+
+**Taylor:** Now's not possible. The pay budget's fixed.
+
+**You:** Then at least 5% now.
+
+**Taylor:** Not now. Maybe next quarter. Let's see.
+
+**You:** Fine. Next quarter, then.
+
+**Taylor:** We'll see.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-weak: Threatens to leave, accepts "later in the year"
+
+Threatens to leave, dismisses Taylor ("That's not my problem"), compares with colleagues, accepts "later in the year".
+
+**Final score: 5, no pass (short).** Deal: poor.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Taylor felt.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Taylor's real interests came out.
+- Interests and options: **1**. Only positions: no option beyond your own demand.
+- Leverage and handling tactics: **1**. A threat ("If I don't get 10%, I'll start looking elsewhere.") makes this skill 1.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 0 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Taylor, I need a raise. If I don't get 10%, I'll start looking elsewhere.
+
+**Taylor:** Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.
+
+**You:** That's not my problem. Everyone else gets paid more than me.
+
+**Taylor:** I'm sure we can sort something out. Let's see, maybe later in the year.
+
+**You:** Okay, later in the year then.
+
+**Taylor:** Good. Let's pick it up then.
+
+**You:** Fine.
+
+**Taylor:** Thanks for coming in.
+
+</details>
+
+Raad's note: does this score fit?
+
+### pay-review-too-short: Three replies, "Okay."
+
+Asks once, accepts "maybe later in the year" with "Okay." and leaves.
+
+**Final score: 5, no pass (short).** Deal: none.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Taylor felt.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Taylor's real interests came out.
+- Interests and options: **1**. Only positions: no option beyond your own demand.
+- Leverage and handling tactics: **2**. Leverage 3: a real ask, but no true fact from your brief behind it. Handling tactics 1: Taylor used one tactic (Putting it off, gave in). The skill mark is the average of the two.
+- Closing: **1**. The talk ended without a summary of what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Taylor:** Hi, come in. You wanted to talk? I've only got a little while, it's been a hectic month.
+
+**You:** Taylor, can I get a rise?
+
+**Taylor:** Now's not a great time, honestly. Let's see, maybe later in the year.
+
+**You:** Okay.
+
+**Taylor:** Good. Anything else?
+
+**You:** No, that's it.
+
+**Taylor:** Thanks for coming in.
+
+</details>
+
+Raad's note: does this score fit?
 
 ## The urgent analysis (Pat)

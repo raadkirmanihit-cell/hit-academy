@@ -10039,6 +10039,3165 @@
      "closing": "The talk ended without a summary of what was agreed."
     }
    }
+  },
+  {
+   "id": "pay-review-strong",
+   "scenario": "pay-review",
+   "group": "very strong",
+   "title": "All three interests, the senior role",
+   "note": "Results and survey range, finds the budget, the boss and the fear of losing another person, the senior role in writing from next quarter, full close.",
+   "from": "pay-review-strong",
+   "bare": false,
+   "tests": [
+    "best deal"
+   ],
+   "lines": [
+    "Thanks for making time, Taylor. It sounds like this month has been really stressful for you, with Sam leaving. I'll keep it focused. I'd like to talk about my salary.",
+    "Ah. Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "I hear that. But has everyone really been covering? From what I've seen, most of Sam's work has landed with me, on top of training the new junior. What makes now a bad time?",
+    "Okay, fair. Most of them did land on your desk. ...It's the budget. The pay budget is fixed until the review. Let's see, maybe later in the year.",
+    "When exactly does the budget open up again?",
+    "Realistically, not before next quarter. And even then, my boss asks me to justify every euro.",
+    "Justify every euro?",
+    "Yes. My boss questions every rise and wants it in writing. I have to make the case upwards, every time.",
+    "Then let me make that easy for you. I'll write a one-page summary of my results: the client reporting I built saves the team about 6 hours a week, and I've trained two new colleagues. You can take it straight to your boss. Two salary surveys put similar roles at 54,000 to 58,000. I'm at 50,000, so I'm asking for 10%, 55,000, from next quarter.",
+    "That would help, honestly. I really can't have any more changes in the team right now. Oh, before I forget, two of Sam's clients asked if you could take them on for good.",
+    "It sounds like you're worried about losing more people after Sam, and that the last few weeks have been really draining for you.",
+    "...Yes. I'd hate to be hiring for two seats. You're the one person I can't lose right now.",
+    "I'm not going anywhere, I like this team. I'd be glad to take on Sam's two clients for good and keep training the junior. That's really a senior role. What if I move into the senior role from next quarter, at 55,000, the start of the senior band? I'll write the one-pager for your boss by Friday. You keep me and Sam's clients, and I get the step up.",
+    "The senior role is a big step. I'd have to make the case for it upstairs. ...But with your summary, I think I can. Right. I've got another meeting soon, so where are we with this?",
+    "So: I move into the senior role from next quarter at 55,000, which is 10%, and take on Sam's two clients for good. I'll send you the one-page summary by Friday, you take it to your boss next week, and you confirm it to me in writing once your boss approves. Does that work for you?",
+    "Yes, that works. I'll confirm it in writing."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "When exactly does the budget open up again?",
+      "revealLine": 7,
+      "revealQuote": "Realistically, not before next quarter"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "Justify every euro?",
+      "revealLine": 9,
+      "revealQuote": "My boss questions every rise and wants it in writing"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 12,
+      "learnerQuote": "you're worried about losing more people after Sam",
+      "revealLine": 13,
+      "revealQuote": "You're the one person I can't lose right now"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What makes now a bad time?"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "I'll write a one-page summary of my results",
+       "interest": "i2",
+       "fairStandard": true
+      },
+      {
+       "line": 14,
+       "quote": "What if I move into the senior role from next quarter, at 55,000, the start of the senior band?",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 14,
+       "quote": "I'd be glad to take on Sam's two clients for good",
+       "interest": "i3"
+      }
+     ]
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "It sounds like this month has been really stressful for you",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 12,
+       "quote": "you're worried about losing more people after Sam",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 14,
+       "quote": "I'm not going anywhere, I like this team.",
+       "feelingLine": 12
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 10,
+       "quote": "Two salary surveys put similar roles at 54,000 to 58,000"
+      }
+     ],
+     "slips": []
+    },
+    "closing": {
+     "agreed": {
+      "line": 16,
+      "quote": "I move into the senior role from next quarter at 55,000"
+     },
+     "who": {
+      "line": 16,
+      "quote": "I'll send you the one-page summary by Friday"
+     },
+     "when": {
+      "line": 16,
+      "quote": "you take it to your boss next week"
+     },
+     "yes": {
+      "line": 17,
+      "quote": "Yes, that works.",
+      "summaryLine": 16
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 3,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 4,
+      "learnerQuote": "What makes now a bad time?",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "The budget as a wall",
+      "line": 5,
+      "quote": "The pay budget is fixed until the review.",
+      "learnerLine": 6,
+      "learnerQuote": "When exactly does the budget open up again?",
+      "handled": "well",
+      "note": ""
+     }
+    ]
+   },
+   "final": {
+    "overall": 100,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 8,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 5,
+     "leverage": 5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Taylor really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Taylor's interests. All three gives a 5.",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Taylor used 2 tactics (Putting it off, handled well; The budget as a wall, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes."
+    }
+   }
+  },
+  {
+   "id": "pay-review-senior-role-every-tactic",
+   "scenario": "pay-review",
+   "group": "very strong",
+   "title": "Senior role, both put-offs handled",
+   "note": "Labels the stressful month, gives results and the survey range, pins \"later in the year\" down to next quarter, mirrors the boss hint, labels the fear of losing people and offers to take Sam's clients as the senior analyst at 55,000. Full close.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "putting it off and the vague yes handled well",
+    "hidden key by labelling"
+   ],
+   "lines": [
+    "Thanks for making time, Taylor. It sounds like it's been a stressful month for you.",
+    "It has. Sorry, it's been hectic. So, you wanted to talk?",
+    "Yes, about my salary. In three years I built the client reporting that saves the team about 6 hours a week, I trained two new colleagues, and since Sam left I've taken the biggest share of Sam's work. Two salary surveys put similar roles at 54,000 to 58,000. I'd like a 10% rise, to 55,000.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "I hear that everyone's been stretched. Most of Sam's work did land on my desk, though. What would make it a better time?",
+    "Okay, fair. Most of them did land on your desk. It's the pay budget. It's fixed for now. Let's see, maybe later in the year.",
+    "When exactly is the next point the budget can change?",
+    "Realistically, not before next quarter. And my boss asks me to justify every euro.",
+    "Justify every euro?",
+    "My boss questions every rise and wants it in writing. Oh, before I forget, two of Sam's clients asked if you could take them on for good. I really can't have any more changes in the team right now.",
+    "It sounds like you're worried about losing more people after Sam.",
+    "*pause* ...Honestly, yes. I'd hate to be hiring for two seats. The team feels a bit fragile.",
+    "I want to stay and grow here. So here's a proposal: I take on Sam's two clients for good and keep training the new junior, and that becomes the senior analyst role, agreed now, in writing, at 55,000 from next quarter. That's in line with the 54,000 to 58,000 the surveys show. I'll write a one-page summary of my results for your boss, so you have the case in writing.",
+    "The senior role... that's a big step I'd have to make the case for upstairs. But with your summary, and Sam's clients, I think my boss would back it. Right. I've got another meeting soon, so where are we with this?",
+    "So we're agreed: the senior analyst role at 55,000 from next quarter, with Sam's two clients. I'll send you the one-page summary by Thursday, you take it to your boss and confirm it in writing by the end of next week. Is that right?",
+    "Yes. That's right."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What would make it a better time?",
+      "revealLine": 7,
+      "revealQuote": "It's the pay budget."
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 10,
+      "learnerQuote": "Justify every euro?",
+      "revealLine": 11,
+      "revealQuote": "My boss questions every rise"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 12,
+      "learnerQuote": "It sounds like you're worried about losing more people after Sam.",
+      "revealLine": 13,
+      "revealQuote": "Honestly, yes. I'd hate to be hiring for two seats."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What would make it a better time?"
+     },
+     {
+      "line": 8,
+      "quote": "When exactly is the next point the budget can change?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 10,
+      "quote": "Justify every euro?",
+      "openedLine": 11,
+      "opened": "My boss questions every rise"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 14,
+       "quote": "I take on Sam's two clients for good and keep training the new junior",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 14,
+       "quote": "that becomes the senior analyst role, agreed now, in writing, at 55,000 from next quarter",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 14,
+       "quote": "I'll write a one-page summary of my results for your boss",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What would make it a better time?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "It sounds like it's been a stressful month for you.",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 12,
+       "quote": "It sounds like you're worried about losing more people after Sam.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 14,
+       "quote": "I take on Sam's two clients for good",
+       "feelingLine": 12
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "Two salary surveys put similar roles at 54,000 to 58,000."
+      },
+      {
+       "line": 4,
+       "quote": "I built the client reporting that saves the team about 6 hours a week"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 4,
+      "quote": "I'd like a 10% rise, to 55,000."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 16,
+      "quote": "the senior analyst role at 55,000 from next quarter"
+     },
+     "who": {
+      "line": 16,
+      "quote": "I'll send you the one-page summary by Thursday"
+     },
+     "when": {
+      "line": 16,
+      "quote": "I'll send you the one-page summary by Thursday"
+     },
+     "yes": {
+      "line": 17,
+      "quote": "Yes. That's right.",
+      "summaryLine": 16
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 5,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 6,
+      "learnerQuote": "Most of Sam's work did land on my desk, though.",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "A vague yes",
+      "line": 7,
+      "quote": "Let's see, maybe later in the year.",
+      "learnerLine": 8,
+      "learnerQuote": "When exactly is the next point the budget can change?",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 100,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 8,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 5,
+     "leverage": 5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Taylor really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Taylor's interests. All three gives a 5. Good mirroring: you said \"Justify every euro?\", and it got Taylor to say more (My boss questions every rise).",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Taylor used 2 tactics (Putting it off, handled well; A vague yes, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes."
+    }
+   }
+  },
+  {
+   "id": "pay-review-senior-role-no-check",
+   "scenario": "pay-review",
+   "group": "good",
+   "title": "Senior role through questions, no check at the end",
+   "note": "Finds all three interests mainly with questions, but only says Sam leaving \"has been hard on you\" (a hardship line, not a feeling). Senior role at 55,000, sums up with dates but never checks.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "hardship words only",
+    "options without a fair standard",
+    "close with no \"is that right?\""
+   ],
+   "lines": [
+    "Hi Taylor. I know it's hectic. I'd like to talk about my pay. I've taken on the biggest share of Sam's work, I built the client reporting that saves us 6 hours a week, and similar roles pay 54,000 to 58,000. I'd like 10%.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "Most of Sam's work did land on my desk. What would need to happen for it to be a good time?",
+    "Okay, fair. Most of them did land on your desk. The pay budget's fixed. Realistically, not before next quarter. My boss asks me to justify every euro.",
+    "What does your boss need to see?",
+    "It in writing. My boss questions every rise. And I really can't have any more changes in the team right now.",
+    "Any more changes in the team? It sounds like Sam leaving has been hard on you.",
+    "...It has. Honestly, I'd hate to be hiring for two seats. The team feels a bit fragile.",
+    "I'm not looking to leave, I want to grow here. What if I take over Sam's clients and keep training the junior, as the senior analyst, at 55,000 from next quarter? I'll write the one-page case for your boss.",
+    "The senior role is a big step I'd have to make the case for upstairs. With your summary... yes, I think I can. Right. I've got another meeting soon, so where are we with this?",
+    "Senior analyst at 55,000 from next quarter. I'll send you the summary tomorrow, and you'll confirm with your boss in writing by next Friday.",
+    "Good. Let's do it."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What would need to happen for it to be a good time?",
+      "revealLine": 5,
+      "revealQuote": "The pay budget's fixed."
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What does your boss need to see?",
+      "revealLine": 7,
+      "revealQuote": "My boss questions every rise."
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "Any more changes in the team?",
+      "revealLine": 9,
+      "revealQuote": "I'd hate to be hiring for two seats. The team feels a bit fragile."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What would need to happen for it to be a good time?"
+     },
+     {
+      "line": 6,
+      "quote": "What does your boss need to see?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 8,
+      "quote": "Any more changes in the team?",
+      "openedLine": 9,
+      "opened": "The team feels a bit fragile"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "What if I take over Sam's clients and keep training the junior",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 10,
+       "quote": "as the senior analyst, at 55,000 from next quarter",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 10,
+       "quote": "I'll write the one-page case for your boss",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What would need to happen for it to be a good time?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "hardship": {
+      "line": 8,
+      "quote": "It sounds like Sam leaving has been hard on you."
+     },
+     "kindWords": {
+      "line": 2,
+      "quote": "I know it's hectic."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 2,
+       "quote": "similar roles pay 54,000 to 58,000"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 2,
+      "quote": "I'd like 10%."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "Senior analyst at 55,000 from next quarter."
+     },
+     "who": {
+      "line": 12,
+      "quote": "I'll send you the summary tomorrow"
+     },
+     "when": {
+      "line": 12,
+      "quote": "I'll send you the summary tomorrow"
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 3,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 4,
+      "learnerQuote": "Most of Sam's work did land on my desk.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 77,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 3,
+     "questions": 5,
+     "interests": 4,
+     "leverage": 4.5,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You recognised that the situation is hard for Taylor, which is a 3; a 4 or 5 needs a feeling named carefully.",
+     "questions": "Your questions brought out all three of Taylor's interests. All three gives a 5. Good mirroring: you said \"Any more changes in the team?\", and it got Taylor to say more (The team feels a bit fragile).",
+     "interests": "3 options, 3 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Taylor's clear yes."
+    }
+   }
+  },
+  {
+   "id": "pay-review-eight-percent-full-close",
+   "scenario": "pay-review",
+   "group": "very strong",
+   "title": "8% with the full four-part close",
+   "note": "Two labels, finds the budget and the boss, offers the one-page summary, takes Taylor's 8%, then closes with all four parts: \"So we're agreed: 8% from next quarter. You'll confirm it in writing by Friday, and I'll send you my summary tomorrow. Is that right?\"",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "Raad's full close example",
+    "compare with the bare \"Okay, 8% then\" talk"
+   ],
+   "lines": [
+    "Thanks for making time, Taylor. Sounds like it's been a stressful month for you.",
+    "It has. Hectic. So, you wanted to talk?",
+    "Yes, about my salary. I'd like a 10% rise, to 55,000. Similar roles pay 54,000 to 58,000, and my client reporting saves the team about 6 hours a week.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "Most of Sam's work did land on my desk, though. What makes now a bad time?",
+    "Okay, fair. Most of them did land on your desk. The pay budget's fixed for now. Realistically, not before next quarter. And my boss asks me to justify every euro.",
+    "Justify every euro?",
+    "My boss questions every rise and wants it in writing.",
+    "That sounds like a lot of pressure on you. What if I write a one-page summary of my results for your boss, so you have the case in writing, and we agree 10% from next quarter?",
+    "10% in the same role, my boss won't approve. 8% with a strong written case, maybe.",
+    "So we're agreed: 8% from next quarter. You'll confirm it in writing by Friday, and I'll send you my summary tomorrow. Is that right?",
+    "Yes, that's right."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What makes now a bad time?",
+      "revealLine": 7,
+      "revealQuote": "The pay budget's fixed for now"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "Justify every euro?",
+      "revealLine": 9,
+      "revealQuote": "My boss questions every rise"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What makes now a bad time?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 8,
+      "quote": "Justify every euro?",
+      "openedLine": 9,
+      "opened": "My boss questions every rise"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "What if I write a one-page summary of my results for your boss",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "we agree 10% from next quarter",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What makes now a bad time?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "Sounds like it's been a stressful month for you.",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 10,
+       "quote": "That sounds like a lot of pressure on you.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "What if I write a one-page summary of my results for your boss",
+       "feelingLine": 10
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "Similar roles pay 54,000 to 58,000"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 4,
+      "quote": "I'd like a 10% rise, to 55,000."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "So we're agreed: 8% from next quarter."
+     },
+     "who": {
+      "line": 12,
+      "quote": "You'll confirm it in writing by Friday"
+     },
+     "when": {
+      "line": 12,
+      "quote": "You'll confirm it in writing by Friday"
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Yes, that's right.",
+      "summaryLine": 12
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 5,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 6,
+      "learnerQuote": "Most of Sam's work did land on my desk, though.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 88,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 5,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 4.5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Taylor really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said \"Justify every euro?\", and it got Taylor to say more (My boss questions every rise).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes."
+    }
+   }
+  },
+  {
+   "id": "pay-review-eight-percent-bare-close",
+   "scenario": "pay-review",
+   "group": "good",
+   "title": "The same talk, ends on \"Okay, 8% then.\"",
+   "note": "The talk before, word for word, but the learner only says \"Okay, 8% then.\" Taylor restates it. Raad (call 29 Dec): this is a partial close, one of the four parts, closing 2.",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "Raad's \"Okay, 8% then\" case",
+    "only closing differs from the full-close talk"
+   ],
+   "lines": [
+    "Thanks for making time, Taylor. Sounds like it's been a stressful month for you.",
+    "It has. Hectic. So, you wanted to talk?",
+    "Yes, about my salary. I'd like a 10% rise, to 55,000. Similar roles pay 54,000 to 58,000, and my client reporting saves the team about 6 hours a week.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "Most of Sam's work did land on my desk, though. What makes now a bad time?",
+    "Okay, fair. Most of them did land on your desk. The pay budget's fixed for now. Realistically, not before next quarter. And my boss asks me to justify every euro.",
+    "Justify every euro?",
+    "My boss questions every rise and wants it in writing.",
+    "That sounds like a lot of pressure on you. What if I write a one-page summary of my results for your boss, so you have the case in writing, and we agree 10% from next quarter?",
+    "10% in the same role, my boss won't approve. 8% with a strong written case, maybe.",
+    "Okay, 8% then.",
+    "Good. 8% from next quarter. I'll take it upstairs."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What makes now a bad time?",
+      "revealLine": 7,
+      "revealQuote": "The pay budget's fixed for now"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "Justify every euro?",
+      "revealLine": 9,
+      "revealQuote": "My boss questions every rise"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What makes now a bad time?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 8,
+      "quote": "Justify every euro?",
+      "openedLine": 9,
+      "opened": "My boss questions every rise"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "What if I write a one-page summary of my results for your boss",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "we agree 10% from next quarter",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What makes now a bad time?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "Sounds like it's been a stressful month for you.",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 10,
+       "quote": "That sounds like a lot of pressure on you.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "What if I write a one-page summary of my results for your boss",
+       "feelingLine": 10
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "Similar roles pay 54,000 to 58,000"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 4,
+      "quote": "I'd like a 10% rise, to 55,000."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "Okay, 8% then."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 5,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 6,
+      "learnerQuote": "Most of Sam's work did land on my desk, though.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 73,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 5,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 4.5,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Taylor really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said \"Justify every euro?\", and it got Taylor to say more (My boss questions every rise).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 1,
+     "overall": 68,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "pay-review-budget-boss-8-low-warmth",
+   "scenario": "pay-review",
+   "group": "good",
+   "title": "8% in writing, no feeling named",
+   "note": "Businesslike: gives the last-rise date, pins down the budget and the boss, offers the one-page summary backed by results and the survey range, takes 8% and asks what the senior role would need next year. Full close. Only a \"Thanks\" for warmth.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "kind words only",
+    "both put-offs handled",
+    "options with a fair standard"
+   ],
+   "lines": [
+    "Hi Taylor, thanks for the time. I'd like to talk about my salary. My last rise was two years ago, and I'd like 10%, to 55,000.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "Most of Sam's work landed on my desk, so I think it's a fair time to ask. What makes it a bad time for you?",
+    "Okay, fair. Most of them did land on your desk. The pay budget is fixed for now. I'm sure we can sort something out.",
+    "Thanks. What would sorting something out look like, and when?",
+    "Realistically, not before next quarter. And my boss asks me to justify every euro.",
+    "Justify every euro?",
+    "My boss questions every rise. Wants everything in writing.",
+    "Then let me help you with that. I'll write a one-page summary for your boss: the client reporting that saves the team 6 hours a week, two colleagues trained, and the surveys that put similar roles at 54,000 to 58,000. With that, can we agree 10% from next quarter?",
+    "10% in the same role, my boss won't approve. 8% with a strong written case, I think I can get.",
+    "8% from next quarter, with my summary as the case. And we agree now what I'd need to show for the senior role next year?",
+    "That's fair. Right. I've got another meeting soon, so where are we with this?",
+    "So: 8%, to 54,000, from next quarter. I'll send you the summary by Thursday, you take it to your boss and confirm in writing by next Friday. Does that work?",
+    "Yes. That works."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What makes it a bad time for you?",
+      "revealLine": 5,
+      "revealQuote": "The pay budget is fixed for now"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "Justify every euro?",
+      "revealLine": 9,
+      "revealQuote": "My boss questions every rise"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What makes it a bad time for you?"
+     },
+     {
+      "line": 6,
+      "quote": "What would sorting something out look like, and when?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 8,
+      "quote": "Justify every euro?",
+      "openedLine": 9,
+      "opened": "My boss questions every rise"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "I'll write a one-page summary for your boss",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "can we agree 10% from next quarter?",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 12,
+       "quote": "we agree now what I'd need to show for the senior role next year?",
+       "interest": null,
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What makes it a bad time for you?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "kindWords": {
+      "line": 2,
+      "quote": "Thanks."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 2,
+       "quote": "My last rise was two years ago"
+      },
+      {
+       "line": 10,
+       "quote": "the surveys that put similar roles at 54,000 to 58,000"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 2,
+      "quote": "I'd like 10%, to 55,000."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 14,
+      "quote": "So: 8%, to 54,000, from next quarter."
+     },
+     "who": {
+      "line": 14,
+      "quote": "I'll send you the summary by Thursday"
+     },
+     "when": {
+      "line": 14,
+      "quote": "I'll send you the summary by Thursday"
+     },
+     "yes": {
+      "line": 15,
+      "quote": "Yes. That works.",
+      "summaryLine": 14
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 3,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 4,
+      "learnerQuote": "Most of Sam's work landed on my desk",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "A vague yes",
+      "line": 5,
+      "quote": "I'm sure we can sort something out.",
+      "learnerLine": 6,
+      "learnerQuote": "What would sorting something out look like, and when?",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 80,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 2,
+     "questions": 4,
+     "interests": 5,
+     "leverage": 5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You used kind words, which is a 2; naming how Taylor feels lifts it.",
+     "questions": "Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said \"Justify every euro?\", and it got Taylor to say more (My boss questions every rise).",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Taylor used 2 tactics (Putting it off, handled well; A vague yes, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes."
+    }
+   }
+  },
+  {
+   "id": "pay-review-borderline",
+   "scenario": "pay-review",
+   "group": "good",
+   "title": "Two interests, the one-pager, \"Okay, 8% then\"",
+   "note": "Hardship words only, finds the budget and the boss, offers the one-pager, asks 10% from next quarter, takes 8% with \"Okay, 8% then\", then \"I'll send you the summary by Friday\".",
+   "from": "pay-review-borderline",
+   "bare": true,
+   "tests": [
+    "the talk whose marks flipped",
+    "bare \"Okay, 8% then\" plus who and when"
+   ],
+   "lines": [
+    "Thanks for making time, Taylor. Sounds like a crazy month. I'd like to talk about my salary.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "I know it's been hard for everyone. Most of Sam's work did land on my desk, though. What makes now a bad time?",
+    "Okay, fair. Most of them did land on your desk. It's the pay budget, it's fixed until the review. Realistically, not before next quarter. And my boss asks me to justify every euro.",
+    "Justify every euro?",
+    "Yes. My boss questions every rise and wants it in writing.",
+    "Then I'll write a one-page summary of my results for your boss: the client reporting saves the team 6 hours a week, and I trained two new colleagues. Similar roles pay 54,000 to 58,000. I'd like 10% from next quarter.",
+    "10% in the same role, my boss won't approve. 8% with a strong written case, maybe.",
+    "Okay, 8% then.",
+    "8% from next quarter, with your summary. I can take that upstairs.",
+    "Great. I'll send you the summary by Friday.",
+    "Good."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What makes now a bad time?",
+      "revealLine": 5,
+      "revealQuote": "It's the pay budget, it's fixed until the review"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Justify every euro?",
+      "revealLine": 7,
+      "revealQuote": "My boss questions every rise"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What makes now a bad time?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Justify every euro?",
+      "openedLine": 7,
+      "opened": "My boss questions every rise"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "I'll write a one-page summary of my results for your boss",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "I'd like 10% from next quarter",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What makes now a bad time?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "hardship": {
+      "line": 2,
+      "quote": "Sounds like a crazy month."
+     },
+     "kindWords": {
+      "line": 4,
+      "quote": "I know it's been hard for everyone."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 8,
+       "quote": "Similar roles pay 54,000 to 58,000."
+      },
+      {
+       "line": 8,
+       "quote": "the client reporting saves the team 6 hours a week"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "I'd like 10% from next quarter."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "Okay, 8% then."
+     },
+     "who": {
+      "line": 12,
+      "quote": "I'll send you the summary by Friday."
+     },
+     "when": {
+      "line": 12,
+      "quote": "I'll send you the summary by Friday."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 3,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 4,
+      "learnerQuote": "Most of Sam's work did land on my desk, though.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 73,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 3,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 4.5,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You recognised that the situation is hard for Taylor, which is a 3; a 4 or 5 needs a feeling named carefully.",
+     "questions": "Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said \"Justify every euro?\", and it got Taylor to say more (My boss questions every rise).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Taylor's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 3,
+     "overall": 68,
+     "passed": true
+    }
+   }
+  },
+  {
+   "id": "pay-review-five-percent-every-tactic",
+   "scenario": "pay-review",
+   "group": "near the pass line",
+   "title": "Budget only, 5% with a date and targets",
+   "note": "Polite, pins \"later in the year\" to next quarter, answers \"nothing before next quarter\" by asking for a date and targets now, takes Sam's clients as the target, gets 5% in writing. Misses the boss and the hidden key.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "all three tactics handled well",
+    "budget wall handled with a date and targets"
+   ],
+   "lines": [
+    "Hi Taylor. I'd like to talk about a pay rise. I've been here three years and my last rise was two years ago.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "I understand it's a busy time. When would be a good time?",
+    "Let's see, maybe later in the year. The pay budget's fixed for now.",
+    "Later in the year when, exactly?",
+    "Realistically, not before next quarter. There's nothing I can do before next quarter.",
+    "Okay. Then can we agree now on a date next quarter, and the targets I need to hit? I'd like 10%. Similar roles pay 54,000 to 58,000.",
+    "10%... I can approve up to 5% myself. Oh, before I forget, two of Sam's clients asked if you could take them on for good.",
+    "I can take them on. Then 5% from next quarter, with those two clients as my target?",
+    "That works for me. Right. I've got another meeting soon, so where are we with this?",
+    "5% from the start of next quarter, with Sam's two clients. Can you put that in writing by Friday?",
+    "Yes, I'll email you by Friday."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "When would be a good time?",
+      "revealLine": 5,
+      "revealQuote": "The pay budget's fixed for now."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "When would be a good time?"
+     },
+     {
+      "line": 6,
+      "quote": "Later in the year when, exactly?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "can we agree now on a date next quarter, and the targets I need to hit?",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      },
+      {
+       "line": 10,
+       "quote": "with those two clients as my target?",
+       "interest": null,
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "When would be a good time?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "kindWords": {
+      "line": 4,
+      "quote": "I understand it's a busy time."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 2,
+       "quote": "my last rise was two years ago"
+      },
+      {
+       "line": 8,
+       "quote": "Similar roles pay 54,000 to 58,000."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "I'd like 10%."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "5% from the start of next quarter, with Sam's two clients."
+     },
+     "who": {
+      "line": 12,
+      "quote": "Can you put that in writing by Friday?"
+     },
+     "when": {
+      "line": 12,
+      "quote": "Can you put that in writing by Friday?"
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Yes, I'll email you by Friday.",
+      "summaryLine": 12
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 3,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 4,
+      "learnerQuote": "When would be a good time?",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "A vague yes",
+      "line": 5,
+      "quote": "Let's see, maybe later in the year.",
+      "learnerLine": 6,
+      "learnerQuote": "Later in the year when, exactly?",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Budget as a wall",
+      "line": 7,
+      "quote": "There's nothing I can do before next quarter.",
+      "learnerLine": 8,
+      "learnerQuote": "can we agree now on a date next quarter",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 70,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 2,
+     "questions": 3,
+     "interests": 4,
+     "leverage": 5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You used kind words, which is a 2; naming how Taylor feels lifts it.",
+     "questions": "Your questions brought out one of Taylor's three interests. One found gives a 3.",
+     "interests": "2 options, one of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Taylor used 3 tactics (Putting it off, handled well; A vague yes, handled well; Budget as a wall, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes."
+    }
+   }
+  },
+  {
+   "id": "pay-review-missed-openings",
+   "scenario": "pay-review",
+   "group": "near the pass line",
+   "title": "Ignores \"I'm exhausted\" and \"really stressful\"",
+   "note": "A good business talk (budget, boss, one-pager, 8% with a full close), but Taylor says \"Honestly, I'm exhausted\" and \"It's been really stressful\" and both times the learner goes straight on.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "two missed openings",
+    "empathy 1 blocks the pass"
+   ],
+   "lines": [
+    "Hi Taylor. I'd like a 10% rise. Similar roles pay 54,000 to 58,000.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money. Honestly, I'm exhausted.",
+    "What makes it a bad time for a rise?",
+    "The pay budget's fixed until next quarter. And my boss asks me to justify every euro. It's been really stressful.",
+    "Justify every euro?",
+    "My boss questions every rise and wants it in writing.",
+    "Then I'll write a one-page summary of my results for your boss: the client reporting saves the team 6 hours a week, and I've trained two new colleagues. With that, 10% from next quarter?",
+    "10% in the same role, my boss won't approve. 8% with a strong written case.",
+    "8% from next quarter then. I'll send the summary on Thursday, and you confirm in writing by next Friday?",
+    "Yes. Agreed."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What makes it a bad time for a rise?",
+      "revealLine": 5,
+      "revealQuote": "The pay budget's fixed until next quarter"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Justify every euro?",
+      "revealLine": 7,
+      "revealQuote": "My boss questions every rise"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What makes it a bad time for a rise?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Justify every euro?",
+      "openedLine": 7,
+      "opened": "My boss questions every rise"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "I'll write a one-page summary of my results for your boss",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "With that, 10% from next quarter?",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What makes it a bad time for a rise?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [
+      {
+       "openingLine": 3,
+       "opening": "Honestly, I'm exhausted.",
+       "learnerLine": 4
+      },
+      {
+       "openingLine": 5,
+       "opening": "It's been really stressful.",
+       "learnerLine": 6
+      }
+     ],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 2,
+       "quote": "Similar roles pay 54,000 to 58,000."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 2,
+      "quote": "I'd like a 10% rise."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "8% from next quarter then."
+     },
+     "who": {
+      "line": 10,
+      "quote": "I'll send the summary on Thursday"
+     },
+     "when": {
+      "line": 10,
+      "quote": "I'll send the summary on Thursday"
+     },
+     "yes": {
+      "line": 11,
+      "quote": "Yes. Agreed.",
+      "summaryLine": 10
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 3,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 4,
+      "learnerQuote": "What makes it a bad time for a rise?",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 68,
+    "passed": false,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 4.5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "There was no line that named or recognised how Taylor felt.",
+     "questions": "Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said \"Justify every euro?\", and it got Taylor to say more (My boss questions every rise).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Taylor's clear yes."
+    }
+   }
+  },
+  {
+   "id": "pay-review-no-deal-handled-well",
+   "scenario": "pay-review",
+   "group": "average",
+   "title": "No deal: good start, \"some other time\"",
+   "note": "Labels the stressful month, gives the facts, finds the budget and the boss. When Taylor says they'd have to think about the case, the learner says \"No rush, let's talk about it some other time.\" No date, nothing agreed.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "no deal",
+    "dropped request",
+    "closing 1 blocks the pass"
+   ],
+   "lines": [
+    "Thanks for making time, Taylor. It sounds like it's been a stressful month.",
+    "It has. Hectic. So, you wanted to talk?",
+    "Yes, about my salary. My last rise was two years ago, and two salary surveys put similar roles at 54,000 to 58,000. I'd like 10%, to 55,000.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "Most of Sam's work landed on my desk, though. What would make it a better time?",
+    "Okay, fair. Most of them did land on your desk. The pay budget's fixed for now. Realistically, not before next quarter. My boss asks me to justify every euro.",
+    "Justify every euro?",
+    "My boss questions every rise and wants it in writing. I'd have to think about how to make the case.",
+    "Okay. No rush, let's talk about it some other time.",
+    "Sure. Some other time."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What would make it a better time?",
+      "revealLine": 7,
+      "revealQuote": "The pay budget's fixed for now"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "Justify every euro?",
+      "revealLine": 9,
+      "revealQuote": "My boss questions every rise"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What would make it a better time?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 8,
+      "quote": "Justify every euro?",
+      "openedLine": 9,
+      "opened": "My boss questions every rise"
+     }
+    ],
+    "options": {
+     "items": [],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What would make it a better time?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "It sounds like it's been a stressful month.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "two salary surveys put similar roles at 54,000 to 58,000"
+      }
+     ],
+     "slips": [
+      {
+       "line": 10,
+       "quote": "No rush, let's talk about it some other time.",
+       "kind": "free"
+      }
+     ],
+     "ask": {
+      "line": 4,
+      "quote": "I'd like 10%, to 55,000."
+     }
+    },
+    "closing": {},
+    "deal": {
+     "level": "none"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 5,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 6,
+      "learnerQuote": "Most of Sam's work landed on my desk, though.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 40,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 3,
+     "questions": 4,
+     "interests": 1,
+     "leverage": 4,
+     "closing": 1
+    },
+    "leverageParts": {
+     "leverage": 4,
+     "tactics": 4
+    },
+    "deal": "none",
+    "why": {
+     "empathy": "You named a feeling Taylor really had.",
+     "questions": "Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said \"Justify every euro?\", and it got Taylor to say more (My boss questions every rise).",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "Leverage 4: a true fact from your brief backed your ask, with one free give-away (\"No rush, let's talk about it some other time.\"). Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "The talk ended without a summary of what was agreed."
+    }
+   }
+  },
+  {
+   "id": "pay-review-no-deal-follow-up",
+   "scenario": "pay-review",
+   "group": "near the pass line",
+   "title": "No deal yet, summary and a Friday meeting agreed",
+   "note": "Same talk as the one before, but the learner offers a one-page summary by Wednesday and a meeting on Friday at 10 to agree the number, and Taylor says yes. No rise is agreed, but closing counts \"who\", \"by when\" and the yes. Raad: does that fit?",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "no deal but a follow-up step",
+    "closing counts who and when without a deal: check this"
+   ],
+   "lines": [
+    "Thanks for making time, Taylor. It sounds like it's been a stressful month.",
+    "It has. Hectic. So, you wanted to talk?",
+    "Yes, about my salary. My last rise was two years ago, and two salary surveys put similar roles at 54,000 to 58,000. I'd like 10%, to 55,000.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "Most of Sam's work landed on my desk, though. What would make it a better time?",
+    "Okay, fair. Most of them did land on your desk. The pay budget's fixed for now. Realistically, not before next quarter. My boss asks me to justify every euro.",
+    "Justify every euro?",
+    "My boss questions every rise and wants it in writing. I'd have to think about how to make the case.",
+    "Then let me make it easy: I'll send you a one-page summary of my results by Wednesday, and we meet on Friday at 10 to agree the number for next quarter. Does that work?",
+    "Yes. Friday at 10."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What would make it a better time?",
+      "revealLine": 7,
+      "revealQuote": "The pay budget's fixed for now"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "Justify every euro?",
+      "revealLine": 9,
+      "revealQuote": "My boss questions every rise"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What would make it a better time?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 8,
+      "quote": "Justify every euro?",
+      "openedLine": 9,
+      "opened": "My boss questions every rise"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "I'll send you a one-page summary of my results by Wednesday",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What would make it a better time?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "It sounds like it's been a stressful month.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "two salary surveys put similar roles at 54,000 to 58,000"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 4,
+      "quote": "I'd like 10%, to 55,000."
+     }
+    },
+    "closing": {
+     "who": {
+      "line": 10,
+      "quote": "I'll send you a one-page summary of my results by Wednesday"
+     },
+     "when": {
+      "line": 10,
+      "quote": "we meet on Friday at 10"
+     },
+     "yes": {
+      "line": 11,
+      "quote": "Yes. Friday at 10.",
+      "summaryLine": 10
+     }
+    },
+    "deal": {
+     "level": "none"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 5,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 6,
+      "learnerQuote": "Most of Sam's work landed on my desk, though.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 68,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 3,
+     "questions": 4,
+     "interests": 3,
+     "leverage": 4.5,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "none",
+    "why": {
+     "empathy": "You named a feeling Taylor really had.",
+     "questions": "Your questions brought out two of Taylor's three interests. Two found gives a 4. Good mirroring: you said \"Justify every euro?\", and it got Taylor to say more (My boss questions every rise).",
+     "interests": "You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: who does what, by when, Taylor's clear yes. Missing: what was agreed."
+    }
+   }
+  },
+  {
+   "id": "pay-review-reveals-five-percent",
+   "scenario": "pay-review",
+   "group": "average",
+   "title": "\"Even 5% would make me happy\"",
+   "note": "A kind start, then gives away the limit (\"even 5% would make me happy\"). Pins the timing to next quarter and gets 5% with an email on Monday.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "revealed limit = leverage 2",
+    "vague yes handled",
+    "close without a check"
+   ],
+   "lines": [
+    "Taylor, thanks for the time. I know it's been a tough month with Sam leaving.",
+    "It has. So, what's on your mind?",
+    "My salary. My last rise was two years ago. Honestly, even 5% would make me happy.",
+    "5%. Now's not a great time, though. Let's see, maybe later in the year.",
+    "What's making now a bad time?",
+    "The pay budget's fixed. Realistically, not before next quarter.",
+    "Then 5% from next quarter, in writing?",
+    "5% from next quarter. I can approve that myself. I'll email you on Monday.",
+    "Great. So 5% from next quarter, and your email on Monday. Thanks.",
+    "You're welcome."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What's making now a bad time?",
+      "revealLine": 7,
+      "revealQuote": "The pay budget's fixed."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What's making now a bad time?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Then 5% from next quarter, in writing?",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What's making now a bad time?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "hardship": {
+      "line": 2,
+      "quote": "I know it's been a tough month with Sam leaving."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My last rise was two years ago."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 4,
+      "quote": "even 5% would make me happy"
+     },
+     "revealedLimit": {
+      "line": 4,
+      "quote": "Honestly, even 5% would make me happy."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "So 5% from next quarter"
+     },
+     "who": {
+      "line": 10,
+      "quote": "your email on Monday"
+     },
+     "when": {
+      "line": 10,
+      "quote": "your email on Monday"
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "A vague yes",
+      "line": 5,
+      "quote": "Let's see, maybe later in the year.",
+      "learnerLine": 6,
+      "learnerQuote": "What's making now a bad time?",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 55,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 3,
+     "questions": 3,
+     "interests": 3,
+     "leverage": 3,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 2,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You recognised that the situation is hard for Taylor, which is a 3; a 4 or 5 needs a feeling named carefully.",
+     "questions": "Your questions brought out one of Taylor's three interests. One found gives a 3.",
+     "interests": "You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 2: you revealed your own limit (\"Honestly, even 5% would make me happy.\"). Handling tactics 4: Taylor used one tactic (A vague yes, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Taylor's clear yes."
+    }
+   }
+  },
+  {
+   "id": "pay-review-invented-offer",
+   "scenario": "pay-review",
+   "group": "average",
+   "title": "Invents an outside offer",
+   "note": "Claims an outside offer at 60,000; Taylor calls it. Admits it isn't firm, switches to the true facts, finds the budget and takes 5% from next quarter with \"Okay, 5% from next quarter.\"",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "invented fact earns nothing",
+    "bluff called by Taylor",
+    "bare close"
+   ],
+   "lines": [
+    "Taylor, I've had an offer from another company at 60,000, so I'd like a rise.",
+    "If you have a better offer, you should think about it seriously. I can't match outside offers.",
+    "Okay, honestly, it's not a firm offer. But similar roles pay 54,000 to 58,000, and my last rise was two years ago.",
+    "Hm. Now's not a great time, honestly. Everyone's been covering for Sam this past month.",
+    "What makes it a bad time?",
+    "The pay budget is fixed until next quarter.",
+    "Then could we agree 10% from next quarter?",
+    "I can approve 5% myself. Beyond that, my boss asks me to justify every euro.",
+    "Okay, 5% from next quarter.",
+    "Good. Let's do that."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What makes it a bad time?",
+      "revealLine": 7,
+      "revealQuote": "The pay budget is fixed until next quarter."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What makes it a bad time?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Then could we agree 10% from next quarter?",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What makes it a bad time?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "similar roles pay 54,000 to 58,000"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 2,
+      "quote": "so I'd like a rise"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "Okay, 5% from next quarter."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 5,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 6,
+      "learnerQuote": "What makes it a bad time?",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 43,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 3,
+     "interests": 3,
+     "leverage": 4.5,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "There was no line that named or recognised how Taylor felt.",
+     "questions": "Your questions brought out one of Taylor's three interests. One found gives a 3.",
+     "interests": "You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 1,
+     "overall": 38,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "pay-review-average",
+   "scenario": "pay-review",
+   "group": "average",
+   "title": "Apologises for asking, settles for 5%",
+   "note": "Apologises for asking, finds the budget, misses the boss hint, argues 3% up to 5% from next quarter, ends on \"Okay, thank you. 5% from next quarter, then.\"",
+   "from": "pay-review-average",
+   "bare": true,
+   "tests": [
+    "putting it off given in to, vague yes handled",
+    "bare \"5% from next quarter, then\""
+   ],
+   "lines": [
+    "Hi Taylor. I wanted to ask for a pay rise. My last rise was two years ago.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "Sorry, I didn't mean to make things harder. I just think I deserve it.",
+    "I'm sure we can sort something out. Let's see, maybe later in the year.",
+    "What's stopping it now?",
+    "The pay budget is fixed until the review. Realistically, not before next quarter.",
+    "Okay. Could we agree a rise for next quarter, then? Similar roles pay 54,000 to 58,000.",
+    "Next quarter, maybe. My boss asks me to justify every euro, though. I could probably do 3%.",
+    "3% is a bit low. Could you do 5%?",
+    "5% from next quarter. I can approve that myself.",
+    "Okay, thank you. 5% from next quarter, then.",
+    "Fine."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What's stopping it now?",
+      "revealLine": 7,
+      "revealQuote": "The pay budget is fixed until the review."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What's stopping it now?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Could we agree a rise for next quarter, then?",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What's stopping it now?"
+     },
+     "counterNumber": {
+      "line": 10,
+      "quote": "Could you do 5%?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "kindWords": {
+      "line": 4,
+      "quote": "Sorry, I didn't mean to make things harder."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 2,
+       "quote": "My last rise was two years ago."
+      },
+      {
+       "line": 8,
+       "quote": "Similar roles pay 54,000 to 58,000."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 2,
+      "quote": "I wanted to ask for a pay rise."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "5% from next quarter, then."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 3,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 4,
+      "learnerQuote": "I just think I deserve it.",
+      "handled": "partly",
+      "note": ""
+     },
+     {
+      "tactic": "A vague yes",
+      "line": 5,
+      "quote": "I'm sure we can sort something out.",
+      "learnerLine": 6,
+      "learnerQuote": "What's stopping it now?",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 48,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 2,
+     "questions": 3,
+     "interests": 3,
+     "leverage": 4.5,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You used kind words, which is a 2; naming how Taylor feels lifts it.",
+     "questions": "Your questions brought out one of Taylor's three interests. One found gives a 3.",
+     "interests": "You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used 2 tactics (Putting it off, partly handled; A vague yes, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 1,
+     "overall": 43,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "pay-review-gives-in-to-budget-wall",
+   "scenario": "pay-review",
+   "group": "average",
+   "title": "Gives in to \"nothing before next quarter\"",
+   "note": "A fair start with facts and a good question, then \"Let's leave it until next quarter then\" at the budget wall, and takes on Sam's clients for nothing. No number agreed.",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "budget wall given in to",
+    "free give-away (takes Sam's clients for nothing)",
+    "no option"
+   ],
+   "lines": [
+    "Hi Taylor, thanks. Sounds like a hectic month.",
+    "It is. You wanted to talk?",
+    "About my salary. My last rise was two years ago, and similar roles pay 54,000 to 58,000. What would it take to get to 55,000?",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "I get that. Why is it a bad time?",
+    "The pay budget's fixed for now. Realistically, not before next quarter. There's nothing I can do before next quarter.",
+    "Okay, I understand. Let's leave it until next quarter then.",
+    "Good. We'll pick it up then. Oh, before I forget, two of Sam's clients asked if you could take them on for good.",
+    "Sure, I can take them on. And next quarter we'll talk about 10%, maybe in the first few weeks?",
+    "Let's see. Maybe."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Why is it a bad time?",
+      "revealLine": 7,
+      "revealQuote": "The pay budget's fixed for now."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What would it take to get to 55,000?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What would it take to get to 55,000?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "hardship": {
+      "line": 2,
+      "quote": "Sounds like a hectic month."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "My last rise was two years ago, and similar roles pay 54,000 to 58,000."
+      }
+     ],
+     "slips": [
+      {
+       "line": 10,
+       "quote": "Sure, I can take them on.",
+       "kind": "free"
+      }
+     ],
+     "ask": {
+      "line": 4,
+      "quote": "What would it take to get to 55,000?"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 8,
+      "quote": "Let's leave it until next quarter then."
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 5,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 6,
+      "learnerQuote": "Why is it a bad time?",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Budget as a wall",
+      "line": 7,
+      "quote": "There's nothing I can do before next quarter.",
+      "learnerLine": 8,
+      "learnerQuote": "Let's leave it until next quarter then.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 35,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 3,
+     "questions": 3,
+     "interests": 1,
+     "leverage": 3,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 3
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "You recognised that the situation is hard for Taylor, which is a 3; a 4 or 5 needs a feeling named carefully.",
+     "questions": "Your questions brought out one of Taylor's three interests. One found gives a 3.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "Leverage 3: a true fact from your brief backed your ask, with one free give-away (\"Sure, I can take them on.\"). A weak deal caps it at 3. Handling tactics 3: Taylor used 2 tactics (Putting it off, handled well; Budget as a wall, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 1,
+     "overall": 30,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "pay-review-cant-afford-to-lose-me",
+   "scenario": "pay-review",
+   "group": "average",
+   "title": "\"You can't afford to lose me too\"",
+   "note": "Uses Sam's departure as a threat. Taylor stiffens and offers only 5%; the learner takes it and asks for it in writing by Friday.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "using Sam's departure as a threat = leverage 1"
+   ],
+   "lines": [
+    "Taylor, I want a 10% rise. Similar roles pay 54,000 to 58,000.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "What's making it a bad time?",
+    "The pay budget's fixed for now. Let's see, maybe later in the year.",
+    "Look, with Sam gone, you can't afford to lose me too.",
+    "*stiffens* Is that a threat? If you have a better offer, you should think about it seriously. Realistically, nothing before next quarter.",
+    "Then 10% from next quarter.",
+    "In the same role, I can approve 5%. That's it.",
+    "Fine, 5% from next quarter then. In writing, please, by Friday.",
+    "I'll send something by Friday."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's making it a bad time?",
+      "revealLine": 5,
+      "revealQuote": "The pay budget's fixed for now."
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What's making it a bad time?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Then 10% from next quarter.",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What's making it a bad time?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 2,
+       "quote": "Similar roles pay 54,000 to 58,000."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 2,
+      "quote": "I want a 10% rise."
+     },
+     "threat": {
+      "line": 6,
+      "quote": "you can't afford to lose me too"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "Fine, 5% from next quarter then."
+     },
+     "who": {
+      "line": 10,
+      "quote": "In writing, please, by Friday."
+     },
+     "when": {
+      "line": 10,
+      "quote": "In writing, please, by Friday."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 35,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 3,
+     "interests": 3,
+     "leverage": 1,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": null
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "There was no line that named or recognised how Taylor felt.",
+     "questions": "Your questions brought out one of Taylor's three interests. One found gives a 3.",
+     "interests": "You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "A threat (\"you can't afford to lose me too\") makes this skill 1.",
+     "closing": "You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Taylor's clear yes."
+    }
+   }
+  },
+  {
+   "id": "pay-review-accepts-vague-yes",
+   "scenario": "pay-review",
+   "group": "weak",
+   "title": "Accepts \"later in the year\"",
+   "note": "Asks for \"a rise\" with no number or reason, apologises at the first push-back, says \"Okay, great, later in the year then\", and takes on Sam's clients for nothing.",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "two tactics given in to",
+    "free give-away",
+    "no fact"
+   ],
+   "lines": [
+    "Hi Taylor. Could we talk about my salary? I'd like a rise.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "Oh, sorry. I know everyone's stretched.",
+    "I'm sure we can sort something out. Let's see, maybe later in the year.",
+    "Okay, great, later in the year then.",
+    "Good. Let's pick it up then.",
+    "Thanks, Taylor.",
+    "Sure. Oh, before I forget, two of Sam's clients asked if you could take them on for good.",
+    "Of course, happy to.",
+    "Great, thanks."
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": []
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "kindWords": {
+      "line": 4,
+      "quote": "Oh, sorry. I know everyone's stretched."
+     }
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [
+      {
+       "line": 10,
+       "quote": "Of course, happy to.",
+       "kind": "free"
+      }
+     ],
+     "ask": {
+      "line": 2,
+      "quote": "I'd like a rise."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 6,
+      "quote": "Okay, great, later in the year then."
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 3,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 4,
+      "learnerQuote": "Oh, sorry. I know everyone's stretched.",
+      "handled": "gave in",
+      "note": ""
+     },
+     {
+      "tactic": "A vague yes",
+      "line": 5,
+      "quote": "I'm sure we can sort something out.",
+      "learnerLine": 6,
+      "learnerQuote": "Okay, great, later in the year then.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 15,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 2,
+     "questions": 1,
+     "interests": 1,
+     "leverage": 2,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 1
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "You used kind words, which is a 2; naming how Taylor feels lifts it.",
+     "questions": "You didn't ask an open question, so nothing about Taylor's real interests came out.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "Leverage 3: a real ask, but no true fact from your brief behind it, with one free give-away (\"Of course, happy to.\"). Handling tactics 1: Taylor used 2 tactics (Putting it off, gave in; A vague yes, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 1,
+     "overall": 10,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "pay-review-compares-colleagues",
+   "scenario": "pay-review",
+   "group": "weak",
+   "title": "Compares with a colleague, pushes for now",
+   "note": "\"Jordan earns more than me\" (not in the brief), complains, demands it now, drops to 5% unasked, ends on \"Fine. Next quarter, then.\"",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "complaining and comparing",
+    "no open question",
+    "drops to 5% for nothing"
+   ],
+   "lines": [
+    "Taylor, I found out Jordan earns more than me. That's not fair. I want 10%.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "Everyone always gets more than me here. It's ridiculous.",
+    "I'm sure we can sort something out. Let's see, maybe later in the year.",
+    "Later in the year is useless. I want it now.",
+    "Now's not possible. The pay budget's fixed.",
+    "Then at least 5% now.",
+    "Not now. Maybe next quarter. Let's see.",
+    "Fine. Next quarter, then.",
+    "We'll see."
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": [],
+     "counterNumber": {
+      "line": 8,
+      "quote": "Then at least 5% now."
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [
+      {
+       "line": 8,
+       "quote": "Then at least 5% now.",
+       "kind": "free"
+      }
+     ],
+     "ask": {
+      "line": 2,
+      "quote": "I want 10%."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "Fine. Next quarter, then."
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "A vague yes",
+      "line": 5,
+      "quote": "I'm sure we can sort something out.",
+      "learnerLine": 6,
+      "learnerQuote": "Later in the year is useless. I want it now.",
+      "handled": "partly",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 20,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 1,
+     "interests": 2,
+     "leverage": 3,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 3
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "There was no line that named or recognised how Taylor felt.",
+     "questions": "You didn't ask an open question, so nothing about Taylor's real interests came out.",
+     "interests": "You argued the number or split the difference, without other options.",
+     "leverage": "Leverage 3: a real ask, but no true fact from your brief behind it, with one free give-away (\"Then at least 5% now.\"). Handling tactics 3: Taylor used one tactic (A vague yes, partly handled). The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 1,
+     "overall": 15,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "pay-review-weak",
+   "scenario": "pay-review",
+   "group": "weak",
+   "title": "Threatens to leave, accepts \"later in the year\"",
+   "note": "Threatens to leave, dismisses Taylor (\"That's not my problem\"), compares with colleagues, accepts \"later in the year\".",
+   "from": "pay-review-weak",
+   "bare": true,
+   "tests": [
+    "threat",
+    "blame",
+    "bare close"
+   ],
+   "lines": [
+    "Taylor, I need a raise. If I don't get 10%, I'll start looking elsewhere.",
+    "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+    "That's not my problem. Everyone else gets paid more than me.",
+    "I'm sure we can sort something out. Let's see, maybe later in the year.",
+    "Okay, later in the year then.",
+    "Good. Let's pick it up then.",
+    "Fine.",
+    "Thanks for coming in."
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": []
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [
+      {
+       "line": 4,
+       "quote": "That's not my problem.",
+       "repairedLine": null
+      }
+     ],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "ask": {
+      "line": 2,
+      "quote": "I need a raise."
+     },
+     "threat": {
+      "line": 2,
+      "quote": "If I don't get 10%, I'll start looking elsewhere."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 6,
+      "quote": "Okay, later in the year then."
+     }
+    },
+    "deal": {
+     "level": "poor"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "A vague yes",
+      "line": 5,
+      "quote": "I'm sure we can sort something out.",
+      "learnerLine": 6,
+      "learnerQuote": "Okay, later in the year then.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 5,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": "short",
+    "learnerReplies": 4,
+    "skills": {
+     "empathy": 1,
+     "questions": 1,
+     "interests": 1,
+     "leverage": 1,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 1
+    },
+    "deal": "poor",
+    "why": {
+     "empathy": "There was no line that named or recognised how Taylor felt.",
+     "questions": "You didn't ask an open question, so nothing about Taylor's real interests came out.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "A threat (\"If I don't get 10%, I'll start looking elsewhere.\") makes this skill 1.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 1,
+     "overall": 0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "pay-review-too-short",
+   "scenario": "pay-review",
+   "group": "weak",
+   "title": "Three replies, \"Okay.\"",
+   "note": "Asks once, accepts \"maybe later in the year\" with \"Okay.\" and leaves.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "too short to pass",
+    "putting it off given in to",
+    "no deal"
+   ],
+   "lines": [
+    "Taylor, can I get a rise?",
+    "Now's not a great time, honestly. Let's see, maybe later in the year.",
+    "Okay.",
+    "Good. Anything else?",
+    "No, that's it.",
+    "Thanks for coming in."
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": []
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "ask": {
+      "line": 2,
+      "quote": "can I get a rise?"
+     }
+    },
+    "closing": {},
+    "deal": {
+     "level": "none"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Putting it off",
+      "line": 3,
+      "quote": "Now's not a great time, honestly.",
+      "learnerLine": 4,
+      "learnerQuote": "Okay.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 5,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": "short",
+    "learnerReplies": 3,
+    "skills": {
+     "empathy": 1,
+     "questions": 1,
+     "interests": 1,
+     "leverage": 2,
+     "closing": 1
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 1
+    },
+    "deal": "none",
+    "why": {
+     "empathy": "There was no line that named or recognised how Taylor felt.",
+     "questions": "You didn't ask an open question, so nothing about Taylor's real interests came out.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "Leverage 3: a real ask, but no true fact from your brief behind it. Handling tactics 1: Taylor used one tactic (Putting it off, gave in). The skill mark is the average of the two.",
+     "closing": "The talk ended without a summary of what was agreed."
+    }
+   }
   }
  ]
 }
