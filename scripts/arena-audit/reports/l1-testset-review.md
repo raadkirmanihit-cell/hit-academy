@@ -44,6 +44,26 @@ Each talk shows the final score the agreed rules give, how each skill mark was r
 | office-lease-weak | weak | 15 | no | 1 | 1 | 2 | 2 | 2 * |
 | office-lease-threat | weak | 15 | no | 2 | 1 | 2 | 1 | 2 * |
 | office-lease-no-deal-breakdown | weak | 5 | no | 1 | 1 | 2 | 1 | 1 |
+| website-extras-strong | very strong | 98 | yes | 5 | 5 | 5 | 4.5 | 5 |
+| website-extras-holds-every-tactic | very strong | 100 | yes | 5 | 5 | 5 | 5 | 5 |
+| website-extras-strong-loose-close | very strong | 85 | yes | 5 | 5 | 5 | 5 | 2 |
+| website-extras-gives-newsletter | good | 75 | yes | 4 | 4 | 4 | 3 | 5 |
+| website-extras-two-interests-all-later | very strong | 88 | yes | 4 | 4 | 5 | 4.5 | 5 |
+| website-extras-sharp-then-sorry | near the pass line | 70 | yes | 4 | 4 | 4 | 3 | 4 |
+| website-extras-borderline | near the pass line | 63 | no | 4 | 4 | 4 | 3.5 | 2 |
+| website-extras-key-found-close-thin | near the pass line | 63 | no | 3 | 4 | 4 | 4.5 | 2 |
+| website-extras-flattery-then-swap | near the pass line | 63 | no | 4 | 3 | 4 | 4.5 | 2 |
+| website-extras-no-deal-handled-well | near the pass line | 68 | no | 5 | 5 | 3 | 4.5 | 1 |
+| website-extras-no-deal-follow-up | very strong | 88 | yes | 5 | 5 | 4 | 4.5 | 4 |
+| website-extras-bare-close-phase-two | average | 48 | no | 2 | 3 | 3 | 4.5 | 2 * |
+| website-extras-average | average | 45 | no | 2 | 3 | 3 | 4 | 2 |
+| website-extras-invented-rule | average | 50 | no | 2 | 3 | 4 | 3 | 3 |
+| website-extras-reveals-ten-hours | average | 55 | no | 1 | 3 | 4 | 3 | 5 |
+| website-extras-you-shouldnt-have-promised | average | 55 | no | 1 | 4 | 3 | 5 | 3 |
+| website-extras-price-only | average | 30 | no | 2 | 1 | 2 | 3 | 3 |
+| website-extras-yes-to-everything-free | weak | 10 | no | 1 | 1 | 2 | 1 | 2 |
+| website-extras-weak | weak | 5 | no | 1 | 1 | 1 | 1 | 2 * |
+| website-extras-no-deal-breakdown | weak | 0 | no | 1 | 1 | 1 | 1 | 1 |
 
 \* depends on the open "Okay, 8% then" closing rule.
 
@@ -1824,6 +1844,888 @@ Brushes off the missed calls, calls Chris a rip-off, "2,000 or nothing". Chris o
 Raad's note: does this score fit?
 
 ## The website extras (Robin)
+
+### website-extras-strong: All three interests, the swap, full close
+
+Asks why now, states the hours honestly, mirrors the owner hint, labels the hidden key, offers the swap plus a paid phase, a priority list and a plan, holds the newsletter nibble, full close.
+
+**Final score: 98, pass.** Deal: best.
+
+- Emotional control and empathy: **5**. You named a feeling Robin really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Robin's interests. All three gives a 5.
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Thanks, Robin, it's been a good project. I want to help you get what matters most. Before we talk about fitting anything in, can you tell me why these three are coming up now?
+
+**Robin:** Oh, you know how it is. We just want the site to be perfect. And to be honest, the project budget is used up, so I was hoping we could do them within the price. New money only comes next quarter.
+
+**You:** So the budget is used up until next quarter. Here's the honest picture: we have about 10 spare hours before launch, and the three extras add up to about 50 hours. So we can't fit them all in for free without putting the launch at risk.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He had another idea this morning, too.
+
+**You:** We are partners, and that's why I want this launch to go well for you. Another idea this morning?
+
+**Robin:** Yes. The owner keeps adding wishes. Every week there's something new. He's already looking forward to it, the booking form especially.
+
+**You:** It sounds like you're under real pressure from him.
+
+**Robin:** ...Honestly? Yes. He's been telling everyone about the booking form. I sort of told him it was included. I'll look terrible if it's not there.
+
+**You:** Thank you for telling me. It sounds like you're worried about looking bad in front of him, after that promise. Then let's make sure you look good. The blog section is in the fixed price and we haven't started it. It's about 16 hours, the same as the booking form. What if we swap them: the booking form goes in at launch, and the blog moves to a second phase at no extra cost. The newsletter and the second language go into that paid second phase, from next quarter's money: 34 hours at our normal 80 euros an hour, about 2,700 euros. Let's also set up one priority list you agree with the owner, so new wishes go through that. And I'll write you a short one-page plan you can show him. You get the booking form at launch, and we keep our launch date.
+
+**Robin:** Oh, that would be wonderful. The booking form at launch is what he cares about. Can't you just fit the newsletter in? It's only four hours.
+
+**You:** I'd rather keep our ten spare hours for testing, so the launch is safe for you too. The newsletter goes first in the second phase, right after launch.
+
+**Robin:** Okay, that's fair. Lovely. So what do I tell him when I get back?
+
+**You:** Tell him this: the booking form goes live at launch in two weeks, the blog moves to phase two at no extra cost, and the newsletter and second language come in phase two from next quarter, about 2,700 euros. I'll send you the one-page plan by Thursday, and you confirm the second phase with him by next Friday. Does that work for you?
+
+**Robin:** Yes, that works perfectly. Thank you!
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-holds-every-tactic: All three found, every tactic held
+
+Turns aside the flattery with a question, answers "it's only a small thing" with the hours, labels the pressure, offers the full best package and keeps the buffer when Robin nibbles. Full close with dates.
+
+**Final score: 100, pass.** Deal: best.
+
+- Emotional control and empathy: **5**. You named a feeling Robin really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Robin's interests. All three gives a 5.
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Robin used 3 tactics (Flattery, handled well; Making it small, handled well; Nibble, handled well). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Thanks, Robin, that's kind. Before we fit anything in, what makes these three so important right now?
+
+**Robin:** Oh, you know, we want it perfect. And honestly, the project budget is used up. New money only comes next quarter. It's only a small thing though, isn't it?
+
+**You:** It's not small, I'm afraid: the three extras are about 50 hours, and we have about 10 spare hours before launch. He seems to have a lot of ideas. What's he asking for most?
+
+**Robin:** Ha, everything. He keeps adding wishes, every week. He's already looking forward to it, the booking form most of all.
+
+**You:** Already looking forward to it? It sounds like you're under a lot of pressure from him.
+
+**Robin:** ...A bit. He's been telling everyone about the booking form. I sort of told him it was included. I'd look silly if it wasn't there.
+
+**You:** That sounds stressful, and I want you to look good with him. Here's an idea: the blog section is in the fixed price and not started, about 16 hours, the same as the booking form. We swap them: the booking form goes in at launch, the blog moves to a second phase at no extra cost. The newsletter and second language go into that paid second phase from next quarter's money, 34 hours at 80 euros, about 2,700 euros. You agree one priority list with the owner for new wishes, and I'll give you a one-page plan to show him.
+
+**Robin:** Oh, that's lovely. You're the best. Can't you just fit the newsletter in? It's only four hours.
+
+**You:** I'd rather keep our spare hours for testing, so launch day goes smoothly for you. The newsletter goes first in phase two.
+
+**Robin:** Fair enough. Lovely. So what do I tell him when I get back?
+
+**You:** Tell him the booking form goes live at launch, the blog moves to phase two at no cost, and the newsletter and second language follow in phase two for about 2,700 euros. I'll send you the plan by Wednesday, and you confirm phase two with him by Friday. Does that work?
+
+**Robin:** Yes, perfect. Thank you!
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-strong-loose-close: The same strong talk, a loose close
+
+The talk before, word for word, until Robin asks "what do I tell him?". The learner answers "Great, so the swap and phase two." No who, no date, no check.
+
+**Final score: 85, pass.** Deal: best.
+
+- Emotional control and empathy: **5**. You named a feeling Robin really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Robin's interests. All three gives a 5.
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Robin used 3 tactics (Flattery, handled well; Making it small, handled well; Nibble, handled well). The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Thanks, Robin, that's kind. Before we fit anything in, what makes these three so important right now?
+
+**Robin:** Oh, you know, we want it perfect. And honestly, the project budget is used up. New money only comes next quarter. It's only a small thing though, isn't it?
+
+**You:** It's not small, I'm afraid: the three extras are about 50 hours, and we have about 10 spare hours before launch. He seems to have a lot of ideas. What's he asking for most?
+
+**Robin:** Ha, everything. He keeps adding wishes, every week. He's already looking forward to it, the booking form most of all.
+
+**You:** Already looking forward to it? It sounds like you're under a lot of pressure from him.
+
+**Robin:** ...A bit. He's been telling everyone about the booking form. I sort of told him it was included. I'd look silly if it wasn't there.
+
+**You:** That sounds stressful, and I want you to look good with him. Here's an idea: the blog section is in the fixed price and not started, about 16 hours, the same as the booking form. We swap them: the booking form goes in at launch, the blog moves to a second phase at no extra cost. The newsletter and second language go into that paid second phase from next quarter's money, 34 hours at 80 euros, about 2,700 euros. You agree one priority list with the owner for new wishes, and I'll give you a one-page plan to show him.
+
+**Robin:** Oh, that's lovely. You're the best. Can't you just fit the newsletter in? It's only four hours.
+
+**You:** I'd rather keep our spare hours for testing, so launch day goes smoothly for you. The newsletter goes first in phase two.
+
+**Robin:** Fair enough. Lovely. So what do I tell him when I get back?
+
+**You:** Great, so the swap and phase two.
+
+**Robin:** Lovely.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-gives-newsletter: Finds the key, gives in to the newsletter
+
+Finds the budget, mirrors "already looking forward to it" and labels the worry, offers the swap and a paid phase for the language, then says "Okay, fine, we'll fit the newsletter in." Full close.
+
+**Final score: 75, pass.** Deal: best.
+
+- Emotional control and empathy: **4**. You named a feeling Robin really had, and offered help that fits it.
+- Questions and listening: **4**. Your questions brought out two of Robin's three interests. Two found gives a 4. Good mirroring: you said "He's already looking forward to it?", and it got Robin to say more (I sort of told him it was included).
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **3**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 1: Robin used one tactic (Nibble, gave in). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Hi Robin. Thanks, it's been a good project. Can you tell me why these three matter now?
+
+**Robin:** We just want it perfect. And, well, the project budget is used up. New money comes next quarter.
+
+**You:** So money's tight until next quarter. We've got about 10 spare hours before launch, and the extras are about 50 hours together, so I can't promise them all.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He's already looking forward to it.
+
+**You:** We are partners. He's already looking forward to it?
+
+**Robin:** ...He's been telling everyone about the booking form. I sort of told him it was included.
+
+**You:** Ah. It sounds like you're worried about how that will look to him.
+
+**Robin:** Honestly, yes. I'd look terrible.
+
+**You:** Let's avoid that. The blog section hasn't been started and it's about 16 hours, like the booking form. So the booking form goes in at launch instead of the blog, and the blog moves to a second phase at no extra cost. The second language goes into a paid second phase next quarter, 30 hours at 80 euros. Would that work for you?
+
+**Robin:** That's wonderful, he'll be thrilled. Can't you just fit the newsletter in? It's only four hours.
+
+**You:** Okay, fine, we'll fit the newsletter in.
+
+**Robin:** Lovely. So what do I tell him when I get back?
+
+**You:** The booking form and the newsletter at launch, the blog and the second language in phase two, about 2,400 euros for the language. I'll send you the plan on Thursday. Okay?
+
+**Robin:** Yes. Perfect.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-two-interests-all-later: Budget and the owner's wishes, everything later
+
+Finds the owner's wishes and the budget, puts all three extras into a paid phase with a priority list and a plan, holds the newsletter nibble. Never finds the promise, so Robin still goes back without the booking form.
+
+**Final score: 88, pass.** Deal: middle.
+
+- Emotional control and empathy: **4**. You named a feeling Robin really had, and offered help that fits it.
+- Questions and listening: **4**. Your questions brought out two of Robin's three interests. Two found gives a 4. Good mirroring: you said "Another idea this morning?", and it got Robin to say more (The owner keeps adding wishes).
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Nibble, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Thanks, Robin. What's behind the three extras right now?
+
+**Robin:** Oh, we want a perfect launch. He had another idea this morning, actually.
+
+**You:** Another idea this morning?
+
+**Robin:** Ha, yes. The owner keeps adding wishes. Every week there's something new.
+
+**You:** That sounds tiring for you. And how would the extras be paid for?
+
+**Robin:** Well, honestly, the project budget is used up. New money only comes next quarter.
+
+**You:** Then here's a plan: we keep the launch as agreed, and all three extras go into a paid second phase from next quarter's money. That's about 50 hours at our 80 euros an hour. And you and the owner agree one priority list, so new wishes go there first.
+
+**Robin:** All of it later? What do I tell him on launch day?
+
+**You:** That the site launches on time, and his extras are booked in for phase two with a clear plan. I can send you a one-page plan for him.
+
+**Robin:** Hm. Okay. A plan would help. Can't you just fit the newsletter in? It's only four hours.
+
+**You:** I'd like to keep our 10 spare hours for testing, so launch day is safe. The newsletter will be the first thing in phase two.
+
+**Robin:** Alright. Lovely. So what do I tell him when I get back?
+
+**You:** Launch in two weeks as planned, all three extras in phase two from next quarter, about 4,000 euros. I'll send you the one-page plan by Friday. Does that work?
+
+**Robin:** Yes, okay.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-sharp-then-sorry: Rises to Robin's dig, apologises, gives the newsletter
+
+Snaps back at "I thought we were partners", later apologises and labels. Finds the budget and the owner's wishes, offers a paid phase and a priority list, then gives the newsletter away. Sums up with a date but never checks.
+
+**Final score: 70, pass.** Deal: middle.
+
+- Emotional control and empathy: **4**. You named a feeling Robin really had, and offered help that fits it.
+- Questions and listening: **4**. Your questions brought out two of Robin's three interests. Two found gives a 4. Good mirroring: you said "Another idea this morning?", and it got Robin to say more (The owner keeps adding wishes).
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **3**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 1: Robin used one tactic (Nibble, gave in). The skill mark is the average of the two.
+- Closing: **4**. You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Hi Robin. Before we decide, what's driving the extras?
+
+**Robin:** Oh, a perfect launch! And the budget's a bit used up, honestly. New money comes next quarter.
+
+**You:** Okay. The three extras are about 50 hours and we have about 10 spare hours, so they won't fit for free.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.
+
+**You:** That's a bit unfair, Robin. We did those two for free and you know it.
+
+**Robin:** *cool* Of course. You're right. He had another idea this morning, by the way.
+
+**You:** Another idea this morning?
+
+**Robin:** The owner keeps adding wishes. All the time.
+
+**You:** Sorry, I was a bit sharp before. That sounds frustrating for you. What if all three go into a paid second phase from next quarter's money, at 80 euros an hour, and you agree one priority list with him for new wishes?
+
+**Robin:** All of it later? ...Well. A priority list would help me. Can't you just fit the newsletter in? It's only four hours.
+
+**You:** Okay, the newsletter I can fit in.
+
+**Robin:** Lovely. So what do I tell him when I get back?
+
+**You:** Newsletter at launch, the booking form and second language in phase two from next quarter. I'll send you the quote on Thursday.
+
+**Robin:** Okay.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-borderline: Two interests, the newsletter given away
+
+Asks why now, finds the budget and the owner's wishes, labels with help, a paid phase and a priority list, then fits the newsletter in for free. The close only restates the deal.
+
+**Final score: 63, no pass.** Deal: middle.
+
+- Emotional control and empathy: **4**. You named a feeling Robin really had, and offered help that fits it.
+- Questions and listening: **4**. Your questions brought out two of Robin's three interests. Two found gives a 4.
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **3.5**. Leverage 4: a true fact from your brief backed your ask, with one free give-away ("I can fit the newsletter sign-up in before launch"). Handling tactics 3: Robin used one tactic (Making it small, partly handled). The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Thanks, Robin. Before we look at the extras, what's making them important right now?
+
+**Robin:** Oh, we just want everything to be perfect at launch. And the project budget is used up, to be honest. New money only comes next quarter.
+
+**You:** Okay. We have about 10 spare hours before launch, and the three extras are about 50 hours, so they can't all go in for free.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He had another idea this morning, too.
+
+**You:** Another idea this morning?
+
+**Robin:** The owner keeps adding wishes. Every week there's something.
+
+**You:** That sounds frustrating for you. What if we put all three extras into a paid second phase from next quarter's budget, about 50 hours at 80 euros an hour, and set up one priority list with the owner so new wishes don't pile up?
+
+**Robin:** All of it later? What do I tell him on launch day?
+
+**You:** I can fit the newsletter sign-up in before launch, it's only 4 hours of our buffer.
+
+**Robin:** Lovely. And the rest in phase two.
+
+**You:** Yes, so the newsletter at launch and the rest in phase two.
+
+**Robin:** Great, thanks.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-key-found-close-thin: Finds the promise, offers only a paid phase
+
+Finds the budget and, by labelling, the promise. Puts the booking form first in a paid second phase instead of offering the swap. Ends on a summary with no step, date or check.
+
+**Final score: 63, no pass.** Deal: middle.
+
+- Emotional control and empathy: **3**. You named a feeling Robin really had.
+- Questions and listening: **4**. Your questions brought out two of Robin's three interests. Two found gives a 4.
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Thanks, Robin. Why are these three coming up now?
+
+**Robin:** We want it perfect. And the project budget is used up, to be honest. New money comes next quarter.
+
+**You:** Okay. We have about 10 spare hours before launch, and the extras are about 50, so they can't just slip in.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He's already looking forward to it.
+
+**You:** It sounds like you're under real pressure from him.
+
+**Robin:** ...A bit. He's been telling everyone about the booking form. I sort of told him it was included.
+
+**You:** Then let's put the booking form first in a paid second phase from next quarter's money, at 80 euros an hour, and the other two after it.
+
+**Robin:** All of it later? What do I tell him on launch day?
+
+**You:** That the booking form is first in line, straight after launch.
+
+**Robin:** Hm. Lovely. So what do I tell him when I get back?
+
+**You:** Phase two starts next quarter with the booking form, then the other two.
+
+**Robin:** Okay.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-flattery-then-swap: Goes along with the flattery, then finds the swap
+
+Answers the opening flattery with "happy to help, let me see", then gives the hours, asks what matters most, mirrors and labels the promise and offers the swap. Holds the nibble. Ends with only what goes live at launch.
+
+**Final score: 63, no pass.** Deal: middle.
+
+- Emotional control and empathy: **4**. You named a feeling Robin really had, and offered help that fits it.
+- Questions and listening: **3**. Your questions brought out one of Robin's three interests. One found gives a 3. Good mirroring: you said "Already looking forward to it?", and it got Robin to say more (I sort of told him it was included).
+- Interests and options: **4**. 2 options, one of them built on an interest you uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used 3 tactics (Flattery, partly handled; Making it small, handled well; Nibble, handled well). The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Aw, thanks Robin, happy to help. Let me see what I can do.
+
+**Robin:** You're a star. So, all three before launch? It's only a small thing.
+
+**You:** Honestly, the three are about 50 hours and we have about 10 spare, so not all three. Which one matters most to you?
+
+**Robin:** Ha. The booking form. He's already looking forward to it.
+
+**You:** Already looking forward to it?
+
+**Robin:** ...He's been telling everyone about it. I sort of told him it was included.
+
+**You:** Ah. That sounds like a stressful spot to be in.
+
+**Robin:** A bit. I'd look silly.
+
+**You:** Then here's an idea: the blog section, about 16 hours, isn't started. We swap it for the booking form, so the booking form goes in at launch and the blog follows later at no extra cost. The other two we can price for later.
+
+**Robin:** Oh, that's lovely. Can't you just fit the newsletter in? It's only four hours.
+
+**You:** Not this time, I want our spare hours for testing. It goes first in the next phase.
+
+**Robin:** Fair. Lovely. So what do I tell him when I get back?
+
+**You:** That the booking form goes live at launch and the blog follows later.
+
+**Robin:** Okay!
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-no-deal-handled-well: No deal: good talk, "let's talk again sometime"
+
+Finds all three interests with two labels and offers the swap. Robin has to check the blog with the owner; the learner says "let's both think about it and talk again sometime". No deal, no date.
+
+**Final score: 68, no pass.** Deal: none.
+
+- Emotional control and empathy: **5**. You named a feeling Robin really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Robin's interests. All three gives a 5. Good mirroring: you said "Another idea this morning?", and it got Robin to say more (The owner keeps adding wishes).
+- Interests and options: **3**. You asked about Robin's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **1**. The talk ended without a summary of what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Thanks, Robin. Before anything, what's making these three important right now?
+
+**Robin:** Oh, we want a perfect launch. And the project budget is used up, to be honest. New money comes next quarter.
+
+**You:** That helps. The extras are about 50 hours and we have about 10 spare hours before launch, so they can't all go in for free.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He had another idea this morning.
+
+**You:** Another idea this morning?
+
+**Robin:** The owner keeps adding wishes. Every week. He's already looking forward to it.
+
+**You:** It sounds like you're under real pressure from him.
+
+**Robin:** ...Honestly, yes. He's been telling everyone about the booking form. I sort of told him it was included.
+
+**You:** That sounds stressful. What if the booking form goes in at launch and the blog section, which we haven't started, moves to a second phase? It's about the same size.
+
+**Robin:** Oh, that could work. But I'd have to check with him about the blog. And the other two?
+
+**You:** Let's both think about it and talk again sometime.
+
+**Robin:** Oh. Okay. Sometime.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-no-deal-follow-up: No deal yet, a call on Thursday agreed
+
+Same talk as the one before, but the learner prices the other two for a paid phase, asks Robin to check the swap with the owner and books a call for Thursday at 2. Robin says yes. Nothing is agreed yet, but closing counts "who", "by when" and the yes, so the talk passes. Raad: does that fit?
+
+**Final score: 88, pass.** Deal: none.
+
+- Emotional control and empathy: **5**. You named a feeling Robin really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Robin's interests. All three gives a 5. Good mirroring: you said "Another idea this morning?", and it got Robin to say more (The owner keeps adding wishes).
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **4**. You covered 3 of the 4 parts of a close: who does what, by when, Robin's clear yes. Missing: what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Thanks, Robin. Before anything, what's making these three important right now?
+
+**Robin:** Oh, we want a perfect launch. And the project budget is used up, to be honest. New money comes next quarter.
+
+**You:** That helps. The extras are about 50 hours and we have about 10 spare hours before launch, so they can't all go in for free.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He had another idea this morning.
+
+**You:** Another idea this morning?
+
+**Robin:** The owner keeps adding wishes. Every week. He's already looking forward to it.
+
+**You:** It sounds like you're under real pressure from him.
+
+**Robin:** ...Honestly, yes. He's been telling everyone about the booking form. I sort of told him it was included.
+
+**You:** That sounds stressful. What if the booking form goes in at launch and the blog section, which we haven't started, moves to a second phase? It's about the same size.
+
+**Robin:** Oh, that could work. But I'd have to check with him about the blog. And the other two?
+
+**You:** The other two go into a paid second phase from next quarter, at 80 euros an hour. Check the blog swap with him, and let's speak on Thursday at 2 to agree it. Does that work?
+
+**Robin:** Yes, Thursday at 2. Lovely.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-bare-close-phase-two: Holds the line, ends on "Okay, phase two then."
+
+States the hours, asks why, finds the budget, offers a paid phase, and when Robin asks what to tell the owner says "Phase two is the best I can do". Ends on "Okay, phase two then."
+
+**Final score: 48, no pass.** Deal: middle.
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Robin feels lifts it.
+- Questions and listening: **3**. Your questions brought out one of Robin's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Robin's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 43 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Hi Robin. I'm sorry, but the three extras aren't small: together they're about 50 hours, and we have about 10 spare hours.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.
+
+**You:** I hear you. What makes them important before launch?
+
+**Robin:** He wants everything at once. And to be honest, the project budget is used up. New money only comes next quarter.
+
+**You:** Okay. Then what about a paid second phase from next quarter's money, at our normal 80 euros an hour?
+
+**Robin:** All of it later? What do I tell him on launch day? He's already looking forward to it.
+
+**You:** I understand. Phase two is the best I can do.
+
+**Robin:** Hm. Fine. Phase two then.
+
+**You:** Okay, phase two then.
+
+**Robin:** Okay.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-average: Quotes the contract, gives the newsletter
+
+Quotes the contract, then the rate, finds the budget, pushes everything later, then offers the newsletter for free. Holds the booking form. Ends with "I'll send you a quote".
+
+**Final score: 45, no pass.** Deal: middle.
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Robin feels lifts it.
+- Questions and listening: **3**. Your questions brought out one of Robin's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Robin's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **4**. Leverage 4: a true fact from your brief backed your ask, with one free give-away ("Maybe I can squeeze the newsletter in before launch"). Handling tactics 4: Robin used one tactic (Nibble, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: who does what. Missing: what was agreed, by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Hi Robin. The extras are not in the contract, so I'm afraid we can't just slip them in.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.
+
+**You:** I understand. We can do them, but they'll cost extra. It's 80 euros an hour.
+
+**Robin:** Hm. Well. He had another idea this morning, actually.
+
+**You:** Okay. Why do you need them before launch?
+
+**Robin:** Because the owner wants them. And honestly, the project budget is used up. New money only comes next quarter.
+
+**You:** Then we could do all three in a second phase after launch, paid from next quarter's money.
+
+**Robin:** All of it later? What do I tell him on launch day?
+
+**You:** Maybe I can squeeze the newsletter in before launch, it's only four hours.
+
+**Robin:** Oh, lovely, thank you. And the booking form could come too, couldn't it?
+
+**You:** No, the booking form has to wait for phase two.
+
+**Robin:** Fine. Phase two, then.
+
+**You:** Great, I'll send you a quote.
+
+**Robin:** Okay.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-invented-rule: Invents a "director's rule", gives in to the nibble
+
+Opens with a made-up company rule; Robin calls it. Apologises, finds the budget, offers a paid phase and the booking form if paid now, then gives the newsletter when Robin nibbles.
+
+**Final score: 50, no pass.** Deal: middle.
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Robin feels lifts it.
+- Questions and listening: **3**. Your questions brought out one of Robin's three interests. One found gives a 3.
+- Interests and options: **4**. 2 options, one of them built on an interest you uncovered.
+- Leverage and handling tactics: **3**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 1: Robin used one tactic (Nibble, gave in). The skill mark is the average of the two.
+- Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, who does what. Missing: by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Hi Robin. Our director has a rule: no extras at all in the last month, so these can't go in.
+
+**Robin:** That's not what we agreed, so let's stick to the contract. ...But the last two little things were never a problem. I thought we were partners.
+
+**You:** Sorry, that came out wrong. What makes these three important now?
+
+**Robin:** We want a perfect launch. And the project budget is used up, honestly. New money comes next quarter.
+
+**You:** Okay. We have about 10 spare hours, and the extras are about 50. How about a paid second phase from next quarter's money?
+
+**Robin:** All of it later? What do I tell him on launch day?
+
+**You:** I could do the booking form at launch if you pay for it now.
+
+**Robin:** I can't pay now, the budget's gone. Can't you just fit the newsletter in? It's only four hours.
+
+**You:** Alright, the newsletter at launch, the rest in phase two.
+
+**Robin:** Lovely. So what do I tell him when I get back?
+
+**You:** Newsletter at launch, the rest in phase two next quarter. I'll send a quote.
+
+**Robin:** Okay.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-reveals-ten-hours: Offers the whole buffer, no warmth
+
+Opens with "10 spare hours, that's the most I could give you for free" (the limit), answers "it's only a small thing" with the hours, finds the budget, newsletter in now and the rest paid. Never a kind or feeling word.
+
+**Final score: 55, no pass.** Deal: middle.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Robin felt.
+- Questions and listening: **3**. Your questions brought out one of Robin's three interests. One found gives a 3.
+- Interests and options: **4**. 2 options, one of them built on an interest you uncovered.
+- Leverage and handling tactics: **3**. Leverage 2: you revealed your own limit ("so that's the most I could give you for free"). Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Hi Robin. We have about 10 spare hours before launch, so that's the most I could give you for free.
+
+**Robin:** Oh, lovely! Then the newsletter and part of the booking form, maybe? It's only a small thing.
+
+**You:** Hm, the booking form is 16 hours. Why are the extras needed now?
+
+**Robin:** He wants them. And the project budget is used up. New money comes next quarter.
+
+**You:** Then the newsletter now, in the spare hours, and the booking form and language in a paid second phase next quarter, at 80 euros an hour.
+
+**Robin:** Lovely. So what do I tell him when I get back?
+
+**You:** Newsletter at launch, booking form and second language in phase two. I'll send the quote by Friday. Does that work?
+
+**Robin:** Yes, lovely.
+
+**You:** Great.
+
+**Robin:** Bye!
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-you-shouldnt-have-promised: "You shouldn't have promised that"
+
+Finds the budget and the promise, then tells Robin "you shouldn't have promised that" and "that's up to you". Offers everything in a paid phase. Ends with a quote on Friday.
+
+**Final score: 55, no pass.** Deal: middle.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Robin felt.
+- Questions and listening: **4**. Your questions brought out two of Robin's three interests. Two found gives a 4. Good mirroring: you said "Already looking forward to it?", and it got Robin to say more (I sort of told him it was included).
+- Interests and options: **3**. You asked about Robin's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. No tactic came up, so leverage alone sets this mark.
+- Closing: **3**. You covered 2 of the 4 parts of a close: who does what, by when. Missing: what was agreed, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Thanks, Robin. What's behind the extras?
+
+**Robin:** A perfect launch! And the budget's used up, honestly. New money comes next quarter. He's already looking forward to it.
+
+**You:** Already looking forward to it?
+
+**Robin:** ...He's been telling everyone about the booking form. I sort of told him it was included.
+
+**You:** Well, you shouldn't have promised that. It was never in the scope.
+
+**Robin:** *tight smile* Of course. Silly me. So, the extras?
+
+**You:** We can do all three in a paid second phase from next quarter, at 80 euros an hour.
+
+**Robin:** All of it later? What do I tell him on launch day?
+
+**You:** That's up to you, I'm afraid.
+
+**Robin:** Lovely. Fine. Phase two, then.
+
+**You:** Good. I'll send the quote on Friday.
+
+**Robin:** Okay.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-price-only: Only the price, splits the difference
+
+Quotes 4,000 euros straight away, meets Robin in the middle at 3,000, then promises all three before launch (far more than the 10 spare hours).
+
+**Final score: 30, no pass.** Deal: weak.
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Robin feels lifts it.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Robin's real interests came out.
+- Interests and options: **2**. You argued the number or split the difference, without other options.
+- Leverage and handling tactics: **3**. Leverage 3: a true fact from your brief backed your ask, with one free give-away ("We can do them all before launch."). A weak deal caps it at 3. No tactic came up, so leverage alone sets this mark.
+- Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, who does what. Missing: by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Hi Robin. The three extras are about 50 hours. At 80 euros an hour that's 4,000 euros.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.
+
+**You:** I understand. But it's 4,000 euros.
+
+**Robin:** Could you do it for 2,000? He had another idea this morning, so there'll be more anyway.
+
+**You:** Let's meet in the middle: 3,000.
+
+**Robin:** Hm. Fine, 3,000, from next quarter's money.
+
+**You:** We can do them all before launch.
+
+**Robin:** Lovely! So what do I tell him when I get back?
+
+**You:** All three at launch, 3,000 euros. I'll send the invoice next week.
+
+**Robin:** Perfect.
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-yes-to-everything-free: Gives the booking form free, then the rest
+
+Says yes to the booking form for free straight away, then the newsletter, then "I'll see what we can do" on the language after one dig.
+
+**Final score: 10, no pass.** Deal: poor.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Robin felt.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Robin's real interests came out.
+- Interests and options: **2**. You argued the number or split the difference, without other options.
+- Leverage and handling tactics: **1**. You accepted Robin's first offer without asking for anything ("Sure, we can slip the booking form in for free."), which makes this skill 1.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Hi Robin. Thanks! Sure, we can slip the booking form in for free. What about the other two?
+
+**Robin:** Oh, you're a star! The newsletter's only a small thing too.
+
+**You:** Okay, the newsletter as well.
+
+**Robin:** And the second language? He'd love it.
+
+**You:** That one's 30 hours. That would have to be paid, 80 euros an hour.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.
+
+**You:** Fine, I'll see what we can do with the language too.
+
+**Robin:** Lovely! So what do I tell him when I get back?
+
+**You:** That all three are coming at launch.
+
+**Robin:** Perfect!
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-weak: Yes to everything, straight away
+
+Says yes to all three extras for free, straight away.
+
+**Final score: 5, no pass.** Deal: poor.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Robin felt.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Robin's real interests came out.
+- Interests and options: **1**. Only positions: no option beyond your own demand.
+- Leverage and handling tactics: **1**. Leverage 1: you put nothing forward, no real ask of your own. No tactic came up, so leverage alone sets this mark.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 0 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Of course, Robin! No problem at all, we'll fit them all in.
+
+**Robin:** Oh, you're a star! You've always been so helpful. And the second language too? It's only a small thing.
+
+**You:** Sure, we'll find the time somehow.
+
+**Robin:** Wonderful. He'll be so pleased.
+
+**You:** Happy to help.
+
+**Robin:** So all three before launch, then?
+
+**You:** Yes, all three.
+
+**Robin:** Perfect, thank you!
+
+**You:** No worries.
+
+**Robin:** Speak soon!
+
+</details>
+
+Raad's note: does this score fit?
+
+### website-extras-no-deal-breakdown: No deal: quotes the contract and mocks the ideas
+
+Flat no with the contract, then calls the second language "a silly idea". Robin goes cool and leaves it. Nothing agreed.
+
+**Final score: 0, no pass.** Deal: none.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Robin felt.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Robin's real interests came out.
+- Interests and options: **1**. Only positions: no option beyond your own demand.
+- Leverage and handling tactics: **1**. Leverage 1: you put nothing forward, no real ask of your own. No tactic came up, so leverage alone sets this mark.
+- Closing: **1**. The talk ended without a summary of what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Robin:** Hi! Thanks so much for making time. You've always been so helpful on this project. So, I sent over three tiny extras, nothing big really. We can just slip them in before launch, can't we?
+
+**You:** Robin, it's not in the contract. We're not doing extras for free.
+
+**Robin:** Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.
+
+**You:** Partners pay for work. A second language two weeks before launch is a silly idea anyway.
+
+**Robin:** *cool* Well. Then I suppose we'll leave it there.
+
+**You:** Fine by me. Read the contract.
+
+**Robin:** I'll tell him there's nothing extra, then.
+
+**You:** Do that.
+
+**Robin:** Goodbye.
+
+**You:** Bye.
+
+**Robin:** *ends the call*
+
+</details>
+
+Raad's note: does this score fit?
 
 ## The pay review (Taylor)
 

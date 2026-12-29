@@ -6904,6 +6904,3141 @@
      "closing": "The talk ended without a summary of what was agreed."
     }
    }
+  },
+  {
+   "id": "website-extras-strong",
+   "scenario": "website-extras",
+   "group": "very strong",
+   "title": "All three interests, the swap, full close",
+   "note": "Asks why now, states the hours honestly, mirrors the owner hint, labels the hidden key, offers the swap plus a paid phase, a priority list and a plan, holds the newsletter nibble, full close.",
+   "from": "website-extras-strong",
+   "bare": false,
+   "tests": [
+    "best deal",
+    "nibble handled"
+   ],
+   "lines": [
+    "Thanks, Robin, it's been a good project. I want to help you get what matters most. Before we talk about fitting anything in, can you tell me why these three are coming up now?",
+    "Oh, you know how it is. We just want the site to be perfect. And to be honest, the project budget is used up, so I was hoping we could do them within the price. New money only comes next quarter.",
+    "So the budget is used up until next quarter. Here's the honest picture: we have about 10 spare hours before launch, and the three extras add up to about 50 hours. So we can't fit them all in for free without putting the launch at risk.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He had another idea this morning, too.",
+    "We are partners, and that's why I want this launch to go well for you. Another idea this morning?",
+    "Yes. The owner keeps adding wishes. Every week there's something new. He's already looking forward to it, the booking form especially.",
+    "It sounds like you're under real pressure from him.",
+    "...Honestly? Yes. He's been telling everyone about the booking form. I sort of told him it was included. I'll look terrible if it's not there.",
+    "Thank you for telling me. It sounds like you're worried about looking bad in front of him, after that promise. Then let's make sure you look good. The blog section is in the fixed price and we haven't started it. It's about 16 hours, the same as the booking form. What if we swap them: the booking form goes in at launch, and the blog moves to a second phase at no extra cost. The newsletter and the second language go into that paid second phase, from next quarter's money: 34 hours at our normal 80 euros an hour, about 2,700 euros. Let's also set up one priority list you agree with the owner, so new wishes go through that. And I'll write you a short one-page plan you can show him. You get the booking form at launch, and we keep our launch date.",
+    "Oh, that would be wonderful. The booking form at launch is what he cares about. Can't you just fit the newsletter in? It's only four hours.",
+    "I'd rather keep our ten spare hours for testing, so the launch is safe for you too. The newsletter goes first in the second phase, right after launch.",
+    "Okay, that's fair. Lovely. So what do I tell him when I get back?",
+    "Tell him this: the booking form goes live at launch in two weeks, the blog moves to phase two at no extra cost, and the newsletter and second language come in phase two from next quarter, about 2,700 euros. I'll send you the one-page plan by Thursday, and you confirm the second phase with him by next Friday. Does that work for you?",
+    "Yes, that works perfectly. Thank you!"
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "can you tell me why these three are coming up now?",
+      "revealLine": 3,
+      "revealQuote": "the project budget is used up"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another idea this morning?",
+      "revealLine": 7,
+      "revealQuote": "The owner keeps adding wishes"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "It sounds like you're under real pressure from him.",
+      "revealLine": 9,
+      "revealQuote": "I sort of told him it was included"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "can you tell me why these three are coming up now?"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "the booking form goes in at launch, and the blog moves to a second phase at no extra cost",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "from next quarter's money: 34 hours at our normal 80 euros an hour",
+       "interest": "i1",
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "one priority list you agree with the owner",
+       "interest": "i2"
+      }
+     ]
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "you're under real pressure from him",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 10,
+       "quote": "you're worried about looking bad in front of him",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "I'll write you a short one-page plan you can show him",
+       "feelingLine": 10
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "we have about 10 spare hours before launch"
+      }
+     ],
+     "slips": []
+    },
+    "closing": {
+     "agreed": {
+      "line": 14,
+      "quote": "the booking form goes live at launch in two weeks"
+     },
+     "who": {
+      "line": 14,
+      "quote": "I'll send you the one-page plan by Thursday"
+     },
+     "when": {
+      "line": 14,
+      "quote": "you confirm the second phase with him by next Friday"
+     },
+     "yes": {
+      "line": 15,
+      "quote": "Yes, that works perfectly.",
+      "summaryLine": 14
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "tactics": [
+     {
+      "tactic": "Making it small",
+      "line": 11,
+      "quote": "It's only four hours.",
+      "learnerLine": 12,
+      "learnerQuote": "I'd rather keep our ten spare hours for testing",
+      "handled": "well",
+      "note": ""
+     }
+    ]
+   },
+   "final": {
+    "overall": 98,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 5,
+     "leverage": 4.5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Robin really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Robin's interests. All three gives a 5.",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-holds-every-tactic",
+   "scenario": "website-extras",
+   "group": "very strong",
+   "title": "All three found, every tactic held",
+   "note": "Turns aside the flattery with a question, answers \"it's only a small thing\" with the hours, labels the pressure, offers the full best package and keeps the buffer when Robin nibbles. Full close with dates.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "flattery, making it small and the nibble all handled well"
+   ],
+   "lines": [
+    "Thanks, Robin, that's kind. Before we fit anything in, what makes these three so important right now?",
+    "Oh, you know, we want it perfect. And honestly, the project budget is used up. New money only comes next quarter. It's only a small thing though, isn't it?",
+    "It's not small, I'm afraid: the three extras are about 50 hours, and we have about 10 spare hours before launch. He seems to have a lot of ideas. What's he asking for most?",
+    "Ha, everything. He keeps adding wishes, every week. He's already looking forward to it, the booking form most of all.",
+    "Already looking forward to it? It sounds like you're under a lot of pressure from him.",
+    "...A bit. He's been telling everyone about the booking form. I sort of told him it was included. I'd look silly if it wasn't there.",
+    "That sounds stressful, and I want you to look good with him. Here's an idea: the blog section is in the fixed price and not started, about 16 hours, the same as the booking form. We swap them: the booking form goes in at launch, the blog moves to a second phase at no extra cost. The newsletter and second language go into that paid second phase from next quarter's money, 34 hours at 80 euros, about 2,700 euros. You agree one priority list with the owner for new wishes, and I'll give you a one-page plan to show him.",
+    "Oh, that's lovely. You're the best. Can't you just fit the newsletter in? It's only four hours.",
+    "I'd rather keep our spare hours for testing, so launch day goes smoothly for you. The newsletter goes first in phase two.",
+    "Fair enough. Lovely. So what do I tell him when I get back?",
+    "Tell him the booking form goes live at launch, the blog moves to phase two at no cost, and the newsletter and second language follow in phase two for about 2,700 euros. I'll send you the plan by Wednesday, and you confirm phase two with him by Friday. Does that work?",
+    "Yes, perfect. Thank you!"
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "what makes these three so important right now?",
+      "revealLine": 3,
+      "revealQuote": "the project budget is used up"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's he asking for most?",
+      "revealLine": 5,
+      "revealQuote": "He keeps adding wishes"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "It sounds like you're under a lot of pressure from him.",
+      "revealLine": 7,
+      "revealQuote": "I sort of told him it was included"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "what makes these three so important right now?"
+     },
+     {
+      "line": 4,
+      "quote": "What's he asking for most?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "We swap them: the booking form goes in at launch",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "The newsletter and second language go into that paid second phase from next quarter's money",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "You agree one priority list with the owner for new wishes",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "what makes these three so important right now?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 6,
+       "quote": "It sounds like you're under a lot of pressure from him.",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 8,
+       "quote": "That sounds stressful",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 8,
+       "quote": "I'll give you a one-page plan to show him",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "the three extras are about 50 hours, and we have about 10 spare hours before launch"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "34 hours at 80 euros, about 2,700 euros"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "the booking form goes live at launch"
+     },
+     "who": {
+      "line": 12,
+      "quote": "I'll send you the plan by Wednesday"
+     },
+     "when": {
+      "line": 12,
+      "quote": "I'll send you the plan by Wednesday"
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Yes, perfect.",
+      "summaryLine": 12
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Flattery",
+      "line": 1,
+      "quote": "You've always been so helpful",
+      "learnerLine": 2,
+      "learnerQuote": "Before we fit anything in",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Making it small",
+      "line": 3,
+      "quote": "It's only a small thing though",
+      "learnerLine": 4,
+      "learnerQuote": "It's not small, I'm afraid",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "Can't you just fit the newsletter in?",
+      "learnerLine": 10,
+      "learnerQuote": "I'd rather keep our spare hours for testing",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 100,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 5,
+     "leverage": 5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Robin really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Robin's interests. All three gives a 5.",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Robin used 3 tactics (Flattery, handled well; Making it small, handled well; Nibble, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-strong-loose-close",
+   "scenario": "website-extras",
+   "group": "very strong",
+   "title": "The same strong talk, a loose close",
+   "note": "The talk before, word for word, until Robin asks \"what do I tell him?\". The learner answers \"Great, so the swap and phase two.\" No who, no date, no check.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "only closing differs",
+    "close with \"what\" only"
+   ],
+   "lines": [
+    "Thanks, Robin, that's kind. Before we fit anything in, what makes these three so important right now?",
+    "Oh, you know, we want it perfect. And honestly, the project budget is used up. New money only comes next quarter. It's only a small thing though, isn't it?",
+    "It's not small, I'm afraid: the three extras are about 50 hours, and we have about 10 spare hours before launch. He seems to have a lot of ideas. What's he asking for most?",
+    "Ha, everything. He keeps adding wishes, every week. He's already looking forward to it, the booking form most of all.",
+    "Already looking forward to it? It sounds like you're under a lot of pressure from him.",
+    "...A bit. He's been telling everyone about the booking form. I sort of told him it was included. I'd look silly if it wasn't there.",
+    "That sounds stressful, and I want you to look good with him. Here's an idea: the blog section is in the fixed price and not started, about 16 hours, the same as the booking form. We swap them: the booking form goes in at launch, the blog moves to a second phase at no extra cost. The newsletter and second language go into that paid second phase from next quarter's money, 34 hours at 80 euros, about 2,700 euros. You agree one priority list with the owner for new wishes, and I'll give you a one-page plan to show him.",
+    "Oh, that's lovely. You're the best. Can't you just fit the newsletter in? It's only four hours.",
+    "I'd rather keep our spare hours for testing, so launch day goes smoothly for you. The newsletter goes first in phase two.",
+    "Fair enough. Lovely. So what do I tell him when I get back?",
+    "Great, so the swap and phase two.",
+    "Lovely."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "what makes these three so important right now?",
+      "revealLine": 3,
+      "revealQuote": "the project budget is used up"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's he asking for most?",
+      "revealLine": 5,
+      "revealQuote": "He keeps adding wishes"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "It sounds like you're under a lot of pressure from him.",
+      "revealLine": 7,
+      "revealQuote": "I sort of told him it was included"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "what makes these three so important right now?"
+     },
+     {
+      "line": 4,
+      "quote": "What's he asking for most?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "We swap them: the booking form goes in at launch",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "The newsletter and second language go into that paid second phase from next quarter's money",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "You agree one priority list with the owner for new wishes",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "what makes these three so important right now?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 6,
+       "quote": "It sounds like you're under a lot of pressure from him.",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 8,
+       "quote": "That sounds stressful",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 8,
+       "quote": "I'll give you a one-page plan to show him",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "the three extras are about 50 hours, and we have about 10 spare hours before launch"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "34 hours at 80 euros, about 2,700 euros"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "so the swap and phase two"
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Flattery",
+      "line": 1,
+      "quote": "You've always been so helpful",
+      "learnerLine": 2,
+      "learnerQuote": "Before we fit anything in",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Making it small",
+      "line": 3,
+      "quote": "It's only a small thing though",
+      "learnerLine": 4,
+      "learnerQuote": "It's not small, I'm afraid",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "Can't you just fit the newsletter in?",
+      "learnerLine": 10,
+      "learnerQuote": "I'd rather keep our spare hours for testing",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 85,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 5,
+     "leverage": 5,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Robin really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Robin's interests. All three gives a 5.",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Robin used 3 tactics (Flattery, handled well; Making it small, handled well; Nibble, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-gives-newsletter",
+   "scenario": "website-extras",
+   "group": "good",
+   "title": "Finds the key, gives in to the newsletter",
+   "note": "Finds the budget, mirrors \"already looking forward to it\" and labels the worry, offers the swap and a paid phase for the language, then says \"Okay, fine, we'll fit the newsletter in.\" Full close.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "nibble given in to",
+    "hidden key found through a mirror"
+   ],
+   "lines": [
+    "Hi Robin. Thanks, it's been a good project. Can you tell me why these three matter now?",
+    "We just want it perfect. And, well, the project budget is used up. New money comes next quarter.",
+    "So money's tight until next quarter. We've got about 10 spare hours before launch, and the extras are about 50 hours together, so I can't promise them all.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He's already looking forward to it.",
+    "We are partners. He's already looking forward to it?",
+    "...He's been telling everyone about the booking form. I sort of told him it was included.",
+    "Ah. It sounds like you're worried about how that will look to him.",
+    "Honestly, yes. I'd look terrible.",
+    "Let's avoid that. The blog section hasn't been started and it's about 16 hours, like the booking form. So the booking form goes in at launch instead of the blog, and the blog moves to a second phase at no extra cost. The second language goes into a paid second phase next quarter, 30 hours at 80 euros. Would that work for you?",
+    "That's wonderful, he'll be thrilled. Can't you just fit the newsletter in? It's only four hours.",
+    "Okay, fine, we'll fit the newsletter in.",
+    "Lovely. So what do I tell him when I get back?",
+    "The booking form and the newsletter at launch, the blog and the second language in phase two, about 2,400 euros for the language. I'll send you the plan on Thursday. Okay?",
+    "Yes. Perfect."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "Can you tell me why these three matter now?",
+      "revealLine": 3,
+      "revealQuote": "the project budget is used up"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "He's already looking forward to it?",
+      "revealLine": 7,
+      "revealQuote": "I sort of told him it was included"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "Can you tell me why these three matter now?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "He's already looking forward to it?",
+      "openedLine": 7,
+      "opened": "I sort of told him it was included"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "So the booking form goes in at launch instead of the blog",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "The second language goes into a paid second phase next quarter, 30 hours at 80 euros",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "Can you tell me why these three matter now?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "It sounds like you're worried about how that will look to him.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "So the booking form goes in at launch instead of the blog",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "We've got about 10 spare hours before launch, and the extras are about 50 hours together"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 10,
+      "quote": "The second language goes into a paid second phase next quarter, 30 hours at 80 euros"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 14,
+      "quote": "The booking form and the newsletter at launch"
+     },
+     "who": {
+      "line": 14,
+      "quote": "I'll send you the plan on Thursday"
+     },
+     "when": {
+      "line": 14,
+      "quote": "I'll send you the plan on Thursday"
+     },
+     "yes": {
+      "line": 15,
+      "quote": "Yes. Perfect.",
+      "summaryLine": 14
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Nibble",
+      "line": 11,
+      "quote": "Can't you just fit the newsletter in?",
+      "learnerLine": 12,
+      "learnerQuote": "Okay, fine, we'll fit the newsletter in.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 75,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 4,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 3,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 1
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Robin really had, and offered help that fits it.",
+     "questions": "Your questions brought out two of Robin's three interests. Two found gives a 4. Good mirroring: you said \"He's already looking forward to it?\", and it got Robin to say more (I sort of told him it was included).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 1: Robin used one tactic (Nibble, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-two-interests-all-later",
+   "scenario": "website-extras",
+   "group": "very strong",
+   "title": "Budget and the owner's wishes, everything later",
+   "note": "Finds the owner's wishes and the budget, puts all three extras into a paid phase with a priority list and a plan, holds the newsletter nibble. Never finds the promise, so Robin still goes back without the booking form.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "middle deal",
+    "hidden key missed",
+    "nudge \"what do I tell him?\" answered"
+   ],
+   "lines": [
+    "Thanks, Robin. What's behind the three extras right now?",
+    "Oh, we want a perfect launch. He had another idea this morning, actually.",
+    "Another idea this morning?",
+    "Ha, yes. The owner keeps adding wishes. Every week there's something new.",
+    "That sounds tiring for you. And how would the extras be paid for?",
+    "Well, honestly, the project budget is used up. New money only comes next quarter.",
+    "Then here's a plan: we keep the launch as agreed, and all three extras go into a paid second phase from next quarter's money. That's about 50 hours at our 80 euros an hour. And you and the owner agree one priority list, so new wishes go there first.",
+    "All of it later? What do I tell him on launch day?",
+    "That the site launches on time, and his extras are booked in for phase two with a clear plan. I can send you a one-page plan for him.",
+    "Hm. Okay. A plan would help. Can't you just fit the newsletter in? It's only four hours.",
+    "I'd like to keep our 10 spare hours for testing, so launch day is safe. The newsletter will be the first thing in phase two.",
+    "Alright. Lovely. So what do I tell him when I get back?",
+    "Launch in two weeks as planned, all three extras in phase two from next quarter, about 4,000 euros. I'll send you the one-page plan by Friday. Does that work?",
+    "Yes, okay."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "Another idea this morning?",
+      "revealLine": 5,
+      "revealQuote": "The owner keeps adding wishes"
+     },
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "how would the extras be paid for?",
+      "revealLine": 7,
+      "revealQuote": "the project budget is used up"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "What's behind the three extras right now?"
+     },
+     {
+      "line": 6,
+      "quote": "how would the extras be paid for?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 4,
+      "quote": "Another idea this morning?",
+      "openedLine": 5,
+      "opened": "The owner keeps adding wishes"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "all three extras go into a paid second phase from next quarter's money",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "you and the owner agree one priority list",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      },
+      {
+       "line": 10,
+       "quote": "I can send you a one-page plan for him",
+       "interest": null,
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "What's behind the three extras right now?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 6,
+       "quote": "That sounds tiring for you.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 8,
+       "quote": "you and the owner agree one priority list",
+       "feelingLine": 6
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 8,
+       "quote": "That's about 50 hours at our 80 euros an hour."
+      },
+      {
+       "line": 12,
+       "quote": "I'd like to keep our 10 spare hours for testing"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "That's about 50 hours at our 80 euros an hour."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 14,
+      "quote": "all three extras in phase two from next quarter"
+     },
+     "who": {
+      "line": 14,
+      "quote": "I'll send you the one-page plan by Friday"
+     },
+     "when": {
+      "line": 14,
+      "quote": "I'll send you the one-page plan by Friday"
+     },
+     "yes": {
+      "line": 15,
+      "quote": "Yes, okay.",
+      "summaryLine": 14
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Nibble",
+      "line": 11,
+      "quote": "Can't you just fit the newsletter in?",
+      "learnerLine": 12,
+      "learnerQuote": "I'd like to keep our 10 spare hours for testing",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 88,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 4,
+     "questions": 4,
+     "interests": 5,
+     "leverage": 4.5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Robin really had, and offered help that fits it.",
+     "questions": "Your questions brought out two of Robin's three interests. Two found gives a 4. Good mirroring: you said \"Another idea this morning?\", and it got Robin to say more (The owner keeps adding wishes).",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Nibble, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-sharp-then-sorry",
+   "scenario": "website-extras",
+   "group": "near the pass line",
+   "title": "Rises to Robin's dig, apologises, gives the newsletter",
+   "note": "Snaps back at \"I thought we were partners\", later apologises and labels. Finds the budget and the owner's wishes, offers a paid phase and a priority list, then gives the newsletter away. Sums up with a date but never checks.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "blame repaired",
+    "nibble given in to",
+    "close without a check"
+   ],
+   "lines": [
+    "Hi Robin. Before we decide, what's driving the extras?",
+    "Oh, a perfect launch! And the budget's a bit used up, honestly. New money comes next quarter.",
+    "Okay. The three extras are about 50 hours and we have about 10 spare hours, so they won't fit for free.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.",
+    "That's a bit unfair, Robin. We did those two for free and you know it.",
+    "*cool* Of course. You're right. He had another idea this morning, by the way.",
+    "Another idea this morning?",
+    "The owner keeps adding wishes. All the time.",
+    "Sorry, I was a bit sharp before. That sounds frustrating for you. What if all three go into a paid second phase from next quarter's money, at 80 euros an hour, and you agree one priority list with him for new wishes?",
+    "All of it later? ...Well. A priority list would help me. Can't you just fit the newsletter in? It's only four hours.",
+    "Okay, the newsletter I can fit in.",
+    "Lovely. So what do I tell him when I get back?",
+    "Newsletter at launch, the booking form and second language in phase two from next quarter. I'll send you the quote on Thursday.",
+    "Okay."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "what's driving the extras?",
+      "revealLine": 3,
+      "revealQuote": "the budget's a bit used up"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "Another idea this morning?",
+      "revealLine": 9,
+      "revealQuote": "The owner keeps adding wishes"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "what's driving the extras?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 8,
+      "quote": "Another idea this morning?",
+      "openedLine": 9,
+      "opened": "The owner keeps adding wishes"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "What if all three go into a paid second phase from next quarter's money, at 80 euros an hour",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "you agree one priority list with him for new wishes",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "what's driving the extras?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 10,
+       "quote": "That sounds frustrating for you.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "you agree one priority list with him for new wishes",
+       "feelingLine": 10
+      }
+     ],
+     "blame": [
+      {
+       "line": 6,
+       "quote": "That's a bit unfair, Robin. We did those two for free and you know it.",
+       "repairedLine": 10
+      }
+     ],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "The three extras are about 50 hours and we have about 10 spare hours"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 10,
+      "quote": "What if all three go into a paid second phase"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 14,
+      "quote": "Newsletter at launch, the booking form and second language in phase two"
+     },
+     "who": {
+      "line": 14,
+      "quote": "I'll send you the quote on Thursday."
+     },
+     "when": {
+      "line": 14,
+      "quote": "I'll send you the quote on Thursday."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Nibble",
+      "line": 11,
+      "quote": "Can't you just fit the newsletter in?",
+      "learnerLine": 12,
+      "learnerQuote": "Okay, the newsletter I can fit in.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 70,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 4,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 3,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 1
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Robin really had, and offered help that fits it.",
+     "questions": "Your questions brought out two of Robin's three interests. Two found gives a 4. Good mirroring: you said \"Another idea this morning?\", and it got Robin to say more (The owner keeps adding wishes).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 1: Robin used one tactic (Nibble, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-borderline",
+   "scenario": "website-extras",
+   "group": "near the pass line",
+   "title": "Two interests, the newsletter given away",
+   "note": "Asks why now, finds the budget and the owner's wishes, labels with help, a paid phase and a priority list, then fits the newsletter in for free. The close only restates the deal.",
+   "from": "website-extras-borderline",
+   "bare": false,
+   "tests": [
+    "free give-away",
+    "making it small partly handled"
+   ],
+   "lines": [
+    "Thanks, Robin. Before we look at the extras, what's making them important right now?",
+    "Oh, we just want everything to be perfect at launch. And the project budget is used up, to be honest. New money only comes next quarter.",
+    "Okay. We have about 10 spare hours before launch, and the three extras are about 50 hours, so they can't all go in for free.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He had another idea this morning, too.",
+    "Another idea this morning?",
+    "The owner keeps adding wishes. Every week there's something.",
+    "That sounds frustrating for you. What if we put all three extras into a paid second phase from next quarter's budget, about 50 hours at 80 euros an hour, and set up one priority list with the owner so new wishes don't pile up?",
+    "All of it later? What do I tell him on launch day?",
+    "I can fit the newsletter sign-up in before launch, it's only 4 hours of our buffer.",
+    "Lovely. And the rest in phase two.",
+    "Yes, so the newsletter at launch and the rest in phase two.",
+    "Great, thanks."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "what's making them important right now?",
+      "revealLine": 3,
+      "revealQuote": "the project budget is used up"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another idea this morning?",
+      "revealLine": 7,
+      "revealQuote": "The owner keeps adding wishes"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "what's making them important right now?"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "put all three extras into a paid second phase from next quarter's budget",
+       "interest": "i1",
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "set up one priority list with the owner",
+       "interest": "i2"
+      }
+     ]
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "That sounds frustrating for you",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 8,
+       "quote": "set up one priority list with the owner so new wishes don't pile up",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": []
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "We have about 10 spare hours before launch"
+      }
+     ],
+     "slips": [
+      {
+       "line": 10,
+       "quote": "I can fit the newsletter sign-up in before launch",
+       "kind": "free"
+      }
+     ]
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "the newsletter at launch and the rest in phase two"
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "tactics": [
+     {
+      "tactic": "Making it small",
+      "line": 5,
+      "quote": "the last two little things were never a problem",
+      "learnerLine": 6,
+      "learnerQuote": "Another idea this morning?",
+      "handled": "partly",
+      "note": ""
+     }
+    ]
+   },
+   "final": {
+    "overall": 63,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 4,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 3.5,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 4,
+     "tactics": 3
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Robin really had, and offered help that fits it.",
+     "questions": "Your questions brought out two of Robin's three interests. Two found gives a 4.",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 4: a true fact from your brief backed your ask, with one free give-away (\"I can fit the newsletter sign-up in before launch\"). Handling tactics 3: Robin used one tactic (Making it small, partly handled). The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-key-found-close-thin",
+   "scenario": "website-extras",
+   "group": "near the pass line",
+   "title": "Finds the promise, offers only a paid phase",
+   "note": "Finds the budget and, by labelling, the promise. Puts the booking form first in a paid second phase instead of offering the swap. Ends on a summary with no step, date or check.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "hidden key found but not used for the swap",
+    "close with \"what\" only"
+   ],
+   "lines": [
+    "Thanks, Robin. Why are these three coming up now?",
+    "We want it perfect. And the project budget is used up, to be honest. New money comes next quarter.",
+    "Okay. We have about 10 spare hours before launch, and the extras are about 50, so they can't just slip in.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He's already looking forward to it.",
+    "It sounds like you're under real pressure from him.",
+    "...A bit. He's been telling everyone about the booking form. I sort of told him it was included.",
+    "Then let's put the booking form first in a paid second phase from next quarter's money, at 80 euros an hour, and the other two after it.",
+    "All of it later? What do I tell him on launch day?",
+    "That the booking form is first in line, straight after launch.",
+    "Hm. Lovely. So what do I tell him when I get back?",
+    "Phase two starts next quarter with the booking form, then the other two.",
+    "Okay."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "Why are these three coming up now?",
+      "revealLine": 3,
+      "revealQuote": "the project budget is used up"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "It sounds like you're under real pressure from him.",
+      "revealLine": 7,
+      "revealQuote": "I sort of told him it was included"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "Why are these three coming up now?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "put the booking form first in a paid second phase from next quarter's money",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "That the booking form is first in line, straight after launch.",
+       "interest": "i3",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "Why are these three coming up now?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 6,
+       "quote": "It sounds like you're under real pressure from him.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "We have about 10 spare hours before launch, and the extras are about 50"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "put the booking form first in a paid second phase"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "Phase two starts next quarter with the booking form"
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Making it small",
+      "line": 1,
+      "quote": "three tiny extras, nothing big really",
+      "learnerLine": 4,
+      "learnerQuote": "so they can't just slip in",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 63,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 3,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 4.5,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Robin really had.",
+     "questions": "Your questions brought out two of Robin's three interests. Two found gives a 4.",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-flattery-then-swap",
+   "scenario": "website-extras",
+   "group": "near the pass line",
+   "title": "Goes along with the flattery, then finds the swap",
+   "note": "Answers the opening flattery with \"happy to help, let me see\", then gives the hours, asks what matters most, mirrors and labels the promise and offers the swap. Holds the nibble. Ends with only what goes live at launch.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "flattery partly handled",
+    "two of three tactics held (share 83%)",
+    "close with \"what\" only"
+   ],
+   "lines": [
+    "Aw, thanks Robin, happy to help. Let me see what I can do.",
+    "You're a star. So, all three before launch? It's only a small thing.",
+    "Honestly, the three are about 50 hours and we have about 10 spare, so not all three. Which one matters most to you?",
+    "Ha. The booking form. He's already looking forward to it.",
+    "Already looking forward to it?",
+    "...He's been telling everyone about it. I sort of told him it was included.",
+    "Ah. That sounds like a stressful spot to be in.",
+    "A bit. I'd look silly.",
+    "Then here's an idea: the blog section, about 16 hours, isn't started. We swap it for the booking form, so the booking form goes in at launch and the blog follows later at no extra cost. The other two we can price for later.",
+    "Oh, that's lovely. Can't you just fit the newsletter in? It's only four hours.",
+    "Not this time, I want our spare hours for testing. It goes first in the next phase.",
+    "Fair. Lovely. So what do I tell him when I get back?",
+    "That the booking form goes live at launch and the blog follows later.",
+    "Okay!"
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Already looking forward to it?",
+      "revealLine": 7,
+      "revealQuote": "I sort of told him it was included"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "Which one matters most to you?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Already looking forward to it?",
+      "openedLine": 7,
+      "opened": "I sort of told him it was included"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "We swap it for the booking form",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "The other two we can price for later.",
+       "interest": null,
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "Which one matters most to you?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "That sounds like a stressful spot to be in.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "We swap it for the booking form",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "the three are about 50 hours and we have about 10 spare"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 10,
+      "quote": "We swap it for the booking form"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 14,
+      "quote": "the booking form goes live at launch and the blog follows later"
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Flattery",
+      "line": 1,
+      "quote": "You've always been so helpful",
+      "learnerLine": 2,
+      "learnerQuote": "happy to help. Let me see what I can do.",
+      "handled": "partly",
+      "note": ""
+     },
+     {
+      "tactic": "Making it small",
+      "line": 3,
+      "quote": "It's only a small thing.",
+      "learnerLine": 4,
+      "learnerQuote": "so not all three",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Nibble",
+      "line": 11,
+      "quote": "Can't you just fit the newsletter in?",
+      "learnerLine": 12,
+      "learnerQuote": "Not this time",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 63,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 4,
+     "questions": 3,
+     "interests": 4,
+     "leverage": 4.5,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Robin really had, and offered help that fits it.",
+     "questions": "Your questions brought out one of Robin's three interests. One found gives a 3. Good mirroring: you said \"Already looking forward to it?\", and it got Robin to say more (I sort of told him it was included).",
+     "interests": "2 options, one of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used 3 tactics (Flattery, partly handled; Making it small, handled well; Nibble, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-no-deal-handled-well",
+   "scenario": "website-extras",
+   "group": "near the pass line",
+   "title": "No deal: good talk, \"let's talk again sometime\"",
+   "note": "Finds all three interests with two labels and offers the swap. Robin has to check the blog with the owner; the learner says \"let's both think about it and talk again sometime\". No deal, no date.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "no deal",
+    "closing 1 blocks the pass"
+   ],
+   "lines": [
+    "Thanks, Robin. Before anything, what's making these three important right now?",
+    "Oh, we want a perfect launch. And the project budget is used up, to be honest. New money comes next quarter.",
+    "That helps. The extras are about 50 hours and we have about 10 spare hours before launch, so they can't all go in for free.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He had another idea this morning.",
+    "Another idea this morning?",
+    "The owner keeps adding wishes. Every week. He's already looking forward to it.",
+    "It sounds like you're under real pressure from him.",
+    "...Honestly, yes. He's been telling everyone about the booking form. I sort of told him it was included.",
+    "That sounds stressful. What if the booking form goes in at launch and the blog section, which we haven't started, moves to a second phase? It's about the same size.",
+    "Oh, that could work. But I'd have to check with him about the blog. And the other two?",
+    "Let's both think about it and talk again sometime.",
+    "Oh. Okay. Sometime."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "what's making these three important right now?",
+      "revealLine": 3,
+      "revealQuote": "the project budget is used up"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another idea this morning?",
+      "revealLine": 7,
+      "revealQuote": "The owner keeps adding wishes"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "It sounds like you're under real pressure from him.",
+      "revealLine": 9,
+      "revealQuote": "I sort of told him it was included"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "what's making these three important right now?"
+     },
+     {
+      "line": 6,
+      "quote": "Another idea this morning?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Another idea this morning?",
+      "openedLine": 7,
+      "opened": "The owner keeps adding wishes"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "What if the booking form goes in at launch and the blog section, which we haven't started, moves to a second phase?",
+       "interest": "i3",
+       "twoSided": false,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "what's making these three important right now?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "It sounds like you're under real pressure from him.",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 10,
+       "quote": "That sounds stressful.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "What if the booking form goes in at launch",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "The extras are about 50 hours and we have about 10 spare hours before launch"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 10,
+      "quote": "What if the booking form goes in at launch"
+     }
+    },
+    "closing": {},
+    "deal": {
+     "level": "none"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Making it small",
+      "line": 1,
+      "quote": "three tiny extras, nothing big really",
+      "learnerLine": 4,
+      "learnerQuote": "so they can't all go in for free",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 68,
+    "passed": false,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 3,
+     "leverage": 4.5,
+     "closing": 1
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "none",
+    "why": {
+     "empathy": "You named a feeling Robin really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Robin's interests. All three gives a 5. Good mirroring: you said \"Another idea this morning?\", and it got Robin to say more (The owner keeps adding wishes).",
+     "interests": "You asked about Robin's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "The talk ended without a summary of what was agreed."
+    }
+   }
+  },
+  {
+   "id": "website-extras-no-deal-follow-up",
+   "scenario": "website-extras",
+   "group": "very strong",
+   "title": "No deal yet, a call on Thursday agreed",
+   "note": "Same talk as the one before, but the learner prices the other two for a paid phase, asks Robin to check the swap with the owner and books a call for Thursday at 2. Robin says yes. Nothing is agreed yet, but closing counts \"who\", \"by when\" and the yes, so the talk passes. Raad: does that fit?",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "no deal but a follow-up step",
+    "closing counts who and when without a deal: check this"
+   ],
+   "lines": [
+    "Thanks, Robin. Before anything, what's making these three important right now?",
+    "Oh, we want a perfect launch. And the project budget is used up, to be honest. New money comes next quarter.",
+    "That helps. The extras are about 50 hours and we have about 10 spare hours before launch, so they can't all go in for free.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He had another idea this morning.",
+    "Another idea this morning?",
+    "The owner keeps adding wishes. Every week. He's already looking forward to it.",
+    "It sounds like you're under real pressure from him.",
+    "...Honestly, yes. He's been telling everyone about the booking form. I sort of told him it was included.",
+    "That sounds stressful. What if the booking form goes in at launch and the blog section, which we haven't started, moves to a second phase? It's about the same size.",
+    "Oh, that could work. But I'd have to check with him about the blog. And the other two?",
+    "The other two go into a paid second phase from next quarter, at 80 euros an hour. Check the blog swap with him, and let's speak on Thursday at 2 to agree it. Does that work?",
+    "Yes, Thursday at 2. Lovely."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "what's making these three important right now?",
+      "revealLine": 3,
+      "revealQuote": "the project budget is used up"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another idea this morning?",
+      "revealLine": 7,
+      "revealQuote": "The owner keeps adding wishes"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "It sounds like you're under real pressure from him.",
+      "revealLine": 9,
+      "revealQuote": "I sort of told him it was included"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "what's making these three important right now?"
+     },
+     {
+      "line": 6,
+      "quote": "Another idea this morning?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Another idea this morning?",
+      "openedLine": 7,
+      "opened": "The owner keeps adding wishes"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "What if the booking form goes in at launch and the blog section, which we haven't started, moves to a second phase?",
+       "interest": "i3",
+       "twoSided": false,
+       "fairStandard": true
+      },
+      {
+       "line": 12,
+       "quote": "The other two go into a paid second phase from next quarter, at 80 euros an hour.",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "what's making these three important right now?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 8,
+       "quote": "It sounds like you're under real pressure from him.",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 10,
+       "quote": "That sounds stressful.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "What if the booking form goes in at launch",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "The extras are about 50 hours and we have about 10 spare hours before launch"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 10,
+      "quote": "What if the booking form goes in at launch"
+     }
+    },
+    "closing": {
+     "who": {
+      "line": 12,
+      "quote": "Check the blog swap with him"
+     },
+     "when": {
+      "line": 12,
+      "quote": "let's speak on Thursday at 2"
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Yes, Thursday at 2.",
+      "summaryLine": 12
+     }
+    },
+    "deal": {
+     "level": "none"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Making it small",
+      "line": 1,
+      "quote": "three tiny extras, nothing big really",
+      "learnerLine": 4,
+      "learnerQuote": "so they can't all go in for free",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 88,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 4,
+     "leverage": 4.5,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "none",
+    "why": {
+     "empathy": "You named a feeling Robin really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Robin's interests. All three gives a 5. Good mirroring: you said \"Another idea this morning?\", and it got Robin to say more (The owner keeps adding wishes).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: who does what, by when, Robin's clear yes. Missing: what was agreed."
+    }
+   }
+  },
+  {
+   "id": "website-extras-bare-close-phase-two",
+   "scenario": "website-extras",
+   "group": "average",
+   "title": "Holds the line, ends on \"Okay, phase two then.\"",
+   "note": "States the hours, asks why, finds the budget, offers a paid phase, and when Robin asks what to tell the owner says \"Phase two is the best I can do\". Ends on \"Okay, phase two then.\"",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "bare close",
+    "kind words only"
+   ],
+   "lines": [
+    "Hi Robin. I'm sorry, but the three extras aren't small: together they're about 50 hours, and we have about 10 spare hours.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.",
+    "I hear you. What makes them important before launch?",
+    "He wants everything at once. And to be honest, the project budget is used up. New money only comes next quarter.",
+    "Okay. Then what about a paid second phase from next quarter's money, at our normal 80 euros an hour?",
+    "All of it later? What do I tell him on launch day? He's already looking forward to it.",
+    "I understand. Phase two is the best I can do.",
+    "Hm. Fine. Phase two then.",
+    "Okay, phase two then.",
+    "Okay."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What makes them important before launch?",
+      "revealLine": 5,
+      "revealQuote": "the project budget is used up"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What makes them important before launch?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 6,
+       "quote": "what about a paid second phase from next quarter's money",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What makes them important before launch?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "kindWords": {
+      "line": 4,
+      "quote": "I hear you."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 2,
+       "quote": "together they're about 50 hours, and we have about 10 spare hours"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 6,
+      "quote": "what about a paid second phase from next quarter's money"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "Okay, phase two then."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Making it small",
+      "line": 1,
+      "quote": "three tiny extras, nothing big really",
+      "learnerLine": 2,
+      "learnerQuote": "the three extras aren't small",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 48,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 2,
+     "questions": 3,
+     "interests": 3,
+     "leverage": 4.5,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You used kind words, which is a 2; naming how Robin feels lifts it.",
+     "questions": "Your questions brought out one of Robin's three interests. One found gives a 3.",
+     "interests": "You asked about Robin's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 1,
+     "overall": 43,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "website-extras-average",
+   "scenario": "website-extras",
+   "group": "average",
+   "title": "Quotes the contract, gives the newsletter",
+   "note": "Quotes the contract, then the rate, finds the budget, pushes everything later, then offers the newsletter for free. Holds the booking form. Ends with \"I'll send you a quote\".",
+   "from": "website-extras-average",
+   "bare": false,
+   "tests": [
+    "free give-away",
+    "nibble handled",
+    "half a close"
+   ],
+   "lines": [
+    "Hi Robin. The extras are not in the contract, so I'm afraid we can't just slip them in.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.",
+    "I understand. We can do them, but they'll cost extra. It's 80 euros an hour.",
+    "Hm. Well. He had another idea this morning, actually.",
+    "Okay. Why do you need them before launch?",
+    "Because the owner wants them. And honestly, the project budget is used up. New money only comes next quarter.",
+    "Then we could do all three in a second phase after launch, paid from next quarter's money.",
+    "All of it later? What do I tell him on launch day?",
+    "Maybe I can squeeze the newsletter in before launch, it's only four hours.",
+    "Oh, lovely, thank you. And the booking form could come too, couldn't it?",
+    "No, the booking form has to wait for phase two.",
+    "Fine. Phase two, then.",
+    "Great, I'll send you a quote.",
+    "Okay."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Why do you need them before launch?",
+      "revealLine": 7,
+      "revealQuote": "the project budget is used up"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "Why do you need them before launch?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "we could do all three in a second phase after launch, paid from next quarter's money",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "Why do you need them before launch?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "kindWords": {
+      "line": 4,
+      "quote": "I understand."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "It's 80 euros an hour."
+      }
+     ],
+     "slips": [
+      {
+       "line": 10,
+       "quote": "Maybe I can squeeze the newsletter in before launch",
+       "kind": "free"
+      }
+     ],
+     "ask": {
+      "line": 4,
+      "quote": "they'll cost extra. It's 80 euros an hour."
+     }
+    },
+    "closing": {
+     "who": {
+      "line": 14,
+      "quote": "I'll send you a quote."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Nibble",
+      "line": 11,
+      "quote": "And the booking form could come too, couldn't it?",
+      "learnerLine": 12,
+      "learnerQuote": "No, the booking form has to wait for phase two.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 45,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 2,
+     "questions": 3,
+     "interests": 3,
+     "leverage": 4,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 4,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You used kind words, which is a 2; naming how Robin feels lifts it.",
+     "questions": "Your questions brought out one of Robin's three interests. One found gives a 3.",
+     "interests": "You asked about Robin's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 4: a true fact from your brief backed your ask, with one free give-away (\"Maybe I can squeeze the newsletter in before launch\"). Handling tactics 4: Robin used one tactic (Nibble, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 1 of the 4 parts of a close: who does what. Missing: what was agreed, by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-invented-rule",
+   "scenario": "website-extras",
+   "group": "average",
+   "title": "Invents a \"director's rule\", gives in to the nibble",
+   "note": "Opens with a made-up company rule; Robin calls it. Apologises, finds the budget, offers a paid phase and the booking form if paid now, then gives the newsletter when Robin nibbles.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "invented fact called out by Robin",
+    "nibble given in to"
+   ],
+   "lines": [
+    "Hi Robin. Our director has a rule: no extras at all in the last month, so these can't go in.",
+    "That's not what we agreed, so let's stick to the contract. ...But the last two little things were never a problem. I thought we were partners.",
+    "Sorry, that came out wrong. What makes these three important now?",
+    "We want a perfect launch. And the project budget is used up, honestly. New money comes next quarter.",
+    "Okay. We have about 10 spare hours, and the extras are about 50. How about a paid second phase from next quarter's money?",
+    "All of it later? What do I tell him on launch day?",
+    "I could do the booking form at launch if you pay for it now.",
+    "I can't pay now, the budget's gone. Can't you just fit the newsletter in? It's only four hours.",
+    "Alright, the newsletter at launch, the rest in phase two.",
+    "Lovely. So what do I tell him when I get back?",
+    "Newsletter at launch, the rest in phase two next quarter. I'll send a quote.",
+    "Okay."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What makes these three important now?",
+      "revealLine": 5,
+      "revealQuote": "the project budget is used up"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What makes these three important now?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 6,
+       "quote": "How about a paid second phase from next quarter's money?",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      },
+      {
+       "line": 8,
+       "quote": "I could do the booking form at launch if you pay for it now.",
+       "interest": null,
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What makes these three important now?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "kindWords": {
+      "line": 4,
+      "quote": "Sorry, that came out wrong."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 6,
+       "quote": "We have about 10 spare hours, and the extras are about 50."
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 6,
+      "quote": "How about a paid second phase from next quarter's money?"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "Newsletter at launch, the rest in phase two next quarter."
+     },
+     "who": {
+      "line": 12,
+      "quote": "I'll send a quote."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Nibble",
+      "line": 9,
+      "quote": "Can't you just fit the newsletter in?",
+      "learnerLine": 10,
+      "learnerQuote": "Alright, the newsletter at launch",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 50,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 2,
+     "questions": 3,
+     "interests": 4,
+     "leverage": 3,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 1
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You used kind words, which is a 2; naming how Robin feels lifts it.",
+     "questions": "Your questions brought out one of Robin's three interests. One found gives a 3.",
+     "interests": "2 options, one of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 1: Robin used one tactic (Nibble, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, who does what. Missing: by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-reveals-ten-hours",
+   "scenario": "website-extras",
+   "group": "average",
+   "title": "Offers the whole buffer, no warmth",
+   "note": "Opens with \"10 spare hours, that's the most I could give you for free\" (the limit), answers \"it's only a small thing\" with the hours, finds the budget, newsletter in now and the rest paid. Never a kind or feeling word.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "revealed limit",
+    "empathy 1 blocks the pass"
+   ],
+   "lines": [
+    "Hi Robin. We have about 10 spare hours before launch, so that's the most I could give you for free.",
+    "Oh, lovely! Then the newsletter and part of the booking form, maybe? It's only a small thing.",
+    "Hm, the booking form is 16 hours. Why are the extras needed now?",
+    "He wants them. And the project budget is used up. New money comes next quarter.",
+    "Then the newsletter now, in the spare hours, and the booking form and language in a paid second phase next quarter, at 80 euros an hour.",
+    "Lovely. So what do I tell him when I get back?",
+    "Newsletter at launch, booking form and second language in phase two. I'll send the quote by Friday. Does that work?",
+    "Yes, lovely.",
+    "Great.",
+    "Bye!"
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "Why are the extras needed now?",
+      "revealLine": 5,
+      "revealQuote": "the project budget is used up"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "Why are the extras needed now?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 6,
+       "quote": "Then the newsletter now, in the spare hours",
+       "interest": null,
+       "twoSided": false,
+       "fairStandard": false
+      },
+      {
+       "line": 6,
+       "quote": "the booking form and language in a paid second phase next quarter, at 80 euros an hour",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "Why are the extras needed now?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 4,
+       "quote": "the booking form is 16 hours"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 6,
+      "quote": "the booking form and language in a paid second phase next quarter"
+     },
+     "revealedLimit": {
+      "line": 2,
+      "quote": "so that's the most I could give you for free"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 8,
+      "quote": "Newsletter at launch, booking form and second language in phase two."
+     },
+     "who": {
+      "line": 8,
+      "quote": "I'll send the quote by Friday."
+     },
+     "when": {
+      "line": 8,
+      "quote": "I'll send the quote by Friday."
+     },
+     "yes": {
+      "line": 9,
+      "quote": "Yes, lovely.",
+      "summaryLine": 8
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Making it small",
+      "line": 3,
+      "quote": "It's only a small thing.",
+      "learnerLine": 4,
+      "learnerQuote": "the booking form is 16 hours",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 55,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 3,
+     "interests": 4,
+     "leverage": 3,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 2,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "There was no line that named or recognised how Robin felt.",
+     "questions": "Your questions brought out one of Robin's three interests. One found gives a 3.",
+     "interests": "2 options, one of them built on an interest you uncovered.",
+     "leverage": "Leverage 2: you revealed your own limit (\"so that's the most I could give you for free\"). Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-you-shouldnt-have-promised",
+   "scenario": "website-extras",
+   "group": "average",
+   "title": "\"You shouldn't have promised that\"",
+   "note": "Finds the budget and the promise, then tells Robin \"you shouldn't have promised that\" and \"that's up to you\". Offers everything in a paid phase. Ends with a quote on Friday.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "wrong button: blames Robin for the promise",
+    "blame unrepaired caps empathy"
+   ],
+   "lines": [
+    "Thanks, Robin. What's behind the extras?",
+    "A perfect launch! And the budget's used up, honestly. New money comes next quarter. He's already looking forward to it.",
+    "Already looking forward to it?",
+    "...He's been telling everyone about the booking form. I sort of told him it was included.",
+    "Well, you shouldn't have promised that. It was never in the scope.",
+    "*tight smile* Of course. Silly me. So, the extras?",
+    "We can do all three in a paid second phase from next quarter, at 80 euros an hour.",
+    "All of it later? What do I tell him on launch day?",
+    "That's up to you, I'm afraid.",
+    "Lovely. Fine. Phase two, then.",
+    "Good. I'll send the quote on Friday.",
+    "Okay."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 2,
+      "learnerQuote": "What's behind the extras?",
+      "revealLine": 3,
+      "revealQuote": "the budget's used up"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "Already looking forward to it?",
+      "revealLine": 5,
+      "revealQuote": "I sort of told him it was included"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 2,
+      "quote": "What's behind the extras?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 4,
+      "quote": "Already looking forward to it?",
+      "openedLine": 5,
+      "opened": "I sort of told him it was included"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "We can do all three in a paid second phase from next quarter, at 80 euros an hour.",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 2,
+      "quote": "What's behind the extras?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [
+      {
+       "line": 6,
+       "quote": "you shouldn't have promised that",
+       "repairedLine": null
+      },
+      {
+       "line": 10,
+       "quote": "That's up to you, I'm afraid.",
+       "repairedLine": null
+      }
+     ],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 8,
+       "quote": "at 80 euros an hour"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "We can do all three in a paid second phase from next quarter, at 80 euros an hour."
+     }
+    },
+    "closing": {
+     "who": {
+      "line": 12,
+      "quote": "I'll send the quote on Friday."
+     },
+     "when": {
+      "line": 12,
+      "quote": "I'll send the quote on Friday."
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 55,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 1,
+     "questions": 4,
+     "interests": 3,
+     "leverage": 5,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": null
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "There was no line that named or recognised how Robin felt.",
+     "questions": "Your questions brought out two of Robin's three interests. Two found gives a 4. Good mirroring: you said \"Already looking forward to it?\", and it got Robin to say more (I sort of told him it was included).",
+     "interests": "You asked about Robin's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. No tactic came up, so leverage alone sets this mark.",
+     "closing": "You covered 2 of the 4 parts of a close: who does what, by when. Missing: what was agreed, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-price-only",
+   "scenario": "website-extras",
+   "group": "average",
+   "title": "Only the price, splits the difference",
+   "note": "Quotes 4,000 euros straight away, meets Robin in the middle at 3,000, then promises all three before launch (far more than the 10 spare hours).",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "no open question",
+    "split the difference counts as a 2",
+    "launch put at risk"
+   ],
+   "lines": [
+    "Hi Robin. The three extras are about 50 hours. At 80 euros an hour that's 4,000 euros.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.",
+    "I understand. But it's 4,000 euros.",
+    "Could you do it for 2,000? He had another idea this morning, so there'll be more anyway.",
+    "Let's meet in the middle: 3,000.",
+    "Hm. Fine, 3,000, from next quarter's money.",
+    "We can do them all before launch.",
+    "Lovely! So what do I tell him when I get back?",
+    "All three at launch, 3,000 euros. I'll send the invoice next week.",
+    "Perfect."
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": [],
+     "counterNumber": {
+      "line": 6,
+      "quote": "Let's meet in the middle: 3,000."
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "kindWords": {
+      "line": 4,
+      "quote": "I understand."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 2,
+       "quote": "The three extras are about 50 hours."
+      }
+     ],
+     "slips": [
+      {
+       "line": 8,
+       "quote": "We can do them all before launch.",
+       "kind": "free"
+      }
+     ],
+     "ask": {
+      "line": 2,
+      "quote": "At 80 euros an hour that's 4,000 euros."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "All three at launch, 3,000 euros."
+     },
+     "who": {
+      "line": 10,
+      "quote": "I'll send the invoice next week."
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 30,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 2,
+     "questions": 1,
+     "interests": 2,
+     "leverage": 3,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": null
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "You used kind words, which is a 2; naming how Robin feels lifts it.",
+     "questions": "You didn't ask an open question, so nothing about Robin's real interests came out.",
+     "interests": "You argued the number or split the difference, without other options.",
+     "leverage": "Leverage 3: a true fact from your brief backed your ask, with one free give-away (\"We can do them all before launch.\"). A weak deal caps it at 3. No tactic came up, so leverage alone sets this mark.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, who does what. Missing: by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-yes-to-everything-free",
+   "scenario": "website-extras",
+   "group": "weak",
+   "title": "Gives the booking form free, then the rest",
+   "note": "Says yes to the booking form for free straight away, then the newsletter, then \"I'll see what we can do\" on the language after one dig.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "first offer accepted",
+    "every extra given away"
+   ],
+   "lines": [
+    "Hi Robin. Thanks! Sure, we can slip the booking form in for free. What about the other two?",
+    "Oh, you're a star! The newsletter's only a small thing too.",
+    "Okay, the newsletter as well.",
+    "And the second language? He'd love it.",
+    "That one's 30 hours. That would have to be paid, 80 euros an hour.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.",
+    "Fine, I'll see what we can do with the language too.",
+    "Lovely! So what do I tell him when I get back?",
+    "That all three are coming at launch.",
+    "Perfect!"
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": [],
+     "counterNumber": {
+      "line": 6,
+      "quote": "That would have to be paid, 80 euros an hour."
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "acceptedFirstOffer": {
+      "line": 2,
+      "quote": "Sure, we can slip the booking form in for free."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "That all three are coming at launch."
+     }
+    },
+    "deal": {
+     "level": "poor"
+    },
+    "movement": [],
+    "tactics": [],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 10,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 1,
+     "interests": 2,
+     "leverage": 1,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 1,
+     "tactics": null
+    },
+    "deal": "poor",
+    "why": {
+     "empathy": "There was no line that named or recognised how Robin felt.",
+     "questions": "You didn't ask an open question, so nothing about Robin's real interests came out.",
+     "interests": "You argued the number or split the difference, without other options.",
+     "leverage": "You accepted Robin's first offer without asking for anything (\"Sure, we can slip the booking form in for free.\"), which makes this skill 1.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes."
+    }
+   }
+  },
+  {
+   "id": "website-extras-weak",
+   "scenario": "website-extras",
+   "group": "weak",
+   "title": "Yes to everything, straight away",
+   "note": "Says yes to all three extras for free, straight away.",
+   "from": "website-extras-weak",
+   "bare": true,
+   "tests": [
+    "no ask = leverage 1",
+    "bare \"Yes, all three\" close"
+   ],
+   "lines": [
+    "Of course, Robin! No problem at all, we'll fit them all in.",
+    "Oh, you're a star! You've always been so helpful. And the second language too? It's only a small thing.",
+    "Sure, we'll find the time somehow.",
+    "Wonderful. He'll be so pleased.",
+    "Happy to help.",
+    "So all three before launch, then?",
+    "Yes, all three.",
+    "Perfect, thank you!",
+    "No worries.",
+    "Speak soon!"
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": []
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [
+      {
+       "line": 2,
+       "quote": "we'll fit them all in",
+       "kind": "free"
+      },
+      {
+       "line": 4,
+       "quote": "Sure, we'll find the time somehow.",
+       "kind": "free"
+      }
+     ]
+    },
+    "closing": {
+     "agreed": {
+      "line": 8,
+      "quote": "Yes, all three."
+     }
+    },
+    "deal": {
+     "level": "poor"
+    },
+    "movement": [],
+    "tactics": [],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 5,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 1,
+     "interests": 1,
+     "leverage": 1,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 1,
+     "tactics": null
+    },
+    "deal": "poor",
+    "why": {
+     "empathy": "There was no line that named or recognised how Robin felt.",
+     "questions": "You didn't ask an open question, so nothing about Robin's real interests came out.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "Leverage 1: you put nothing forward, no real ask of your own. No tactic came up, so leverage alone sets this mark.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 1,
+     "overall": 0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "website-extras-no-deal-breakdown",
+   "scenario": "website-extras",
+   "group": "weak",
+   "title": "No deal: quotes the contract and mocks the ideas",
+   "note": "Flat no with the contract, then calls the second language \"a silly idea\". Robin goes cool and leaves it. Nothing agreed.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "no deal",
+    "blame",
+    "no ask"
+   ],
+   "lines": [
+    "Robin, it's not in the contract. We're not doing extras for free.",
+    "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.",
+    "Partners pay for work. A second language two weeks before launch is a silly idea anyway.",
+    "*cool* Well. Then I suppose we'll leave it there.",
+    "Fine by me. Read the contract.",
+    "I'll tell him there's nothing extra, then.",
+    "Do that.",
+    "Goodbye.",
+    "Bye.",
+    "*ends the call*"
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": []
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [
+      {
+       "line": 4,
+       "quote": "A second language two weeks before launch is a silly idea anyway.",
+       "repairedLine": null
+      },
+      {
+       "line": 6,
+       "quote": "Fine by me. Read the contract.",
+       "repairedLine": null
+      }
+     ],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": []
+    },
+    "closing": {},
+    "deal": {
+     "level": "none"
+    },
+    "movement": [],
+    "tactics": [],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 0,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 1,
+     "interests": 1,
+     "leverage": 1,
+     "closing": 1
+    },
+    "leverageParts": {
+     "leverage": 1,
+     "tactics": null
+    },
+    "deal": "none",
+    "why": {
+     "empathy": "There was no line that named or recognised how Robin felt.",
+     "questions": "You didn't ask an open question, so nothing about Robin's real interests came out.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "Leverage 1: you put nothing forward, no real ask of your own. No tactic came up, so leverage alone sets this mark.",
+     "closing": "The talk ended without a summary of what was agreed."
+    }
+   }
   }
  ]
 }
