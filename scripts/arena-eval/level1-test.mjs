@@ -137,6 +137,23 @@ eq(cl({ agreed: strong.closing.agreed, when: strong.closing.when }), 3, 'closing
 eq(cl({ ...strong.closing, yes: { ...strong.closing.yes, summaryLine: 8 } }), 4, 'closing: yes only counts after the learner summary')
 eq(cl({ yes: strong.closing.yes }), 1, 'closing: a yes without any summary = 1')
 
+// partial close (Raad, 29 December): "Okay, 8% then" = agreed only; a bare "Okay" = nothing
+{
+  const pt = numberLines([{ role: 'assistant', content: 'I could do 8% now.' }, { role: 'user', content: 'Okay, 8% then.' }, { role: 'assistant', content: 'Good.' }, { role: 'user', content: 'Okay.' }, { role: 'assistant', content: 'Fine.' }], 'Taylor').lines
+  const close = (c) => countMarking({ closing: c }, pt, level1ById('pay-review')).skills.find((x) => x.id === 'closing').score
+  eq(close({ agreed: { line: 2, quote: 'Okay, 8% then' } }), 2, 'closing: "Okay, 8% then" is a partial close (agreed only) = 2')
+  eq(close({ agreed: { line: 4, quote: 'Okay' } }), 1, 'closing: a bare "Okay" names no term = 1')
+  eq(close({ agreed: { line: 2, quote: 'Okay, 8% then' }, yes: { line: 3, quote: 'Good', summaryLine: 2 } }), 2, 'closing: a yes after only a short acceptance does not count')
+}
+{
+  const pt2 = numberLines([{ role: 'assistant', content: 'I could do 8% from next quarter.' }, { role: 'user', content: 'Okay, 8% from next quarter then.' }, { role: 'assistant', content: 'Yes, I can take that upstairs.' }, { role: 'user', content: 'So 8% from April, and you confirm it in writing by Friday. Does that work?' }, { role: 'assistant', content: 'Yes, that works.' }], 'Taylor').lines
+  const close2 = (c) => countMarking({ closing: c }, pt2, level1ById('pay-review')).skills.find((x) => x.id === 'closing').score
+  eq(close2({ agreed: { line: 2, quote: 'Okay, 8% from next quarter then' }, when: { line: 2, quote: 'from next quarter' } }), 3, 'closing: "Okay, 8% from next quarter then" = what + when = 3 (as Raad was told)')
+  eq(close2({ agreed: { line: 2, quote: 'Okay, 8% from next quarter then' }, when: { line: 2, quote: 'from next quarter' }, yes: { line: 3, quote: 'Yes, I can take that upstairs', summaryLine: 2 } }), 4, 'closing: a short acceptance holding two parts can take a yes')
+  eq(close2({ agreed: { line: 4, quote: 'So 8% from April' }, who: { line: 4, quote: 'you confirm it in writing' }, when: { line: 4, quote: 'by Friday' }, yes: { line: 5, quote: 'Yes, that works', summaryLine: 4 } }), 5, 'closing: a real summary followed by a yes = 5')
+  eq(close2({ agreed: { line: 4, quote: 'So 8% from April' }, yes: { line: 5, quote: 'Yes, that works', summaryLine: 4 } }), 3, 'closing: a real one-part summary still takes a yes')
+}
+
 // three-part report text
 const rep = countMarking(strong, lines, sc).skills.find((s) => s.id === 'empathy')
 eq(rep.nextLabel, 'What made it a 5', 'report: a 5 says what made it a 5')
