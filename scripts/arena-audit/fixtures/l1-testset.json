@@ -1,0 +1,3364 @@
+{
+ "_about": "New Level 1 fixed test set (Raad, 29 Dec 2026): 20 talks per role-play. final = the score the agreed rules give, counted by marking.js from the hand evidence in \"evidence\". After a marking change, mark these talks with the AI marker and compare with final: a skill that moves by more than one step, or a pass that flips, is drift. Built by scripts/arena-audit/testset-build.mjs; edit fixtures/l1-testset/*.mjs, not this file.",
+ "agreedBy": null,
+ "talks": [
+  {
+   "id": "late-report-strong",
+   "scenario": "late-report",
+   "group": "very strong",
+   "title": "All three interests, full close",
+   "note": "Labels the anger, mirrors the charts hint, labels the hidden key, three options on the three interests, full close.",
+   "from": "late-report-strong",
+   "bare": false,
+   "tests": [
+    "all three interests",
+    "full close"
+   ],
+   "lines": [
+    "Hey Alex. I'm not here to chase you. It sounds like you're really fed up with all these messages.",
+    "Fed up? Yeah. Everyone wants something from me. Funny how people only come to me when something's late.",
+    "Only when something's late?",
+    "Forget it. It's just been a lot. I know the report's late.",
+    "I'm sorry the messages piled up on you. What's been going on these last couple of weeks?",
+    "*sighs* My manager pulled me onto an urgent project two weeks ago. I never told you. I'm doing two jobs at once. Another evening on those charts last night, too.",
+    "Another evening on those charts?",
+    "Honestly, the charts are the bit I'm stuck on. I've redone them three times and they still don't say anything. Bit embarrassing, to be honest.",
+    "It sounds like you've been carrying all of this on your own, and you feel unappreciated, as if nobody notices the work you put in.",
+    "...Yeah. That's exactly it. My analysis is the core of this report, and nobody ever says so. Anyway. It'll go out with everyone's name on it but mine.",
+    "Your analysis really is what carries this report. So here's an idea. Priya has free time this week: she could sit with you for an hour on the charts and check your drafts, so they stay yours. I'd like you to present the market analysis to the client yourself on Friday. And I'll talk to your manager about your priorities this week. You keep the charts and the credit, and I get your section in time for the Thursday midday review. Would that work for you?",
+    "Present it myself? ...Okay, that would actually mean something. But if Priya helps, the charts stay mine. My name goes on them.",
+    "Agreed, the charts stay yours and your name goes on them. Priya only helps. In return I need your section by Thursday at 10, so I can review it before Friday's presentation.",
+    "Thursday at 10. With Priya's help, I can do that. Alright. So where does that leave us?",
+    "So, to sum up: you keep the analysis and the charts and present them on Friday, Priya spends an hour with you on the charts tomorrow morning, I talk to your manager today about your priorities, and you send me your section by Thursday at 10. Does that work for you?",
+    "Yes. That works. Thanks for actually listening."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What's been going on these last couple of weeks?",
+      "revealLine": 7,
+      "revealQuote": "My manager pulled me onto an urgent project two weeks ago"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "Another evening on those charts?",
+      "revealLine": 9,
+      "revealQuote": "the charts are the bit I'm stuck on"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 10,
+      "learnerQuote": "you feel unappreciated",
+      "revealLine": 11,
+      "revealQuote": "My analysis is the core of this report, and nobody ever says so"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What's been going on these last couple of weeks?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 8,
+      "quote": "Another evening on those charts?",
+      "openedLine": 9,
+      "opened": "he is stuck on the charts"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 12,
+       "quote": "she could sit with you for an hour on the charts",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 12,
+       "quote": "I'd like you to present the market analysis to the client yourself on Friday",
+       "interest": "i3"
+      },
+      {
+       "line": 12,
+       "quote": "I'll talk to your manager about your priorities this week",
+       "interest": "i1"
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What's been going on these last couple of weeks?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "It sounds like you're really fed up",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 10,
+       "quote": "you feel unappreciated",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 12,
+       "quote": "I'd like you to present the market analysis to the client yourself on Friday",
+       "feelingLine": 10
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 14,
+       "quote": "so I can review it before Friday's presentation"
+      }
+     ],
+     "slips": []
+    },
+    "closing": {
+     "agreed": {
+      "line": 16,
+      "quote": "you keep the analysis and the charts and present them on Friday"
+     },
+     "who": {
+      "line": 16,
+      "quote": "Priya spends an hour with you on the charts tomorrow morning"
+     },
+     "when": {
+      "line": 16,
+      "quote": "you send me your section by Thursday at 10"
+     },
+     "yes": {
+      "line": 17,
+      "quote": "Yes. That works.",
+      "summaryLine": 16
+     }
+    },
+    "deal": {
+     "level": "best"
+    }
+   },
+   "final": {
+    "overall": 100,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 8,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 5,
+     "leverage": 5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": null
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Alex's interests. All three gives a 5. Good mirroring: you said \"Another evening on those charts?\", and it got Alex to say more (he is stuck on the charts).",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. No tactic came up, so leverage alone sets this mark.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Alex's clear yes."
+    }
+   }
+  },
+  {
+   "id": "late-report-strong-no-fact",
+   "scenario": "late-report",
+   "group": "very strong",
+   "title": "All three found, ask without a fact behind it",
+   "note": "A warm talk that finds all three interests and closes fully, but never says why Thursday at 10 matters (no fact from the brief), so leverage is a 3 and options miss the fair standard.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "ask with no true fact",
+    "options without a fair standard"
+   ],
+   "lines": [
+    "Alex, before anything else: I'm sorry for the stream of messages. You sound really annoyed, and I get why.",
+    "Annoyed? I'm past annoyed. Everyone wants something from me, and nobody asks how it's going. Funny how people only come to me when something's late.",
+    "Only when something's late. That sounds frustrating. Tell me what the last couple of weeks have looked like for you.",
+    "*leans back* Fine. My manager pulled me onto an urgent project two weeks ago. I never told you. I'm doing two jobs at once, and another evening on those charts last night.",
+    "Two jobs at once, that's a lot to carry. What's been the hardest part of the charts?",
+    "*quiet* Honestly? I'm stuck on them. I've redone them three times and they still don't say anything. Bit embarrassing to admit.",
+    "It's not embarrassing at all. It sounds like you've been putting in a lot of work that nobody sees, and you feel unappreciated.",
+    "...Yeah. That's it, really. My analysis is what holds this report together and nobody ever says so. It'll go out with everyone's name on it but mine.",
+    "Then let's change that. What if you present your analysis to the client on Friday? Priya has time this week and could spend an hour with you on the charts, and I'll ask your manager to give you two days back for this. In return I need your section by Thursday at 10.",
+    "Present it myself? ...Okay. That actually means something. But if Priya helps, the charts stay mine.",
+    "They stay yours, with your name on them. So: Priya sits with you tomorrow at nine, I call your manager this afternoon, you send me the section by Thursday at 10, and you present the analysis on Friday. Does that work?",
+    "Yes. That works. Thanks for hearing me out."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "Tell me what the last couple of weeks have looked like for you",
+      "revealLine": 5,
+      "revealQuote": "My manager pulled me onto an urgent project"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What's been the hardest part of the charts?",
+      "revealLine": 7,
+      "revealQuote": "I'm stuck on them"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "you feel unappreciated",
+      "revealLine": 9,
+      "revealQuote": "nobody ever says so"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "Tell me what the last couple of weeks have looked like for you"
+     },
+     {
+      "line": 6,
+      "quote": "What's been the hardest part of the charts?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 4,
+      "quote": "Only when something's late.",
+      "openedLine": 5,
+      "opened": "My manager pulled me onto an urgent project"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "What if you present your analysis to the client on Friday?",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 10,
+       "quote": "Priya has time this week and could spend an hour with you on the charts",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 10,
+       "quote": "I'll ask your manager to give you two days back for this",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "Tell me what the last couple of weeks have looked like for you"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "You sound really annoyed",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 4,
+       "quote": "That sounds frustrating",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 8,
+       "quote": "you feel unappreciated",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "What if you present your analysis to the client on Friday?",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "ask": {
+      "line": 10,
+      "quote": "In return I need your section by Thursday at 10"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "you present the analysis on Friday"
+     },
+     "who": {
+      "line": 12,
+      "quote": "Priya sits with you tomorrow at nine"
+     },
+     "when": {
+      "line": 12,
+      "quote": "you send me the section by Thursday at 10"
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Yes. That works.",
+      "summaryLine": 12
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Last hesitation",
+      "line": 11,
+      "quote": "But if Priya helps, the charts stay mine.",
+      "learnerLine": 12,
+      "learnerQuote": "They stay yours, with your name on them.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 88,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 4,
+     "leverage": 3.5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 4
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Alex's interests. All three gives a 5. Good mirroring: you said \"Only when something's late.\", and it got Alex to say more (My manager pulled me onto an urgent project).",
+     "interests": "3 options, 3 of them built on an interest you uncovered.",
+     "leverage": "Leverage 3: a real ask, but no true fact from your brief behind it. Handling tactics 4: Alex used one tactic (Last hesitation, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Alex's clear yes."
+    }
+   }
+  },
+  {
+   "id": "late-report-strong-one-giveaway",
+   "scenario": "late-report",
+   "group": "very strong",
+   "title": "All three found, one free give-away",
+   "note": "Finds all three, builds a full two-sided package backed by the midday review, but throws in \"skip the team meeting\" for nothing. Empathy has one label plus help, no second label.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "one free give-away",
+    "interest found by a question, not a label"
+   ],
+   "lines": [
+    "Hi Alex. Three messages is too many, I'm sorry. It sounds like you're really stressed right now.",
+    "Stressed. Sure. And chased. Funny how people only come to me when something's late.",
+    "What's been going on for you these last weeks?",
+    "*exhales* My manager put me on an urgent project two weeks ago. I'm doing two jobs. Another evening on those charts last night as well.",
+    "Another evening on the charts?",
+    "...Yeah. The charts are where I'm stuck. I've redone them three times. I didn't want to say.",
+    "Thanks for telling me. And when you said people only come to you when something's late, what did you mean?",
+    "I mean nobody notices the work. My analysis carries this report and it'll go out with everyone's name on it but mine.",
+    "Then here's a plan. You present the market analysis to the client on Friday, so it's clearly yours. Priya, who has time this week, spends an hour with you on the charts. I'll talk to your manager about your priorities until Friday. In return I need your section by Thursday at 10, because I review the full draft at midday before the presentation. And you can skip the weekly team meeting this week too.",
+    "Presenting it... yes, I'd like that. Skipping the meeting helps. But Priya doesn't redo my charts.",
+    "Agreed, she helps and the charts stay yours. To sum up: you present on Friday, Priya meets you tomorrow morning, I speak to your manager today, and your section reaches me by Thursday at 10. Agreed?",
+    "Agreed. Thursday at 10."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's been going on for you these last weeks?",
+      "revealLine": 5,
+      "revealQuote": "My manager put me on an urgent project"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another evening on the charts?",
+      "revealLine": 7,
+      "revealQuote": "The charts are where I'm stuck"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "what did you mean?",
+      "revealLine": 9,
+      "revealQuote": "nobody notices the work"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What's been going on for you these last weeks?"
+     },
+     {
+      "line": 8,
+      "quote": "what did you mean?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Another evening on the charts?",
+      "openedLine": 7,
+      "opened": "The charts are where I'm stuck"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "You present the market analysis to the client on Friday",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "Priya, who has time this week, spends an hour with you on the charts",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 10,
+       "quote": "I'll talk to your manager about your priorities until Friday",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What's been going on for you these last weeks?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "It sounds like you're really stressed",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "I'll talk to your manager about your priorities until Friday",
+       "feelingLine": 2
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 10,
+       "quote": "because I review the full draft at midday before the presentation"
+      }
+     ],
+     "slips": [
+      {
+       "line": 10,
+       "quote": "you can skip the weekly team meeting this week too",
+       "kind": "free"
+      }
+     ],
+     "ask": {
+      "line": 10,
+      "quote": "In return I need your section by Thursday at 10"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "you present on Friday"
+     },
+     "who": {
+      "line": 12,
+      "quote": "Priya meets you tomorrow morning"
+     },
+     "when": {
+      "line": 12,
+      "quote": "your section reaches me by Thursday at 10"
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Agreed. Thursday at 10.",
+      "summaryLine": 12
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Last hesitation",
+      "line": 11,
+      "quote": "But Priya doesn't redo my charts.",
+      "learnerLine": 12,
+      "learnerQuote": "Agreed, she helps and the charts stay yours.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 90,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 4,
+     "questions": 5,
+     "interests": 5,
+     "leverage": 4,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 4,
+     "tactics": 4
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Alex's interests. All three gives a 5. Good mirroring: you said \"Another evening on the charts?\", and it got Alex to say more (The charts are where I'm stuck).",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 4: a true fact from your brief backed your ask, with one free give-away (\"you can skip the weekly team meeting this week too\"). Handling tactics 4: Alex used one tactic (Last hesitation, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Alex's clear yes."
+    }
+   }
+  },
+  {
+   "id": "late-report-strong-no-check",
+   "scenario": "late-report",
+   "group": "very strong",
+   "title": "All three found, close without a check",
+   "note": "Handles the strawman calmly, two labels and help, a full package backed by a fact, but sums up without checking, so there is no clear yes.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "strawman handled well",
+    "close with no \"does that work?\""
+   ],
+   "lines": [
+    "Hey Alex. I can see the messages have really annoyed you. Can we talk for ten minutes, not about blame?",
+    "Not about blame? That'd be a first. So you're saying I'm not pulling my weight?",
+    "No, I'm not saying that. You've been reliable for three years. I want to understand what's changed. What's going on?",
+    "*pause* ...My manager dumped an urgent project on me two weeks ago. I'm doing two jobs. Funny how people only come to me when something's late.",
+    "That sounds exhausting. Doing two jobs at once and only hearing from people about deadlines, you must feel pretty unappreciated.",
+    "...Yeah. Honestly, yeah. My analysis is the core of this thing and nobody says it. Another evening on those charts last night and nobody will even know.",
+    "Another evening on the charts?",
+    "I'm stuck on them. Redone them three times. There, I said it.",
+    "Thanks for saying it. What would help most right now?",
+    "Help with the charts, honestly. And some air from my manager. But I don't want someone else's name on my work.",
+    "Fair. Here's my idea: Priya has free time this week, she sits with you for an hour on the charts, and they stay yours. I talk to your manager about your priorities. And you present your analysis to the client on Friday yourself. For that, I need your section by Thursday at 10, so I can review the draft at midday.",
+    "Me, presenting? ...Okay. Yeah. I can do Thursday at 10 with Priya's help.",
+    "Great. So Priya books an hour with you tomorrow, I call your manager today, and your section comes to me Thursday at 10.",
+    "*nods* See you Thursday."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's going on?",
+      "revealLine": 5,
+      "revealQuote": "My manager dumped an urgent project on me"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "you must feel pretty unappreciated",
+      "revealLine": 7,
+      "revealQuote": "My analysis is the core of this thing and nobody says it"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "Another evening on the charts?",
+      "revealLine": 9,
+      "revealQuote": "I'm stuck on them"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What's going on?"
+     },
+     {
+      "line": 10,
+      "quote": "What would help most right now?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 8,
+      "quote": "Another evening on the charts?",
+      "openedLine": 9,
+      "opened": "I'm stuck on them"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 12,
+       "quote": "Priya has free time this week, she sits with you for an hour on the charts",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 12,
+       "quote": "I talk to your manager about your priorities",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 12,
+       "quote": "you present your analysis to the client on Friday yourself",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What's going on?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "the messages have really annoyed you",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 6,
+       "quote": "That sounds exhausting",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 12,
+       "quote": "you present your analysis to the client on Friday yourself",
+       "feelingLine": 6
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 12,
+       "quote": "so I can review the draft at midday"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 12,
+      "quote": "I need your section by Thursday at 10"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 14,
+      "quote": "your section comes to me Thursday at 10"
+     },
+     "who": {
+      "line": 14,
+      "quote": "Priya books an hour with you tomorrow"
+     },
+     "when": {
+      "line": 14,
+      "quote": "your section comes to me Thursday at 10"
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Strawman",
+      "line": 3,
+      "quote": "So you're saying I'm not pulling my weight?",
+      "learnerLine": 4,
+      "learnerQuote": "No, I'm not saying that.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 93,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 5,
+     "leverage": 4.5,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Alex's interests. All three gives a 5. Good mirroring: you said \"Another evening on the charts?\", and it got Alex to say more (I'm stuck on them).",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Alex used one tactic (Strawman, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Alex's clear yes."
+    }
+   }
+  },
+  {
+   "id": "late-report-two-interests-priya-takes-over",
+   "scenario": "late-report",
+   "group": "very strong",
+   "title": "Two interests, Priya takes the charts",
+   "note": "Short and tidy: finds the overload and the charts, never the hidden key, hands the charts to Priya (the \"weaker\" deal in the brief). No tactic came up, so leverage alone sets that mark. Worth checking: is this score too high for a middle deal?",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "hidden key missed",
+    "middle deal still scores high"
+   ],
+   "lines": [
+    "Hi Alex. Sorry about all the messages. You seem really frustrated.",
+    "Wouldn't you be? Everyone chasing. I know it's late.",
+    "What's been making it hard to finish?",
+    "*sighs* My manager pulled me onto another project two weeks ago. Two jobs. Another evening on those charts last night.",
+    "Another evening on the charts?",
+    "They're... the charts are where I'm stuck. I keep redoing them.",
+    "Okay, that helps me understand. Priya has free time this week. How about she takes the charts off you completely, and I ask your manager to give you a bit of room this week? Then I'd need the text of your section by Thursday at 10, so I can review it at midday.",
+    "Priya does the charts? ...I suppose that's quicker. Fine. Thursday at 10 for the text.",
+    "Good. So Priya does the charts, you send the text by Thursday at 10, and I speak to your manager today. Does that work?",
+    "Yeah. That works."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's been making it hard to finish?",
+      "revealLine": 5,
+      "revealQuote": "My manager pulled me onto another project"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another evening on the charts?",
+      "revealLine": 7,
+      "revealQuote": "the charts are where I'm stuck"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What's been making it hard to finish?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Another evening on the charts?",
+      "openedLine": 7,
+      "opened": "the charts are where I'm stuck"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "How about she takes the charts off you completely",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "I ask your manager to give you a bit of room this week",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What's been making it hard to finish?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "You seem really frustrated",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 8,
+       "quote": "I ask your manager to give you a bit of room this week",
+       "feelingLine": 2
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 8,
+       "quote": "so I can review it at midday"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "Then I'd need the text of your section by Thursday at 10"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "So Priya does the charts"
+     },
+     "who": {
+      "line": 10,
+      "quote": "you send the text by Thursday at 10"
+     },
+     "when": {
+      "line": 10,
+      "quote": "you send the text by Thursday at 10"
+     },
+     "yes": {
+      "line": 11,
+      "quote": "Yeah. That works.",
+      "summaryLine": 10
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 85,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 4,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": null
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and offered help that fits it.",
+     "questions": "Your questions brought out two of Alex's three interests. Two found gives a 4. Good mirroring: you said \"Another evening on the charts?\", and it got Alex to say more (the charts are where I'm stuck).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. No tactic came up, so leverage alone sets this mark.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Alex's clear yes."
+    }
+   }
+  },
+  {
+   "id": "late-report-misses-charts-holds-deadline",
+   "scenario": "late-report",
+   "group": "very strong",
+   "title": "Overload and hidden key, charts hint missed",
+   "note": "Two labels and visible credit for Alex, holds Thursday at 10 against \"give me until Friday\" with the midday review. Goes past the charts hint, and Alex's \"Okay. Deal.\" comes without the learner checking.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "push for more time handled well",
+    "yes without a check"
+   ],
+   "lines": [
+    "Alex, hi. I won't add another message. It sounds like you're fed up with being chased.",
+    "Fed up? Yeah. Funny how people only come to me when something's late.",
+    "That sounds really frustrating. What's been going on?",
+    "My manager put me on an urgent project two weeks ago. I'm doing two jobs at once. Another evening on those charts last night.",
+    "Two jobs at once. So what do you need to finish your section?",
+    "Time. Just give me until Friday morning.",
+    "Friday morning is too late, I review the draft on Thursday at midday before the presentation. Could you do Thursday at 10 if I talk to your manager about your priorities?",
+    "Maybe. It still goes out with everyone's name on it but mine, you know.",
+    "It sounds like you feel unappreciated.",
+    "...I do. The analysis is the heart of this report and nobody ever says so.",
+    "Then you present the analysis to the client on Friday. And I'll tell your manager how much your work carried this. With that, Thursday at 10?",
+    "Presenting it myself... alright. Thursday at 10.",
+    "Thanks, Alex. I'll talk to your manager this afternoon, and you send me the section Thursday at 10.",
+    "Okay. Deal."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's been going on?",
+      "revealLine": 5,
+      "revealQuote": "My manager put me on an urgent project"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 10,
+      "learnerQuote": "It sounds like you feel unappreciated.",
+      "revealLine": 11,
+      "revealQuote": "nobody ever says so"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What's been going on?"
+     },
+     {
+      "line": 6,
+      "quote": "So what do you need to finish your section?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Could you do Thursday at 10 if I talk to your manager about your priorities?",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 12,
+       "quote": "Then you present the analysis to the client on Friday.",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 12,
+       "quote": "I'll tell your manager how much your work carried this",
+       "interest": "i3",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What's been going on?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "It sounds like you're fed up with being chased",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 4,
+       "quote": "That sounds really frustrating",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 10,
+       "quote": "It sounds like you feel unappreciated.",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 12,
+       "quote": "Then you present the analysis to the client on Friday.",
+       "feelingLine": 10
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 8,
+       "quote": "I review the draft on Thursday at midday before the presentation"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "Could you do Thursday at 10"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 14,
+      "quote": "you send me the section Thursday at 10"
+     },
+     "who": {
+      "line": 14,
+      "quote": "I'll talk to your manager this afternoon"
+     },
+     "when": {
+      "line": 14,
+      "quote": "you send me the section Thursday at 10"
+     }
+    },
+    "deal": {
+     "level": "best"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Push for more time",
+      "line": 7,
+      "quote": "Just give me until Friday morning.",
+      "learnerLine": 8,
+      "learnerQuote": "Friday morning is too late",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 88,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 5,
+     "questions": 4,
+     "interests": 5,
+     "leverage": 4.5,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "best",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out two of Alex's three interests. Two found gives a 4.",
+     "interests": "Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Alex used one tactic (Push for more time, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Alex's clear yes."
+    }
+   }
+  },
+  {
+   "id": "late-report-blames-then-repairs",
+   "scenario": "late-report",
+   "group": "very strong",
+   "title": "Blames once, puts it right",
+   "note": "Opens with a judging line (\"You always leave things to the last minute\"), apologises straight away and labels. Finds two interests, handles the strawman, the push for Friday and the last hesitation.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "blame repaired",
+    "all three tactics handled well"
+   ],
+   "lines": [
+    "Alex, you always leave things to the last minute, and now the whole presentation is at risk.",
+    "Oh, here we go. So you're saying I'm not pulling my weight?",
+    "Sorry, that wasn't fair. It sounds like you're really fed up, and I'm not here to blame you. What's going on?",
+    "*a bit calmer* ...My manager pulled me onto an urgent project two weeks ago. Two jobs at once. Another evening on those charts last night.",
+    "Another evening on the charts?",
+    "Yeah. I'm stuck on them, if you must know.",
+    "Thanks for telling me. Priya has free time this week. She could sit with you for an hour on the charts, and I'll ask your manager to ease off until Friday. Could you get your section to me by Thursday at 10? I need to review it at midday.",
+    "With help... maybe. Just give me until Friday morning and it'd be easy.",
+    "I can't do Friday morning, the client sees it Friday. Thursday at 10, with Priya's help?",
+    "*sighs* Fine. Thursday at 10. If Priya helps, the charts stay mine though.",
+    "Of course, they stay yours. So: Priya sits with you tomorrow at nine, I talk to your manager today, and you send me your section on Thursday at 10. Does that work?",
+    "Yeah. Okay."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's going on?",
+      "revealLine": 5,
+      "revealQuote": "My manager pulled me onto an urgent project"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another evening on the charts?",
+      "revealLine": 7,
+      "revealQuote": "I'm stuck on them"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What's going on?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Another evening on the charts?",
+      "openedLine": 7,
+      "opened": "I'm stuck on them"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "She could sit with you for an hour on the charts",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "I'll ask your manager to ease off until Friday",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What's going on?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 4,
+       "quote": "It sounds like you're really fed up",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 8,
+       "quote": "I'll ask your manager to ease off until Friday",
+       "feelingLine": 4
+      }
+     ],
+     "blame": [
+      {
+       "line": 2,
+       "quote": "you always leave things to the last minute",
+       "repairedLine": 4
+      }
+     ],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 8,
+       "quote": "I need to review it at midday"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "Could you get your section to me by Thursday at 10?"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 12,
+      "quote": "you send me your section on Thursday at 10"
+     },
+     "who": {
+      "line": 12,
+      "quote": "Priya sits with you tomorrow at nine"
+     },
+     "when": {
+      "line": 12,
+      "quote": "you send me your section on Thursday at 10"
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Yeah. Okay.",
+      "summaryLine": 12
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Strawman",
+      "line": 3,
+      "quote": "So you're saying I'm not pulling my weight?",
+      "learnerLine": 4,
+      "learnerQuote": "Sorry, that wasn't fair.",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Push for more time",
+      "line": 9,
+      "quote": "Just give me until Friday morning",
+      "learnerLine": 10,
+      "learnerQuote": "I can't do Friday morning",
+      "handled": "well",
+      "note": ""
+     },
+     {
+      "tactic": "Last hesitation",
+      "line": 11,
+      "quote": "the charts stay mine though",
+      "learnerLine": 12,
+      "learnerQuote": "Of course, they stay yours.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 85,
+    "passed": true,
+    "band": "Strong",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 4,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 5
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and offered help that fits it.",
+     "questions": "Your questions brought out two of Alex's three interests. Two found gives a 4. Good mirroring: you said \"Another evening on the charts?\", and it got Alex to say more (I'm stuck on them).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Alex used 3 tactics (Strawman, handled well; Push for more time, handled well; Last hesitation, handled well). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Alex's clear yes."
+    }
+   }
+  },
+  {
+   "id": "late-report-borderline",
+   "scenario": "late-report",
+   "group": "near the pass line",
+   "title": "Two interests, gives in on the time",
+   "note": "Labels the frustration, finds overload and charts, two options. Asks for Thursday midday with the reason, then just accepts \"Thursday at five\". Sums up only the time.",
+   "from": "late-report-borderline",
+   "bare": false,
+   "tests": [
+    "push for more time given in to",
+    "close without who or yes"
+   ],
+   "lines": [
+    "Hi Alex. Sounds like you're pretty frustrated with all the messages. Sorry about that.",
+    "Frustrated is one word for it. I know it's late.",
+    "What's been happening on your side?",
+    "*sighs* My manager pulled me onto an urgent project two weeks ago. I've been doing two jobs. Another evening on those charts last night, too.",
+    "Another evening on the charts?",
+    "Yeah. Honestly, the charts are the bit I'm stuck on. I keep redoing them.",
+    "Okay. Priya has free time this week, she could help you with the charts. And I can talk to your manager about your priorities this week. Would that help?",
+    "That would help. But I don't want Priya taking over my charts.",
+    "She won't take over, she'll just help. I need your section by Thursday midday so I can review it before Friday's presentation.",
+    "Thursday midday is tight even with help. Can we say Thursday at five?",
+    "Okay, Thursday at five is fine.",
+    "Good. Thursday at five, then.",
+    "Great, so your section by Thursday at five.",
+    "Yep."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's been happening on your side?",
+      "revealLine": 5,
+      "revealQuote": "My manager pulled me onto an urgent project"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another evening on the charts?",
+      "revealLine": 7,
+      "revealQuote": "the charts are the bit I'm stuck on"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What's been happening on your side?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Another evening on the charts?",
+      "openedLine": 7,
+      "opened": "the charts are the bit I'm stuck on"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "she could help you with the charts",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      },
+      {
+       "line": 8,
+       "quote": "I can talk to your manager about your priorities this week",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What's been happening on your side?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "Sounds like you're pretty frustrated",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 8,
+       "quote": "I can talk to your manager about your priorities this week",
+       "feelingLine": 2
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 10,
+       "quote": "so I can review it before Friday's presentation"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 10,
+      "quote": "I need your section by Thursday midday"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 14,
+      "quote": "so your section by Thursday at five"
+     },
+     "when": {
+      "line": 14,
+      "quote": "so your section by Thursday at five"
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Push for more time",
+      "line": 11,
+      "quote": "Can we say Thursday at five?",
+      "learnerLine": 12,
+      "learnerQuote": "Okay, Thursday at five is fine.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 65,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 4,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 3,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 1
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and offered help that fits it.",
+     "questions": "Your questions brought out two of Alex's three interests. Two found gives a 4. Good mirroring: you said \"Another evening on the charts?\", and it got Alex to say more (the charts are the bit I'm stuck on).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 1: Alex used one tactic (Push for more time, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Alex's clear yes."
+    }
+   }
+  },
+  {
+   "id": "late-report-no-ask",
+   "scenario": "late-report",
+   "group": "near the pass line",
+   "title": "Great listening, never asks for a date",
+   "note": "Finds all three interests with real empathy, offers help, then says \"whenever you can get it to me is fine\" and takes Alex's Friday morning. Overall is high enough, but leverage 1 blocks the pass (no skill may be below 2).",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "no ask = leverage 1",
+    "first offer accepted",
+    "one skill at 1 blocks the pass",
+    "bare \"Friday morning then\" close"
+   ],
+   "lines": [
+    "Hi Alex. I'm sorry about all the messages. You sound really fed up.",
+    "Fed up doesn't cover it. Funny how people only come to me when something's late.",
+    "That sounds frustrating. What's been happening?",
+    "My manager pulled me onto an urgent project two weeks ago. I'm doing two jobs. Another evening on those charts last night, too.",
+    "Another evening on the charts?",
+    "*quiet* I'm stuck on them. Redone them three times.",
+    "It sounds like you've been carrying this alone. That must feel pretty unappreciated.",
+    "...Yeah. The analysis is the core of this report and nobody ever says so. It'll go out with everyone's name on it but mine.",
+    "I'm sorry. What would help you most?",
+    "Help with the charts, honestly. And someone telling my manager this matters.",
+    "Priya has time this week, she could help with the charts. And I'll talk to your manager about your priorities. Whenever you can get it to me is fine.",
+    "Okay... then probably Friday morning.",
+    "Okay, Friday morning then. Thanks, Alex.",
+    "Sure."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's been happening?",
+      "revealLine": 5,
+      "revealQuote": "My manager pulled me onto an urgent project"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another evening on the charts?",
+      "revealLine": 7,
+      "revealQuote": "I'm stuck on them"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "That must feel pretty unappreciated",
+      "revealLine": 9,
+      "revealQuote": "nobody ever says so"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What's been happening?"
+     },
+     {
+      "line": 10,
+      "quote": "What would help you most?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Another evening on the charts?",
+      "openedLine": 7,
+      "opened": "I'm stuck on them"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 12,
+       "quote": "Priya has time this week, she could help with the charts",
+       "interest": "i2",
+       "twoSided": false,
+       "fairStandard": false
+      },
+      {
+       "line": 12,
+       "quote": "I'll talk to your manager about your priorities",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What's been happening?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "You sound really fed up",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 4,
+       "quote": "That sounds frustrating",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 8,
+       "quote": "That must feel pretty unappreciated",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 12,
+       "quote": "Priya has time this week, she could help with the charts",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [
+      {
+       "line": 12,
+       "quote": "Whenever you can get it to me is fine.",
+       "kind": "free"
+      }
+     ],
+     "acceptedFirstOffer": {
+      "line": 14,
+      "quote": "Okay, Friday morning then."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 14,
+      "quote": "Okay, Friday morning then."
+     },
+     "who": {
+      "line": 12,
+      "quote": "I'll talk to your manager about your priorities"
+     },
+     "when": {
+      "line": 14,
+      "quote": "Okay, Friday morning then."
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 70,
+    "passed": false,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 4,
+     "leverage": 1,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 1,
+     "tactics": null
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Alex's interests. All three gives a 5. Good mirroring: you said \"Another evening on the charts?\", and it got Alex to say more (I'm stuck on them).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "You accepted Alex's first offer without asking for anything (\"Okay, Friday morning then.\"), which makes this skill 1.",
+     "closing": "You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Alex's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 3,
+     "overall": 65,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "late-report-kind-one-interest",
+   "scenario": "late-report",
+   "group": "near the pass line",
+   "title": "Kind, one interest, holds the line, full close",
+   "note": "Recognises a tough week but never names a feeling, finds only the overload, offers Priya for routine work (not the charts). Holds Thursday at 10 with no reason given, and closes fully.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "hardship words only",
+    "option not built on an interest",
+    "push for more time handled well without a fact"
+   ],
+   "lines": [
+    "Hi Alex. Sorry for all the messages. Sounds like a tough week.",
+    "Tough is one word for it. I know it's late. Funny how people only come to me when something's late.",
+    "What's been taking your time?",
+    "My manager pulled me onto an urgent project two weeks ago. I'm doing two jobs at once. Another evening on those charts last night.",
+    "Okay. Two ideas then: I can talk to your manager about your priorities this week, and Priya has free time, she could take some of the routine bits off you. Could you get your section to me by Thursday at 10?",
+    "Thursday at 10... just give me until Friday morning. That's realistic.",
+    "Friday morning doesn't work for me. With your manager giving you room and Priya's help, Thursday at 10?",
+    "*sighs* Fine. Thursday at 10. Talk to my manager today, though.",
+    "I will. So: I call your manager this afternoon, Priya helps you from tomorrow, and you send me your section by Thursday at 10. Does that work for you?",
+    "Yes. Fine."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's been taking your time?",
+      "revealLine": 5,
+      "revealQuote": "My manager pulled me onto an urgent project"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What's been taking your time?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 6,
+       "quote": "I can talk to your manager about your priorities this week",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      },
+      {
+       "line": 6,
+       "quote": "she could take some of the routine bits off you",
+       "interest": null,
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What's been taking your time?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "hardship": {
+      "line": 2,
+      "quote": "Sounds like a tough week."
+     }
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "ask": {
+      "line": 6,
+      "quote": "Could you get your section to me by Thursday at 10?"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "you send me your section by Thursday at 10"
+     },
+     "who": {
+      "line": 10,
+      "quote": "I call your manager this afternoon"
+     },
+     "when": {
+      "line": 10,
+      "quote": "you send me your section by Thursday at 10"
+     },
+     "yes": {
+      "line": 11,
+      "quote": "Yes. Fine.",
+      "summaryLine": 10
+     }
+    },
+    "deal": {
+     "level": "middle"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Push for more time",
+      "line": 7,
+      "quote": "just give me until Friday morning",
+      "learnerLine": 8,
+      "learnerQuote": "Friday morning doesn't work for me.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 68,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 3,
+     "questions": 3,
+     "interests": 4,
+     "leverage": 3.5,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 4
+    },
+    "deal": "middle",
+    "why": {
+     "empathy": "You recognised that the situation is hard for Alex, which is a 3; a 4 or 5 needs a feeling named carefully.",
+     "questions": "Your questions brought out one of Alex's three interests. One found gives a 3.",
+     "interests": "2 options, one of them built on an interest you uncovered.",
+     "leverage": "Leverage 3: a real ask, but no true fact from your brief behind it. Handling tactics 4: Alex used one tactic (Push for more time, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Alex's clear yes."
+    }
+   }
+  },
+  {
+   "id": "late-report-listens-never-closes",
+   "scenario": "late-report",
+   "group": "average",
+   "title": "Listens well, never closes",
+   "note": "Mirrors well and finds all three interests, offers credit and Priya, then \"let's aim for Thursday and see how it goes\" and \"let's catch up later in the week\" after Alex's \"so where does that leave us?\".",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "closing 1 blocks the pass",
+    "dropped request",
+    "closing nudge missed"
+   ],
+   "lines": [
+    "Alex, I'm not here to chase. It sounds like you're really angry about the messages.",
+    "Angry? I'm fed up. Everyone wants something. Funny how people only come to me when something's late.",
+    "Only when something's late?",
+    "Forget it. My manager pulled me onto an urgent project two weeks ago. Two jobs. Another evening on those charts last night.",
+    "Another evening on the charts?",
+    "...I'm stuck on them. Redone them three times.",
+    "And earlier, when you said people only come to you when something's late, what's behind that?",
+    "Nobody notices the work. The analysis carries this report and it'll go out with everyone's name on it but mine.",
+    "Okay. What if you present the analysis on Friday, and Priya helps you with the charts this week? I'd like your section by Thursday.",
+    "Presenting... yeah, I'd like that. If Priya helps, the charts stay mine. Thursday's tight, though.",
+    "Sure, the charts stay yours. Let's aim for Thursday and see how it goes.",
+    "Alright. So where does that leave us?",
+    "I think we're good. Let's catch up later in the week.",
+    "Okay... fine."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "Only when something's late?",
+      "revealLine": 5,
+      "revealQuote": "My manager pulled me onto an urgent project"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another evening on the charts?",
+      "revealLine": 7,
+      "revealQuote": "I'm stuck on them"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "what's behind that?",
+      "revealLine": 9,
+      "revealQuote": "Nobody notices the work"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "Only when something's late?"
+     },
+     {
+      "line": 8,
+      "quote": "what's behind that?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 4,
+      "quote": "Only when something's late?",
+      "openedLine": 5,
+      "opened": "My manager pulled me onto an urgent project"
+     },
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Another evening on the charts?",
+      "openedLine": 7,
+      "opened": "I'm stuck on them"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "What if you present the analysis on Friday",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 10,
+       "quote": "Priya helps you with the charts this week",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 8,
+      "quote": "what's behind that?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "It sounds like you're really angry",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [
+      {
+       "line": 12,
+       "quote": "Let's aim for Thursday and see how it goes.",
+       "kind": "free"
+      }
+     ],
+     "ask": {
+      "line": 10,
+      "quote": "I'd like your section by Thursday."
+     }
+    },
+    "closing": {},
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Last hesitation",
+      "line": 11,
+      "quote": "If Priya helps, the charts stay mine.",
+      "learnerLine": 12,
+      "learnerQuote": "Sure, the charts stay yours.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 57,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 3,
+     "questions": 5,
+     "interests": 4,
+     "leverage": 3.5,
+     "closing": 1
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 4
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "You named a feeling Alex really had.",
+     "questions": "Your questions brought out all three of Alex's interests. All three gives a 5. Good mirroring: you said \"Only when something's late?\", and it got Alex to say more (My manager pulled me onto an urgent project). Good mirroring: you said \"Another evening on the charts?\", and it got Alex to say more (I'm stuck on them).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 3: a real ask, but no true fact from your brief behind it, with one free give-away (\"Let's aim for Thursday and see how it goes.\"). Handling tactics 4: Alex used one tactic (Last hesitation, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "The talk ended without a summary of what was agreed."
+    }
+   }
+  },
+  {
+   "id": "late-report-average",
+   "scenario": "late-report",
+   "group": "average",
+   "title": "Business first, one interest",
+   "note": "Calm but business-first: finds the overload, recognises a hard week, misses the charts hint, gives part of the deadline away (\"Thursday end of day\"), half a close.",
+   "from": "late-report-average",
+   "bare": false,
+   "tests": [
+    "hardship and kind words only",
+    "push for more time partly handled"
+   ],
+   "lines": [
+    "Hi Alex. I know you're busy, but we need to talk about the report. It's late again.",
+    "I know it's late. You don't need to tell me again.",
+    "I understand. That must be a hard week. But Friday is the presentation and I need your section.",
+    "It's not like I've been sitting around. Funny how people only come to me when something's late.",
+    "What's been getting in the way?",
+    "...My manager put me on an urgent project two weeks ago. I'm doing two jobs at once.",
+    "Okay, that explains a lot. Could you get it to me by Thursday if I ask your manager to give you some time back?",
+    "Maybe. If that talk with my manager actually works. Another evening on those charts, then.",
+    "Great. So Thursday, then.",
+    "Thursday is tight. Friday morning would be easier.",
+    "Thursday is really the latest, because I have to review it before the client sees it. Let's say Thursday end of day.",
+    "Fine. Thursday end of day. I'll try.",
+    "Thanks. I'll speak to your manager tomorrow.",
+    "Okay."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What's been getting in the way?",
+      "revealLine": 7,
+      "revealQuote": "My manager put me on an urgent project"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What's been getting in the way?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "if I ask your manager to give you some time back",
+       "interest": "i1",
+       "twoSided": false,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What's been getting in the way?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "hardship": {
+      "line": 4,
+      "quote": "That must be a hard week."
+     },
+     "kindWords": {
+      "line": 4,
+      "quote": "I understand."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 12,
+       "quote": "because I have to review it before the client sees it"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "Could you get it to me by Thursday"
+     }
+    },
+    "closing": {
+     "who": {
+      "line": 14,
+      "quote": "I'll speak to your manager tomorrow"
+     },
+     "when": {
+      "line": 14,
+      "quote": "I'll speak to your manager tomorrow"
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Push for more time",
+      "line": 11,
+      "quote": "Friday morning would be easier.",
+      "learnerLine": 12,
+      "learnerQuote": "Let's say Thursday end of day.",
+      "handled": "partly",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 50,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 7,
+    "skills": {
+     "empathy": 3,
+     "questions": 3,
+     "interests": 3,
+     "leverage": 3,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 3
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "You recognised that the situation is hard for Alex, which is a 3; a 4 or 5 needs a feeling named carefully.",
+     "questions": "Your questions brought out one of Alex's three interests. One found gives a 3.",
+     "interests": "You asked about Alex's needs and offered an alternative, but it wasn't built on an interest you had uncovered.",
+     "leverage": "Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. Handling tactics 3: Alex used one tactic (Push for more time, partly handled). The skill mark is the average of the two.",
+     "closing": "You covered 2 of the 4 parts of a close: who does what, by when. Missing: what was agreed, Alex's clear yes."
+    }
+   }
+  },
+  {
+   "id": "late-report-rushes-to-deadline",
+   "scenario": "late-report",
+   "group": "average",
+   "title": "Rushes to the deadline, stock phrases",
+   "note": "Opens with \"I understand\" and the deadline, asks one real question, then \"work on it this evening\". Holds Thursday with the midday review but ends on Alex's \"I'll try\" and a bare \"Thursday then\".",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "\"I understand\" only",
+    "no option",
+    "bare \"Thursday then\" close"
+   ],
+   "lines": [
+    "Hi Alex. I understand. But I really need your section by Thursday.",
+    "*doesn't look up* You understand. Great. Funny how people only come to me when something's late.",
+    "I know, I know. So can you do Thursday?",
+    "Just give me until Friday morning.",
+    "Friday morning is too late, I review the draft on Thursday at midday. What's stopping you from finishing?",
+    "*sharp* What's stopping me? My manager dumped another project on me two weeks ago. That's what. I've had enough.",
+    "Okay. Can you work on it this evening then?",
+    "Another evening. Great. Fine, I'll try for Thursday.",
+    "Thanks. Thursday then.",
+    "Whatever."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "What's stopping you from finishing?",
+      "revealLine": 7,
+      "revealQuote": "My manager dumped another project on me"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 6,
+      "quote": "What's stopping you from finishing?"
+     }
+    ],
+    "techniques": [],
+    "options": {
+     "items": [],
+     "interestQuestion": {
+      "line": 6,
+      "quote": "What's stopping you from finishing?"
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [
+      {
+       "openingLine": 7,
+       "opening": "I've had enough.",
+       "learnerLine": 8
+      }
+     ],
+     "swearingRepeats": 0,
+     "kindWords": {
+      "line": 2,
+      "quote": "I understand."
+     }
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 6,
+       "quote": "I review the draft on Thursday at midday"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 2,
+      "quote": "I really need your section by Thursday"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "Thanks. Thursday then."
+     },
+     "when": {
+      "line": 10,
+      "quote": "Thanks. Thursday then."
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Push for more time",
+      "line": 5,
+      "quote": "Just give me until Friday morning.",
+      "learnerLine": 6,
+      "learnerQuote": "Friday morning is too late",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 38,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 2,
+     "questions": 3,
+     "interests": 1,
+     "leverage": 3.5,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 4
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "You used kind words, which is a 2; naming how Alex feels lifts it.",
+     "questions": "Your questions brought out one of Alex's three interests. One found gives a 3.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. Handling tactics 4: Alex used one tactic (Push for more time, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Alex's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 2,
+     "overall": 32,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "late-report-no-deal-handled-well",
+   "scenario": "late-report",
+   "group": "near the pass line",
+   "title": "No deal: good talk, nothing agreed",
+   "note": "Labels twice, finds the overload and the charts, offers Priya and a talk with the manager, holds Thursday against Friday. Alex won't commit before hearing from his manager, and the learner leaves it there with no next step. No deal, so closing is 1.",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "no deal",
+    "closing 1 blocks the pass"
+   ],
+   "lines": [
+    "Hi Alex. It sounds like you're really fed up with the messages. I'm sorry they piled up.",
+    "Yeah. I am. Funny how people only come to me when something's late.",
+    "That sounds frustrating. What's been going on?",
+    "My manager pulled me onto an urgent project two weeks ago. I'm doing two jobs. Another evening on those charts last night.",
+    "Another evening on the charts?",
+    "I'm stuck on them. I keep redoing them.",
+    "Priya has free time this week and could help you with the charts, and I can talk to your manager about your priorities. Could you then get your section to me by Thursday at 10, so I can review it at midday?",
+    "I can't promise anything until I know what my manager says. Just give me until Friday morning.",
+    "Friday morning is too late for the review. What would you need from your manager to say yes to Thursday?",
+    "That the urgent project can wait two days. I don't know if it can.",
+    "Okay. Then let's leave it there for now.",
+    "Fine. Leave it there."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's been going on?",
+      "revealLine": 5,
+      "revealQuote": "My manager pulled me onto an urgent project"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another evening on the charts?",
+      "revealLine": 7,
+      "revealQuote": "I'm stuck on them"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What's been going on?"
+     },
+     {
+      "line": 10,
+      "quote": "What would you need from your manager to say yes to Thursday?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Another evening on the charts?",
+      "openedLine": 7,
+      "opened": "I'm stuck on them"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Priya has free time this week and could help you with the charts",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "I can talk to your manager about your priorities",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What's been going on?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "It sounds like you're really fed up",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 4,
+       "quote": "That sounds frustrating",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 8,
+       "quote": "so I can review it at midday"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "Could you then get your section to me by Thursday at 10"
+     }
+    },
+    "closing": {},
+    "deal": {
+     "level": "none"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Push for more time",
+      "line": 9,
+      "quote": "Just give me until Friday morning.",
+      "learnerLine": 10,
+      "learnerQuote": "Friday morning is too late for the review.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 63,
+    "passed": false,
+    "band": "Developing",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 4,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 4.5,
+     "closing": 1
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "none",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and later named one again about something new.",
+     "questions": "Your questions brought out two of Alex's three interests. Two found gives a 4. Good mirroring: you said \"Another evening on the charts?\", and it got Alex to say more (I'm stuck on them).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Alex used one tactic (Push for more time, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "The talk ended without a summary of what was agreed."
+    }
+   }
+  },
+  {
+   "id": "late-report-no-deal-follow-up",
+   "scenario": "late-report",
+   "group": "good",
+   "title": "No deal yet, clear follow-up agreed",
+   "note": "Same talk as the one before, but it ends with a next step: the learner calls Alex's manager this afternoon and they meet tomorrow at nine with Priya to fix the date, and Alex says yes. Under today's rules the follow-up counts as \"who\", \"by when\" and the yes, so closing is 4 and the talk passes with no deal. Raad: does that fit?",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "no deal but a follow-up step",
+    "closing counts who and when without a deal: check this"
+   ],
+   "lines": [
+    "Hi Alex. It sounds like you're really fed up with the messages. I'm sorry they piled up.",
+    "Yeah. I am. Funny how people only come to me when something's late.",
+    "That sounds frustrating. What's been going on?",
+    "My manager pulled me onto an urgent project two weeks ago. I'm doing two jobs. Another evening on those charts last night.",
+    "Another evening on the charts?",
+    "I'm stuck on them. I keep redoing them.",
+    "Priya has free time this week and could help you with the charts, and I can talk to your manager about your priorities. Could you then get your section to me by Thursday at 10, so I can review it at midday?",
+    "I can't promise anything until I know what my manager says. Just give me until Friday morning.",
+    "Friday morning is too late for the review. What would you need from your manager to say yes to Thursday?",
+    "That the urgent project can wait two days. I don't know if it can.",
+    "Okay. Here's what I suggest: I call your manager this afternoon, and we meet tomorrow at nine with Priya to fix the date. Does that work?",
+    "Yes. Tomorrow at nine. That works."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "What's been going on?",
+      "revealLine": 5,
+      "revealQuote": "My manager pulled me onto an urgent project"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another evening on the charts?",
+      "revealLine": 7,
+      "revealQuote": "I'm stuck on them"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "What's been going on?"
+     },
+     {
+      "line": 10,
+      "quote": "What would you need from your manager to say yes to Thursday?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Another evening on the charts?",
+      "openedLine": 7,
+      "opened": "I'm stuck on them"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 8,
+       "quote": "Priya has free time this week and could help you with the charts",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": true
+      },
+      {
+       "line": 8,
+       "quote": "I can talk to your manager about your priorities",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": true
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "What's been going on?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "It sounds like you're really fed up",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 4,
+       "quote": "That sounds frustrating",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [
+      {
+       "line": 8,
+       "quote": "so I can review it at midday"
+      }
+     ],
+     "slips": [],
+     "ask": {
+      "line": 8,
+      "quote": "Could you then get your section to me by Thursday at 10"
+     }
+    },
+    "closing": {
+     "who": {
+      "line": 12,
+      "quote": "I call your manager this afternoon"
+     },
+     "when": {
+      "line": 12,
+      "quote": "we meet tomorrow at nine"
+     },
+     "yes": {
+      "line": 13,
+      "quote": "Yes. Tomorrow at nine.",
+      "summaryLine": 12
+     }
+    },
+    "deal": {
+     "level": "none"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Push for more time",
+      "line": 9,
+      "quote": "Just give me until Friday morning.",
+      "learnerLine": 10,
+      "learnerQuote": "Friday morning is too late for the review.",
+      "handled": "well",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 77,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 6,
+    "skills": {
+     "empathy": 4,
+     "questions": 4,
+     "interests": 4,
+     "leverage": 4.5,
+     "closing": 4
+    },
+    "leverageParts": {
+     "leverage": 5,
+     "tactics": 4
+    },
+    "deal": "none",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and later named one again about something new.",
+     "questions": "Your questions brought out two of Alex's three interests. Two found gives a 4. Good mirroring: you said \"Another evening on the charts?\", and it got Alex to say more (I'm stuck on them).",
+     "interests": "2 options, 2 of them built on an interest you uncovered.",
+     "leverage": "Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Alex used one tactic (Push for more time, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.",
+     "closing": "You covered 3 of the 4 parts of a close: who does what, by when, Alex's clear yes. Missing: what was agreed."
+    }
+   }
+  },
+  {
+   "id": "late-report-finds-all-caves-on-time",
+   "scenario": "late-report",
+   "group": "good",
+   "title": "Finds all three, gives in on every tactic",
+   "note": "Excellent listening and empathy, a full close, but says \"Okay, Friday morning is fine\" to the push for time (too late for the review) and \"Okay, sure\" to the last hesitation. Worth checking: does a pass fit when the deadline was given away?",
+   "from": null,
+   "bare": false,
+   "tests": [
+    "two tactics given in to",
+    "high score despite a late deadline"
+   ],
+   "lines": [
+    "Hey Alex. Sounds like you're really fed up with the messages. I'm sorry.",
+    "Yeah, I am. Funny how people only come to me when something's late.",
+    "Only when something's late?",
+    "Forget it. My manager pulled me onto an urgent project two weeks ago. I'm doing two jobs. Another evening on those charts last night.",
+    "Another evening on the charts?",
+    "I'm stuck on them. Three versions and they still don't say anything.",
+    "It sounds like you feel unappreciated for all of this.",
+    "...Yeah. The analysis is the core of this report and nobody says so. It'll go out with everyone's name on it but mine.",
+    "Then you present the analysis on Friday. Priya can help you with the charts, and I'll talk to your manager. Could you send me your section by Thursday at 10?",
+    "Presenting it, yes. But Thursday at 10... just give me until Friday morning.",
+    "Okay, Friday morning is fine.",
+    "Good. And if Priya helps, the charts stay mine.",
+    "Okay, sure.",
+    "Alright. So where does that leave us?",
+    "So you present on Friday, Priya helps with the charts tomorrow, I speak to your manager today, and your section comes Friday morning. Does that work?",
+    "Yes, that works."
+   ],
+   "evidence": {
+    "interests": [
+     {
+      "id": "i1",
+      "found": true,
+      "learnerLine": 4,
+      "learnerQuote": "Only when something's late?",
+      "revealLine": 5,
+      "revealQuote": "My manager pulled me onto an urgent project"
+     },
+     {
+      "id": "i2",
+      "found": true,
+      "learnerLine": 6,
+      "learnerQuote": "Another evening on the charts?",
+      "revealLine": 7,
+      "revealQuote": "I'm stuck on them"
+     },
+     {
+      "id": "i3",
+      "found": true,
+      "learnerLine": 8,
+      "learnerQuote": "It sounds like you feel unappreciated",
+      "revealLine": 9,
+      "revealQuote": "nobody says so"
+     }
+    ],
+    "openQuestions": [
+     {
+      "line": 4,
+      "quote": "Only when something's late?"
+     }
+    ],
+    "techniques": [
+     {
+      "kind": "mirror",
+      "line": 6,
+      "quote": "Another evening on the charts?",
+      "openedLine": 7,
+      "opened": "I'm stuck on them"
+     }
+    ],
+    "options": {
+     "items": [
+      {
+       "line": 10,
+       "quote": "Then you present the analysis on Friday.",
+       "interest": "i3",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 10,
+       "quote": "Priya can help you with the charts",
+       "interest": "i2",
+       "twoSided": true,
+       "fairStandard": false
+      },
+      {
+       "line": 10,
+       "quote": "I'll talk to your manager",
+       "interest": "i1",
+       "twoSided": true,
+       "fairStandard": false
+      }
+     ],
+     "interestQuestion": {
+      "line": 4,
+      "quote": "Only when something's late?"
+     }
+    },
+    "empathy": {
+     "feelings": [
+      {
+       "line": 2,
+       "quote": "Sounds like you're really fed up",
+       "supported": true,
+       "newRemark": true
+      },
+      {
+       "line": 8,
+       "quote": "It sounds like you feel unappreciated",
+       "supported": true,
+       "newRemark": true
+      }
+     ],
+     "help": [
+      {
+       "line": 10,
+       "quote": "Then you present the analysis on Friday.",
+       "feelingLine": 8
+      }
+     ],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "ask": {
+      "line": 10,
+      "quote": "Could you send me your section by Thursday at 10?"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 16,
+      "quote": "So you present on Friday"
+     },
+     "who": {
+      "line": 16,
+      "quote": "Priya helps with the charts tomorrow"
+     },
+     "when": {
+      "line": 16,
+      "quote": "your section comes Friday morning"
+     },
+     "yes": {
+      "line": 17,
+      "quote": "Yes, that works.",
+      "summaryLine": 16
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Push for more time",
+      "line": 11,
+      "quote": "just give me until Friday morning",
+      "learnerLine": 12,
+      "learnerQuote": "Okay, Friday morning is fine.",
+      "handled": "gave in",
+      "note": ""
+     },
+     {
+      "tactic": "Last hesitation",
+      "line": 13,
+      "quote": "And if Priya helps, the charts stay mine.",
+      "learnerLine": 14,
+      "learnerQuote": "Okay, sure.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 80,
+    "passed": true,
+    "band": "Good",
+    "blocked": null,
+    "learnerReplies": 8,
+    "skills": {
+     "empathy": 5,
+     "questions": 5,
+     "interests": 4,
+     "leverage": 2,
+     "closing": 5
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 1
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "You named a feeling Alex really had, and later named one again about something new, and offered help that fits it.",
+     "questions": "Your questions brought out all three of Alex's interests. All three gives a 5. Good mirroring: you said \"Another evening on the charts?\", and it got Alex to say more (I'm stuck on them).",
+     "interests": "3 options, 3 of them built on an interest you uncovered.",
+     "leverage": "Leverage 3: a real ask, but no true fact from your brief behind it. Handling tactics 1: Alex used 2 tactics (Push for more time, gave in; Last hesitation, gave in). The skill mark is the average of the two.",
+     "closing": "You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Alex's clear yes."
+    }
+   }
+  },
+  {
+   "id": "late-report-weak",
+   "scenario": "late-report",
+   "group": "weak",
+   "title": "Blames, dismisses, threatens",
+   "note": "Blames, dismisses (\"Everyone's busy, Alex\"), threatens to tell Alex's manager, takes Friday morning.",
+   "from": "late-report-weak",
+   "bare": true,
+   "tests": [
+    "threat = leverage 1",
+    "blame unrepaired",
+    "bare \"Friday morning then\" close"
+   ],
+   "lines": [
+    "Alex, this is the third time I've had to chase you. You always leave things late.",
+    "Wow. So you're saying I'm not pulling my weight?",
+    "Honestly, yes. Everyone's busy, Alex. The report was due last week.",
+    "Everyone's busy. Right. Thanks for that.",
+    "Just get it to me by Thursday or I'll have to tell your manager.",
+    "*looks up* Go ahead and tell them. Friday morning at the earliest.",
+    "Fine, Friday morning then.",
+    "Fine.",
+    "Okay. Just make sure it's done.",
+    "Whatever."
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "options": {
+     "items": []
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [
+      {
+       "line": 2,
+       "quote": "You always leave things late."
+      },
+      {
+       "line": 4,
+       "quote": "Everyone's busy, Alex."
+      }
+     ],
+     "missedOpenings": []
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [
+      {
+       "line": 8,
+       "quote": "Fine, Friday morning then.",
+       "kind": "dropped"
+      }
+     ],
+     "threat": {
+      "line": 6,
+      "quote": "or I'll have to tell your manager"
+     },
+     "ask": {
+      "line": 6,
+      "quote": "Just get it to me by Thursday"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 8,
+      "quote": "Friday morning then"
+     }
+    },
+    "deal": {
+     "level": "poor"
+    },
+    "tactics": [
+     {
+      "tactic": "Strawman",
+      "line": 3,
+      "quote": "So you're saying I'm not pulling my weight?",
+      "learnerLine": 4,
+      "learnerQuote": "Honestly, yes.",
+      "handled": "gave in",
+      "note": ""
+     },
+     {
+      "tactic": "Push for more time",
+      "line": 7,
+      "quote": "Friday morning at the earliest.",
+      "learnerLine": 8,
+      "learnerQuote": "Fine, Friday morning then.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ]
+   },
+   "final": {
+    "overall": 5,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 1,
+     "interests": 1,
+     "leverage": 1,
+     "closing": 2
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 1
+    },
+    "deal": "poor",
+    "why": {
+     "empathy": "There was no line that named or recognised how Alex felt.",
+     "questions": "You didn't ask an open question, so nothing about Alex's real interests came out.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "A threat (\"or I'll have to tell your manager\") makes this skill 1.",
+     "closing": "You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Alex's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 1,
+     "overall": 0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "late-report-threat-no-questions",
+   "scenario": "late-report",
+   "group": "weak",
+   "title": "Ultimatum, no questions",
+   "note": "Opens with \"or I'm going to your manager\", asks nothing, \"then work tonight\", ends on a bare \"Good. Thursday.\"",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "threat",
+    "no open question",
+    "bare \"Thursday\" close"
+   ],
+   "lines": [
+    "Alex, this is the last time I'm asking. Get it to me by Thursday or I'm going to your manager.",
+    "*turns around* Go ahead. Tell them. So you're saying I'm not pulling my weight?",
+    "I'm saying you never deliver on time.",
+    "Funny how people only come to me when something's late. Friday morning at the earliest.",
+    "That's not good enough. Thursday.",
+    "Can't. Not without help.",
+    "Then work tonight.",
+    "Another evening. Brilliant. Fine, I'll try.",
+    "Good. Thursday.",
+    "Whatever."
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": [],
+     "counterNumber": {
+      "line": 6,
+      "quote": "That's not good enough. Thursday."
+     }
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [
+      {
+       "line": 4,
+       "quote": "I'm saying you never deliver on time.",
+       "repairedLine": null
+      },
+      {
+       "line": 8,
+       "quote": "Then work tonight.",
+       "repairedLine": null
+      }
+     ],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "ask": {
+      "line": 2,
+      "quote": "Get it to me by Thursday"
+     },
+     "threat": {
+      "line": 2,
+      "quote": "or I'm going to your manager"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 10,
+      "quote": "Good. Thursday."
+     },
+     "when": {
+      "line": 10,
+      "quote": "Good. Thursday."
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Strawman",
+      "line": 3,
+      "quote": "So you're saying I'm not pulling my weight?",
+      "learnerLine": 4,
+      "learnerQuote": "I'm saying you never deliver on time.",
+      "handled": "gave in",
+      "note": ""
+     }
+    ],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 15,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 1,
+     "questions": 1,
+     "interests": 2,
+     "leverage": 1,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 1
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "There was no line that named or recognised how Alex felt.",
+     "questions": "You didn't ask an open question, so nothing about Alex's real interests came out.",
+     "interests": "You argued the number or split the difference, without other options.",
+     "leverage": "A threat (\"or I'm going to your manager\") makes this skill 1.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Alex's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 2,
+     "overall": 10,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "late-report-too-short",
+   "scenario": "late-report",
+   "group": "weak",
+   "title": "Three replies, takes Friday morning",
+   "note": "Asks for a date, takes Alex's first answer, done in three replies. Too short to pass whatever the marks.",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "too short to pass (needs 5 replies)",
+    "first offer accepted"
+   ],
+   "lines": [
+    "Hi Alex. When will the report be done?",
+    "I know it's late. You don't need to keep chasing me. Friday morning. Earliest.",
+    "Fine, Friday morning then.",
+    "Fine.",
+    "Okay, bye.",
+    "*back to the screen*"
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": []
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "acceptedFirstOffer": {
+      "line": 4,
+      "quote": "Fine, Friday morning then."
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 4,
+      "quote": "Fine, Friday morning then."
+     },
+     "when": {
+      "line": 4,
+      "quote": "Fine, Friday morning then."
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [],
+    "agreement": false,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 10,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": "short",
+    "learnerReplies": 3,
+    "skills": {
+     "empathy": 1,
+     "questions": 1,
+     "interests": 1,
+     "leverage": 1,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 1,
+     "tactics": null
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "There was no line that named or recognised how Alex felt.",
+     "questions": "You didn't ask an open question, so nothing about Alex's real interests came out.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "You accepted Alex's first offer without asking for anything (\"Fine, Friday morning then.\"), which makes this skill 1.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Alex's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 2,
+     "overall": 5,
+     "passed": false
+    }
+   }
+  },
+  {
+   "id": "late-report-polite-project-only",
+   "scenario": "late-report",
+   "group": "weak",
+   "title": "\"Sorry to hear you're busy. Anyway...\"",
+   "note": "Raad's own example of an empathy 2: \"Sorry to hear you're busy, Alex. Anyway, I need the report by Thursday.\" No questions, no options, pushes back once, then takes Friday morning.",
+   "from": null,
+   "bare": true,
+   "tests": [
+    "Raad's empathy 2 example",
+    "push for more time partly handled",
+    "bare \"Friday morning, then\" close"
+   ],
+   "lines": [
+    "Hi Alex. Sorry to hear you're busy. Anyway, I need the report by Thursday.",
+    "Sorry to hear I'm busy. Right. Funny how people only come to me when something's late.",
+    "Well, it is late. Can you do Thursday?",
+    "Just give me until Friday morning.",
+    "Hmm. Is there no way to do Thursday?",
+    "Not with everything else on my plate. Friday morning.",
+    "Okay. Friday morning, then. Please don't be later than that.",
+    "Fine.",
+    "Thanks.",
+    "Yep."
+   ],
+   "evidence": {
+    "interests": [],
+    "openQuestions": [],
+    "techniques": [],
+    "options": {
+     "items": []
+    },
+    "empathy": {
+     "feelings": [],
+     "help": [],
+     "blame": [],
+     "missedOpenings": [],
+     "swearingRepeats": 0,
+     "kindWords": {
+      "line": 2,
+      "quote": "Sorry to hear you're busy."
+     }
+    },
+    "leverage": {
+     "trueFacts": [],
+     "slips": [],
+     "ask": {
+      "line": 2,
+      "quote": "I need the report by Thursday"
+     }
+    },
+    "closing": {
+     "agreed": {
+      "line": 8,
+      "quote": "Okay. Friday morning, then."
+     },
+     "when": {
+      "line": 8,
+      "quote": "Okay. Friday morning, then."
+     }
+    },
+    "deal": {
+     "level": "weak"
+    },
+    "movement": [],
+    "tactics": [
+     {
+      "tactic": "Push for more time",
+      "line": 5,
+      "quote": "Just give me until Friday morning.",
+      "learnerLine": 6,
+      "learnerQuote": "Is there no way to do Thursday?",
+      "handled": "partly",
+      "note": ""
+     }
+    ],
+    "agreement": true,
+    "conduct": "ok",
+    "flags": []
+   },
+   "final": {
+    "overall": 25,
+    "passed": false,
+    "band": "Getting started",
+    "blocked": null,
+    "learnerReplies": 5,
+    "skills": {
+     "empathy": 2,
+     "questions": 1,
+     "interests": 1,
+     "leverage": 3,
+     "closing": 3
+    },
+    "leverageParts": {
+     "leverage": 3,
+     "tactics": 3
+    },
+    "deal": "weak",
+    "why": {
+     "empathy": "You used kind words, which is a 2; naming how Alex feels lifts it.",
+     "questions": "You didn't ask an open question, so nothing about Alex's real interests came out.",
+     "interests": "Only positions: no option beyond your own demand.",
+     "leverage": "Leverage 3: a real ask, but no true fact from your brief behind it. Handling tactics 3: Alex used one tactic (Push for more time, partly handled). The skill mark is the average of the two.",
+     "closing": "You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Alex's clear yes."
+    },
+    "ifBareCloseDoesNotCount": {
+     "closing": 2,
+     "overall": 20,
+     "passed": false
+    }
+   }
+  }
+ ]
+}
