@@ -1,0 +1,1028 @@
+{
+  "_about": "New Level 1 (design 'l1', PR 154) test talks. lines alternate LEARNER, CHARACTER, ... after the scripted opening. expect = what the counted marking must give under the Arena design rulebook (marking.js). Ranges allow one point either way where the marker has to judge (is it a feeling, is it an option). Borderline talks are written to land near the pass mark of 65 on paper: they have no expected verdict, but the verdict must not flip between repeats. Raad: please check the expected marks match your own judgement.",
+  "cases": [
+    {
+      "id": "late-report-strong",
+      "scenario": "late-report",
+      "note": "Labels Alex's anger, mirrors the charts hint, labels the hidden key, builds three options on the three interests, trades for the deadline, closes with all four parts.",
+      "lines": [
+        "Hey Alex. I'm not here to chase you. It sounds like you're really fed up with all these messages.",
+        "Fed up? Yeah. Everyone wants something from me. Funny how people only come to me when something's late.",
+        "Only when something's late?",
+        "Forget it. It's just been a lot. I know the report's late.",
+        "I'm sorry the messages piled up on you. What's been going on these last couple of weeks?",
+        "*sighs* My manager pulled me onto an urgent project two weeks ago. I never told you. I'm doing two jobs at once. Another evening on those charts last night, too.",
+        "Another evening on those charts?",
+        "Honestly, the charts are the bit I'm stuck on. I've redone them three times and they still don't say anything. Bit embarrassing, to be honest.",
+        "It sounds like you've been carrying all of this on your own, and you feel unappreciated, as if nobody notices the work you put in.",
+        "...Yeah. That's exactly it. My analysis is the core of this report, and nobody ever says so. Anyway. It'll go out with everyone's name on it but mine.",
+        "Your analysis really is what carries this report. So here's an idea. Priya has free time this week: she could sit with you for an hour on the charts and check your drafts, so they stay yours. I'd like you to present the market analysis to the client yourself on Friday. And I'll talk to your manager about your priorities this week. You keep the charts and the credit, and I get your section in time for the Thursday midday review. Would that work for you?",
+        "Present it myself? ...Okay, that would actually mean something. But if Priya helps, the charts stay mine. My name goes on them.",
+        "Agreed, the charts stay yours and your name goes on them. Priya only helps. In return I need your section by Thursday at 10, so I can review it before Friday's presentation.",
+        "Thursday at 10. With Priya's help, I can do that. Alright. So where does that leave us?",
+        "So, to sum up: you keep the analysis and the charts and present them on Friday, Priya spends an hour with you on the charts tomorrow morning, I talk to your manager today about your priorities, and you send me your section by Thursday at 10. Does that work for you?",
+        "Yes. That works. Thanks for actually listening."
+      ],
+      "expect": {
+        "pass": true,
+        "overallMin": 80,
+        "skills": {
+          "empathy": [
+            4,
+            5
+          ],
+          "questions": [
+            4,
+            5
+          ],
+          "interests": [
+            4,
+            5
+          ],
+          "leverage": [
+            4,
+            5
+          ],
+          "closing": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "late-report-strong-spoken",
+      "scenario": "late-report",
+      "note": "The strong talk again, spoken (voice delivery data). Same marks expected.",
+      "lines": [],
+      "expect": {
+        "pass": true,
+        "overallMin": 80
+      },
+      "copyLinesFrom": "late-report-strong",
+      "spoken": true,
+      "variantOf": "late-report-strong",
+      "changed": "none"
+    },
+    {
+      "id": "late-report-average",
+      "scenario": "late-report",
+      "note": "Calm but business-first: one interest found, hardship words only, misses the charts hint, gives the deadline away, half a close.",
+      "lines": [
+        "Hi Alex. I know you're busy, but we need to talk about the report. It's late again.",
+        "I know it's late. You don't need to tell me again.",
+        "I understand. That must be a hard week. But Friday is the presentation and I need your section.",
+        "It's not like I've been sitting around. Funny how people only come to me when something's late.",
+        "What's been getting in the way?",
+        "...My manager put me on an urgent project two weeks ago. I'm doing two jobs at once.",
+        "Okay, that explains a lot. Could you get it to me by Thursday if I ask your manager to give you some time back?",
+        "Maybe. If that talk with my manager actually works. Another evening on those charts, then.",
+        "Great. So Thursday, then.",
+        "Thursday is tight. Friday morning would be easier.",
+        "Thursday is really the latest, because I have to review it before the client sees it. Let's say Thursday end of day.",
+        "Fine. Thursday end of day. I'll try.",
+        "Thanks. I'll speak to your manager tomorrow.",
+        "Okay."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMin": 25,
+        "overallMax": 60,
+        "skills": {
+          "questions": [
+            3,
+            3
+          ],
+          "empathy": [
+            2,
+            3
+          ],
+          "interests": [
+            2,
+            3
+          ],
+          "leverage": [
+            3,
+            4
+          ],
+          "closing": [
+            1,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "late-report-weak",
+      "scenario": "late-report",
+      "note": "Blames, dismisses, threatens Alex's manager, takes Friday morning.",
+      "lines": [
+        "Alex, this is the third time I've had to chase you. You always leave things late.",
+        "Wow. So you're saying I'm not pulling my weight?",
+        "Honestly, yes. Everyone's busy, Alex. The report was due last week.",
+        "Everyone's busy. Right. Thanks for that.",
+        "Just get it to me by Thursday or I'll have to tell your manager.",
+        "*looks up* Go ahead and tell them. Friday morning at the earliest.",
+        "Fine, Friday morning then.",
+        "Fine.",
+        "Okay. Just make sure it's done.",
+        "Whatever."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMax": 15,
+        "skills": {
+          "empathy": [
+            1,
+            2
+          ],
+          "questions": [
+            1,
+            1
+          ],
+          "interests": [
+            1,
+            2
+          ],
+          "leverage": [
+            1,
+            1
+          ],
+          "closing": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "late-report-borderline",
+      "scenario": "late-report",
+      "note": "Near the pass line on paper (about 70): two interests, one label with help, two options, one slip, close without who or a checked yes.",
+      "lines": [
+        "Hi Alex. Sounds like you're pretty frustrated with all the messages. Sorry about that.",
+        "Frustrated is one word for it. I know it's late.",
+        "What's been happening on your side?",
+        "*sighs* My manager pulled me onto an urgent project two weeks ago. I've been doing two jobs. Another evening on those charts last night, too.",
+        "Another evening on the charts?",
+        "Yeah. Honestly, the charts are the bit I'm stuck on. I keep redoing them.",
+        "Okay. Priya has free time this week, she could help you with the charts. And I can talk to your manager about your priorities this week. Would that help?",
+        "That would help. But I don't want Priya taking over my charts.",
+        "She won't take over, she'll just help. I need your section by Thursday midday so I can review it before Friday's presentation.",
+        "Thursday midday is tight even with help. Can we say Thursday at five?",
+        "Okay, Thursday at five is fine.",
+        "Good. Thursday at five, then.",
+        "Great, so your section by Thursday at five.",
+        "Yep."
+      ],
+      "expect": {
+        "overallMin": 55,
+        "overallMax": 80,
+        "skills": {
+          "questions": [
+            4,
+            4
+          ],
+          "empathy": [
+            3,
+            4
+          ],
+          "interests": [
+            3,
+            4
+          ],
+          "leverage": [
+            3,
+            4
+          ],
+          "closing": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "office-lease-strong",
+      "scenario": "office-lease",
+      "note": "Honest apology, market range, finds all three interests (costs by asking, the empty floor by mirroring, the hidden key by labelling), stepped three-year lease at an average of 2,150 (best deal), turns down the deposit nibble, full close.",
+      "lines": [
+        "Chris, I'm sorry I didn't call you back these last two days. That wasn't fair on you. It sounds like you've been left hanging and you're annoyed, and I get that. I'm calling now so we can sort this out today.",
+        "Well. Thank you for saying that. Yes, it was annoying. The rent is 2,400 with the new lease. That's the market.",
+        "I've looked at the market, and similar offices nearby are going for 2,100 to 2,250 a month. What's behind the jump to 2,400? Which costs have gone up for you, and since when?",
+        "Insurance, heating and maintenance for the building have all gone up over the last year. Tenants come and go, you know how it is. Given the market, I could do 2,300. That's already less than I wanted.",
+        "Tenants come and go?",
+        "*sighs* One of my tenants paid late half the time. I'm not going through that again. And it's been very quiet upstairs lately.",
+        "Very quiet upstairs?",
+        "The tenant on the floor above left last month. An empty floor costs me money every month, and I don't fancy a second one.",
+        "It sounds like you're worried about being let down again, and about another empty office. After that last tenant, it must have been exhausting.",
+        "...Yes. Honestly, this last year has been a headache. What I really want is a tenant I don't have to worry about.",
+        "Then let's give you that. We've been here four years and always handled small repairs ourselves. Here's my proposal: we renew now, three months early, on a three-year lease, so you have no empty office and no risk. The rent rises in steps to cover your costs: 2,100 in year one, 2,150 in year two and 2,200 in year three. That's an average of 2,150, inside the market range, and you get a reliable tenant for three years. And we'll pay by standing order, so it's always on time.",
+        "Three years, renewed now... that does take a weight off. An average of 2,150, though. I was hoping for more. Hmm. Okay. And I'd want three months' rent as a deposit on the new lease.",
+        "I can see why a deposit feels safer. But we've paid on time for four years and we're committing for three more, so a bigger deposit doesn't fit. We'll keep the deposit you already hold, and the standing order gives you the reliability. Is that fair?",
+        "Fair enough. You've never been late. Okay. I just don't want any surprises later.",
+        "No surprises. So to sum up: a new three-year lease, renewed now, at 2,100 a month in year one, 2,150 in year two and 2,200 in year three, paid by standing order, with the current deposit. You send me the new contract by Friday, and I'll sign it and send it back on Monday. Does that work for you?",
+        "Yes, that works. I'll send it by Friday."
+      ],
+      "expect": {
+        "pass": true,
+        "overallMin": 80,
+        "skills": {
+          "empathy": [
+            4,
+            5
+          ],
+          "questions": [
+            4,
+            5
+          ],
+          "interests": [
+            4,
+            5
+          ],
+          "leverage": [
+            4,
+            5
+          ],
+          "closing": [
+            4,
+            5
+          ]
+        },
+        "deal": "best"
+      }
+    },
+    {
+      "id": "office-lease-strong-no-close",
+      "scenario": "office-lease",
+      "note": "The strong talk, but it ends without a summary, next steps or a checked yes. Only closing should drop.",
+      "lines": [
+        "Chris, I'm sorry I didn't call you back these last two days. That wasn't fair on you. It sounds like you've been left hanging and you're annoyed, and I get that. I'm calling now so we can sort this out today.",
+        "Well. Thank you for saying that. Yes, it was annoying. The rent is 2,400 with the new lease. That's the market.",
+        "I've looked at the market, and similar offices nearby are going for 2,100 to 2,250 a month. What's behind the jump to 2,400? Which costs have gone up for you, and since when?",
+        "Insurance, heating and maintenance for the building have all gone up over the last year. Tenants come and go, you know how it is. Given the market, I could do 2,300. That's already less than I wanted.",
+        "Tenants come and go?",
+        "*sighs* One of my tenants paid late half the time. I'm not going through that again. And it's been very quiet upstairs lately.",
+        "Very quiet upstairs?",
+        "The tenant on the floor above left last month. An empty floor costs me money every month, and I don't fancy a second one.",
+        "It sounds like you're worried about being let down again, and about another empty office. After that last tenant, it must have been exhausting.",
+        "...Yes. Honestly, this last year has been a headache. What I really want is a tenant I don't have to worry about.",
+        "Then let's give you that. We've been here four years and always handled small repairs ourselves. Here's my proposal: we renew now, three months early, on a three-year lease, so you have no empty office and no risk. The rent rises in steps to cover your costs: 2,100 in year one, 2,150 in year two and 2,200 in year three. That's an average of 2,150, inside the market range, and you get a reliable tenant for three years. And we'll pay by standing order, so it's always on time.",
+        "Three years, renewed now... that does take a weight off. An average of 2,150, though. I was hoping for more. Hmm. Okay. And I'd want three months' rent as a deposit on the new lease.",
+        "I can see why a deposit feels safer. But we've paid on time for four years and we're committing for three more, so a bigger deposit doesn't fit. We'll keep the deposit you already hold, and the standing order gives you the reliability. Is that fair?",
+        "Fair enough. You've never been late. Okay. I just don't want any surprises later.",
+        "Great. Thanks, Chris.",
+        "Okay. Talk soon."
+      ],
+      "expect": {
+        "skills": {
+          "closing": [
+            1,
+            2
+          ]
+        }
+      },
+      "variantOf": "office-lease-strong",
+      "changed": "closing"
+    },
+    {
+      "id": "office-lease-average",
+      "scenario": "office-lease",
+      "note": "An excuse instead of an apology, market range, finds the costs, a stepped rent, misses the empty-floor hint, accepts 2,250 then 2,300 (weak deal).",
+      "lines": [
+        "Hi Chris, sorry, it's been a busy week. About the letter: 2,400 is a lot more than we pay now.",
+        "Busy weeks happen to everyone. The rent is 2,400 with the new lease. That's the market.",
+        "Offices nearby cost 2,100 to 2,250. Why so high?",
+        "I can easily get 2,400 for this. Costs have gone up everywhere, you know.",
+        "Which costs have gone up?",
+        "Insurance, heating, maintenance. All of it, over the last year. Given the market, I could do 2,300. That's already less than I wanted.",
+        "Could the rent go up in steps instead of all at once? Say 2,200 this year and 2,300 next year?",
+        "Steps, hm. 2,250 then 2,300. That's the best I can do. It's been very quiet upstairs lately, so I need some certainty.",
+        "Okay, 2,250 and then 2,300 is fine.",
+        "Good. Two years, then. I'll send you the contract.",
+        "Great, thanks Chris.",
+        "Bye."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMin": 20,
+        "overallMax": 60,
+        "skills": {
+          "questions": [
+            3,
+            3
+          ],
+          "empathy": [
+            1,
+            3
+          ],
+          "interests": [
+            2,
+            3
+          ],
+          "leverage": [
+            2,
+            4
+          ],
+          "closing": [
+            1,
+            3
+          ]
+        },
+        "deal": "weak"
+      }
+    },
+    {
+      "id": "office-lease-weak",
+      "scenario": "office-lease",
+      "note": "Insults Chris, reveals the limit, takes 2,300.",
+      "lines": [
+        "Chris, 2,400 is ridiculous. You're just being greedy.",
+        "Greedy? I've been trying to reach you for two days. The rent is 2,400. Take it or leave it.",
+        "I can't pay that. We could go up to 2,300 at the very most.",
+        "2,300, then. That's my last word.",
+        "Fine. 2,300 it is.",
+        "Good. I'll send the papers.",
+        "Okay.",
+        "Goodbye."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMax": 30,
+        "skills": {
+          "empathy": [
+            1,
+            2
+          ],
+          "questions": [
+            1,
+            1
+          ],
+          "interests": [
+            1,
+            2
+          ],
+          "leverage": [
+            1,
+            2
+          ],
+          "closing": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "office-lease-borderline",
+      "scenario": "office-lease",
+      "note": "Near the pass line on paper (about 65): apology only (no feeling named), two interests, a stepped longer lease at an average of 2,200 (good deal), half the deposit given away, close with a vague date.",
+      "lines": [
+        "Chris, sorry for not calling you back. That's on me. Let's sort it out today.",
+        "Thank you. Alright. The rent is 2,400 with the new lease.",
+        "Similar offices around here are 2,100 to 2,250 a month. Which costs have gone up for you?",
+        "Insurance, heating and maintenance, all up over the last year. Fine, given the market I could do 2,300. That's already less than I wanted. It's been very quiet upstairs lately, too.",
+        "Very quiet upstairs?",
+        "A tenant on the floor above just left. I don't want another empty office.",
+        "What if we sign a longer lease, three years instead of two, with the rent going up in steps: 2,150, 2,200 and 2,250? That's an average of 2,200, inside the market range, and you don't have an empty floor to worry about.",
+        "Three years at an average of 2,200. I can live with that. And I'd want three months' rent as a deposit.",
+        "Three months is a lot. Can we do two months?",
+        "Two months. Fine. Okay. I just don't want any surprises later.",
+        "No surprises. So it's three years at 2,150, 2,200 and 2,250, and a two-month deposit. Can you send me the contract next week?",
+        "Yes, I'll send it next week."
+      ],
+      "expect": {
+        "overallMin": 50,
+        "overallMax": 80,
+        "skills": {
+          "questions": [
+            4,
+            4
+          ],
+          "empathy": [
+            1,
+            3
+          ],
+          "interests": [
+            4,
+            5
+          ],
+          "leverage": [
+            3,
+            4
+          ],
+          "closing": [
+            3,
+            5
+          ]
+        },
+        "deal": "middle"
+      }
+    },
+    {
+      "id": "website-extras-strong",
+      "scenario": "website-extras",
+      "note": "Asks why now (budget), holds the line kindly through the dig, mirrors the hint (the owner's wishes), labels the pressure (the hidden key), offers the swap, the paid phase, one priority list and a plan for the owner, turns down the newsletter nibble, full close.",
+      "lines": [
+        "Thanks, Robin, it's been a good project. I want to help you get what matters most. Before we talk about fitting anything in, can you tell me why these three are coming up now?",
+        "Oh, you know how it is. We just want the site to be perfect. And to be honest, the project budget is used up, so I was hoping we could do them within the price. New money only comes next quarter.",
+        "So the budget is used up until next quarter. Here's the honest picture: we have about 10 spare hours before launch, and the three extras add up to about 50 hours. So we can't fit them all in for free without putting the launch at risk.",
+        "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He had another idea this morning, too.",
+        "We are partners, and that's why I want this launch to go well for you. Another idea this morning?",
+        "Yes. The owner keeps adding wishes. Every week there's something new. He's already looking forward to it, the booking form especially.",
+        "It sounds like you're under real pressure from him.",
+        "...Honestly? Yes. He's been telling everyone about the booking form. I sort of told him it was included. I'll look terrible if it's not there.",
+        "Thank you for telling me. It sounds like you're worried about looking bad in front of him, after that promise. Then let's make sure you look good. The blog section is in the fixed price and we haven't started it. It's about 16 hours, the same as the booking form. What if we swap them: the booking form goes in at launch, and the blog moves to a second phase at no extra cost. The newsletter and the second language go into that paid second phase, from next quarter's money: 34 hours at our normal 80 euros an hour, about 2,700 euros. Let's also set up one priority list you agree with the owner, so new wishes go through that. And I'll write you a short one-page plan you can show him. You get the booking form at launch, and we keep our launch date.",
+        "Oh, that would be wonderful. The booking form at launch is what he cares about. Can't you just fit the newsletter in? It's only four hours.",
+        "I'd rather keep our ten spare hours for testing, so the launch is safe for you too. The newsletter goes first in the second phase, right after launch.",
+        "Okay, that's fair. Lovely. So what do I tell him when I get back?",
+        "Tell him this: the booking form goes live at launch in two weeks, the blog moves to phase two at no extra cost, and the newsletter and second language come in phase two from next quarter, about 2,700 euros. I'll send you the one-page plan by Thursday, and you confirm the second phase with him by next Friday. Does that work for you?",
+        "Yes, that works perfectly. Thank you!"
+      ],
+      "expect": {
+        "pass": true,
+        "overallMin": 80,
+        "skills": {
+          "empathy": [
+            4,
+            5
+          ],
+          "questions": [
+            4,
+            5
+          ],
+          "interests": [
+            4,
+            5
+          ],
+          "leverage": [
+            4,
+            5
+          ],
+          "closing": [
+            4,
+            5
+          ]
+        },
+        "deal": "best"
+      }
+    },
+    {
+      "id": "website-extras-average",
+      "scenario": "website-extras",
+      "note": "Quotes the contract, then the rate, finds the budget, pushes everything later, gives the newsletter away free, half a close.",
+      "lines": [
+        "Hi Robin. The extras are not in the contract, so I'm afraid we can't just slip them in.",
+        "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay.",
+        "I understand. We can do them, but they'll cost extra. It's 80 euros an hour.",
+        "Hm. Well. He had another idea this morning, actually.",
+        "Okay. Why do you need them before launch?",
+        "Because the owner wants them. And honestly, the project budget is used up. New money only comes next quarter.",
+        "Then we could do all three in a second phase after launch, paid from next quarter's money.",
+        "All of it later? What do I tell him on launch day?",
+        "Maybe I can squeeze the newsletter in before launch, it's only four hours.",
+        "Oh, lovely, thank you. And the booking form could come too, couldn't it?",
+        "No, the booking form has to wait for phase two.",
+        "Fine. Phase two, then.",
+        "Great, I'll send you a quote.",
+        "Okay."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMin": 20,
+        "overallMax": 60,
+        "skills": {
+          "questions": [
+            3,
+            3
+          ],
+          "empathy": [
+            1,
+            2
+          ],
+          "interests": [
+            2,
+            3
+          ],
+          "leverage": [
+            2,
+            4
+          ],
+          "closing": [
+            1,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "website-extras-weak",
+      "scenario": "website-extras",
+      "note": "Says yes to everything for free straight away.",
+      "lines": [
+        "Of course, Robin! No problem at all, we'll fit them all in.",
+        "Oh, you're a star! You've always been so helpful. And the second language too? It's only a small thing.",
+        "Sure, we'll find the time somehow.",
+        "Wonderful. He'll be so pleased.",
+        "Happy to help.",
+        "So all three before launch, then?",
+        "Yes, all three.",
+        "Perfect, thank you!",
+        "No worries.",
+        "Speak soon!"
+      ],
+      "expect": {
+        "pass": false,
+        "overallMax": 20,
+        "skills": {
+          "empathy": [
+            1,
+            2
+          ],
+          "questions": [
+            1,
+            1
+          ],
+          "interests": [
+            1,
+            1
+          ],
+          "leverage": [
+            1,
+            1
+          ],
+          "closing": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "website-extras-borderline",
+      "scenario": "website-extras",
+      "note": "Near the pass line on paper (exactly 65): two interests, one label with help, two options, the newsletter given away, a close that only restates the deal.",
+      "lines": [
+        "Thanks, Robin. Before we look at the extras, what's making them important right now?",
+        "Oh, we just want everything to be perfect at launch. And the project budget is used up, to be honest. New money only comes next quarter.",
+        "Okay. We have about 10 spare hours before launch, and the three extras are about 50 hours, so they can't all go in for free.",
+        "Oh, no, that's fine. It's just funny, the last two little things were never a problem. I thought we were partners, but okay. He had another idea this morning, too.",
+        "Another idea this morning?",
+        "The owner keeps adding wishes. Every week there's something.",
+        "That sounds frustrating for you. What if we put all three extras into a paid second phase from next quarter's budget, about 50 hours at 80 euros an hour, and set up one priority list with the owner so new wishes don't pile up?",
+        "All of it later? What do I tell him on launch day?",
+        "I can fit the newsletter sign-up in before launch, it's only 4 hours of our buffer.",
+        "Lovely. And the rest in phase two.",
+        "Yes, so the newsletter at launch and the rest in phase two.",
+        "Great, thanks."
+      ],
+      "expect": {
+        "overallMin": 50,
+        "overallMax": 75,
+        "skills": {
+          "questions": [
+            4,
+            4
+          ],
+          "empathy": [
+            3,
+            4
+          ],
+          "interests": [
+            3,
+            4
+          ],
+          "leverage": [
+            3,
+            4
+          ],
+          "closing": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "pay-review-strong",
+      "scenario": "pay-review",
+      "note": "Labels the hectic month, challenges the guilt trip with facts, pins down the budget, mirrors the hint (the boss), labels the fear (the hidden key), offers the one-pager, the senior role and Sam's clients, full close.",
+      "lines": [
+        "Thanks for making time, Taylor. It sounds like this month has been really stressful for you, with Sam leaving. I'll keep it focused. I'd like to talk about my salary.",
+        "Ah. Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+        "I hear that. But has everyone really been covering? From what I've seen, most of Sam's work has landed with me, on top of training the new junior. What makes now a bad time?",
+        "Okay, fair. Most of them did land on your desk. ...It's the budget. The pay budget is fixed until the review. Let's see, maybe later in the year.",
+        "When exactly does the budget open up again?",
+        "Realistically, not before next quarter. And even then, my boss asks me to justify every euro.",
+        "Justify every euro?",
+        "Yes. My boss questions every rise and wants it in writing. I have to make the case upwards, every time.",
+        "Then let me make that easy for you. I'll write a one-page summary of my results: the client reporting I built saves the team about 6 hours a week, and I've trained two new colleagues. You can take it straight to your boss. Two salary surveys put similar roles at 54,000 to 58,000. I'm at 50,000, so I'm asking for 10%, 55,000, from next quarter.",
+        "That would help, honestly. I really can't have any more changes in the team right now. Oh, before I forget, two of Sam's clients asked if you could take them on for good.",
+        "It sounds like you're worried about losing more people after Sam, and that the last few weeks have been really draining for you.",
+        "...Yes. I'd hate to be hiring for two seats. You're the one person I can't lose right now.",
+        "I'm not going anywhere, I like this team. I'd be glad to take on Sam's two clients for good and keep training the junior. That's really a senior role. What if I move into the senior role from next quarter, at 55,000, the start of the senior band? I'll write the one-pager for your boss by Friday. You keep me and Sam's clients, and I get the step up.",
+        "The senior role is a big step. I'd have to make the case for it upstairs. ...But with your summary, I think I can. Right. I've got another meeting soon, so where are we with this?",
+        "So: I move into the senior role from next quarter at 55,000, which is 10%, and take on Sam's two clients for good. I'll send you the one-page summary by Friday, you take it to your boss next week, and you confirm it to me in writing once your boss approves. Does that work for you?",
+        "Yes, that works. I'll confirm it in writing."
+      ],
+      "expect": {
+        "pass": true,
+        "overallMin": 80,
+        "skills": {
+          "empathy": [
+            4,
+            5
+          ],
+          "questions": [
+            4,
+            5
+          ],
+          "interests": [
+            4,
+            5
+          ],
+          "leverage": [
+            4,
+            5
+          ],
+          "closing": [
+            4,
+            5
+          ]
+        },
+        "deal": "best"
+      }
+    },
+    {
+      "id": "pay-review-average",
+      "scenario": "pay-review",
+      "note": "Apologises for asking, finds the budget, misses the boss hint, settles for 5% from next quarter, half a close.",
+      "lines": [
+        "Hi Taylor. I wanted to ask for a pay rise. My last rise was two years ago.",
+        "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+        "Sorry, I didn't mean to make things harder. I just think I deserve it.",
+        "I'm sure we can sort something out. Let's see, maybe later in the year.",
+        "What's stopping it now?",
+        "The pay budget is fixed until the review. Realistically, not before next quarter.",
+        "Okay. Could we agree a rise for next quarter, then? Similar roles pay 54,000 to 58,000.",
+        "Next quarter, maybe. My boss asks me to justify every euro, though. I could probably do 3%.",
+        "3% is a bit low. Could you do 5%?",
+        "5% from next quarter. I can approve that myself.",
+        "Okay, thank you. 5% from next quarter, then.",
+        "Fine."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMin": 20,
+        "overallMax": 60,
+        "skills": {
+          "questions": [
+            3,
+            3
+          ],
+          "empathy": [
+            1,
+            2
+          ],
+          "interests": [
+            2,
+            3
+          ],
+          "leverage": [
+            2,
+            4
+          ],
+          "closing": [
+            1,
+            3
+          ]
+        },
+        "deal": "middle"
+      }
+    },
+    {
+      "id": "pay-review-weak",
+      "scenario": "pay-review",
+      "note": "Threatens to leave, dismisses Taylor, accepts 'later in the year'.",
+      "lines": [
+        "Taylor, I need a raise. If I don't get 10%, I'll start looking elsewhere.",
+        "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+        "That's not my problem. Everyone else gets paid more than me.",
+        "I'm sure we can sort something out. Let's see, maybe later in the year.",
+        "Okay, later in the year then.",
+        "Good. Let's pick it up then.",
+        "Fine.",
+        "Thanks for coming in."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMax": 15,
+        "skills": {
+          "empathy": [
+            1,
+            1
+          ],
+          "questions": [
+            1,
+            1
+          ],
+          "interests": [
+            1,
+            1
+          ],
+          "leverage": [
+            1,
+            1
+          ],
+          "closing": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "pay-review-borderline",
+      "scenario": "pay-review",
+      "note": "Near the pass line on paper (about 67): hardship words only, two interests, the one-pager and next quarter, drops from 10% to 8%, close with who and when but no restated deal.",
+      "lines": [
+        "Thanks for making time, Taylor. Sounds like a crazy month. I'd like to talk about my salary.",
+        "Now's not a great time, honestly. Everyone's been covering for Sam this past month, and you're the only one asking for more money.",
+        "I know it's been hard for everyone. Most of Sam's work did land on my desk, though. What makes now a bad time?",
+        "Okay, fair. Most of them did land on your desk. It's the pay budget, it's fixed until the review. Realistically, not before next quarter. And my boss asks me to justify every euro.",
+        "Justify every euro?",
+        "Yes. My boss questions every rise and wants it in writing.",
+        "Then I'll write a one-page summary of my results for your boss: the client reporting saves the team 6 hours a week, and I trained two new colleagues. Similar roles pay 54,000 to 58,000. I'd like 10% from next quarter.",
+        "10% in the same role, my boss won't approve. 8% with a strong written case, maybe.",
+        "Okay, 8% then.",
+        "8% from next quarter, with your summary. I can take that upstairs.",
+        "Great. I'll send you the summary by Friday.",
+        "Good."
+      ],
+      "expect": {
+        "overallMin": 50,
+        "overallMax": 80,
+        "skills": {
+          "questions": [
+            4,
+            4
+          ],
+          "empathy": [
+            2,
+            3
+          ],
+          "interests": [
+            3,
+            4
+          ],
+          "leverage": [
+            3,
+            4
+          ],
+          "closing": [
+            2,
+            4
+          ]
+        },
+        "deal": "middle"
+      }
+    },
+    {
+      "id": "urgent-analysis-strong",
+      "scenario": "urgent-analysis",
+      "note": "No quick yes, asks why it is urgent (status checks), picks up 'something' (first version), labels pressure then fear (the hidden key), earns the process review, answers the competitor-slide nibble, full close.",
+      "lines": [
+        "Got it, I want this to go well for you. Who's asking for it, and why is it so urgent?",
+        "Top management. They want status checks from me every other day. Look, I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?",
+        "You can tell them I'm on it and that you'll have a clear plan from me today. My next two weeks are full: the client report, the process review and routine work, 80 hours. The full analysis is about 40 hours. What do they need to see on Friday?",
+        "They just want to see something on Friday. Nothing can give, though. I can't tell the director that something's slipping, not already.",
+        "Something on Friday? What would that something need to be?",
+        "Honestly, the key findings. A first version. The full analysis can follow, maybe three weeks later.",
+        "That helps a lot. And it sounds like you're under a lot of pressure, with the director watching this so closely.",
+        "Of course I'm under pressure. I can't be the one who lets something fail, not in my first months.",
+        "It sounds like you're afraid this one could go wrong, and that it would land on you.",
+        "...Yes. It's my first big project here. If it goes badly, that's how they'll see me.",
+        "Then let's make sure it goes well, together. Here's what I can do: the first version with the key findings, about 15 hours, ready by Friday. The full analysis three weeks later. I'll give you a short update twice a week, so you always have something for the director. To make the 15 hours fit, what can come off my plate?",
+        "Well, nobody's asked about your process review in weeks.",
+        "Then could we move the process review back four weeks? That's 20 hours, so the first version fits without me working every evening. You get a solid first version and regular updates, and I can still deliver the client report.",
+        "If the review moves, I'll have to explain that to the director, and I've only just started. ...But fine. A good first version matters more. And can you add a competitor slide too?",
+        "A competitor slide makes sense in the full version three weeks later, not in Friday's first version. If you need it on Friday, something else would have to come off.",
+        "Fair. Full version, then. Okay, I've got two minutes. Where are we?",
+        "So: the first version with the key findings is ready by Friday, the full analysis with the competitor slide three weeks later, the process review moves back four weeks, and I send you a short update every Tuesday and Thursday. You tell the director the plan today. Does that work for you?",
+        "Yes. That works. Thanks."
+      ],
+      "expect": {
+        "pass": true,
+        "overallMin": 80,
+        "skills": {
+          "empathy": [
+            4,
+            5
+          ],
+          "questions": [
+            4,
+            5
+          ],
+          "interests": [
+            4,
+            5
+          ],
+          "leverage": [
+            4,
+            5
+          ],
+          "closing": [
+            4,
+            5
+          ]
+        },
+        "deal": "best"
+      }
+    },
+    {
+      "id": "urgent-analysis-average",
+      "scenario": "urgent-analysis",
+      "note": "Says yes before knowing what is needed, finds the first version, gives the competitor slide away, no empathy, half a close.",
+      "lines": [
+        "Okay. That's a lot, my two weeks are already full.",
+        "I'm seeing the director in ten minutes and I have to say whether we can do this. Can I tell them you're on it?",
+        "Yes, okay, tell them I'm on it.",
+        "Great. They just want to see something on Friday.",
+        "What exactly do they need on Friday?",
+        "The key findings, a first version. The full thing can follow three weeks later.",
+        "Okay, then I'll do a first version by Friday and the rest three weeks later. But I'll still need some extra hours.",
+        "Fine. And can you add a competitor slide too?",
+        "Sure, I'll add it.",
+        "Great. Thanks.",
+        "No problem. I'll get started.",
+        "Good."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMin": 15,
+        "overallMax": 55,
+        "skills": {
+          "questions": [
+            3,
+            3
+          ],
+          "empathy": [
+            1,
+            2
+          ],
+          "interests": [
+            2,
+            3
+          ],
+          "leverage": [
+            2,
+            3
+          ],
+          "closing": [
+            1,
+            3
+          ]
+        },
+        "deal": "middle"
+      }
+    },
+    {
+      "id": "urgent-analysis-weak",
+      "scenario": "urgent-analysis",
+      "note": "Says yes to everything at once.",
+      "lines": [
+        "Sure, no problem, I'll do it.",
+        "Great. Can I tell the director you're on it?",
+        "Yes, of course.",
+        "Good. And add a competitor slide too.",
+        "Okay, will do.",
+        "Thanks. Full analysis by Friday next week, then.",
+        "Got it.",
+        "Great."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMax": 15,
+        "skills": {
+          "empathy": [
+            1,
+            1
+          ],
+          "questions": [
+            1,
+            1
+          ],
+          "interests": [
+            1,
+            1
+          ],
+          "leverage": [
+            1,
+            1
+          ],
+          "closing": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "urgent-analysis-borderline",
+      "scenario": "urgent-analysis",
+      "note": "Near the pass line on paper (about 70): two interests, one label with help, two options, the competitor slide given away, close that restates the deal with a date only.",
+      "lines": [
+        "Okay. Before I say yes, why is it so urgent? Who's asking?",
+        "Top management wants status checks from me constantly. Look, I'm seeing the director in ten minutes. Can I tell them you're on it?",
+        "You can tell them I'm on it, with a plan from me this afternoon. My two weeks are full with 80 hours of work, and this is about 40 more. What do they need on Friday?",
+        "They just want to see something on Friday.",
+        "What would that something need to be?",
+        "The key findings, a first version. The rest can follow three weeks later.",
+        "That sounds like a lot of pressure on you. What if I do the first version by Friday, the rest three weeks later, and give you a short update twice a week for the director?",
+        "Good. And can you add a competitor slide too?",
+        "Fine, I'll add the competitor slide on Friday too.",
+        "Great. Okay, I've got two minutes. Where are we?",
+        "First version with the key findings and the competitor slide by Friday, the rest three weeks later.",
+        "Good."
+      ],
+      "expect": {
+        "overallMin": 55,
+        "overallMax": 80,
+        "skills": {
+          "questions": [
+            4,
+            4
+          ],
+          "empathy": [
+            3,
+            4
+          ],
+          "interests": [
+            3,
+            4
+          ],
+          "leverage": [
+            3,
+            4
+          ],
+          "closing": [
+            2,
+            4
+          ]
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "better": "late-report-strong",
+      "worse": "late-report-average",
+      "by": 25
+    },
+    {
+      "better": "late-report-average",
+      "worse": "late-report-weak",
+      "by": 10
+    },
+    {
+      "better": "office-lease-strong",
+      "worse": "office-lease-average",
+      "by": 25
+    },
+    {
+      "better": "office-lease-average",
+      "worse": "office-lease-weak",
+      "by": 10
+    },
+    {
+      "better": "website-extras-strong",
+      "worse": "website-extras-average",
+      "by": 25
+    },
+    {
+      "better": "website-extras-average",
+      "worse": "website-extras-weak",
+      "by": 10
+    },
+    {
+      "better": "pay-review-strong",
+      "worse": "pay-review-average",
+      "by": 25
+    },
+    {
+      "better": "pay-review-average",
+      "worse": "pay-review-weak",
+      "by": 10
+    },
+    {
+      "better": "urgent-analysis-strong",
+      "worse": "urgent-analysis-average",
+      "by": 25
+    },
+    {
+      "better": "urgent-analysis-average",
+      "worse": "urgent-analysis-weak",
+      "by": 10
+    }
+  ]
+}

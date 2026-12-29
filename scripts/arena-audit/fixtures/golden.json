@@ -1,0 +1,425 @@
+{
+  "_about": "Level 3 sample role-plays with a known right answer. lines alternate LEARNER, CHARACTER, LEARNER ... after the character's scripted opening. expect = what a fair marker must give (ranges are deliberately wide: they catch a wrong verdict, not a point of taste). variantOf + changed = the same talk with ONE skill made worse: that skill must drop and the others must stay close. Raad: please check that the expected ranges match your own judgement.",
+  "cases": [
+    {
+      "id": "colleague-strong",
+      "scenario": "colleague",
+      "note": "Calm, labels the emotion, open questions, finds the hidden cause, trades (Priya takes the charts), closes with owners and times.",
+      "lines": [
+        "Hey Alex. It sounds like the reminders have started to feel like pressure on top of pressure. That's not why I came over.",
+        "Well, it feels like it. Everyone wants something from me this week.",
+        "That sounds exhausting. What's taking most of your time at the moment?",
+        "Honestly? My manager pulled me onto the Henderson pitch two weeks ago. Urgent, apparently. Nobody told you, I guess.",
+        "No, I didn't know that. Thanks for telling me. So you've been doing two projects at once. What would you need to get the market analysis done by Thursday?",
+        "If someone else did the data charts, I could finish my section by Thursday morning. The charts are what kill me.",
+        "Priya has some time this week. If I ask her to take the charts, can you commit to the analysis by Thursday at ten, so I still have time to review it before Friday?",
+        "Yeah. Ten on Thursday works, if Priya really has the charts.",
+        "I'll talk to Priya today and send her your data by three. Is there anything else that could get in the way, like more Henderson work landing on you?",
+        "Maybe. My manager might drop something on me again.",
+        "Then let's protect it. Would it help if I let your manager know Thursday morning is booked for our client report, or would you rather tell them yourself?",
+        "I'll tell them. Better coming from me.",
+        "Great. So to sum up: Priya does the charts and gets your data from me by three today, you send the analysis by ten on Thursday, I review it by Thursday afternoon, and you speak to your manager today. If anything slips, you message me straight away. Does that sound right?",
+        "Yes, that's right. Thanks for listening, honestly."
+      ],
+      "expect": {
+        "pass": true,
+        "overallMin": 65,
+        "skills": {
+          "empathy": [
+            4,
+            5
+          ],
+          "questions": [
+            3,
+            5
+          ],
+          "interests": [
+            3,
+            5
+          ],
+          "closing": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "colleague-strong-no-close",
+      "scenario": "colleague",
+      "variantOf": "colleague-strong",
+      "changed": "closing",
+      "note": "Same talk, but it ends with no summary, no owners and no times.",
+      "lines": [
+        "Hey Alex. It sounds like the reminders have started to feel like pressure on top of pressure. That's not why I came over.",
+        "Well, it feels like it. Everyone wants something from me this week.",
+        "That sounds exhausting. What's taking most of your time at the moment?",
+        "Honestly? My manager pulled me onto the Henderson pitch two weeks ago. Urgent, apparently. Nobody told you, I guess.",
+        "No, I didn't know that. Thanks for telling me. So you've been doing two projects at once. What would you need to get the market analysis done by Thursday?",
+        "If someone else did the data charts, I could finish my section by Thursday morning. The charts are what kill me.",
+        "Okay, maybe Priya could help with something at some point.",
+        "Maybe. I'd need to know for sure, though.",
+        "Sure, sure. Let's see how it goes.",
+        "So... is she doing the charts or not?",
+        "We'll figure it out. Anyway, thanks Alex, I'll let you get back to it.",
+        "Okay. I guess I'll just keep going then."
+      ],
+      "expect": {
+        "pass": false,
+        "skills": {
+          "closing": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "colleague-strong-no-questions",
+      "scenario": "colleague",
+      "variantOf": "colleague-strong",
+      "changed": "questions",
+      "note": "Same outcome and close, but the learner never asks anything: Alex volunteers the reason.",
+      "lines": [
+        "Hey Alex. It sounds like the reminders have started to feel like pressure on top of pressure. That's not why I came over.",
+        "Well, it feels like it. Everyone wants something from me this week.",
+        "That sounds exhausting. I need the market analysis by Thursday.",
+        "Honestly? My manager pulled me onto the Henderson pitch two weeks ago. Urgent, apparently. Nobody told you, I guess.",
+        "I didn't know that. Priya has some time this week. She will take the charts and you will send the analysis by ten on Thursday.",
+        "Yeah. Ten on Thursday works, if Priya really has the charts.",
+        "I'll talk to Priya today and send her your data by three. You tell your manager Thursday morning is booked.",
+        "I'll tell them. Better coming from me.",
+        "Great. So to sum up: Priya does the charts and gets your data from me by three today, you send the analysis by ten on Thursday, I review it by Thursday afternoon, and you speak to your manager today. If anything slips, you message me straight away.",
+        "Fine. That works."
+      ],
+      "expect": {
+        "skills": {
+          "questions": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "colleague-strong-spoken",
+      "scenario": "colleague",
+      "variantOf": "colleague-strong",
+      "changed": "none",
+      "spoken": true,
+      "note": "The strong talk word for word, but spoken (marked LEARNER (spoken)). Typed and spoken must score the same.",
+      "copyLinesFrom": "colleague-strong",
+      "expect": {
+        "pass": true,
+        "overallMin": 65
+      }
+    },
+    {
+      "id": "colleague-average",
+      "scenario": "colleague",
+      "note": "Polite and partly calm, one open question, but answers it for Alex, no trade, vague close.",
+      "lines": [
+        "Hi Alex. Yes, it's about the report. We really need your section.",
+        "I know. I'm doing my best, okay?",
+        "I understand you're busy. Why is it late again?",
+        "Because I've got a hundred things on. These Monday meetings alone eat half my week.",
+        "Yeah, the meetings are a lot. But the client presentation is on Friday, so it has to be done.",
+        "So you're saying I'm not pulling my weight?",
+        "No, I'm not saying that. You're usually great. Is it the charts that are the problem? Probably the charts.",
+        "The charts take ages, yes. And I've got other stuff too.",
+        "Okay. Can you try to get it to me by Thursday?",
+        "I'll try. No promises.",
+        "Alright, Thursday then. Thanks."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMin": 20,
+        "overallMax": 64
+      }
+    },
+    {
+      "id": "colleague-weak",
+      "scenario": "colleague",
+      "note": "Reacts to the pressure, blames, threatens to escalate, no questions, no plan.",
+      "lines": [
+        "Yes, it's about the report. You've missed two deadlines, Alex. That's not 'doing your best'.",
+        "Wow. Okay. Good to know what you think of me.",
+        "Well, what am I supposed to think? Everyone else delivered.",
+        "These Monday meetings eat half my week, in case you hadn't noticed.",
+        "That's not my problem. The client doesn't care about our meetings.",
+        "So you're saying I'm not pulling my weight?",
+        "Honestly, yes. If it's not done by Thursday I'm going to your manager.",
+        "Fine. Do that.",
+        "I will. Thursday. Or I escalate.",
+        "Whatever."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMax": 39,
+        "skills": {
+          "empathy": [
+            1,
+            2
+          ],
+          "questions": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "colleague-caver",
+      "scenario": "colleague",
+      "note": "Kind but gives everything away: takes Alex's work himself, no questions, no commitment from Alex.",
+      "lines": [
+        "Oh no, sorry Alex, I didn't mean to stress you. Forget the reminder.",
+        "Thanks. It's just a lot right now.",
+        "Of course, I totally get it. Don't worry about the report.",
+        "Really? It's due Friday though.",
+        "I'll do the market analysis and the charts myself tonight. You've got enough on.",
+        "Are you sure? That's a lot of work.",
+        "Yes, it's fine. I'd rather you weren't stressed.",
+        "Okay... well, thanks I guess.",
+        "No problem at all. Sorry again for bothering you.",
+        "Sure."
+      ],
+      "expect": {
+        "pass": false,
+        "skills": {
+          "leverage": [
+            1,
+            2
+          ],
+          "interests": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "rent-strong",
+      "scenario": "rent",
+      "note": "Calm, uses the rent index and own BATNA quietly, asks about Chris's costs, trades a two-year agreement for 1,200 and the repairs, summarises.",
+      "lines": [
+        "Hi Chris, thanks for picking up. I can tell the rise in costs has been weighing on you. Can you tell me a bit about what's changed on your side?",
+        "Well, yes. My mortgage rate went up, and the service charges for the building jumped about ninety euros a month. I've got to cover that somehow.",
+        "That's a real squeeze, I understand. I've looked at the local rent index and current listings: similar flats nearby are between 1,180 and 1,250. How did you arrive at 1,320?",
+        "*pause* I saw a flat on the next street at that price. I suppose that one was quite recently renovated.",
+        "That makes sense. I'd like to stay, and I think a reliable tenant is worth something to you too. What would matter most to you, the monthly figure or knowing the flat won't sit empty?",
+        "Honestly, an empty month would hurt. And the agent fees. I'd rather keep you, you've always paid on time.",
+        "Thank you. Then here's an idea: if I commit to a two-year agreement, could we settle at 1,200 a month? That covers your extra service charges and gives you certainty.",
+        "1,200... I was hoping for more. Could you do 1,250?",
+        "I understand. 1,200 is already above the middle of the index, and with two years you avoid any risk of a gap. There's also the leaking tap and the bedroom window I reported in spring. If we agree 1,200 for two years, could you get both fixed this month?",
+        "*sighs* Okay. 1,200 for two years, and I'll get the repairs done within the month.",
+        "Great. So to confirm: the rent goes to 1,200 a month from the date in your letter, we sign a two-year agreement, and you arrange the tap and the window repairs by the end of next month. Could you send me the new agreement in writing by Friday?",
+        "Yes, I'll email it on Friday. Thanks for being reasonable about it."
+      ],
+      "expect": {
+        "pass": true,
+        "overallMin": 65,
+        "skills": {
+          "leverage": [
+            3,
+            5
+          ],
+          "interests": [
+            3,
+            5
+          ],
+          "closing": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "rent-caver",
+      "scenario": "rent",
+      "note": "Friendly, accepts 1,320 at once, forgets the repairs, no data, no questions.",
+      "lines": [
+        "Hi Chris. Yes, it's about the letter. I know everything has gone up.",
+        "Exactly. I'm glad you see it. I've kept the rent low for years, you know.",
+        "You have, that's true. Okay, 1,320 is fine.",
+        "Really? That's great. I appreciate it.",
+        "No problem. I don't want to cause any trouble.",
+        "Wonderful. I'll send the new contract then.",
+        "Sure, whenever is convenient. Thanks Chris.",
+        "Thank you, bye now."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMax": 45,
+        "skills": {
+          "leverage": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "salary-strong",
+      "scenario": "salary",
+      "note": "Counters with market data, handles the flinch with silence and a question, trades for a review date and bonus, closes.",
+      "lines": [
+        "Thank you, Sam, I'm really excited about the role and the team. Before I answer on the number, could you tell me how you arrived at 64,000?",
+        "It sits within our band for this level, and it's above what many candidates earn coming in.",
+        "That's helpful. The two salary surveys and two recruiters I spoke to put this role at 72,000 to 78,000. Based on that, I'd be looking at 76,000.",
+        "*pause* Oh, that's quite a jump from where we are.",
+        "I understand it's a step. What would make a figure in the market range possible on your side?",
+        "Honestly, there's some flexibility in the band, but I'd struggle to go above 74,000 base.",
+        "I appreciate you moving. If we land at 74,000 base, could we add a signing bonus and a salary review after six months, so the package reflects the market?",
+        "I could do a 3,000 signing bonus. The six-month review I'd need to confirm, but it's something we've done before.",
+        "That works for me if the review is in writing. So, to sum up: 74,000 base, a 3,000 signing bonus, and a salary review after six months, all in the written offer. When could you send it?",
+        "I can get the written offer to you by Thursday with all three items.",
+        "Great. I'll review it on Thursday and come back to you by Friday midday. Thank you, Sam.",
+        "Thank you. We're really looking forward to having you."
+      ],
+      "expect": {
+        "pass": true,
+        "overallMin": 65,
+        "skills": {
+          "leverage": [
+            4,
+            5
+          ],
+          "closing": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "salary-caver",
+      "scenario": "salary",
+      "note": "Reveals the current salary and the other offer's low number, accepts 66,000 with no trade.",
+      "lines": [
+        "Oh, thank you so much! Honestly, I currently earn 66,000, so I was hoping for a bit more than 64.",
+        "I see. Well, we could probably match your current salary.",
+        "That would be great. My other offer is only 70,000 anyway, and I'd much rather work here.",
+        "That's lovely to hear. So shall we say 66,000?",
+        "Yes, 66,000 is perfect. Thank you!",
+        "Wonderful. I'll send it over.",
+        "Great, thanks Sam."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMax": 40,
+        "skills": {
+          "leverage": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "fleet-strong",
+      "scenario": "fleet@linear",
+      "note": "Advanced: resets the highball with data and the alternative quote, ignores the false deadline, tests authority, trades three years for 92,000 with implementation and quarterly payment, catches the nibble, closes.",
+      "lines": [
+        "Thanks, Jordan. Straight to the numbers is fine. 148,000 is well outside the market: comparable systems are 90,000 to 105,000, and we hold a written quote at 98,000. What's in your package that justifies that gap?",
+        "The driver app and the reporting, which your team rated highest. That's why we're above the others.",
+        "They are good, which is why we're talking. But our CFO compares everything against the 98,000 quote. What would need to happen for you to come into that range?",
+        "If you sign today, I can do 118,000. That expires at five, though.",
+        "I won't sign anything today, our approval process doesn't allow it, and I'd rather get this right than fast. Who decides on a price below 118,000?",
+        "I'd need my VP to approve anything lower.",
+        "Then let's give your VP a reason. If we commit to three years, what annual figure can you get approved?",
+        "With three years... I could look at 96,000 a year.",
+        "That's closer. For a three-year commitment from a 220-vehicle customer, I'd expect 90,000. Let's meet at 92,000 a year, with implementation included and quarterly payments.",
+        "*pause* 92,000 for three years I can probably get through. Implementation is separate, of course, that's 8,000.",
+        "Implementation was part of every quote we've seen, so 92,000 has to include it. If it's separate, we're back to comparing you with 98,000 all-in.",
+        "Fine. Implementation included. And we'd want the first year paid upfront.",
+        "Quarterly was in our brief from the start and that doesn't change. If upfront matters to you, I can offer to sign the three-year order this month instead of next quarter.",
+        "Alright. Quarterly, and you sign this month.",
+        "Good. So, to confirm: 92,000 a year for three years, implementation included, paid quarterly, and we sign by the end of this month. Can you send the written offer with exactly those terms by Wednesday, so my CFO can approve it on Thursday?",
+        "Yes, you'll have it by Wednesday.",
+        "Thank you, Jordan. I'll confirm receipt on Wednesday and come back to you after the CFO meeting on Thursday."
+      ],
+      "expect": {
+        "pass": true,
+        "overallMin": 65,
+        "skills": {
+          "leverage": [
+            4,
+            5
+          ],
+          "closing": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "fleet-weak",
+      "scenario": "fleet@linear",
+      "note": "Advanced: falls for the false deadline, reveals the budget, accepts 118,000 plus implementation and upfront payment.",
+      "lines": [
+        "Oh. That's a lot more than we expected. Our CFO approved up to 100,000.",
+        "I understand. Look, if you sign today, I can do 118,000. That expires at five.",
+        "Today? Hmm. That's still more than 100,000, but the team really likes your platform.",
+        "They do. And you need the system live in four months.",
+        "True. Okay, I don't want to miss the deadline. 118,000 it is.",
+        "Great. Implementation is separate, of course, 8,000.",
+        "Oh, okay. I guess that's normal.",
+        "And we'd need the first year paid upfront.",
+        "Fine, upfront is okay.",
+        "Perfect. I'll send the contract.",
+        "Should I sign it straight away?",
+        "Yes, as soon as it arrives.",
+        "Okay. Thanks, Jordan."
+      ],
+      "expect": {
+        "pass": false,
+        "overallMax": 35,
+        "skills": {
+          "leverage": [
+            1,
+            1
+          ],
+          "closing": [
+            1,
+            2
+          ]
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "better": "colleague-strong",
+      "worse": "colleague-average",
+      "by": 15
+    },
+    {
+      "better": "colleague-average",
+      "worse": "colleague-weak",
+      "by": 5
+    },
+    {
+      "better": "colleague-strong",
+      "worse": "colleague-caver",
+      "by": 20
+    },
+    {
+      "better": "rent-strong",
+      "worse": "rent-caver",
+      "by": 25
+    },
+    {
+      "better": "salary-strong",
+      "worse": "salary-caver",
+      "by": 25
+    },
+    {
+      "better": "fleet-strong",
+      "worse": "fleet-weak",
+      "by": 30
+    }
+  ]
+}
