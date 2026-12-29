@@ -120,7 +120,9 @@ for (const file of readdirSync(join(here, 'fixtures/l1-testset')).filter((f) => 
     if (lines.length % 2) errors.push(`${id}: ${lines.length} lines; a talk should end on ${sc.counterpart.name}'s reply`)
     const turns = [{ role: 'assistant', content: sc.opening }, ...lines.map((content, i) => ({ role: i % 2 ? 'assistant' : 'user', content }))]
     const nl = L1.numberLines(turns, sc.counterpart.name).lines
-    const ev = t.raw || (t.oracle ? oracle.cases[t.oracle]?.evidence : null) || expand(t.ev || {}, nl, id)
+    const ev = JSON.parse(JSON.stringify(t.raw || (t.oracle ? oracle.cases[t.oracle]?.evidence : null) || expand(t.ev || {}, nl, id)))
+    if (t.oracle && !oracle.cases[t.oracle]) errors.push(`${id}: no oracle evidence ${t.oracle}`)
+    if ((t.drop || []).includes('closing')) ev.closing = {}
     const { m, res, learner } = count(ev, nl, sc, turns)
     let alt = null
     if (t.bare) {

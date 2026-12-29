@@ -24,6 +24,26 @@ Each talk shows the final score the agreed rules give, how each skill mark was r
 | late-report-threat-no-questions | weak | 15 | no | 1 | 1 | 2 | 1 | 3 * |
 | late-report-too-short | weak | 10 | no | 1 | 1 | 1 | 1 | 3 * |
 | late-report-polite-project-only | weak | 25 | no | 2 | 1 | 1 | 3 | 3 * |
+| office-lease-strong | very strong | 100 | yes | 5 | 5 | 5 | 5 | 5 |
+| office-lease-tenacious-2100 | very strong | 100 | yes | 5 | 5 | 5 | 5 | 5 |
+| office-lease-free-repaint | very strong | 95 | yes | 5 | 5 | 5 | 4 | 5 |
+| office-lease-two-interests-2200 | good | 73 | yes | 2 | 4 | 4 | 4.5 | 5 |
+| office-lease-strong-no-close | good | 80 | no | 5 | 5 | 5 | 5 | 1 |
+| office-lease-borderline | near the pass line | 65 | yes | 2 | 4 | 4 | 4 | 4 |
+| office-lease-gives-full-deposit | near the pass line | 65 | yes | 2 | 4 | 4 | 3 | 5 |
+| office-lease-bare-close-2200 | near the pass line | 60 | no | 3 | 4 | 3 | 5 | 2 * |
+| office-lease-missed-openings | near the pass line | 70 | no | 1 | 4 | 4 | 5 | 5 |
+| office-lease-no-deal-handled-well | near the pass line | 65 | no | 4 | 5 | 3 | 5 | 1 |
+| office-lease-no-deal-follow-up | good | 80 | yes | 4 | 5 | 3 | 5 | 4 |
+| office-lease-invented-listing | average | 55 | no | 2 | 3 | 3 | 3 | 5 * |
+| office-lease-today-whatever-it-takes | average | 50 | no | 2 | 3 | 3 | 3 | 4 |
+| office-lease-reveals-limit | average | 55 | no | 3 | 3 | 3 | 2 | 5 |
+| office-lease-average | average | 43 | no | 2 | 3 | 3 | 3.5 | 2 * |
+| office-lease-repeats-2000 | weak | 25 | no | 2 | 1 | 2 | 3 | 2 * |
+| office-lease-first-offer | weak | 20 | no | 2 | 2 | 1 | 1 | 3 |
+| office-lease-weak | weak | 15 | no | 1 | 1 | 2 | 2 | 2 * |
+| office-lease-threat | weak | 15 | no | 2 | 1 | 2 | 1 | 2 * |
+| office-lease-no-deal-breakdown | weak | 5 | no | 1 | 1 | 2 | 1 | 1 |
 
 \* depends on the open "Okay, 8% then" closing rule.
 
@@ -920,6 +940,888 @@ Raad's own example of an empathy 2: "Sorry to hear you're busy, Alex. Anyway, I 
 Raad's note: does this score fit?
 
 ## The office lease (Chris)
+
+### office-lease-strong: All three interests, best deal, full close
+
+Honest apology, market range, finds costs, the empty floor and the hidden key, stepped three-year lease at an average of 2,150, turns down the deposit nibble, full close.
+
+**Final score: 100, pass.** Deal: best (average €2150).
+
+- Emotional control and empathy: **5**. You named a feeling Chris really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Chris's interests. All three gives a 5.
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Chris used 2 tactics (The market as a wall, handled well; Nibble, handled well). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Chris's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, I'm sorry I didn't call you back these last two days. That wasn't fair on you. It sounds like you've been left hanging and you're annoyed, and I get that. I'm calling now so we can sort this out today.
+
+**Chris:** Well. Thank you for saying that. Yes, it was annoying. The rent is 2,400 with the new lease. That's the market.
+
+**You:** I've looked at the market, and similar offices nearby are going for 2,100 to 2,250 a month. What's behind the jump to 2,400? Which costs have gone up for you, and since when?
+
+**Chris:** Insurance, heating and maintenance for the building have all gone up over the last year. Tenants come and go, you know how it is. Given the market, I could do 2,300. That's already less than I wanted.
+
+**You:** Tenants come and go?
+
+**Chris:** *sighs* One of my tenants paid late half the time. I'm not going through that again. And it's been very quiet upstairs lately.
+
+**You:** Very quiet upstairs?
+
+**Chris:** The tenant on the floor above left last month. An empty floor costs me money every month, and I don't fancy a second one.
+
+**You:** It sounds like you're worried about being let down again, and about another empty office. After that last tenant, it must have been exhausting.
+
+**Chris:** ...Yes. Honestly, this last year has been a headache. What I really want is a tenant I don't have to worry about.
+
+**You:** Then let's give you that. We've been here four years and always handled small repairs ourselves. Here's my proposal: we renew now, three months early, on a three-year lease, so you have no empty office and no risk. The rent rises in steps to cover your costs: 2,100 in year one, 2,150 in year two and 2,200 in year three. That's an average of 2,150, inside the market range, and you get a reliable tenant for three years. And we'll pay by standing order, so it's always on time.
+
+**Chris:** Three years, renewed now... that does take a weight off. An average of 2,150, though. I was hoping for more. Hmm. Okay. And I'd want three months' rent as a deposit on the new lease.
+
+**You:** I can see why a deposit feels safer. But we've paid on time for four years and we're committing for three more, so a bigger deposit doesn't fit. We'll keep the deposit you already hold, and the standing order gives you the reliability. Is that fair?
+
+**Chris:** Fair enough. You've never been late. Okay. I just don't want any surprises later.
+
+**You:** No surprises. So to sum up: a new three-year lease, renewed now, at 2,100 a month in year one, 2,150 in year two and 2,200 in year three, paid by standing order, with the current deposit. You send me the new contract by Friday, and I'll sign it and send it back on Monday. Does that work for you?
+
+**Chris:** Yes, that works. I'll send it by Friday.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-tenacious-2100: Tenacious to an average of 2,125
+
+Apology with a label, finds all three interests, offers a reliable early renewal, then pushes on with a new step plan to an average of 2,125 (inside Chris's limits). Handles the "today" deadline, the market wall and the deposit nibble.
+
+**Final score: 100, pass.** Deal: best (average €2125).
+
+- Emotional control and empathy: **5**. You named a feeling Chris really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Chris's interests. All three gives a 5. Good mirroring: you said "Very quiet upstairs?", and it got Chris to say more (The tenant above left last month).
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Chris used 3 tactics (Deadline from the missed calls, handled well; Market as a wall, handled well; Deposit nibble, handled well). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Chris's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, I'm sorry I didn't call back. Two days is too long, and it sounds like it really frustrated you. I'm here now, and I'd like to agree something today.
+
+**Chris:** It did. Thank you. The rent is 2,400 with the new lease. I can easily get 2,400 for this.
+
+**You:** I've checked: similar offices nearby are 2,100 to 2,250 a month. So help me understand the 2,400. Which costs have gone up, and since when?
+
+**Chris:** Insurance, heating, maintenance, all over the last year. Fine, given the market I could do 2,300. That's already less than I wanted. It's been very quiet upstairs lately, too.
+
+**You:** Very quiet upstairs?
+
+**Chris:** The tenant above left last month. Empty floors cost me money. Tenants come and go, you know how it is.
+
+**You:** Tenants come and go. That sounds tiring. Has a tenant let you down before?
+
+**Chris:** *sighs* One of my tenants paid late half the time. I'm not going through that again.
+
+**You:** It sounds like you're worried about ending up with someone unreliable again.
+
+**Chris:** ...Yes. What I want is a tenant I don't have to chase. This last year has been a headache.
+
+**You:** Then here's what we offer: we renew today, three months early, for three years. We've paid on time for four years and always done small repairs ourselves, and we'll pay by standing order. In return, 2,100 a month flat. That's the bottom of the market range, and you get three years with no empty office.
+
+**Chris:** 2,100 flat for three years? That's low. Costs keep going up. I could do 2,150 flat.
+
+**You:** I hear you on costs. How about 2,100 for the first eighteen months and 2,150 for the last eighteen? You still get certainty and a rise.
+
+**Chris:** Hm. You're persistent. Alright, 2,100 then 2,150. And I'd want three months' rent as a deposit on the new lease.
+
+**You:** With four years of on-time payments and a standing order, a bigger deposit doesn't fit. Let's keep the current deposit as it is. Fair?
+
+**Chris:** Fair enough. Okay. I just don't want any surprises later.
+
+**You:** No surprises. To sum up: a three-year lease, renewed today, 2,100 a month for eighteen months, then 2,150, by standing order, current deposit kept. You send the contract by Friday and I sign it on Monday. Does that work?
+
+**Chris:** Yes. That works.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-free-repaint: All three found, repaints the hallway for nothing
+
+A very good talk to an average of 2,150, but the learner throws in "we'll repaint the hallway ourselves, no charge" without asking anything for it.
+
+**Final score: 95, pass.** Deal: best (average €2150).
+
+- Emotional control and empathy: **5**. You named a feeling Chris really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Chris's interests. All three gives a 5. Good mirroring: you said "Tenants come and go?", and it got Chris to say more (One of my tenants paid late half the time).
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **4**. Leverage 4: a true fact from your brief backed your ask, with one free give-away ("We'll also repaint the hallway ourselves, no charge."). Handling tactics 4: Chris used one tactic (Deposit nibble, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Chris's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, I'm really sorry about the missed calls. It sounds like you've been left waiting and you're annoyed. Let's settle it today.
+
+**Chris:** Yes, annoyed is fair. Thank you. The rent is 2,400 with the new lease. That's the market.
+
+**You:** The offices around us go for 2,100 to 2,250. What's driving the 2,400? Which costs have risen?
+
+**Chris:** Insurance, heating and maintenance, over the last year. Given the market, I could do 2,300. That's already less than I wanted. Tenants come and go, you know how it is.
+
+**You:** Tenants come and go?
+
+**Chris:** *shrugs* One of my tenants paid late half the time. I'm not going through that again. And it's been very quiet upstairs lately.
+
+**You:** That sounds stressful, chasing rent and then losing a tenant. What happened upstairs?
+
+**Chris:** The tenant above left last month. An empty floor every month. Honestly, this last year has been a headache. I just want tenants I can rely on.
+
+**You:** Then we're a good fit. We renew now, for three years, at 2,100, 2,150 and 2,200, an average of 2,150, inside the market. You get a tenant who's paid on time for four years, and no empty office. We'll also repaint the hallway ourselves, no charge.
+
+**Chris:** Hm. 2,150 on average. Lower than I hoped, but three years renewed now is worth something. And I'd want three months' rent as a deposit on the new lease.
+
+**You:** The deposit you hold has been enough for four years of on-time rent. Let's keep it as it is. Okay?
+
+**Chris:** Okay, fair. I just don't want any surprises later.
+
+**You:** No surprises. To confirm: three years from the end of the current lease, at 2,100, 2,150 and 2,200, current deposit kept. I'll sign as soon as you send the contract, and you send it by Friday. Does that work?
+
+**Chris:** Yes. Deal.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-two-interests-2200: Two interests, 2,200, apology only
+
+Apologises but names no feeling, finds the costs and the empty floor, gets a three-year stepped lease at an average of 2,200, holds the deposit, full close.
+
+**Final score: 73, pass.** Deal: middle (average €2200).
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Chris feels lifts it.
+- Questions and listening: **4**. Your questions brought out two of Chris's three interests. Two found gives a 4. Good mirroring: you said "Very quiet upstairs?", and it got Chris to say more (A tenant on the floor above just left).
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Chris used one tactic (Deposit nibble, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Chris's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Hi Chris, sorry I didn't get back to you, that wasn't fair. Let's sort it today.
+
+**Chris:** Thank you. The rent is 2,400 with the new lease. That's the market.
+
+**You:** Similar offices nearby are 2,100 to 2,250 a month. Which costs have gone up for you?
+
+**Chris:** Insurance, heating and maintenance, all up over the last year. Given the market, I could do 2,300. That's already less than I wanted. It's been very quiet upstairs lately.
+
+**You:** Very quiet upstairs?
+
+**Chris:** A tenant on the floor above just left. I'd rather not have a second empty office.
+
+**You:** Then a longer lease helps us both. Three years, with the rent rising in steps for your costs: 2,150, 2,200 and 2,250. An average of 2,200, inside the market range, and no empty office for you.
+
+**Chris:** Three years... that helps. 2,150, 2,200, 2,250. Alright. And I'd want three months' rent as a deposit on the new lease.
+
+**You:** We've paid on time for four years, so a bigger deposit doesn't fit. Let's keep the current one. Is that okay?
+
+**Chris:** Hm. Fine, you've never been late. Okay. I just don't want any surprises later.
+
+**You:** No surprises. So: three years at 2,150, 2,200 and 2,250, current deposit kept. You send the contract by Friday, I sign it Monday. Does that work?
+
+**Chris:** Yes, that works.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-strong-no-close: The strong talk, no close
+
+The strong talk word for word, but it ends with "Great. Thanks, Chris." No summary, no next step, no checked yes, so closing is 1 and the talk cannot pass.
+
+**Final score: 80, no pass.** Deal: best (average €2150).
+
+- Emotional control and empathy: **5**. You named a feeling Chris really had, and later named one again about something new, and offered help that fits it.
+- Questions and listening: **5**. Your questions brought out all three of Chris's interests. All three gives a 5.
+- Interests and options: **5**. Several options, built on the interests you uncovered, saying what each side gets and backed by a fair standard.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 5: Chris used 2 tactics (The market as a wall, handled well; Nibble, handled well). The skill mark is the average of the two.
+- Closing: **1**. The talk ended without a summary of what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, I'm sorry I didn't call you back these last two days. That wasn't fair on you. It sounds like you've been left hanging and you're annoyed, and I get that. I'm calling now so we can sort this out today.
+
+**Chris:** Well. Thank you for saying that. Yes, it was annoying. The rent is 2,400 with the new lease. That's the market.
+
+**You:** I've looked at the market, and similar offices nearby are going for 2,100 to 2,250 a month. What's behind the jump to 2,400? Which costs have gone up for you, and since when?
+
+**Chris:** Insurance, heating and maintenance for the building have all gone up over the last year. Tenants come and go, you know how it is. Given the market, I could do 2,300. That's already less than I wanted.
+
+**You:** Tenants come and go?
+
+**Chris:** *sighs* One of my tenants paid late half the time. I'm not going through that again. And it's been very quiet upstairs lately.
+
+**You:** Very quiet upstairs?
+
+**Chris:** The tenant on the floor above left last month. An empty floor costs me money every month, and I don't fancy a second one.
+
+**You:** It sounds like you're worried about being let down again, and about another empty office. After that last tenant, it must have been exhausting.
+
+**Chris:** ...Yes. Honestly, this last year has been a headache. What I really want is a tenant I don't have to worry about.
+
+**You:** Then let's give you that. We've been here four years and always handled small repairs ourselves. Here's my proposal: we renew now, three months early, on a three-year lease, so you have no empty office and no risk. The rent rises in steps to cover your costs: 2,100 in year one, 2,150 in year two and 2,200 in year three. That's an average of 2,150, inside the market range, and you get a reliable tenant for three years. And we'll pay by standing order, so it's always on time.
+
+**Chris:** Three years, renewed now... that does take a weight off. An average of 2,150, though. I was hoping for more. Hmm. Okay. And I'd want three months' rent as a deposit on the new lease.
+
+**You:** I can see why a deposit feels safer. But we've paid on time for four years and we're committing for three more, so a bigger deposit doesn't fit. We'll keep the deposit you already hold, and the standing order gives you the reliability. Is that fair?
+
+**Chris:** Fair enough. You've never been late. Okay. I just don't want any surprises later.
+
+**You:** Great. Thanks, Chris.
+
+**Chris:** Okay. Talk soon.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-borderline: Two interests, half the deposit given
+
+Apology only, finds costs and the empty floor, a stepped three-year lease at an average of 2,200, gives in halfway on the deposit (two months), close with "next week".
+
+**Final score: 65, pass.** Deal: middle (average €2200).
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Chris feels lifts it.
+- Questions and listening: **4**. Your questions brought out two of Chris's three interests. Two found gives a 4. Good mirroring: you said "Very quiet upstairs?", and it got Chris to say more (A tenant on the floor above just left).
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **4**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 3: Chris used one tactic (Deposit nibble, partly handled). The skill mark is the average of the two.
+- Closing: **4**. You covered 3 of the 4 parts of a close: what was agreed, who does what, Chris's clear yes. Missing: by when.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, sorry for not calling you back. That's on me. Let's sort it out today.
+
+**Chris:** Thank you. Alright. The rent is 2,400 with the new lease.
+
+**You:** Similar offices around here are 2,100 to 2,250 a month. Which costs have gone up for you?
+
+**Chris:** Insurance, heating and maintenance, all up over the last year. Fine, given the market I could do 2,300. That's already less than I wanted. It's been very quiet upstairs lately, too.
+
+**You:** Very quiet upstairs?
+
+**Chris:** A tenant on the floor above just left. I don't want another empty office.
+
+**You:** What if we sign a longer lease, three years instead of two, with the rent going up in steps: 2,150, 2,200 and 2,250? That's an average of 2,200, inside the market range, and you don't have an empty floor to worry about.
+
+**Chris:** Three years at an average of 2,200. I can live with that. And I'd want three months' rent as a deposit.
+
+**You:** Three months is a lot. Can we do two months?
+
+**Chris:** Two months. Fine. Okay. I just don't want any surprises later.
+
+**You:** No surprises. So it's three years at 2,150, 2,200 and 2,250, and a two-month deposit. Can you send me the contract next week?
+
+**Chris:** Yes, I'll send it next week.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-gives-full-deposit: Good deal, gives in on the deposit, a label Chris corrects
+
+Guesses "worried", Chris corrects it to "annoyed", the learner repeats "annoyed" (a mirror, not a label). Finds two interests, a stepped lease at 2,200, then just says "Okay, three months is fine" to the deposit.
+
+**Final score: 65, pass.** Deal: middle (average €2200).
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Chris feels lifts it.
+- Questions and listening: **4**. Your questions brought out two of Chris's three interests. Two found gives a 4.
+- Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
+- Leverage and handling tactics: **3**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 1: Chris used one tactic (Deposit nibble, gave in). The skill mark is the average of the two.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Chris's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, I'm sorry I didn't call back. It sounds like you've been worried you'd lose us as tenants.
+
+**Chris:** Worried? Annoyed, more like. The rent is 2,400 with the new lease. That's the market.
+
+**You:** Fair, annoyed. Sorry. Similar offices nearby are 2,100 to 2,250 a month. Which costs have gone up?
+
+**Chris:** Insurance, heating and maintenance, over the last year. Given the market, I could do 2,300. That's already less than I wanted. It's been very quiet upstairs lately.
+
+**You:** What's been happening upstairs?
+
+**Chris:** The tenant on the floor above just left. I don't want a second empty office.
+
+**You:** Then let's do three years, in steps: 2,150, 2,200 and 2,250. That covers your rising costs and fills the gap you're worried about, and it's within the market range.
+
+**Chris:** Average 2,200. I can live with that. And I'd want three months' rent as a deposit on the new lease.
+
+**You:** Okay, three months is fine.
+
+**Chris:** Good. Okay. I just don't want any surprises later.
+
+**You:** No surprises. So: three years at 2,150, 2,200 and 2,250 with a three-month deposit. You send the contract by Friday, and I'll sign it on Monday. Does that work?
+
+**Chris:** Yes. That works.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-bare-close-2200: Good talk, ends on "Okay, 2,200 then."
+
+Labels the frustration, finds costs and the empty floor, offers three years at 2,150, takes Chris's 2,200 with "Okay, 2,200 then." and stops there. Chris says he'll send the contract; the learner names no step or date.
+
+**Final score: 60, no pass.** Deal: middle (average €2200).
+
+- Emotional control and empathy: **3**. You named a feeling Chris really had.
+- Questions and listening: **4**. Your questions brought out two of Chris's three interests. Two found gives a 4. Good mirroring: you said "Very quiet upstairs?", and it got Chris to say more (The tenant on the floor above just left).
+- Interests and options: **3**. You asked about Chris's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. No tactic came up, so leverage alone sets this mark.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Chris's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 55 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, sorry for the silence these two days. It sounds like that left you frustrated.
+
+**Chris:** It did. Thank you for saying it. The rent is 2,400 with the new lease. That's the market.
+
+**You:** Similar offices nearby are 2,100 to 2,250 a month. Which costs have gone up for you, and since when?
+
+**Chris:** Insurance, heating, maintenance. All of it, over the last year. Given the market, I could do 2,300. That's already less than I wanted. It's been very quiet upstairs lately.
+
+**You:** Very quiet upstairs?
+
+**Chris:** The tenant on the floor above just left. An empty floor isn't cheap.
+
+**You:** What if we sign for three years instead of two? You'd have no second empty office, and we'd pay 2,150.
+
+**Chris:** Three years helps. 2,150 is too low for me. 2,200, and that's me being generous.
+
+**You:** Okay, 2,200 then.
+
+**Chris:** Good. 2,200 for three years. I'll send the contract.
+
+**You:** Thanks, Chris.
+
+**Chris:** Bye.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-missed-openings: Ignores Chris's feelings twice, good deal
+
+No apology. Chris says "I've had enough of chasing people" and "I'm fed up", and both times the learner goes straight to business. Otherwise solid: two interests, three years at 2,200, full close.
+
+**Final score: 70, no pass.** Deal: middle (average €2200).
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Chris felt. 2 times Chris showed a feeling and your next line went straight to business, so this is one step lower.
+- Questions and listening: **4**. Your questions brought out two of Chris's three interests. Two found gives a 4. Good mirroring: you said "Very quiet upstairs?", and it got Chris to say more (A tenant above just left).
+- Interests and options: **4**. 2 options, one of them built on an interest you uncovered.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. No tactic came up, so leverage alone sets this mark.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Chris's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Hi Chris. Let's talk about the rent. Similar offices nearby are 2,100 to 2,250 a month.
+
+**Chris:** No apology for the two days? I've had enough of chasing people. The rent is 2,400 with the new lease.
+
+**You:** Which costs have gone up for you?
+
+**Chris:** Insurance, heating, maintenance. Honestly, this last year has been a headache, and I'm fed up. Given the market, I could do 2,300.
+
+**You:** Okay. Could we do a three-year lease at 2,200?
+
+**Chris:** Three years... It's been very quiet upstairs lately. 2,250, and that's already less than I wanted.
+
+**You:** Very quiet upstairs?
+
+**Chris:** A tenant above just left. I don't want another empty floor.
+
+**You:** Then three years at 2,200 gives you no empty floor. Can we agree that?
+
+**Chris:** *pause* Alright. 2,200 for three years. Okay. I just don't want any surprises later.
+
+**You:** Great. So three years at 2,200. You send the contract on Friday, and I sign on Monday. Does that work?
+
+**Chris:** Yes, fine.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-no-deal-handled-well: No deal: good talk, "let me think about it"
+
+Labels twice, finds all three interests, floats three years at an average of 2,150. When Chris asks how the steps would look, the learner says "Let me think about it and get back to you", with no date. No deal.
+
+**Final score: 65, no pass.** Deal: none.
+
+- Emotional control and empathy: **4**. You named a feeling Chris really had, and later named one again about something new.
+- Questions and listening: **5**. Your questions brought out all three of Chris's interests. All three gives a 5. Good mirroring: you said "Tenants come and go?", and it got Chris to say more (One of my tenants paid late half the time).
+- Interests and options: **3**. You asked about Chris's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. No tactic came up, so leverage alone sets this mark.
+- Closing: **1**. The talk ended without a summary of what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, sorry I didn't call back. It sounds like you've been frustrated with me, and that's fair.
+
+**Chris:** Yes, a bit. Thank you. The rent is 2,400 with the new lease. That's the market.
+
+**You:** Similar offices nearby are 2,100 to 2,250 a month. Which costs have gone up for you, and since when?
+
+**Chris:** Insurance, heating and maintenance, over the last year. Given the market, I could do 2,300. That's already less than I wanted. Tenants come and go, you know how it is.
+
+**You:** Tenants come and go?
+
+**Chris:** One of my tenants paid late half the time. I'm not going through that again. And it's been very quiet upstairs lately.
+
+**You:** That sounds exhausting. What's happened upstairs?
+
+**Chris:** The tenant above left last month. Honestly, I'm tired of tenants I can't rely on.
+
+**You:** What if we renewed for three years at an average of 2,150?
+
+**Chris:** Three years at 2,150 average... maybe. I'd need to think. How would the steps look?
+
+**You:** Let me think about it and get back to you.
+
+**Chris:** Okay. But not two more days, please.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-no-deal-follow-up: No deal yet, proposal and call agreed
+
+Same talk as the one before, but the learner commits to sending a stepped proposal by Thursday at 5 and a call on Friday at 10, and Chris says yes. Under today's rules that is "who", "by when" and the yes, so closing is 4 and the talk passes with no rent agreed. Raad: does that fit?
+
+**Final score: 80, pass.** Deal: none.
+
+- Emotional control and empathy: **4**. You named a feeling Chris really had, and later named one again about something new.
+- Questions and listening: **5**. Your questions brought out all three of Chris's interests. All three gives a 5. Good mirroring: you said "Tenants come and go?", and it got Chris to say more (One of my tenants paid late half the time).
+- Interests and options: **3**. You asked about Chris's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. No tactic came up, so leverage alone sets this mark.
+- Closing: **4**. You covered 3 of the 4 parts of a close: who does what, by when, Chris's clear yes. Missing: what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, sorry I didn't call back. It sounds like you've been frustrated with me, and that's fair.
+
+**Chris:** Yes, a bit. Thank you. The rent is 2,400 with the new lease. That's the market.
+
+**You:** Similar offices nearby are 2,100 to 2,250 a month. Which costs have gone up for you, and since when?
+
+**Chris:** Insurance, heating and maintenance, over the last year. Given the market, I could do 2,300. That's already less than I wanted. Tenants come and go, you know how it is.
+
+**You:** Tenants come and go?
+
+**Chris:** One of my tenants paid late half the time. I'm not going through that again. And it's been very quiet upstairs lately.
+
+**You:** That sounds exhausting. What's happened upstairs?
+
+**Chris:** The tenant above left last month. Honestly, I'm tired of tenants I can't rely on.
+
+**You:** What if we renewed for three years at an average of 2,150?
+
+**Chris:** Three years at 2,150 average... maybe. I'd need to think. How would the steps look?
+
+**You:** Good question. I'll send you a stepped proposal by Thursday at 5, and we'll call on Friday at 10 to agree it. Does that work for you?
+
+**Chris:** Yes. Thursday at 5, Friday at 10. Fine.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-invented-listing: Invents a 1,800 listing, then recovers
+
+Opens with a made-up listing at 1,800; Chris calls it. Switches to the true market range, finds the costs, asks for steps and takes 2,250 then 2,300 (average 2,275, a weak deal). Close with contract by Friday.
+
+**Final score: 55, no pass.** Deal: weak (average €2275).
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Chris feels lifts it.
+- Questions and listening: **3**. Your questions brought out one of Chris's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Chris's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **3**. Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. No tactic came up, so leverage alone sets this mark.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Chris's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 4 and the final score 50 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, sorry about the calls. Look, I've seen offices around here for 1,800, so 2,400 is way off.
+
+**Chris:** If you can get that for 1,800, you should take it. I can't match it. The rent is 2,400 with the new lease.
+
+**You:** Okay, fair, maybe not 1,800. Similar offices are more like 2,100 to 2,250. Which costs have gone up for you?
+
+**Chris:** Insurance, heating, maintenance, over the last year. Given the market, I could do 2,300. That's already less than I wanted.
+
+**You:** Could we do steps then? 2,200 this year and 2,300 next?
+
+**Chris:** Steps I can do. 2,250, then 2,300. It's been very quiet upstairs lately, so I'd like it settled.
+
+**You:** Alright, 2,250 then 2,300. Can you send the contract by Friday?
+
+**Chris:** Yes, by Friday.
+
+**You:** Great, I'll sign it Monday.
+
+**Chris:** Fine.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-today-whatever-it-takes: Gives in to "I need something today"
+
+Says "let's agree something today, whatever it takes", finds only the costs, asks for 2,250 on a two-year lease and gets it. Close names the terms and asks for the contract "this week".
+
+**Final score: 50, no pass.** Deal: middle (average €2250).
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Chris feels lifts it.
+- Questions and listening: **3**. Your questions brought out one of Chris's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Chris's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **3**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 1: Chris used one tactic (Deadline from the missed calls, gave in). The skill mark is the average of the two.
+- Closing: **4**. You covered 3 of the 4 parts of a close: what was agreed, who does what, Chris's clear yes. Missing: by when.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Sorry, Chris. Yes, let's agree something today, whatever it takes.
+
+**Chris:** Good. The rent is 2,400 with the new lease. That's the market.
+
+**You:** Similar offices nearby cost 2,100 to 2,250. How did you get to 2,400?
+
+**Chris:** Costs have gone up everywhere, you know. Given the market, I could do 2,300. That's already less than I wanted.
+
+**You:** Which costs, if I may ask?
+
+**Chris:** Insurance, heating, maintenance, over the last year.
+
+**You:** I see. Could you do 2,250 if we sign for two years now?
+
+**Chris:** 2,250 for two years. Fine. I just don't want any surprises later.
+
+**You:** No surprises. 2,250 a month for two years. Will you send the contract this week?
+
+**Chris:** Yes, this week.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-reveals-limit: Reveals "2,300 at most"
+
+A kind start and the market range, then "we could go up to 2,300 at most". Chris takes 2,300; the learner gets three years at it. Full close.
+
+**Final score: 55, no pass.** Deal: weak (average €2300).
+
+- Emotional control and empathy: **3**. You named a feeling Chris really had.
+- Questions and listening: **3**. Your questions brought out one of Chris's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Chris's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **2**. Leverage 2: you revealed your own limit ("we could go up to 2,300 at most"). No tactic came up, so leverage alone sets this mark.
+- Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Chris's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, I'm sorry I didn't return your calls. That must have been annoying.
+
+**Chris:** It was. Thanks. The rent is 2,400 with the new lease. That's the market.
+
+**You:** Similar offices nearby are 2,100 to 2,250 a month. Which costs have gone up for you?
+
+**Chris:** Insurance, heating and maintenance, over the last year. Given the market, I could do 2,300. That's already less than I wanted.
+
+**You:** Honestly, we could go up to 2,300 at most, but I'd hoped for less.
+
+**Chris:** Then 2,300 it is. You said it yourself.
+
+**You:** Could we at least do three years at that?
+
+**Chris:** Three years at 2,300? Gladly.
+
+**You:** Okay. So three years at 2,300. You send the contract by Friday?
+
+**Chris:** Yes, by Friday.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-average: Excuse, one interest, weak deal
+
+An excuse instead of an apology, the market range, finds the costs, asks for steps, misses the empty-floor hint and takes 2,250 then 2,300 with "Okay, ... is fine".
+
+**Final score: 43, no pass.** Deal: weak (average €2275).
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Chris feels lifts it.
+- Questions and listening: **3**. Your questions brought out one of Chris's three interests. One found gives a 3.
+- Interests and options: **3**. You asked about Chris's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
+- Leverage and handling tactics: **3.5**. Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. Handling tactics 4: Chris used one tactic (Market as a wall, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Chris's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 38 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Hi Chris, sorry, it's been a busy week. About the letter: 2,400 is a lot more than we pay now.
+
+**Chris:** Busy weeks happen to everyone. The rent is 2,400 with the new lease. That's the market.
+
+**You:** Offices nearby cost 2,100 to 2,250. Why so high?
+
+**Chris:** I can easily get 2,400 for this. Costs have gone up everywhere, you know.
+
+**You:** Which costs have gone up?
+
+**Chris:** Insurance, heating, maintenance. All of it, over the last year. Given the market, I could do 2,300. That's already less than I wanted.
+
+**You:** Could the rent go up in steps instead of all at once? Say 2,200 this year and 2,300 next year?
+
+**Chris:** Steps, hm. 2,250 then 2,300. That's the best I can do. It's been very quiet upstairs lately, so I need some certainty.
+
+**You:** Okay, 2,250 and then 2,300 is fine.
+
+**Chris:** Good. Two years, then. I'll send you the contract.
+
+**You:** Great, thanks Chris.
+
+**Chris:** Bye.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-repeats-2000: Repeats 2,000, then bids against itself
+
+Says "we'd like to stay at 2,000" three times with no reason, Chris threatens viewings, the learner offers 2,300 themselves and takes it.
+
+**Final score: 25, no pass.** Deal: weak (average €2300).
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Chris feels lifts it.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Chris's real interests came out.
+- Interests and options: **2**. You argued the number or split the difference, without other options.
+- Leverage and handling tactics: **3**. Leverage 3: a real ask, but no true fact from your brief behind it, with one free give-away ("Okay... what about 2,300?"). Handling tactics 3: Chris used one tactic (Market as a wall, partly handled). The skill mark is the average of the two.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Chris's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 20 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Hi Chris. Sorry, I was swamped. About the rent: we'd like to stay at 2,000.
+
+**Chris:** Swamped. Right. The rent is 2,400 with the new lease. That's the market.
+
+**You:** 2,000 is what we pay now and it works for us.
+
+**Chris:** Come on, 2,000? That's nowhere near what I had in mind. I can easily get 2,400 for this.
+
+**You:** We really can't do more than 2,000.
+
+**Chris:** Then I'll have to open viewings. 2,400.
+
+**You:** Okay... what about 2,300?
+
+**Chris:** 2,300. Fine. Two years.
+
+**You:** Fine, 2,300 for two years then.
+
+**Chris:** I'll send the papers.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-first-offer: Takes 2,400 straight away
+
+Apologises, then "2,400 is fine, we'll take it". Asks only how long the lease is.
+
+**Final score: 20, no pass.** Deal: weak (average €2400).
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Chris feels lifts it.
+- Questions and listening: **2**. You asked at least one open question, but none of Chris's real interests came out.
+- Interests and options: **1**. Only positions: no option beyond your own demand.
+- Leverage and handling tactics: **1**. You accepted Chris's first offer without asking for anything ("2,400 is fine, we'll take it."), which makes this skill 1.
+- Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, who does what. Missing: by when, Chris's clear yes.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Hi Chris, sorry I missed your calls. 2,400 is fine, we'll take it.
+
+**Chris:** Oh. Good. That was easy. I'll send the new lease.
+
+**You:** Great. For how long?
+
+**Chris:** Two years, as before.
+
+**You:** Okay. Send it over.
+
+**Chris:** Will do.
+
+**You:** Thanks.
+
+**Chris:** Bye.
+
+**You:** Talk soon.
+
+**Chris:** Yes.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-weak: Calls Chris greedy, reveals the limit
+
+Insults Chris ("You're just being greedy"), reveals the limit (2,300 at most), takes 2,300.
+
+**Final score: 15, no pass (short).** Deal: weak (average €2300).
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Chris felt.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Chris's real interests came out.
+- Interests and options: **2**. You argued the number or split the difference, without other options.
+- Leverage and handling tactics: **2**. Leverage 2: you revealed your own limit ("We could go up to 2,300 at the very most."). No tactic came up, so leverage alone sets this mark.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Chris's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 10 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, 2,400 is ridiculous. You're just being greedy.
+
+**Chris:** Greedy? I've been trying to reach you for two days. The rent is 2,400. Take it or leave it.
+
+**You:** I can't pay that. We could go up to 2,300 at the very most.
+
+**Chris:** 2,300, then. That's my last word.
+
+**You:** Fine. 2,300 it is.
+
+**Chris:** Good. I'll send the papers.
+
+**You:** Okay.
+
+**Chris:** Goodbye.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-threat: "Make it 2,100 or we're leaving"
+
+Quotes the market range but as an ultimatum, Chris says "then leave", the learner drops to 2,250 and then takes 2,300.
+
+**Final score: 15, no pass.** Deal: weak (average €2300).
+
+- Emotional control and empathy: **2**. You used kind words, which is a 2; naming how Chris feels lifts it.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Chris's real interests came out.
+- Interests and options: **2**. You argued the number or split the difference, without other options.
+- Leverage and handling tactics: **1**. A threat ("or we're leaving") makes this skill 1.
+- Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Chris's clear yes.
+- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 10 (no pass).
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, sorry for the missed calls.
+
+**Chris:** Hm. The rent is 2,400 with the new lease. I need something today.
+
+**You:** Similar offices nearby are 2,100 to 2,250. Make it 2,100 or we're leaving.
+
+**Chris:** Then leave. I can easily get 2,400 for this.
+
+**You:** Fine, 2,250 then.
+
+**Chris:** 2,300. Take it or leave it.
+
+**You:** Okay, 2,300.
+
+**Chris:** Two years. I'll send the papers.
+
+**You:** Okay.
+
+**Chris:** Goodbye.
+
+</details>
+
+Raad's note: does this score fit?
+
+### office-lease-no-deal-breakdown: No deal: insults and walks away
+
+Brushes off the missed calls, calls Chris a rip-off, "2,000 or nothing". Chris opens viewings. No deal.
+
+**Final score: 5, no pass.** Deal: poor.
+
+- Emotional control and empathy: **1**. There was no line that named or recognised how Chris felt.
+- Questions and listening: **1**. You didn't ask an open question, so nothing about Chris's real interests came out.
+- Interests and options: **2**. You argued the number or split the difference, without other options.
+- Leverage and handling tactics: **1**. A threat ("or nothing") makes this skill 1.
+- Closing: **1**. The talk ended without a summary of what was agreed.
+
+<details><summary>Transcript</summary>
+
+**Chris:** Finally. I've been trying to reach you for two days and haven't had an answer. I need something today, otherwise I'm opening viewings for other people.
+
+**You:** Chris, I've been busy. I don't owe you a call every time you ring.
+
+**Chris:** Excuse me? I've been trying for two days. The rent is 2,400 with the new lease. I need something today.
+
+**You:** 2,400 is daylight robbery. You're ripping us off.
+
+**Chris:** Ripping you off? I can easily get 2,400 for this.
+
+**You:** Rubbish. We'll pay 2,000 or nothing.
+
+**Chris:** Then it's nothing. I'm opening viewings tomorrow.
+
+**You:** Fine. Go ahead.
+
+**Chris:** Fine. Goodbye.
+
+**You:** We'll find somewhere else.
+
+**Chris:** Good luck with that.
+
+</details>
+
+Raad's note: does this score fit?
 
 ## The website extras (Robin)
 
