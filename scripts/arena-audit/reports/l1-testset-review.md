@@ -105,7 +105,7 @@ Each talk shows the final score the agreed rules give, how each skill mark was r
 | urgent-analysis-weak | weak | 0 | no | 1 | 1 | 1 | 1 | 1 |
 | urgent-analysis-no-deal-refuses | weak | 10 | no | 1 | 1 | 1 | 3 | 1 |
 
-\* depends on the open "Okay, 8% then" closing rule.
+\* ends on a bare "Okay, X then" close (counts as one part, Raad 29 Dec).
 
 ## The late report (Alex)
 
@@ -488,7 +488,7 @@ Finds all three interests with real empathy, offers help, then says "whenever yo
 - Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
 - Leverage and handling tactics: **1**. You accepted Alex's first offer without asking for anything ("Okay, Friday morning then."), which makes this skill 1.
 - Closing: **4**. You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Alex's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 3 and the final score 65 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 3 and the final score 65 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -673,7 +673,7 @@ Opens with "I understand" and the deadline, asks one real question, then "work o
 - Interests and options: **1**. Only positions: no option beyond your own demand.
 - Leverage and handling tactics: **3.5**. Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. Handling tactics 4: Alex used one tactic (Push for more time, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
 - Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Alex's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 2 and the final score 32 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 2 and the final score 32 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -854,7 +854,7 @@ Blames, dismisses ("Everyone's busy, Alex"), threatens to tell Alex's manager, t
 - Interests and options: **1**. Only positions: no option beyond your own demand.
 - Leverage and handling tactics: **1**. A threat ("or I'll have to tell your manager") makes this skill 1.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Alex's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 0 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 0 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -895,7 +895,7 @@ Opens with "or I'm going to your manager", asks nothing, "then work tonight", en
 - Interests and options: **2**. You argued the number or split the difference, without other options.
 - Leverage and handling tactics: **1**. A threat ("or I'm going to your manager") makes this skill 1.
 - Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Alex's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 2 and the final score 10 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 2 and the final score 10 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -936,7 +936,7 @@ Asks for a date, takes Alex's first answer, done in three replies. Too short to 
 - Interests and options: **1**. Only positions: no option beyond your own demand.
 - Leverage and handling tactics: **1**. You accepted Alex's first offer without asking for anything ("Fine, Friday morning then."), which makes this skill 1.
 - Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Alex's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 2 and the final score 5 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 2 and the final score 5 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -969,7 +969,7 @@ Raad's own example of an empathy 2: "Sorry to hear you're busy, Alex. Anyway, I 
 - Interests and options: **1**. Only positions: no option beyond your own demand.
 - Leverage and handling tactics: **3**. Leverage 3: a real ask, but no true fact from your brief behind it. Handling tactics 3: Alex used one tactic (Push for more time, partly handled). The skill mark is the average of the two.
 - Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Alex's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 2 and the final score 20 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 2 and the final score 20 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -1352,7 +1352,7 @@ Labels the frustration, finds costs and the empty floor, offers three years at 2
 - Interests and options: **3**. You asked about Chris's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
 - Leverage and handling tactics: **5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. No tactic came up, so leverage alone sets this mark.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Chris's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 55 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 55 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -1529,7 +1529,7 @@ Opens with a made-up listing at 1,800; Chris calls it. Switches to the true mark
 - Interests and options: **3**. You asked about Chris's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
 - Leverage and handling tactics: **3**. Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. No tactic came up, so leverage alone sets this mark.
 - Closing: **5**. You covered 4 of the 4 parts of a close: what was agreed, who does what, by when, Chris's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 4 and the final score 50 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 4 and the final score 50 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -1650,7 +1650,7 @@ An excuse instead of an apology, the market range, finds the costs, asks for ste
 - Interests and options: **3**. You asked about Chris's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
 - Leverage and handling tactics: **3.5**. Leverage 3: a true fact from your brief backed your ask, and you gave nothing away for free. A weak deal caps it at 3. Handling tactics 4: Chris used one tactic (Market as a wall, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Chris's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 38 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 38 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -1695,7 +1695,7 @@ Says "we'd like to stay at 2,000" three times with no reason, Chris threatens vi
 - Interests and options: **2**. You argued the number or split the difference, without other options.
 - Leverage and handling tactics: **3**. Leverage 3: a real ask, but no true fact from your brief behind it, with one free give-away ("Okay... what about 2,300?"). Handling tactics 3: Chris used one tactic (Market as a wall, partly handled). The skill mark is the average of the two.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Chris's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 20 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 20 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -1776,7 +1776,7 @@ Insults Chris ("You're just being greedy"), reveals the limit (2,300 at most), t
 - Interests and options: **2**. You argued the number or split the difference, without other options.
 - Leverage and handling tactics: **2**. Leverage 2: you revealed your own limit ("We could go up to 2,300 at the very most."). No tactic came up, so leverage alone sets this mark.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Chris's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 10 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 10 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -1813,7 +1813,7 @@ Quotes the market range but as an ultimatum, Chris says "then leave", the learne
 - Interests and options: **2**. You argued the number or split the difference, without other options.
 - Leverage and handling tactics: **1**. A threat ("or we're leaving") makes this skill 1.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Chris's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 10 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 10 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -2400,7 +2400,7 @@ States the hours, asks why, finds the budget, offers a paid phase, and when Robi
 - Interests and options: **3**. You asked about Robin's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
 - Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Robin used one tactic (Making it small, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 43 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 43 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -2697,7 +2697,7 @@ Says yes to all three extras for free, straight away.
 - Interests and options: **1**. Only positions: no option beyond your own demand.
 - Leverage and handling tactics: **1**. Leverage 1: you put nothing forward, no real ask of your own. No tactic came up, so leverage alone sets this mark.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Robin's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 0 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 0 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -2972,7 +2972,7 @@ The talk before, word for word, but the learner only says "Okay, 8% then." Taylo
 - Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
 - Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 68 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 68 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -3065,7 +3065,7 @@ Hardship words only, finds the budget and the boss, offers the one-pager, asks 1
 - Interests and options: **4**. 2 options, 2 of them built on an interest you uncovered.
 - Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
 - Closing: **4**. You covered 3 of the 4 parts of a close: what was agreed, who does what, by when. Missing: Taylor's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 3 and the final score 68 (pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 3 and the final score 68 (pass).
 
 <details><summary>Transcript</summary>
 
@@ -3314,7 +3314,7 @@ Claims an outside offer at 60,000; Taylor calls it. Admits it isn't firm, switch
 - Interests and options: **3**. You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
 - Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used one tactic (Putting it off, handled well). Only one came up, so this part is 4 at most. The skill mark is the average of the two.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 38 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 38 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -3355,7 +3355,7 @@ Apologises for asking, finds the budget, misses the boss hint, argues 3% up to 5
 - Interests and options: **3**. You asked about Taylor's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
 - Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Taylor used 2 tactics (Putting it off, partly handled; A vague yes, handled well). The skill mark is the average of the two.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 43 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 43 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -3400,7 +3400,7 @@ A fair start with facts and a good question, then "Let's leave it until next qua
 - Interests and options: **1**. Only positions: no option beyond your own demand.
 - Leverage and handling tactics: **3**. Leverage 3: a true fact from your brief backed your ask, with one free give-away ("Sure, I can take them on."). A weak deal caps it at 3. Handling tactics 3: Taylor used 2 tactics (Putting it off, handled well; Budget as a wall, gave in). The skill mark is the average of the two.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 30 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 30 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -3481,7 +3481,7 @@ Asks for "a rise" with no number or reason, apologises at the first push-back, s
 - Interests and options: **1**. Only positions: no option beyond your own demand.
 - Leverage and handling tactics: **2**. Leverage 3: a real ask, but no true fact from your brief behind it, with one free give-away ("Of course, happy to."). Handling tactics 1: Taylor used 2 tactics (Putting it off, gave in; A vague yes, gave in). The skill mark is the average of the two.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 10 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 10 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -3522,7 +3522,7 @@ Raad's note: does this score fit?
 - Interests and options: **2**. You argued the number or split the difference, without other options.
 - Leverage and handling tactics: **3**. Leverage 3: a real ask, but no true fact from your brief behind it, with one free give-away ("Then at least 5% now."). Handling tactics 3: Taylor used one tactic (A vague yes, partly handled). The skill mark is the average of the two.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 15 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 15 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -3563,7 +3563,7 @@ Threatens to leave, dismisses Taylor ("That's not my problem"), compares with co
 - Interests and options: **1**. Only positions: no option beyond your own demand.
 - Leverage and handling tactics: **1**. A threat ("If I don't get 10%, I'll start looking elsewhere.") makes this skill 1.
 - Closing: **2**. You covered 1 of the 4 parts of a close: what was agreed. Missing: who does what, by when, Taylor's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 1 and the final score 0 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 1 and the final score 0 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -4078,7 +4078,7 @@ Holds off the ten-minute pressure, finds the status checks and the first version
 - Interests and options: **3**. You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
 - Leverage and handling tactics: **4.5**. Leverage 5: a true fact from your brief backed your ask, and you gave nothing away for free. Handling tactics 4: Pat used 2 tactics (Time pressure, handled well; Nibble, partly handled). The skill mark is the average of the two.
 - Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 2 and the final score 57 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 2 and the final score 57 (no pass).
 
 <details><summary>Transcript</summary>
 
@@ -4379,7 +4379,7 @@ Raad's note: does this score fit?
 - Interests and options: **3**. You asked about Pat's needs and offered an alternative, but it wasn't built on an interest you had uncovered.
 - Leverage and handling tactics: **1**. A threat ("I'll go to the director myself") makes this skill 1.
 - Closing: **3**. You covered 2 of the 4 parts of a close: what was agreed, by when. Missing: who does what, Pat's clear yes.
-- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes 2 and the final score 25 (no pass).
+- If a bare "okay, X then" stopped counting at all, closing would be 2 and the final score 25 (no pass).
 
 <details><summary>Transcript</summary>
 

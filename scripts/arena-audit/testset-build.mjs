@@ -14,9 +14,10 @@
 //   fixtures/l1-testset.json                       talks + full evidence + final scores (for drift runs)
 //   reports/l1-testset-review.md                   one page per scenario for Raad to check the scores
 //
-// Open rule (not decided by Raad): does a bare acceptance such as "Okay, 8% then" count as the closing part
-// "what was agreed"? Talks whose "agreed" quote is only that kind of line are marked bare: true, and the build
-// also counts them with that part taken away, so the review shows the score both ways.
+// Bare close: Raad decided on the call of 29 December 2026 that a bare acceptance such as "Okay, 8% then" is a
+// partial close: it counts as the one part "what was agreed" (closing 2 on its own). Talks whose "agreed" quote is
+// only that kind of line are marked bare: true, and the build also counts them with that part taken away, so the
+// set shows what changes if the rule is ever tightened.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -160,14 +161,14 @@ const fmt = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
 const out = ['# New Level 1 sample talks: final scores for Raad to check', '', 'Each talk shows the final score the agreed rules give, how each skill mark was reached, and a line for your note. Pass = 65 or more, with no skill below 2 and at least 5 replies.', '']
 const summary = ['| Talk | Group | Final | Pass | Emp | Q | Int | Lev | Close |', '|---|---|---|---|---|---|---|---|---|']
 for (const t of talks) summary.push(`| ${t.id} | ${t.group} | ${t.final.overall} | ${t.final.passed ? 'yes' : 'no'} | ${IDS.map((k) => fmt(t.final.skills[k])).join(' | ')}${t.bare ? ' *' : ''} |`)
-out.push(...summary, '', '\\* depends on the open "Okay, 8% then" closing rule.', '')
+out.push(...summary, '', '\\* ends on a bare "Okay, X then" close (counts as one part, Raad 29 Dec).', '')
 for (const s of ORDER) {
   const sc = level1ById(s)
   out.push(`## ${sc.title} (${sc.counterpart.name})`, '')
   for (const t of talks.filter((x) => x.scenario === s)) {
     out.push(`### ${t.id}: ${t.title}`, '', `${t.note}`, '', `**Final score: ${t.final.overall}, ${t.final.passed ? 'pass' : 'no pass'}${t.final.blocked ? ` (${t.final.blocked})` : ''}.** Deal: ${t.final.deal}${t.final.rent ? ` (average €${t.final.rent.average})` : ''}.`, '')
     for (const k of IDS) out.push(`- ${NAMES[k]}: **${fmt(t.final.skills[k])}**. ${t.final.why[k]}`)
-    if (t.final.ifBareCloseDoesNotCount) out.push(`- Open rule: if a bare "okay, X then" does not count as stating what was agreed, closing becomes ${t.final.ifBareCloseDoesNotCount.closing} and the final score ${t.final.ifBareCloseDoesNotCount.overall} (${t.final.ifBareCloseDoesNotCount.passed ? 'pass' : 'no pass'}).`)
+    if (t.final.ifBareCloseDoesNotCount) out.push(`- If a bare "okay, X then" stopped counting at all, closing would be ${t.final.ifBareCloseDoesNotCount.closing} and the final score ${t.final.ifBareCloseDoesNotCount.overall} (${t.final.ifBareCloseDoesNotCount.passed ? 'pass' : 'no pass'}).`)
     out.push('', '<details><summary>Transcript</summary>', '', `**${sc.counterpart.name}:** ${sc.opening}`, '')
     t.lines.forEach((l, i) => out.push(`**${i % 2 ? sc.counterpart.name : 'You'}:** ${l}`, ''))
     out.push('</details>', '', 'Raad\'s note: does this score fit?', '')
