@@ -137,6 +137,15 @@ eq(cl({ agreed: strong.closing.agreed, when: strong.closing.when }), 3, 'closing
 eq(cl({ ...strong.closing, yes: { ...strong.closing.yes, summaryLine: 8 } }), 4, 'closing: yes only counts after the learner summary')
 eq(cl({ yes: strong.closing.yes }), 1, 'closing: a yes without any summary = 1')
 
+// partial close (Raad, 29 December): "Okay, 8% then" = agreed only; a bare "Okay" = nothing
+{
+  const pt = numberLines([{ role: 'assistant', content: 'I could do 8% now.' }, { role: 'user', content: 'Okay, 8% then.' }, { role: 'assistant', content: 'Good.' }, { role: 'user', content: 'Okay.' }, { role: 'assistant', content: 'Fine.' }], 'Taylor').lines
+  const close = (c) => countMarking({ closing: c }, pt, level1ById('pay-review')).skills.find((x) => x.id === 'closing').score
+  eq(close({ agreed: { line: 2, quote: 'Okay, 8% then' } }), 2, 'closing: "Okay, 8% then" is a partial close (agreed only) = 2')
+  eq(close({ agreed: { line: 4, quote: 'Okay' } }), 1, 'closing: a bare "Okay" names no term = 1')
+  eq(close({ agreed: { line: 2, quote: 'Okay, 8% then' }, yes: { line: 3, quote: 'Good', summaryLine: 2 } }), 3, 'closing: yes rule unchanged (yes after the line holding a part counts)')
+}
+
 // three-part report text
 const rep = countMarking(strong, lines, sc).skills.find((s) => s.id === 'empathy')
 eq(rep.nextLabel, 'What made it a 5', 'report: a 5 says what made it a 5')

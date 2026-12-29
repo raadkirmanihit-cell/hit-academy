@@ -103,6 +103,7 @@ function dealOf(ev, sc) {
 // ---- Counting ---------------------------------------------------------------
 
 const ORDER = ['i1', 'i2', 'i3']
+const BARE_YES = /^(?:(?:ok|okay|fine|deal|yes|yeah|sure|alright|all right|agreed|sounds good|that works|great|good|then|so|right|well)\s*)+$/
 
 // One marking (the AI's evidence) -> five counted marks, each with its three report parts.
 export function countMarking(raw, lines, sc) {
@@ -242,7 +243,10 @@ export function countMarking(raw, lines, sc) {
   // 5. Closing: four parts counted (decided). The yes counts only after the learner's own summary held a part.
   const cl = ev.closing && typeof ev.closing === 'object' ? ev.closing : {}
   const closing = (() => {
-    const agreed = proven(lines, cl.agreed), who = proven(lines, cl.who), when = proven(lines, cl.when)
+    // "agreed" must name a term (Raad, 29 December: "Okay, 8% then" is a partial close; a bare "Okay" is not).
+    const agreedRaw = proven(lines, cl.agreed)
+    const agreed = agreedRaw && !BARE_YES.test(norm(agreedRaw.quote)) ? agreedRaw : null
+    const who = proven(lines, cl.who), when = proven(lines, cl.when)
     const yesRaw = proven(lines, cl.yes, 'them')
     const sumLine = Math.round(Number(cl.yes?.summaryLine))
     const partLines = [agreed, who, when].filter(Boolean).map((p) => p.line)
