@@ -2,7 +2,8 @@
 // and the copy rules (no character type or hidden interest in titles and briefs, British style, no dashes).
 // Run: node scripts/arena-eval/level1-test.mjs
 import { level1Scenarios, level1ById } from '../../src/coach/level1/scenarios.js'
-import { quoteIn, rentDeal, numberLines, countMarking, markOnceL1, combineL1, skillNameFor } from '../../src/coach/level1/marking.js'
+import { quoteIn, rentDeal, numberLines, countMarking, markOnceL1, combineL1, skillNameFor, nearPassMark } from '../../src/coach/level1/marking.js'
+import { computeScore } from '../../src/coach/scoring.js'
 import { L1_SPAR_RULES, L1_MARK_PROMPT, l1TurnNote } from '../../src/coach/level1/prompts.js'
 import { scenariosFor, scenarioById } from '../../src/coach/scenarios.js'
 
@@ -150,6 +151,18 @@ eq(combined.skills.find((s) => s.id === 'questions').markings, [5, 5, 3], 'media
 eq(combineL1([markOnceL1(weakerQ, lines, sc), markOnceL1(weakerQ, lines, sc), markOnceL1(strong, lines, sc)]).skills.find((s) => s.id === 'questions').score, 3, 'median: two low markings decide')
 eq(combined.found.length, 3, 'median: interests found match the chosen mark')
 eq(combined.design, 'l1', 'report: tagged with the new design')
+
+// near the pass mark: five markings (Raad, 29 December)
+eq([59, 60, 65, 70, 71, 90, 40].map(nearPassMark), [false, true, true, true, false, false, false], 'border: 60 to 70 inclusive gets five markings')
+eq(nearPassMark(undefined), false, 'border: no score, no extra markings')
+const five = [strong, weakerQ, weakerQ, strong, weakerQ].map((r) => markOnceL1(r, lines, sc))
+const c5 = combineL1(five)
+eq(c5.markings, 5, 'border: report records five markings')
+eq(c5.skills.find((s) => s.id === 'questions').markings, [5, 3, 3, 5, 3], 'border: all five marks kept')
+eq(c5.skills.find((s) => s.id === 'questions').score, 3, 'border: middle of five (3 of 5 lower) decides')
+eq(combineL1([strong, strong, weakerQ, weakerQ, strong].map((r) => markOnceL1(r, lines, sc))).skills.find((s) => s.id === 'questions').score, 5, 'border: middle of five the other way')
+const ov = (r) => computeScore(r.skills, { turns: 6, level: 'Beginner', conduct: 'ok', agreement: true }).overall
+ok(Number.isFinite(ov(c5)), 'border: the five-marking report gets a score')
 
 // Chris deal through the marking
 const chris = level1ById('office-lease')

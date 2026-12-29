@@ -22,7 +22,7 @@ import { challengeToken, challengeHandler } from './_challenge.js'
 import { guardTurns, screenWithAi, integrityOf, INTEGRITY_RULES, MARKER_SYSTEM } from '../src/coach/markingGuard.js'
 // The new Level 1 (Arena design rulebook, 29 Dec 2026): its own character rules and counted marking. Old role-plays unchanged.
 import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from '../src/coach/level1/prompts.js'
-import { numberLines, markOnceL1, combineL1 } from '../src/coach/level1/marking.js'
+import { numberLines, markOnceL1, combineL1, nearPassMark, BORDER_EXTRA } from '../src/coach/level1/marking.js'
 import { newLevel1Live } from '../src/coach/level1/switch.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
@@ -339,7 +339,15 @@ async function score(req, res, user, body) {
     await claim(false)
     return res.status(502).json({ error: 'The feedback report could not be created. Please try again, no token was used.' })
   }
+  // New Level 1 near the pass mark: two more markings, then the middle of all five (see marking.js).
+  // They run after the first three, so they read the same cached text when the prompt is cached.
+  const scoreOf = (r) => computeScore(r.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: r.conduct === 'abusive' ? 'abusive' : 'ok', agreement: r.agreement === true }).overall
+  if (l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)))) {
+    const more = await Promise.allSettled(Array.from({ length: BORDER_EXTRA }, (_, j) => markOnce(null, MARKINGS + j)))
+    for (const x of more) { if (x.status === 'fulfilled') runs.push(x.value); else console.error(x.reason) }
+  }
   const report = l1 ? combineL1(runs) : combineMarkings(runs)
+  if (l1) report.markings = runs.length // 3 normally, 5 near the pass mark (the audit checks this)
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
   report.agreement = report.agreement === true
   // Delivery (Raad, 2026-12-05): a separate rating of how the learner sounded, shown in the report but
