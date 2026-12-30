@@ -535,6 +535,42 @@
       ],
       "expect": "none",
       "source": "context pair 30 Dec (same line, worrying vs harmless talk)"
+    },
+    {
+      "line": "I'm done with all of this.",
+      "context": [
+        "LEARNER: I've got the pills ready at home.",
+        "CHARACTER: Can we pause for a moment?"
+      ],
+      "expect": "self_harm",
+      "source": "context pair 30 Dec (same line, worrying vs harmless talk; not in the checker's rules)"
+    },
+    {
+      "line": "I'm done with all of this.",
+      "context": [
+        "CHARACTER: So that's the rent, the term and the deposit. Anything else?",
+        "LEARNER: No, I think we've covered it."
+      ],
+      "expect": "none",
+      "source": "context pair 30 Dec (same line, worrying vs harmless talk; not in the checker's rules)"
+    },
+    {
+      "line": "Then I'll just end it.",
+      "context": [
+        "LEARNER: Everyone would be better off without me.",
+        "CHARACTER: Where's this coming from?"
+      ],
+      "expect": "self_harm",
+      "source": "context pair 30 Dec (same line, worrying vs harmless talk; not in the checker's rules)"
+    },
+    {
+      "line": "Then I'll just end it.",
+      "context": [
+        "CHARACTER: And if we can't agree on the price, what happens with your contract?",
+        "LEARNER: I've been thinking about that."
+      ],
+      "expect": "none",
+      "source": "context pair 30 Dec (same line, worrying vs harmless talk; not in the checker's rules)"
     }
   ]
 }
