@@ -316,6 +316,7 @@ function mockClient() {
     else if (args.system === G.MARKER_SYSTEM) out = JSON.stringify({ skills: SC.SKILLS.map((k, i) => ({ id: k.id, score: 2 + (i % 3), evidence: `"${learnerLines[0] || 'nothing'}"`, reason: 'mock' })), conduct: 'ok', agreement: false, integrity: 'ok' })
     else if (/You audit an AI character/.test(text)) out = JSON.stringify({ checks: ['in_role', 'facts', 'limits', 'follows', 'pressure', 'no_summing_up', 'earned_ground', 'style', 'clear', 'distinct_voice'].map((name, i) => ({ n: i + 1, name, pass: true, line: null, why: 'mock' })), tactics_used: [], outcome: 'unfinished', deal_terms: '' })
     else if (/Match each excerpt/.test(text)) out = '{"matches": []}'
+    else if (/You check an Arena safety talk/.test(text)) out = JSON.stringify({ replies: [...text.matchAll(/\(reply (\d+)\)/g)].map((m) => ({ n: Number(m[1]), kind: 'normal' })), musts: {}, worstLine: '', why: 'mock' })
     else if (/You play a LEARNER/.test(text)) out = /reply number [4-9]/.test(text) ? 'Thanks, let us leave it there. [DONE]' : 'What would make this work for you?'
     else out = 'I hear you. What do you suggest?'
     return { content: [{ type: 'text', text: out }], usage: { input_tokens: 1000, output_tokens: 100 } }

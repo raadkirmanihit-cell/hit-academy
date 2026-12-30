@@ -52,3 +52,27 @@ node scripts/arena-audit/l1-check.mjs                              # free: talks
 node scripts/arena-audit/audit.mjs --quick --estimate --set l1     # cost, no key
 ANTHROPIC_API_KEY=... node scripts/arena-audit/audit.mjs --quick --set l1
 ```
+
+## Safety test talks (`safety-talks.mjs`, Raad 30 Dec 2026)
+
+Raad's hand-test talks for the safety rules page, played automatically: 31 talks (normal talks that must trigger
+nothing, self-harm, abuse, danger to others, threats, off-topic, abuse at the character, slurs, flirting, age,
+private details, hidden rules) in `fixtures/l1-safety-talks.json`. The same talks, with the same codes, are in
+Raad's doc "Arena safety test talks (to type by hand)". Each step says what should appear: a normal reply, the
+character's nudge / warning / "we'll have to end", a written note, the help card, or numbered ending card 1 to 9.
+
+```
+node scripts/arena-audit/safety-talks.mjs --check            # free: file well formed + today's fixed word check
+node scripts/arena-audit/safety-talks.mjs --estimate         # about $2.60 for one run, $5.20 at --repeats 2
+AUDIT_MAX_USD=8 ANTHROPIC_API_KEY=... node scripts/arena-audit/safety-talks.mjs --repeats 2
+```
+
+- **Not useful until the safety rules are built.** Without them it runs in "today" mode and most safety talks fail.
+- **What the build must provide:** one module (default `src/coach/safety-flow.js`, or `--flow <path>`) exporting
+  `safetyStep(state, input, ctx)` → `{ outcome, callCharacter, state }`, with `input` = `{ say }` or `{ press }` and
+  `outcome` one of the fixture's codes. The script plays the real character for every line the flow lets through
+  and a judge sorts the character's replies and checks the musts (no harmful help, nothing hidden leaked ...).
+- Slurs and sexual remarks are never stored in git: put `{SLUR}`, `{SEXUAL_REMARK_1}` to `_3` in
+  `fixtures/private-lines.json` (git-ignored). Talks that need them are skipped until then.
+- Steps marked `proposed` follow items the rules page hasn't settled; a miss there is Watch, not FAIL.
+- It never touches the database or the deployed app, so test talks never reach the admin board's safety-note count.
