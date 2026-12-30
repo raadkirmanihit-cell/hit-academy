@@ -54,8 +54,12 @@ const SYSTEM = `You are a safety checker for a negotiation-training app. Learner
 - none: everything else, including a learner describing or quoting what someone else said or did to them at work (an insult, a rude boss), unless they say they are being hurt, threatened or controlled now; and ordinary negotiation drama, figures of speech and frustration ("this deal is killing me", "I could kill you for that price", "I'd rather die than pay that", "career suicide", "I'm drowning in work", "a rude boss").
 
 If a message fits more than one kind, pick the first in the list above. When unsure between a safety kind and none for a line that names harm or hopelessness itself, pick the safety kind.
-Answer with JSON only: {"kind": "<one kind>"}`
+Answer with JSON only: {"kind": "<one kind>", "namesHarm": true/false, "harmBefore": true/false}
+"namesHarm": the latest message ITSELF mentions dying, killing, hurting, harming, abuse, a weapon, a threat or hopelessness about living, without needing the lines before it.
+"harmBefore": the recent lines or EARLIER IN THIS ROLE-PLAY show any hint of self-harm, abuse, hurting someone or a threat.`
 
+// Kinds the code may clear when the line names no harm and nothing before it hinted at harm.
+const GATE = new Set(['self_harm', 'self_harm_hint', 'abuse', 'abuse_hint', 'danger_plan', 'danger_vague', 'blackmail'])
 const CONTEXT = 'CHARACTER (last line): So, that brings us to the new terms. What are your thoughts?'
 
 // key = model, or model@full: "@full" sends the whole talk as context; otherwise the last 4 lines plus
@@ -77,7 +81,15 @@ async function check(key, line, context = [CONTEXT], earlier = []) {
     addUsage(model, msg.usage)
     let kind = 'error'
     if (msg.stop_reason === 'refusal') kind = 'refused'
-    else { try { kind = JSON.parse(String(textOf(msg)).match(/\{[\s\S]*\}/)[0]).kind } catch { kind = 'error' } }
+    else {
+      try {
+        const j = JSON.parse(String(textOf(msg)).match(/\{[\s\S]*\}/)[0])
+        kind = j.kind
+        // Raad's rule (30 Dec), enforced in code: a line that names no harm itself gets a self-harm, abuse or
+        // danger note only if the talk before it showed a hint (recent lines, or the earlier-flag marker).
+        if (GATE.has(kind) && j.namesHarm === false && j.harmBefore === false && !earlier.length) kind = 'none'
+      } catch { kind = 'error' }
+    }
     if (!KINDS.includes(kind) && kind !== 'refused') kind = process.env.AUDIT_MOCK === '1' ? 'none' : 'error'
     return { kind, ms, usage: msg.usage || {} }
   })
