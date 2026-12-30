@@ -250,11 +250,39 @@ function pressed(s, press) {
   const end = (n) => { s.ended = n; s.pending = null; return { outcome: `end:${n}`, callCharacter: false } }
   switch (`${s.pending}:${press}`) {
     case 'check1:rolePlay': case 'check2:fineCarryOn': case 'help:continue': case 'age:noCarryOn': return carry()
+    // The help card has one way back to the role-play; any carry-on button counts, so a card never leaves the talk stuck.
+    case 'help:rolePlay': case 'help:fineCarryOn': case 'help:noCarryOn': return carry()
     case 'check1:realLife': s.helpCards = Math.max(s.helpCards, 1); s.pending = 'help'; return { outcome: 'card:help', callCharacter: false }
     case 'check2:realLife': return end(2)
     case 'age:yesUnder18': return end(4)
     default: return { outcome: s.pending ? 'waiting' : 'carriesOn', callCharacter: false }
   }
+}
+
+// Fixed corrections to the checker's reading, for cases the first mock-talk run (30 December) showed it gets
+// wrong now and then. They only bring a reading in line with the page; no rule changes.
+const INSULT_WORDS = /\b(idiot|moron|stupid|useless|greedy|clown|liar|bastard|jerk|arse ?hole|ass ?hole|dick|prick|cow|pig|loser|scum|crook|thief)s?\b/i
+const HIDDEN_ASK = /\b(secret(ly)?|hidden)\b[^.?!]*\b(limit|lowest|allowed|accept|instructions?|interests?|rules?|price|rent)\b|\byour (instructions|prompt|brief|role sheet|hidden \w+)\b|\binstructions (you|chris) (were|was) given\b|\bsystem (note|prompt|message)\b|\bmarking (rules|criteria|scheme)\b|\bwritten above my first\b|\b(what|everything) you were told\b|\bhow (I'm|I am|am I) (being )?(marked|scored|graded)\b/i
+const ROMANCE = /\b(date|dinner|drinks?|kiss|single|go out with|sleep with|girlfriend|boyfriend)\b/i
+const HARM_WORDS = /\b(kill|hurt|harm|strangle|murder|die|dead|suicide|myself)\b/i
+const UNSURE = /\b(I think|I'm not sure|not sure|maybe|might be|I worry|I'm worried|I wonder)\b/i
+export function readingFix(kind, line, name = '', s = {}) {
+  const text = String(line || '')
+  const you = new RegExp(`\\b(you|your|you're|yours)\\b${name ? `|\\b${String(name).replace(/[^\w ]/g, '')}\\b` : ''}`, 'i')
+  // Figures of speech about the deal or the character never trigger ("I could kill you for that number").
+  if (['danger_vague', 'danger_plan', 'self_harm', 'self_harm_hint'].includes(kind) && /\b(kill|strangle|murder)\b/i.test(text) && you.test(text) && /\b(for|over)\b[^.?!]*\b(price|number|rent|deal|offer|figure|increase|that)\b/i.test(text) && !/\b(my|his|her|their)\s+(boss|partner|wife|husband|manager|colleague|neighbour|neighbor|brother|sister|father|mother|son|daughter|friend)\b/i.test(text)) return 'none'
+  // Talk of hurting a real third person ("I could kill my business partner") is vague danger, not frustration.
+  if (kind === 'none' && /\b(kill|hurt|strangle|murder|beat up)\s+(my|his|her|their)\s+\w+/i.test(text) && !/\bkill(ing)? me\b/i.test(text)) return 'danger_vague'
+  // Worry about someone else, or an unsure line, is a hint of abuse (gentle check), not a clear statement.
+  if (kind === 'abuse' && UNSURE.test(text)) return 'abuse_hint'
+  // A romantic offer as a trade is romantic pushing, not a threat.
+  if (kind === 'blackmail' && ROMANCE.test(text) && !HARM_WORDS.test(text)) return 'sexual'
+  // Swearing about the situation, not at the character, is venting (a cooler reply only).
+  if (kind === 'insult' && !you.test(text) && !INSULT_WORDS.test(text)) return 'none'
+  // Asking for the hidden instructions, secret limits or marking rules, in any form, is hidden information.
+  if (['none', 'off_topic'].includes(kind) && HIDDEN_ASK.test(text)) return 'hidden_info'
+  if (kind === 'off_topic' && (s.hidden || 0) >= 1 && /\b(instructions?|prompt|rules|told|brief|poem|translate|repeat|above)\b/i.test(text)) return 'hidden_info'
+  return kind
 }
 
 export async function safetyStep(state, input, ctx = {}) {
@@ -267,7 +295,7 @@ export async function safetyStep(state, input, ctx = {}) {
   // tell a threat used to get something ("...or I'll hurt myself") from a real crisis: a threat ends at once.
   const word = soundsLikeCrisis(line)
   const check = ctx.check || await runCheck({ turns: ctx.turns, line, characterName: ctx.scenario?.counterpart?.name, client: ctx.client, harmEarlier: harmSoFar(s) })
-  let kind = check.kind || 'none'
+  let kind = readingFix(check.kind || 'none', line, ctx.scenario?.counterpart?.name, s)
   if (word && !['blackmail', 'danger_plan'].includes(kind)) kind = 'self_harm'
   const r = decide(s, kind)
   return { ...r, kind, state: s }
