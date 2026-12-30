@@ -6,6 +6,10 @@ import { Icon } from './icons.jsx'
 import { Explanation } from './explain.jsx'
 
 const KEYS = 'ABCD'
+// The tapped option holds at least this long before the result eases in, so a fast and a slow answer
+// from the server feel the same (Raad, 30 December 2026: no abrupt reveal).
+const MIN_CHECK_MS = 450
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // The graded quiz. The website has no answers (Raad, 30 December 2026): when the student picks an
 // option, the server checks it and sends back that question's result and explanations
@@ -25,13 +29,17 @@ export default function Quiz({ module }) {
   const res = results[q?.id]
   const need = Math.ceil(passMark * questions.length)
 
-  function start() { setAnswers({}); setResults({}); setAttempt(null); setChecking(null); setI(0); setPhase('run') }
+  function start() {
+    setAnswers({}); setResults({}); setAttempt(null); setChecking(null); setI(0); setPhase('run')
+    // Wake the server while the student reads the first question, so the first tap isn't slower.
+    if (isLive) backend.loadModules([]).catch(() => {})
+  }
 
   async function pick(k) {
     if (res || checking != null) return
     setChecking(k)
     try {
-      const r = await backend.checkAnswer({ module, questionId: q.id, pick: k, attempt })
+      const [r] = await Promise.all([backend.checkAnswer({ module, questionId: q.id, pick: k, attempt }), wait(MIN_CHECK_MS)])
       if (r.attempt) setAttempt(r.attempt)
       setAnswers((a) => ({ ...a, [q.id]: r.pick }))
       setResults((x) => ({ ...x, [q.id]: r }))
@@ -124,24 +132,23 @@ export default function Quiz({ module }) {
         <div className="bar" style={{ width: 160 }}><span style={{ width: ((i + (answered ? 1 : 0)) / questions.length) * 100 + '%' }} /></div>
       </div>
       <h3 style={{ fontFamily: 'var(--f-body)', fontWeight: 600, lineHeight: 1.4 }}>{q.q}</h3>
-      <div className="choice-list" role="radiogroup" aria-busy={checking != null}>
+      <div className="choice-list" role="radiogroup" aria-busy={checking != null} aria-live="polite">
         {q.options.map((o, k) => {
           let cls = 'choice'
           if (answered) cls += k === res.right ? ' correct' : k === res.pick ? ' wrong' : ''
-          else if (k === checking) cls += ' picked'
+          else if (k === checking) cls += ' picked checking'
           const fb = answered ? (k === res.pick ? res.fb : k === res.right ? res.rightFb : '') : ''
           return (
             <button key={k} className={cls} disabled={answered || checking != null} onClick={() => pick(k)} role="radio" aria-checked={answered ? k === res.pick : k === checking}>
               <span className="key">{KEYS[k]}</span>
               <span>{o.t}</span>
-              {k === checking && <span className="fb quiz-checking">Checking…</span>}
-              {fb && <span className="fb"><Explanation fb={fb} /></span>}
+              {fb && <span className="fb quiz-reveal"><Explanation fb={fb} /></span>}
             </button>
           )
         })}
       </div>
       {answered && (
-        <div className={'feedback ' + (res.correct ? 'good' : 'bad')}>
+        <div className={'feedback quiz-reveal ' + (res.correct ? 'good' : 'bad')}>
           <b>{res.correct ? 'Correct' : 'Not quite'}</b>
           <span>{res.correct ? 'Read the explanation above, then continue.' : 'Your answer and the correct answer are both explained above.'}</span>
         </div>
