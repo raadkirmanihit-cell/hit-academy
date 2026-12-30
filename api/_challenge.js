@@ -68,6 +68,13 @@ export async function challengeVoiceWithin(id, secs) {
   return total <= VOICE_SECS
 }
 
+// The marker's raw markings and the cheating-check details stay on the server (safety rules page, 30 Dec 2026).
+const forLearner = (report) => {
+  if (!report || typeof report !== 'object') return report
+  const { integrity, check, ...rest } = report
+  return { ...rest, ...(integrity?.blocked ? { integrity: { blocked: true } } : {}) }
+}
+
 // What the challenge page needs: first name, the role-play so far, and the result once scored.
 function publicView(e) {
   return {
@@ -76,7 +83,7 @@ function publicView(e) {
     turns: playOf(e.turns).map((t) => ({ role: t.role, content: t.content, ...(t.delivery?.voice ? { delivery: { voice: t.delivery.voice } } : {}) })),
     scored: !!e.scored_at,
     endsAt: endsAt(e), now: Date.now(),
-    result: e.scored_at ? { overall: e.overall, scholarship: e.scholarship, expiresAt: e.expires_at, used: !!e.used_at, report: e.report } : null,
+    result: e.scored_at ? { overall: e.overall, scholarship: e.scholarship, expiresAt: e.expires_at, used: !!e.used_at, report: forLearner(e.report) } : null,
   }
 }
 

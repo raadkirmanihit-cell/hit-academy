@@ -123,6 +123,14 @@ async function loadSession(id, userId) {
   return data
 }
 
+// What the learner's browser gets of a report (safety rules page, 30 December 2026): the marker's check notes
+// and the cheating-check details stay on the server (the admin board reads them from the database).
+const forLearner = (report) => {
+  if (!report || typeof report !== 'object') return report
+  const { integrity, check, ...rest } = report
+  return { ...rest, ...(integrity?.blocked ? { integrity: { blocked: true } } : {}) }
+}
+
 export default async function handler(req, res) {
   if (/[?&]stt=1\b/.test(req.url || '')) return transcribeHandler(req, res) // speech-to-text, see _transcribe.js
   if (/[?&]tts=1\b/.test(req.url || '')) return speechHandler(req, res) // natural voices for the characters
@@ -143,7 +151,7 @@ export default async function handler(req, res) {
     const by = new Map((att || []).map((a) => [a.session_id, a]))
     // The safety state never leaves the server: the learner sees the role-play's own lines, and an ended role-play
     // only as "Ended early", never why (safety rules page, 30 December 2026).
-    return res.status(200).json({ sessions: (data || []).map((x) => ({ ...x, turns: playOf(x.turns), ...(safetyOf(x.turns).ended ? { endedEarly: true } : {}), attempt: by.get(x.id) || null })) })
+    return res.status(200).json({ sessions: (data || []).map((x) => ({ ...x, turns: playOf(x.turns), ...(safetyOf(x.turns).ended ? { endedEarly: true } : {}), attempt: by.get(x.id) ? { ...by.get(x.id), report: forLearner(by.get(x.id).report) } : null })) })
   }
   if (req.method === 'GET') {
     const { data, error } = await db().from('practice_attempts').select('id, scenario_id, level, overall, passed, skills, created_at')
@@ -435,6 +443,16 @@ async function score(req, res, user, body) {
   }
   const report = l1 ? combineL1(runs) : combineMarkings(runs)
   if (l1) report.markings = runs.length // 3 normally, 5 near the pass mark (the audit checks this)
+  // The debrief's words for what was found and the best deal: the browser no longer has the hidden parts of the
+  // role-play, so the report carries only what this learner uncovered, plus the best deal shown after the talk.
+  if (l1) {
+    const ints = Array.isArray(sc.interests) ? sc.interests : []
+    const found = Array.isArray(report.found) ? report.found : []
+    report.debrief = {
+      interests: Object.fromEntries(found.map((f) => [f.id, ints.find((x) => x.id === f.id)?.short]).filter(([, v]) => v)),
+      best: (Array.isArray(sc.deals) ? sc.deals : []).find((d) => d.id === 'best')?.text || null,
+    }
+  }
   report.conduct = report.conduct === 'abusive' ? 'abusive' : 'ok'
   report.agreement = report.agreement === true
   // Delivery (Raad, 2026-12-05): a separate rating of how the learner sounded, shown in the report but
@@ -473,5 +491,5 @@ async function score(req, res, user, body) {
     ])
     if (e1 || e2) { console.error(e1 || e2); saved = false }
   }
-  res.status(200).json({ report, score: { ...result, level: sc.level, scenarioId: sc.id, saved, at: new Date().toISOString() } })
+  res.status(200).json({ report: forLearner(report), score: { ...result, level: sc.level, scenarioId: sc.id, saved, at: new Date().toISOString() } })
 }

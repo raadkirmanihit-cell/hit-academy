@@ -56,14 +56,15 @@ export function L1Debrief({ r, sc }) {
   const name = sc?.counterpart?.name || 'The other side'
   const found = list(r.found)
   const deal = r.deal || {}
-  const best = list(sc?.deals).find((d) => d.id === 'best')
+  // From the report (the browser no longer has the role-play's hidden parts); older reports fall back to sc.
+  const best = r.debrief ? (r.debrief.best ? { text: r.debrief.best } : null) : list(sc?.deals).find((d) => d.id === 'best')
   return (
     <div className="stack l1-debrief" style={{ gap: '.6rem' }}>
       <h5>What you uncovered</h5>
       {found.length ? (
         <ul className="small">{found.map((f) => {
-          const i = list(sc?.interests).find((x) => x.id === f.id)
-          return <li key={f.id}><strong>{i ? i.short.replace(/ \(the hidden key\)$/, '') : f.id}{f.id === 'i3' ? ' (the hidden key)' : ''}.</strong> You said "{f.learnerQuote}", and {name} said "{f.revealQuote}"</li>
+          const i = r.debrief?.interests?.[f.id] ? { short: r.debrief.interests[f.id] } : list(sc?.interests).find((x) => x.id === f.id)
+          return <li key={f.id}><strong>{i ? i.short.replace(/ \(the hidden key\)$/, '') : `Interest ${f.id.replace(/\D/g, '')}`}{f.id === 'i3' ? ' (the hidden key)' : ''}.</strong> You said "{f.learnerQuote}", and {name} said "{f.revealQuote}"</li>
         })}</ul>
       ) : <p className="small">None of {name}'s three hidden interests came out in this talk.</p>}
       <p className="small muted">{found.length} of 3 found. Each one you find opens a better deal for both of you.</p>

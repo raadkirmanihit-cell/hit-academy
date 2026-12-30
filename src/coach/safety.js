@@ -4,7 +4,8 @@
 // calling the model and without using up a message).
 
 // The token the Arena counterpart puts first when it steps out of role for safety.
-export const SAFETY_TOKEN = '[SAFETY]'
+export { SAFETY_TOKEN } from './safetyToken.js'
+import { SAFETY_TOKEN } from './safetyToken.js'
 
 // Help lines by country (ISO code from the visitor's IP, sent by Vercel as x-vercel-ip-country).
 // Learners come from all over the world, so the fixed reply names the right numbers where we know
