@@ -4,9 +4,11 @@
 // The skill ids stay empathy / questions / interests / leverage / closing, so saved results keep working.
 import { SKILLS, PASS_SCORE } from '../scoring.js'
 import { clipSentences } from '../clip.js'
+import { isRulebook } from './switch.js'
 
 // Names on the new Level 1 (decided, Raad 29 December: "Leverage and handling tactics" and "Closing").
-// Levels 2 and 3 keep the names in scoring.js, because tactics are still marked under closing there.
+// The old Levels 2 and 3 keep the names in scoring.js, because tactics are still marked under closing there;
+// the new Levels 2 and 3 (rulebook design, 30 December 2026) use these, as they are marked the same way.
 export const L1_SKILL_NAMES = {
   empathy: 'Emotional control and empathy',
   questions: 'Questions and listening',
@@ -14,7 +16,7 @@ export const L1_SKILL_NAMES = {
   leverage: 'Leverage and handling tactics',
   closing: 'Closing',
 }
-export const skillNameFor = (id, design) => (design === 'l1' && L1_SKILL_NAMES[id]) || SKILLS.find((k) => k.id === id)?.name || id
+export const skillNameFor = (id, design) => (isRulebook(design) && L1_SKILL_NAMES[id]) || SKILLS.find((k) => k.id === id)?.name || id
 
 // ---- The transcript the marker sees --------------------------------------
 
@@ -284,7 +286,7 @@ export function markOnceL1(raw, lines, sc) {
   const movement = provenList(lines, ev.movement).map((m) => ({ quote: m.quote, move: clipSentences(m.move, 200) })).slice(0, 8)
   const tactics = counted.tactics.map((t) => ({ tactic: t.tactic, moment: t.quote, handled: t.handled === 'gave in' ? 'missed' : t.handled, note: t.note }))
   return {
-    design: 'l1',
+    design: isRulebook(sc) ? sc.design : 'l1',
     ...counted,
     deal: { level, agreed: clipSentences(deal.agreed || '', 300), ...(rent ? { rent } : {}) },
     movement,

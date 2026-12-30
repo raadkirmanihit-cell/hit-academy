@@ -3,6 +3,7 @@
 // jsPDF is loaded only when a learner asks for the file.
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, RANKS, rtGuide, fmtScore } from './scoring.js'
 import { skillNameFor } from './level1/marking.js'
+import { isRulebook } from './level1/switch.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
 
 const NAVY = [11, 26, 68], INK = [27, 37, 71], MUTED = [93, 104, 136], ORANGE = [247, 134, 27], LINE = [219, 224, 236]
@@ -101,7 +102,7 @@ export async function saveRolePlayPdf({ sc, turns = [], report, score, at, name 
         pdf.setFillColor(...LINE); pdf.roundedRect(M, y, CW, 2, 1, 1, 'F')
         if (s.score) { pdf.setFillColor(...(s.score < PASS_MIN_SKILL ? BAD : TEAL)); pdf.roundedRect(M, y, CW * s.score / 5, 2, 1, 1, 'F') }
         y += 4.5
-        if (r.design === 'l1') {
+        if (isRulebook(r)) {
           // New Level 1: the three parts (what you said, why, how to get a 5); the quotes already carry their marks.
           if (s.evidence) text(`What you said: ${s.evidence}`, { size: 9, style: 'italic', color: MUTED, gap: 0.8 })
           if (s.reason) text(`Why: ${s.reason}`, { size: 9.5, gap: 0.8 })

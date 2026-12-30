@@ -22,6 +22,7 @@ import { scenariosFor, scenarioById, baseScenarioId, designTag } from './scenari
 import { L1Skills, L1Debrief, GradedCard } from './level1/Level1Report.jsx'
 import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from './level1/prompts.js'
 import { numberLines, markOnceL1, combineL1 } from './level1/marking.js'
+import { isRulebook } from './level1/switch.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
 import { hasStyleProfile } from '../content/style-profile.js'
 import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL } from './voice.js'
@@ -587,8 +588,8 @@ export function Spar({ scenarioId, compact }) {
         const transcript = history.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
         const ledger = numberLedger(history.filter(inPlay), sc.counterpart.name)
         const pace = pacingNote(history.filter((t) => inPlay(t) && t.role === 'user').length, sc.counterpart.name)
-        const l1note = sc.design === 'l1' ? l1TurnNote(history.filter((t) => inPlay(t) && t.role === 'user').length) + '\n\n' : ''
-        const input = (sc.design === 'l1' ? L1_SPAR_RULES(sc) : SPAR_RULES(sc)) + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${l1note}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
+        const l1note = isRulebook(sc) ? l1TurnNote(history.filter((t) => inPlay(t) && t.role === 'user').length) + '\n\n' : ''
+        const input = (isRulebook(sc) ? L1_SPAR_RULES(sc) : SPAR_RULES(sc)) + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${l1note}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
         text = (await sample(input, { cache: false, modelTier: 'quick', purpose: 'practice', signal: ctl.current.signal, onText: ({ text }) => onLive(text) })).text
       }
       if (text.trimStart().startsWith(SAFETY_TOKEN)) {
@@ -663,7 +664,7 @@ export function Spar({ scenarioId, compact }) {
       } else {
         const transcript = turns.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
         const excerpts = formatExcerpts(retrieve(kb, sc.query + ' ' + transcript, {}, 12))
-        if (sc.design === 'l1') {
+        if (isRulebook(sc)) {
           const numbered = numberLines(turns.filter(inPlay), sc.counterpart.name)
           r = combineL1([markOnceL1(await sample.json(L1_MARK_PROMPT(sc, numbered.text, excerpts), { cache: false, purpose: 'practice' }), numbered.lines, sc)])
         } else r = await sample.json(FEEDBACK_PROMPT(sc, transcript, excerpts, kb.library), { cache: false, purpose: 'practice' })
@@ -699,7 +700,7 @@ export function Spar({ scenarioId, compact }) {
       </div>
       {sc.styleKey && <StyleGapNote sc={sc} />}
       {sc.background?.length > 0 && <BriefCards bg={sc.background} />}
-      {sc.design === 'l1' && <GradedCard />}
+      {isRulebook(sc) && <GradedCard />}
       {history.length > 0 && <ScoreHistory attempts={history} />}
       {lastScored && !report && !(turns || []).some((t) => t.role === 'user') && <LastAttempt x={lastScored} sc={sc} />}
       {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}
@@ -1285,7 +1286,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
       {score?.passed && !past && !noPass && RANKS[sc.level] && <LevelUp level={sc.level} />}
       {cards ? (r.outcome && <div className="rp-summary"><span className="rp-k">How it went</span><p>{r.outcome}</p></div>)
         : <h4>{!hasSkills && r.rating ? `${r.rating}: ` : ''}{r.outcome}</h4>}
-      {hasSkills && r.design === 'l1' ? <L1Skills r={r} sc={sc} /> : hasSkills && (
+      {hasSkills && isRulebook(r) ? <L1Skills r={r} sc={sc} /> : hasSkills && (
         <div className={'skill-bars' + (cards ? ' rp-skills' : '')}>
           {SKILLS.map((k) => {
             const s = skills.get(k.id) || {}
@@ -1307,7 +1308,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
           {r.markings > 1 && <p className="small muted">Marked independently {r.markings} times and averaged, so your score doesn't depend on a single reading.</p>}
         </div>
       )}
-      {r.design === 'l1' && <L1Debrief r={r} sc={sc} />}
+      {isRulebook(r) && <L1Debrief r={r} sc={sc} />}
       <VoiceReport turns={turns} delivery={r.delivery} rt={r.responseTime} />
       {list(r.flags).length > 0 && <p className="small report-flags"><strong>Noted:</strong> {list(r.flags).join(' ')}</p>}
       {list(r.tactics).length > 0 && (
