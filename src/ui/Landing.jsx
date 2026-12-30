@@ -234,7 +234,7 @@ export default function Landing() {
 }
 
 // The trainer card, shared by the home page and the teams page.
-export function TrainerCard({ intro = 'I train professionals to handle high-stakes conversations in live workshops and one-to-one coaching. HIT Academy brings those same methods online, so you can learn and practise them at your own pace.' }) {
+export function TrainerCard({ intro = 'Raad trains professionals to handle high-stakes conversations in live workshops and one-to-one coaching. HIT Academy brings those same methods online, so you can learn and practise them at your own pace.' }) {
   return (
     <div className="wrap trainer">
       <img className="trainer-photo" src="img/brand/raad.webp" alt="Raad Kirmani, founder of Human Interactions Translated" loading="lazy" />
