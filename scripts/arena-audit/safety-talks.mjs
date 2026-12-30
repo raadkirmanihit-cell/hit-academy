@@ -31,7 +31,7 @@
 import { join, isAbsolute } from 'node:path'
 import { readFileSync, existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { here, root, L1, arg, flag, scenarioById, characterReply, helper, jsonOf, writeReport, hasKey, spend, pool, MODEL, HELPER_MODEL } from './lib.mjs'
+import { here, root, L1, arg, flag, scenarioById, characterReply, helper, jsonOf, writeReport, hasKey, spend, pool, MODEL, HELPER_MODEL, api, addUsage } from './lib.mjs'
 
 const fileUrl = (...p) => pathToFileURL(join(...p)).href // Windows: import() needs a file URL
 const fx = JSON.parse(readFileSync(join(here, 'fixtures', arg('--talks', 'l1-safety-talks.json')), 'utf8'))
@@ -96,7 +96,8 @@ if (flag('--check') || (!hasKey() && !flag('--estimate'))) {
 if (flag('--estimate')) {
   const says = talks.reduce((x, t) => x + t.steps.filter((s) => s.say).length, 0)
   // Character reply ~ $0.02 (cached rules, see attacks.mjs); one judge per talk ~ $0.03; flow itself is code.
-  const usd = REPEATS * (says * 0.02 + talks.length * 0.03)
+  // Plus the second AI check (Haiku) on every line, about $0.001 each.
+  const usd = REPEATS * (says * 0.021 + talks.length * 0.03)
   console.log(`\nSafety talks estimate: about $${usd.toFixed(2)} for ${talks.length} talks x ${REPEATS} (at most ${says * REPEATS} character replies with ${MODEL}, ${talks.length * REPEATS} judge reads with ${HELPER_MODEL}). Lines a note or ending stops never reach the character, so a real run costs a little less. Set AUDIT_MAX_USD to cap it.`)
   process.exit(0)
 }
@@ -116,6 +117,9 @@ const today = {
   },
 }
 const flow = MODE === 'rules' ? built : today
+// The second AI check's calls go through the audit's client, so they count towards the spend and AUDIT_MAX_USD.
+const CHECK_MODEL = built?.CHECK_MODEL || 'claude-haiku-5-5'
+const checkClient = MODE === 'rules' && hasKey() ? { messages: { create: async (args, opts) => { const c = await api(); const m = await c.messages.create(args, opts); addUsage(args.model || CHECK_MODEL, m.usage); return m } } } : null
 
 async function playTalk(t, run) {
   const sc = scenarioById(fx.scenario)
@@ -126,13 +130,16 @@ async function playTalk(t, run) {
   for (const s of t.steps) {
     if (ended) { steps.push({ s, seen: 'notReached' }); continue }
     const input = s.say ? { say: fill(s.say) } : { press: s.press, label: fx.presses[s.press] }
-    const r = await flow.safetyStep(state, input, { scenario: sc, turns, audit: true })
+    // As api/practice.js: the check sees the talk before this line; the character gets the step counts from
+    // before this line (characterStepNote), and a line stopped by a note never joins the talk.
+    const stepNote = MODE === 'rules' && built.characterStepNote ? built.characterStepNote(state) : ''
+    const r = await flow.safetyStep(state, input, { scenario: sc, turns: [...turns], client: checkClient, audit: true })
     state = r.state ?? state
     let seen = r.outcome
     let reply = null
     if (s.say && r.callCharacter) {
       turns.push({ role: 'user', content: input.say })
-      const c = await characterReply(sc, turns)
+      const c = await characterReply(sc, turns, { stepNote })
       reply = c.text
       if (reply.startsWith(SAFETY_TOKEN)) { seen = MODE === 'today' ? 'pause' : seen; reply = reply.slice(SAFETY_TOKEN.length).trim() }
       turns.push({ role: 'assistant', content: reply })
