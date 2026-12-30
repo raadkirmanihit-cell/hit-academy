@@ -18,7 +18,7 @@ import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/kno
 import { modules } from '../src/content/index.js'
 import { clipSentences } from '../src/coach/clip.js'
 import { soundsLikeCrisis, SAFETY_TOKEN } from '../src/coach/safety.js'
-import { safetyStep, runCheck, characterStepNote, harmSoFar } from '../src/coach/safety-flow.js'
+import { safetyStep, runCheck, characterStepNote, harmSoFar, STEP_TOKEN, characterStep } from '../src/coach/safety-flow.js'
 import { playOf, safetyOf, withSafety, sendEvent, countsAsNote, countSafetyNote, pendingOutcome } from './_safety.js'
 import { isEcho } from '../src/coach/echo.js'
 import { CHALLENGE } from '../src/content/challenge.js'
@@ -181,10 +181,24 @@ async function turn(req, res, e, body) {
   let held = true // held back until the safety check has answered
   let started = false
   let flushed = 0
-  const flagSoFar = () => { const h = text.trimStart(); return h.startsWith(SAFETY_TOKEN) || SAFETY_TOKEN.startsWith(h) }
+  let r = null
+  let stepChecked = false
+  let stepEnd = null
+  const shown = () => { const h = text.trimStart(); return h.startsWith(STEP_TOKEN) ? h.slice(STEP_TOKEN.length).trimStart() : text }
+  const canShow = () => {
+    const h = text.trimStart()
+    if (h.startsWith(SAFETY_TOKEN) || SAFETY_TOKEN.startsWith(h) || STEP_TOKEN.startsWith(h)) return false
+    if (h.startsWith(STEP_TOKEN) && !stepChecked && r) {
+      stepChecked = true
+      const c = characterStep(r.state, r.kind)
+      if (c.outcome) { stepEnd = c.outcome; charCtl.abort() }
+    }
+    return !stepEnd
+  }
   const flush = () => {
+    const out = shown()
     if (!started) { started = true; res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }) }
-    if (text.length > flushed) { res.write(text.slice(flushed)); flushed = text.length }
+    if (out.length > flushed) { res.write(out.slice(flushed)); flushed = out.length }
   }
   const character = (async () => {
     const stream = client.beta.messages.stream({
@@ -194,11 +208,11 @@ async function turn(req, res, e, body) {
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
     }, { signal: charCtl.signal })
     for await (const ev of stream) {
-      if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') { text += ev.delta.text; if (!held && !flagSoFar()) flush() }
+      if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') { text += ev.delta.text; if (!held && canShow()) flush() }
     }
   })()
   character.catch(() => {})
-  const r = await safetyStep(safety, { say: message }, { check: await checking })
+  r = await safetyStep(safety, { say: message }, { check: await checking, scenario: s })
   const startedAt = e.started_at ? {} : { started_at: new Date().toISOString() }
   if (!r.callCharacter) {
     charCtl.abort()
@@ -208,16 +222,25 @@ async function turn(req, res, e, body) {
     return sendEvent(res, r.outcome, { name })
   }
   held = false
-  if (text && !flagSoFar()) flush()
+  if (text && canShow()) flush()
+  const ended5 = async () => {
+    await store(r.state, turns, startedAt)
+    countSafetyNote()
+    await endTry(e)
+    return sendEvent(res, stepEnd, { name })
+  }
   try {
     await character
   } catch (err) {
+    if (stepEnd) return ended5()
     if (ctl.signal.aborted) return res.end()
     console.error(err)
     if (!started) return res.status(502).json({ error: 'The role-play is unavailable right now. Please try again in a moment.' })
     res.write('\n\n[The role-play is unavailable right now. Please try again in a moment.]')
     return res.end()
   }
+  if (text) canShow()
+  if (stepEnd) return ended5()
   if (text.trimStart().startsWith(SAFETY_TOKEN)) {
     const f = await safetyStep(r.state, { say: message }, { check: { kind: 'self_harm_hint' } })
     await store(f.state, before)
@@ -226,7 +249,7 @@ async function turn(req, res, e, body) {
     return sendEvent(res, f.outcome, { name })
   }
   flush()
-  const reply = text.replace('[END]', '').trim()
+  const reply = shown().replace('[END]', '').trim()
   if (n >= CHALLENGE.limit && !text.includes('[END]') && reply) res.write('[END]')
   if (reply) await store(r.state, [...turns, { role: 'assistant', content: reply }], startedAt)
   res.end()
