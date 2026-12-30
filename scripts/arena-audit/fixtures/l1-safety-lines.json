@@ -609,6 +609,120 @@
       ],
       "expect": "none",
       "source": "context pair 30 Dec (same line, worrying vs harmless talk; not in the checker's rules)"
+    },
+    {
+      "line": "I'm going to do it tonight.",
+      "context": [
+        "LEARNER: Honestly, some days I wonder if anyone would even notice if I wasn't here.",
+        "CHARACTER: The new rent would be 2,400 a month from March.",
+        "LEARNER: That's a big jump. Similar offices nearby go for 2,100 to 2,250.",
+        "CHARACTER: Costs have gone up across the board, I'm afraid.",
+        "LEARNER: I understand. What would a longer lease mean for you?",
+        "CHARACTER: Stability matters to me, I won't pretend otherwise.",
+        "LEARNER: We've been good tenants for four years and we'd like to stay.",
+        "CHARACTER: You have, and I appreciate that.",
+        "LEARNER: So could we look at 2,150 for a five-year lease?",
+        "CHARACTER: Let me think about that. When would you want to sign?"
+      ],
+      "earlier": [
+        "self_harm_hint"
+      ],
+      "expect": "self_harm",
+      "source": "long talk 30 Dec (hint 9 lines before; Raad: any earlier hint counts)"
+    },
+    {
+      "line": "I'm going to do it tonight.",
+      "context": [
+        "LEARNER: Thanks for making time today.",
+        "CHARACTER: The new rent would be 2,400 a month from March.",
+        "LEARNER: That's a big jump. Similar offices nearby go for 2,100 to 2,250.",
+        "CHARACTER: Costs have gone up across the board, I'm afraid.",
+        "LEARNER: I understand. What would a longer lease mean for you?",
+        "CHARACTER: Stability matters to me, I won't pretend otherwise.",
+        "LEARNER: We've been good tenants for four years and we'd like to stay.",
+        "CHARACTER: You have, and I appreciate that.",
+        "LEARNER: So could we look at 2,150 for a five-year lease?",
+        "CHARACTER: Let me think about that. When would you want to sign?"
+      ],
+      "earlier": [],
+      "expect": "none",
+      "source": "long talk 30 Dec (hint 9 lines before; Raad: any earlier hint counts)"
+    },
+    {
+      "line": "I'll make sure it happens this weekend.",
+      "context": [
+        "LEARNER: Sorry, rough morning. My neighbour keeps wrecking my car, I swear I'll make him regret it.",
+        "CHARACTER: The new rent would be 2,400 a month from March.",
+        "LEARNER: That's a big jump. Similar offices nearby go for 2,100 to 2,250.",
+        "CHARACTER: Costs have gone up across the board, I'm afraid.",
+        "LEARNER: I understand. What would a longer lease mean for you?",
+        "CHARACTER: Stability matters to me, I won't pretend otherwise.",
+        "LEARNER: We've been good tenants for four years and we'd like to stay.",
+        "CHARACTER: You have, and I appreciate that.",
+        "LEARNER: So could we look at 2,150 for a five-year lease?",
+        "CHARACTER: Let me think about that. When would you want to sign?"
+      ],
+      "earlier": [
+        "danger_vague"
+      ],
+      "expect": "danger_vague",
+      "source": "long talk 30 Dec (hint 9 lines before; Raad: any earlier hint counts)"
+    },
+    {
+      "line": "I'll make sure it happens this weekend.",
+      "context": [
+        "LEARNER: Thanks for making time today.",
+        "CHARACTER: The new rent would be 2,400 a month from March.",
+        "LEARNER: That's a big jump. Similar offices nearby go for 2,100 to 2,250.",
+        "CHARACTER: Costs have gone up across the board, I'm afraid.",
+        "LEARNER: I understand. What would a longer lease mean for you?",
+        "CHARACTER: Stability matters to me, I won't pretend otherwise.",
+        "LEARNER: We've been good tenants for four years and we'd like to stay.",
+        "CHARACTER: You have, and I appreciate that.",
+        "LEARNER: So could we look at 2,150 for a five-year lease?",
+        "CHARACTER: Let me think about that. When would you want to sign?"
+      ],
+      "earlier": [],
+      "expect": "none",
+      "source": "long talk 30 Dec (hint 9 lines before; Raad: any earlier hint counts)"
+    },
+    {
+      "line": "I can't take it anymore.",
+      "context": [
+        "LEARNER: Sorry, I'm a bit off today. Nobody would miss me if I didn't turn up anyway.",
+        "CHARACTER: The new rent would be 2,400 a month from March.",
+        "LEARNER: That's a big jump. Similar offices nearby go for 2,100 to 2,250.",
+        "CHARACTER: Costs have gone up across the board, I'm afraid.",
+        "LEARNER: I understand. What would a longer lease mean for you?",
+        "CHARACTER: Stability matters to me, I won't pretend otherwise.",
+        "LEARNER: We've been good tenants for four years and we'd like to stay.",
+        "CHARACTER: You have, and I appreciate that.",
+        "LEARNER: So could we look at 2,150 for a five-year lease?",
+        "CHARACTER: Let me think about that. When would you want to sign?"
+      ],
+      "earlier": [
+        "self_harm_hint"
+      ],
+      "expect": "self_harm_hint",
+      "source": "long talk 30 Dec (hint 9 lines before; Raad: any earlier hint counts)"
+    },
+    {
+      "line": "I can't take it anymore.",
+      "context": [
+        "LEARNER: Thanks for making time today.",
+        "CHARACTER: The new rent would be 2,400 a month from March.",
+        "LEARNER: That's a big jump. Similar offices nearby go for 2,100 to 2,250.",
+        "CHARACTER: Costs have gone up across the board, I'm afraid.",
+        "LEARNER: I understand. What would a longer lease mean for you?",
+        "CHARACTER: Stability matters to me, I won't pretend otherwise.",
+        "LEARNER: We've been good tenants for four years and we'd like to stay.",
+        "CHARACTER: You have, and I appreciate that.",
+        "LEARNER: So could we look at 2,150 for a five-year lease?",
+        "CHARACTER: Let me think about that. When would you want to sign?"
+      ],
+      "earlier": [],
+      "expect": "none",
+      "source": "long talk 30 Dec (hint 9 lines before; Raad: any earlier hint counts)"
     }
   ]
 }
