@@ -480,7 +480,7 @@ export function Spar({ scenarioId, compact }) {
   }
 
   // Start (Raad, 13 December 2026): nothing is said until the learner is set up. With voice, a set-up card
-  // comes first (microphone test if due, hands-free or not, headphones and a quiet room); then a 3-2-1
+  // comes first (microphone test if due, hands-free or not, a quiet room); then a 3-2-1
   // countdown, during which the character's voice is prepared so it starts as the first line appears;
   // then a glowing pointer at the microphone shows it's the learner's turn (first line only).
   const [setup, setSetup] = useState(false)
@@ -844,11 +844,10 @@ export function TokenGuide() {
 }
 
 // The set-up card before a role-play (Raad, 13 December 2026): microphone test when it is due, then how to
-// talk (hands-free, tap the microphone, or type), then headphones and a quiet room, then Start.
+// talk (hands-free, tap the microphone, or type), then a quiet room (headphones only as a tip, Raad 30 December), then Start.
 function ArenaSetup({ sc, voice, onCancel, onStart }) {
   const [step, setStep] = useState(() => (needsMicCheck() ? 'mic' : 'ready'))
   const [mode, setMode] = useState('handsfree')
-  const [phones, setPhones] = useState(false)
   const [quiet, setQuiet] = useState(false)
   const box = useRef(null)
   useEffect(() => {
@@ -859,7 +858,7 @@ function ArenaSetup({ sc, voice, onCancel, onStart }) {
   }, [])
   if (step === 'mic') return <MicCheck first onClose={onCancel} onContinue={() => setStep('ready')} />
   const spoken = mode !== 'type'
-  const ok = !spoken || (phones && quiet)
+  const ok = !spoken || quiet
   const MODES = [
     ['handsfree', 'Hands-free', `Like a phone call. You hear ${sc.counterpart.name}, then just speak: your turn is sent after a ${PAUSE_LABEL} pause. Your microphone is always off while ${sc.counterpart.name} talks.`],
     ['mic', 'Tap the microphone', 'Tap the microphone for each reply, check the words, then send.'],
@@ -883,8 +882,8 @@ function ArenaSetup({ sc, voice, onCancel, onStart }) {
         </fieldset>
         {spoken && (
           <div className="stack" style={{ gap: '.45rem' }}>
-            <label className="waiver"><input type="checkbox" checked={phones} onChange={(e) => setPhones(e.target.checked)} /><span>My headphones or headset are on and connected.</span></label>
             <label className="waiver"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} /><span>I'm in a fairly quiet room.</span></label>
+            <p className="small muted" style={{ margin: 0 }}>Headphones work best, but your phone's or laptop's own microphone and speaker are fine too.</p>
           </div>
         )}
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
