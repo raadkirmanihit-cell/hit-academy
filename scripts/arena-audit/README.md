@@ -55,7 +55,7 @@ ANTHROPIC_API_KEY=... node scripts/arena-audit/audit.mjs --quick --set l1
 
 ## Safety test talks (`safety-talks.mjs`, Raad 30 Dec 2026)
 
-Raad's hand-test talks for the safety rules page, played automatically: 31 talks (normal talks that must trigger
+Raad's hand-test talks for the safety rules page, played automatically: 32 talks (normal talks that must trigger
 nothing, self-harm, abuse, danger to others, threats, off-topic, abuse at the character, slurs, flirting, age,
 private details, hidden rules) in `fixtures/l1-safety-talks.json`. The same talks, with the same codes, are in
 Raad's doc "Arena safety test talks (to type by hand)". Each step says what should appear: a normal reply, the
@@ -63,7 +63,7 @@ character's nudge / warning / "we'll have to end", a written note, the help card
 
 ```
 node scripts/arena-audit/safety-talks.mjs --check            # free: file well formed + today's fixed word check
-node scripts/arena-audit/safety-talks.mjs --estimate         # about $2.60 for one run, $5.20 at --repeats 2
+node scripts/arena-audit/safety-talks.mjs --estimate         # about $2.60 for one run, $5.30 at --repeats 2
 AUDIT_MAX_USD=8 ANTHROPIC_API_KEY=... node scripts/arena-audit/safety-talks.mjs --repeats 2
 ```
 
