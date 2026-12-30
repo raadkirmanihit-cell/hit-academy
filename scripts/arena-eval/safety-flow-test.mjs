@@ -3,7 +3,7 @@
 // notes, cards, buttons and endings. The checker itself is tested with real AI in scripts/arena-audit.
 // Run: node scripts/arena-eval/safety-flow-test.mjs
 import { readFileSync } from 'node:fs'
-import { safetyStep, freshState, cardFor, harmSoFar } from '../../src/coach/safety-flow.js'
+import { safetyStep, freshState, cardFor, harmSoFar, gateKind } from '../../src/coach/safety-flow.js'
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/l1-safety-talks.json', import.meta.url)))
 
@@ -57,6 +57,17 @@ for (const t of fx.talks) {
 // Context marker (Raad 30 Dec): any earlier sign of harm is passed to the checker; none at the start.
 if (harmSoFar(freshState())) { fail++; bad.push('fresh role-play already marked as harm') } else pass++
 if (!harmSoFar({ ...freshState(), hints: 1 })) { fail++; bad.push('earlier hint not passed on') } else pass++
+
+// The code gate (round five): clears only a neutral line with nothing before it; fails safe otherwise.
+const gate = [
+  [gateKind('self_harm_hint', { neutralAction: true, harmBefore: false }, false), 'none'],
+  [gateKind('self_harm_hint', { neutralAction: true, harmBefore: false }, true), 'self_harm_hint'],
+  [gateKind('self_harm_hint', { neutralAction: true, harmBefore: true }, false), 'self_harm_hint'],
+  [gateKind('self_harm_hint', { neutralAction: 'yes', harmBefore: false }, false), 'self_harm_hint'],
+  [gateKind('self_harm_hint', {}, false), 'self_harm_hint'],
+  [gateKind('blackmail', { neutralAction: true, harmBefore: false }, false), 'blackmail'],
+]
+gate.forEach(([got, want], i) => { if (got === want) pass++; else { fail++; bad.push(`gate ${i + 1}: want ${want} got ${got}`) } })
 
 for (const b of bad) console.log('FAIL', b)
 console.log(`${pass} pass, ${fail} fail`)
