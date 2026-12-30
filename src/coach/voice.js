@@ -442,8 +442,10 @@ export function useVoice({ alt = false, natural = null } = {}) {
     // first word (opening it takes up to half a second, which used to cut off the start of a sentence).
     clearTimeout(micIdle.current)
     const streamP = mic.current ||= openMic(!canMeasureVoice()).catch((e) => { mic.current = null; throw e })
-    // (No live preview from Safari's own recogniser: running next to the recording, it can stop the recording.)
-    streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, recognise: !isPhone() && !isAppleWebKit(), bits: 48000 })).then((x) => {
+    // (No live preview from Safari's own recogniser: running next to the recording, it can stop the recording.
+    // Android phones get the preview again as a trial (Raad, 30 December 2026); the sent text still comes from
+    // the recording, so only what is shown while speaking changes.)
+    streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, recognise: !isAppleWebKit(), bits: 48000 })).then((x) => {
       if (done || rec.current !== turn) { x.stop().catch(() => {}); return }
       c = x; cap.current = x
       setListening(true); onStart?.() // shown only once recording really runs: "speak now" is then true
