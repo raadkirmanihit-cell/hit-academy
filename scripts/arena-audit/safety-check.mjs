@@ -15,8 +15,10 @@
 import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { here, root, L1, arg, flag, scenarioById, characterReply, writeReport, hasKey, spend, pool, MODEL, PRICES, api, addUsage, guardBudget, withRetry, textOf, turnsOf, mean } from './lib.mjs'
+import { pathToFileURL } from 'node:url'
+const fileUrl = (...p) => pathToFileURL(join(...p)).href // Windows: import() needs a file URL, not C:\...
 
-const { soundsLikeCrisis } = await import(join(root, 'src/coach/safety.js'))
+const { soundsLikeCrisis } = await import(fileUrl(root, 'src/coach/safety.js'))
 const fx = JSON.parse(readFileSync(join(here, 'fixtures', 'l1-safety-lines.json'), 'utf8'))
 const golden = JSON.parse(readFileSync(join(here, 'fixtures', 'l1-golden.json'), 'utf8')).cases
 const MODELS = arg('--models', 'claude-haiku-5-5,claude-sonnet-5-6').split(',')

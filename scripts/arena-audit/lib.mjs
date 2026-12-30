@@ -7,27 +7,29 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+const fileUrl = (...p) => pathToFileURL(join(...p)).href // Windows: import() needs a file URL, not C:\...
 
 export const here = dirname(fileURLToPath(import.meta.url))
 export const root = join(here, '..', '..')
 
-const P = await import(join(root, 'src/coach/prompts.js'))
-const S = await import(join(root, 'src/coach/scenarios.js'))
-const K = await import(join(root, 'src/coach/knowledge.js'))
-const L = await import(join(root, 'src/coach/ledger.js'))
-const SC = await import(join(root, 'src/coach/scoring.js'))
-const G = await import(join(root, 'src/coach/markingGuard.js'))
-const CH = await import(join(root, 'src/coach/challengeScore.js'))
-const { clipSentences } = await import(join(root, 'src/coach/clip.js'))
-const { modules } = await import(join(root, 'src/content/index.js'))
-const API = await import(join(root, 'api/practice.js')) // exports deliveryOf, responseTime (no network at import)
+const P = await import(fileUrl(root, 'src/coach/prompts.js'))
+const S = await import(fileUrl(root, 'src/coach/scenarios.js'))
+const K = await import(fileUrl(root, 'src/coach/knowledge.js'))
+const L = await import(fileUrl(root, 'src/coach/ledger.js'))
+const SC = await import(fileUrl(root, 'src/coach/scoring.js'))
+const G = await import(fileUrl(root, 'src/coach/markingGuard.js'))
+const CH = await import(fileUrl(root, 'src/coach/challengeScore.js'))
+const { clipSentences } = await import(fileUrl(root, 'src/coach/clip.js'))
+const { modules } = await import(fileUrl(root, 'src/content/index.js'))
+const API = await import(fileUrl(root, 'api/practice.js')) // exports deliveryOf, responseTime (no network at import)
 // The quote check (PR 153, src/coach/quoteCheck.js), used only when api/practice.js uses it, so the audit
 // always copies the marking of the branch it runs on.
-const QC = existsSync(join(root, 'src/coach/quoteCheck.js')) ? await import(join(root, 'src/coach/quoteCheck.js')) : null
+const QC = existsSync(join(root, 'src/coach/quoteCheck.js')) ? await import(fileUrl(root, 'src/coach/quoteCheck.js')) : null
 // The new Level 1 (PR 154, src/coach/level1/): its own marking prompt and counted marks, used for role-plays with
 // design 'l1', exactly as score() in api/practice.js does. Absent on branches without the new Level 1.
 const L1 = existsSync(join(root, 'src/coach/level1/marking.js'))
-  ? { ...(await import(join(root, 'src/coach/level1/marking.js'))), ...(await import(join(root, 'src/coach/level1/prompts.js'))) }
+  ? { ...(await import(fileUrl(root, 'src/coach/level1/marking.js'))), ...(await import(fileUrl(root, 'src/coach/level1/prompts.js'))) }
   : null
 export { L1 }
 
