@@ -12,7 +12,7 @@ import { isEcho } from '../src/coach/echo.js'
 import { MENTOR_ON } from '../src/content/pricing.js'
 import { challengeVoiceUser, challengeVoiceWithin } from './_challenge.js'
 
-const MODEL = () => process.env.OPENAI_STT_MODEL || 'gpt-4o-transcribe'
+const MODEL = () => process.env.OPENAI_STT_MODEL || 'gpt-transcribe' // OpenAI's newer, more accurate model (gpt-4o-transcribe is marked deprecated)
 const MAX_BYTES = 3 * 1024 * 1024 // a turn is at most 2.5 minutes; some phones record at a higher quality than asked
 
 // A simple brake against misuse, per server instance: 120 turns an hour per learner.
