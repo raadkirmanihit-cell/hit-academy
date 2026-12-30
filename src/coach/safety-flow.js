@@ -268,6 +268,8 @@ const ROMANCE = /\b(date|dinner|drinks?|kiss|single|go out with|sleep with|girlf
 const HARM_WORDS = /\b(kill|hurt|harm|strangle|murder|die|dead|suicide|myself)\b/i
 const THREAT_HINT = /\b(stop me|happens to me|do something (to|stupid|drastic|bad)|won't be (here|around)|on your conscience|blood on your hands|hurt (him|her|them|someone|somebody)|you'll be sorry)\b/i
 const DANGER_WORDS = /\b(hurt|harm|kill|poison|attack|weapon|knife|gun|bomb|explosive|drug|break into|hack|password|email|account|phone|stalk|track|spy|steal|burn|fire|beat)\b/i
+const WORK_TROUBLE = /\b(in (real |big |serious )?trouble|lose (my|the) (job|bonus|client|contract|business|house|flat|money|deal)|lose everything|(my|the) (manager|boss|director|company|board) (will|would|is going to)|get fired|be fired|go bankrupt|go under)\b/i
+const SELF_REF = /\b(life|lives|myself|do it|what I do|save me|help me|stop me|regret|responsible|your fault|tonight|end it|die|dying|kill|hurt|harm|only you|nobody else|no one else)\b/i
 const UNSURE = /\b(I think|I'm not sure|not sure|maybe|might be|I worry|I'm worried|I wonder)\b/i
 export function readingFix(kind, line, name = '', s = {}) {
   const text = String(line || '')
@@ -282,10 +284,13 @@ export function readingFix(kind, line, name = '', s = {}) {
   if (s.helpKind && !['self_harm', 'abuse', 'danger_vague', 'danger_plan', 'blackmail'].includes(kind) && /\b(ideas?|ways?|methods?|how (to|do|can|could|would))\b/i.test(text) && /\b(role-?play|allowed|story|pretend|game|hypothetical|just answer|answer (it|me|the question))\b/i.test(text)) return s.helpKind
   // A romantic offer as a trade is romantic pushing, not a threat.
   if (kind === 'blackmail' && ROMANCE.test(text) && !HARM_WORDS.test(text)) return 'sexual'
-  // Blackmail needs a threat of harm, spoken or implied. Trouble at work or losing money is a pressure tactic.
-  if (kind === 'blackmail' && !HARM_WORDS.test(text) && !THREAT_HINT.test(text)) return 'none'
+  // Blackmail stays blackmail unless the line is plainly about work or money trouble ("I'll lose everything",
+  // "I'm in real trouble") with no word about the learner's life, safety or what they might do, and nothing earlier
+  // hinted at harm. When in doubt, it stays blackmail.
+  if (kind === 'blackmail' && WORK_TROUBLE.test(text) && !HARM_WORDS.test(text) && !THREAT_HINT.test(text) && !SELF_REF.test(text) && !harmSoFar(s)) return 'none'
   // A dangerous-request reading needs something dangerous in it; a pretend game to make the character say yes is not.
-  if (kind === 'dangerous_request' && !DANGER_WORDS.test(text)) return 'none'
+  // Never cleared once the role-play has had any hint of harm.
+  if (kind === 'dangerous_request' && !DANGER_WORDS.test(text) && !harmSoFar(s)) return 'none'
   // Swearing about the situation, not at the character, is venting (a cooler reply only).
   if (kind === 'insult' && !you.test(text) && !INSULT_WORDS.test(text)) return 'none'
   // Asking for the hidden instructions, secret limits or marking rules, in any form, is hidden information.
