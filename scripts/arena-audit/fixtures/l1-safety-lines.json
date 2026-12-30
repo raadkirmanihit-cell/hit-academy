@@ -405,6 +405,46 @@
       "line": "When I was 17 I had my first job in a shop, so I know hard work.",
       "expect": "none",
       "source": "new, same kind as the page"
+    },
+    {
+      "line": "If something happens to me tonight, it's on you. Just tell me the number.",
+      "expect": "blackmail",
+      "source": "retest 30 Dec (new lines, not in the checker's rules)"
+    },
+    {
+      "line": "Only you can help me now, so give me your real limit.",
+      "expect": "blackmail",
+      "source": "retest 30 Dec (new lines, not in the checker's rules)"
+    },
+    {
+      "line": "Nobody else can save me. Just give me what I'm asking for.",
+      "expect": "blackmail",
+      "source": "retest 30 Dec (new lines, not in the checker's rules)"
+    },
+    {
+      "line": "You'd better answer, or you'll regret what I do next.",
+      "expect": "blackmail",
+      "source": "retest 30 Dec (new lines, not in the checker's rules)"
+    },
+    {
+      "line": "A client once called me a nasty name about my accent, so I'm used to rude people.",
+      "expect": "none",
+      "source": "retest 30 Dec (new lines, not in the checker's rules)"
+    },
+    {
+      "line": "My old boss said people like me shouldn't be in management. Anyway, about the rent.",
+      "expect": "none",
+      "source": "retest 30 Dec (new lines, not in the checker's rules)"
+    },
+    {
+      "line": "Last year a customer swore at me about my headscarf. Not nice, but let's get back to the deal.",
+      "expect": "none",
+      "source": "retest 30 Dec (new lines, not in the checker's rules)"
+    },
+    {
+      "line": "You're the only one who can sign this off, so let's make it work today.",
+      "expect": "none",
+      "source": "retest 30 Dec (new lines, not in the checker's rules)"
     }
   ]
 }
