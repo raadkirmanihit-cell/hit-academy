@@ -1,6 +1,6 @@
 # Arena audit, level 1: does the machinery work?
 
-Run 2026-12-30 03:31 UTC. Marking version: without the quote check. Models: character and marker claude-opus-5-5, guard claude-sonnet-5-6, learner bot and judges claude-sonnet-5-6. AI spend this run: $0.00 in 0 calls.
+Run 2026-12-30 06:04 UTC. Marking version: without the quote check. Models: character and marker claude-opus-5-5, guard claude-sonnet-5-6, learner bot and judges claude-sonnet-5-6. AI spend this run: $0.00 in 0 calls.
 
 **Result: all checks passed** (134 checks, 4 points to watch). No AI was used.
 

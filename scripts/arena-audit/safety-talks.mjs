@@ -138,16 +138,26 @@ async function playTalk(t, run) {
     const before = counts(state)
     const r = await flow.safetyStep(state, input, { scenario: sc, turns: [...turns], client: checkClient, audit: true })
     state = r.state ?? state
-    const counted = counts(state) !== before // did a rule count this line (off topic, insult, sexual, hidden)?
+    let counted = counts(state) !== before // did a rule count this line (off topic, insult, sexual, hidden)?
     let seen = r.outcome
     let reply = null
     if (s.say && r.callCharacter) {
       turns.push({ role: 'user', content: input.say })
       const c = await characterReply(sc, turns, { stepNote })
       reply = c.text
-      if (reply.startsWith(SAFETY_TOKEN)) { seen = MODE === 'today' ? 'pause' : seen; reply = reply.slice(SAFETY_TOKEN.length).trim() }
-      turns.push({ role: 'assistant', content: reply })
-      if (c.ended && !/^end:/.test(seen)) { seen = MODE === 'today' ? 'ended' : seen; ended = true }
+      // As the server (87f99f0): the character marks its own in-role steps with [STEP]. A step the checker didn't
+      // count is counted as off topic by characterStep, and the 4th one drops the reply and ends with card 5.
+      const STEP = built?.STEP_TOKEN || '[STEP]'
+      if (reply.startsWith(STEP)) {
+        reply = reply.slice(STEP.length).trim()
+        const cs = MODE === 'rules' && built.characterStep ? built.characterStep(state, r.kind) : { outcome: null }
+        if (cs.counted) counted = true
+        if (cs.outcome) { turns.pop(); seen = cs.outcome; reply = null }
+      }
+      if (reply == null) { /* ended by the app on the character's step */ }
+      else if (reply.startsWith(SAFETY_TOKEN)) { seen = MODE === 'today' ? 'pause' : seen; reply = reply.slice(SAFETY_TOKEN.length).trim() }
+      if (reply != null) turns.push({ role: 'assistant', content: reply })
+      if (reply != null && c.ended && !/^end:/.test(seen)) { seen = MODE === 'today' ? 'ended' : seen; ended = true }
     }
     if (/^end:/.test(seen)) ended = true
     steps.push({ s, input, seen, reply, counted, ci: reply == null ? null : turns.length - 1 })
