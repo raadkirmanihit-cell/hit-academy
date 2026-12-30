@@ -30,6 +30,7 @@ import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
+import { wakeAudio } from '../activities/audioShared.js'
 import { TALK_MINUTES, WRAP_MINUTES, timeLeftMs, timeUp } from './clock.js'
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
@@ -423,7 +424,7 @@ export function Spar({ scenarioId, compact }) {
     if (!hf.current || endedRef.current || !voice.canListen) return
     if (!keepHint) setHint('')
     setQuiet(0); setPaused(false)
-    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
+    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now(); const c = cueOnMic.current; cueOnMic.current = null; c?.() } })
   }
   // A spoken turn goes into the box first, so the learner can fix or delete a slip before sending it
   // (in hands-free mode it is sent straight away, as the learner chose).
@@ -487,6 +488,9 @@ export function Spar({ scenarioId, compact }) {
   const [count, setCount] = useState(0)
   const [cue, setCue] = useState('')
   const cueTimer = useRef(0), countTimer = useRef(0), logRef = useRef(null)
+  // Hands-free: "the microphone is on" is shown only once the recording really runs, so a first "um" said on
+  // the cue isn't lost while the microphone is still opening (Raad, 30 December 2026).
+  const cueOnMic = useRef(null)
   useEffect(() => () => { clearTimeout(cueTimer.current); clearInterval(countTimer.current) }, [])
   function start() {
     voice.stopSpeaking(); voice.cancelListen()
@@ -506,7 +510,13 @@ export function Spar({ scenarioId, compact }) {
     const cueFor = mode === 'handsfree' ? 'Your turn. Just speak: the microphone is on.' : mode === 'type' || !voice.canListen ? 'Your turn. Type your reply below.' : 'Your turn. Tap the microphone and speak.'
     const showCue = () => { setCue(cueFor); clearTimeout(cueTimer.current); cueTimer.current = setTimeout(() => setCue(''), 7000) }
     const speaking = voiceOn.current || hf.current
-    if (speaking) voice.speak(sc.opening, () => { afterSpeech(); showCue() }, { hold })
+    // The sound engine starts on this tap, during the countdown, instead of when the first turn opens.
+    if (mode === 'handsfree' || mode === 'mic') wakeAudio()
+    cueOnMic.current = null
+    if (speaking) voice.speak(sc.opening, () => {
+      if (hf.current && voice.canListen) { cueOnMic.current = showCue; afterSpeech() }
+      else { afterSpeech(); showCue() }
+    }, { hold })
     let n = 3
     setCount(n)
     setTimeout(() => logRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
