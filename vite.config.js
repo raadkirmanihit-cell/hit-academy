@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { liveModulesCode } from './scripts/content-outline.mjs'
+import { scenarioSecrets } from './scripts/strip-scenario-secrets.mjs'
 
 // 'virtual:course-modules' is the course content the browser gets.
 // Live website (Supabase settings present): Module 1 in full, Modules 2 to 7 as an outline only.
@@ -40,7 +41,7 @@ export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), 'VITE_'), ...process.env }
   const live = !!(env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY)
   return {
-    plugins: [react(), courseModules(live), companyOverlays(live)],
+    plugins: [react(), courseModules(live), companyOverlays(live), scenarioSecrets(live)],
     base: './',
     build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
   }

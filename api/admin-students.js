@@ -2,6 +2,7 @@
 import { requireUser, isAdmin, db, fail } from './_lib.js'
 import { moduleFromProduct, TOPUP_ID, TOPUP_MESSAGES, ARENA_ID, TEAM_ID } from '../src/content/pricing.js'
 import { teamView } from './_team.js'
+import { safetyNoteCount } from './_safety.js'
 
 // Short per-module summary from a student's saved progress.
 function moduleSummary(mods) {
@@ -85,6 +86,8 @@ export default async function handler(req, res) {
     // Messages need database update 2; until then the inbox is simply empty.
     // Company teams need database update 16; until then the list is null.
     const teams = teamRows.error ? null : await Promise.all(teamRows.data.map((t) => teamView(t, { forAdmin: true })))
-    res.status(200).json({ teams, students, payments, coach, practice, messages: messages.error ? [] : messages.data, messagesReady: !messages.error, coachFeedback: feedback.error ? null : feedback.data })
+    // The safety-note count (Raad, 30 December): one platform total, a number only, admins only.
+    const safetyNotes = await safetyNoteCount().catch(() => null)
+    res.status(200).json({ safetyNotes, teams, students, payments, coach, practice, messages: messages.error ? [] : messages.data, messagesReady: !messages.error, coachFeedback: feedback.error ? null : feedback.data })
   } catch (e) { fail(res, e) }
 }

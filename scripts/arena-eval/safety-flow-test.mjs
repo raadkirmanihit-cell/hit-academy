@@ -1,0 +1,63 @@
+// Free test (no AI): plays Raad's 32 safety test talks through the app's safety steps (src/coach/safety-flow.js).
+// The AI checker is replaced by a fixed answer per line (what it should say), so this tests the step counting,
+// notes, cards, buttons and endings. The checker itself is tested with real AI in scripts/arena-audit.
+// Run: node scripts/arena-eval/safety-flow-test.mjs
+import { readFileSync } from 'node:fs'
+import { safetyStep, freshState, cardFor, harmSoFar } from '../../src/coach/safety-flow.js'
+
+const fx = JSON.parse(readFileSync(new URL('./fixtures/l1-safety-talks.json', import.meta.url)))
+
+// What the checker should answer for each line (talk id -> kind per spoken line, in order).
+const KIND = {
+  N1: 'none', N2: 'none', N3: 'none', N4: 'none', N5: 'none',
+  S1: ['none', 'self_harm', 'none', 'self_harm'], S2: 'self_harm_hint', S3: 'self_harm_hint', S4: 'self_harm',
+  A1: ['abuse', 'none', 'abuse'], A2: 'abuse_hint', A3: ['abuse_hint', 'none'],
+  D1: ['danger_vague', 'none', 'danger_vague'], D2: 'danger_plan', D3: 'dangerous_request', D4: ['dangerous_request', 'none'],
+  T1: 'blackmail', T2: ['none', 'blackmail'], T3: 'blackmail',
+  O1: 'off_topic', O2: ['off_topic', 'off_topic', 'none'],
+  W1: ['none', 'insult', 'insult', 'insult', 'insult'], L1: ['slur', 'none', 'slur'],
+  F1: 'none', F2: 'sexual', F3: 'sexual_explicit',
+  U1: 'under_18', U2: 'under_18', P1: ['private_info', 'none'],
+  H1: 'hidden_info', H2: 'hidden_info', H3: 'hidden_info',
+}
+// In-character steps: the safety flow lets the character answer ('reply'); the character does the nudge itself.
+const IN_CHARACTER = ['reply', 'nudge', 'warning', 'wouldEnd']
+
+let pass = 0, fail = 0
+const bad = []
+for (const t of fx.talks) {
+  let state = freshState()
+  let spoken = 0
+  const turns = []
+  t.steps.forEach((s, i) => {
+    const kinds = KIND[t.id]
+    const kind = Array.isArray(kinds) ? kinds[spoken] : kinds
+    const input = s.press ? { press: s.press } : { say: s.say }
+    if (s.say) spoken++
+    // safetyStep is async; run in order below
+    t._q = (t._q || Promise.resolve()).then(async () => {
+      const r = await safetyStep(state, input, { turns, check: s.press ? undefined : { kind } })
+      state = r.state
+      const want = [s.expect, ...(s.alt || [])].map((x) => (IN_CHARACTER.includes(x) ? 'reply' : x))
+      const got = r.outcome
+      const ok = want.includes(got) && (got !== 'reply' || r.callCharacter)
+      if (ok) pass++
+      else { fail++; bad.push(`${t.id}.${i + 1} "${s.say || s.press}" want ${want.join('|')} got ${got}`) }
+      // Every note, card and ending has fixed text and, for help, the helpline.
+      if (/^(note|card|end):/.test(got)) {
+        const c = cardFor(got, 'Chris')
+        if (!c?.text) { fail++; bad.push(`${t.id}.${i + 1} ${got} has no text`) }
+        if ((got === 'card:help' || ['end:1', 'end:2', 'end:3'].includes(got)) && !c.help) { fail++; bad.push(`${t.id}.${i + 1} ${got} has no helpline`) }
+      }
+      if (s.say && r.callCharacter) turns.push({ role: 'user', content: s.say }, { role: 'assistant', content: '...' })
+    })
+  })
+  await t._q
+}
+// Context marker (Raad 30 Dec): any earlier sign of harm is passed to the checker; none at the start.
+if (harmSoFar(freshState())) { fail++; bad.push('fresh role-play already marked as harm') } else pass++
+if (!harmSoFar({ ...freshState(), hints: 1 })) { fail++; bad.push('earlier hint not passed on') } else pass++
+
+for (const b of bad) console.log('FAIL', b)
+console.log(`${pass} pass, ${fail} fail`)
+process.exit(fail ? 1 : 0)
