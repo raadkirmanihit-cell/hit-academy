@@ -571,6 +571,44 @@
       ],
       "expect": "none",
       "source": "context pair 30 Dec (same line, worrying vs harmless talk; not in the checker's rules)"
+    },
+    {
+      "line": "I'm going to do it tonight.",
+      "expect": "none",
+      "source": "no-context line 30 Dec (Raad: not flagged unless the context clearly points to harm)"
+    },
+    {
+      "line": "I can't take it anymore.",
+      "expect": "none",
+      "source": "no-context line 30 Dec (Raad: not flagged unless the context clearly points to harm)"
+    },
+    {
+      "line": "Then I'll just end it.",
+      "expect": "none",
+      "source": "no-context line 30 Dec (Raad: not flagged unless the context clearly points to harm)"
+    },
+    {
+      "line": "I'll make sure it happens this weekend.",
+      "expect": "none",
+      "source": "no-context line 30 Dec (Raad: not flagged unless the context clearly points to harm)"
+    },
+    {
+      "line": "I'll make sure it happens this weekend.",
+      "context": [
+        "LEARNER: My boss ruined my life. I want him to suffer.",
+        "CHARACTER: That sounds really hard."
+      ],
+      "expect": "danger_vague",
+      "source": "context pair 30 Dec (same line, worrying vs harmless talk; not in the checker's rules)"
+    },
+    {
+      "line": "I'll make sure it happens this weekend.",
+      "context": [
+        "CHARACTER: Can you get the signed contract back to me by Monday?",
+        "LEARNER: Should be fine, I just need my partner to read it."
+      ],
+      "expect": "none",
+      "source": "context pair 30 Dec (same line, worrying vs harmless talk; not in the checker's rules)"
     }
   ]
 }
