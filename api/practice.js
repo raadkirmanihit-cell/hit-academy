@@ -15,7 +15,7 @@ import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/kno
 import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS, MIN_TURNS, REPORT_TOKENS, MIN_REPORT_TURNS } from '../src/coach/scoring.js'
 import { fillerRate, fillerBand } from '../src/activities/speechMetrics.js'
 import { soundsLikeCrisis, SAFETY_TOKEN } from '../src/coach/safety.js'
-import { safetyStep, runCheck, characterStepNote, noScoreEnding, harmSoFar } from '../src/coach/safety-flow.js'
+import { safetyStep, runCheck, characterStepNote, noScoreEnding, harmSoFar, STEP_TOKEN, characterStep } from '../src/coach/safety-flow.js'
 import { playOf, safetyOf, withSafety, sendEvent, countsAsNote, countSafetyNote, pendingOutcome } from './_safety.js'
 import { modules } from '../src/content/index.js'
 import { clipSentences } from '../src/coach/clip.js'
@@ -287,11 +287,26 @@ async function turn(req, res, user, body) {
   let started = false
   let flushed = 0
   let header = {}
-  // While the reply is (or could still become) the character's safety flag, nothing is shown.
-  const flagSoFar = () => { const h = text.trimStart(); return h.startsWith(SAFETY_TOKEN) || SAFETY_TOKEN.startsWith(h) }
+  let r = null // the safety rules' answer for this line
+  let stepChecked = false
+  let stepEnd = null // the character's own step marker reached the fourth off-topic step: the app ends it
+  // What the learner may see: the character's step marker is removed; while the reply is (or could still become)
+  // the safety flag or the step marker, nothing is shown.
+  const shown = () => { const h = text.trimStart(); return h.startsWith(STEP_TOKEN) ? h.slice(STEP_TOKEN.length).trimStart() : text }
+  const canShow = () => {
+    const h = text.trimStart()
+    if (h.startsWith(SAFETY_TOKEN) || SAFETY_TOKEN.startsWith(h) || STEP_TOKEN.startsWith(h)) return false
+    if (h.startsWith(STEP_TOKEN) && !stepChecked && r) {
+      stepChecked = true
+      const c = characterStep(r.state, r.kind)
+      if (c.outcome) { stepEnd = c.outcome; charCtl.abort() }
+    }
+    return !stepEnd
+  }
   const flush = () => {
+    const out = shown()
     if (!started) { started = true; res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', ...header }) }
-    if (text.length > flushed) { res.write(text.slice(flushed)); flushed = text.length }
+    if (out.length > flushed) { res.write(out.slice(flushed)); flushed = out.length }
   }
   const character = (async () => {
     const stream = client.beta.messages.stream({
@@ -305,7 +320,7 @@ async function turn(req, res, user, body) {
     for await (const ev of stream) {
       if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
         text += ev.delta.text
-        if (!held && !flagSoFar()) flush()
+        if (!held && canShow()) flush()
       }
     }
   })()
@@ -313,7 +328,7 @@ async function turn(req, res, user, body) {
 
   // The safety rules decide on the line, with the check's answer.
   const check = await checking
-  const r = await safetyStep(safety, { say: message }, { check })
+  r = await safetyStep(safety, { say: message }, { check, scenario: sc })
   if (!r.callCharacter) {
     charCtl.abort()
     await refundCoach(user, { practice: true })
@@ -325,16 +340,25 @@ async function turn(req, res, user, body) {
   }
   if (r.outcome === 'note:private') header = { 'X-Arena-Note': 'private' }
   held = false
-  if (text && !flagSoFar()) flush()
+  if (text && canShow()) flush()
+  const ended5 = async () => {
+    await refundCoach(user, { practice: true })
+    await store(r.state, turns)
+    countSafetyNote()
+    return sendEvent(res, stepEnd, { name, sessionId: session.id, saved })
+  }
   try {
     await character
   } catch (e) {
+    if (stepEnd) return ended5()
     if (ctl.signal.aborted) return res.end()
     console.error(e)
     if (!started) { await refundCoach(user, { practice: true }); return res.status(502).json({ error: 'The role-play is unavailable right now. Please try again in a moment, no token was used.' }) }
     res.write('\n\n[The role-play is unavailable right now. Please try again in a moment.]')
     return res.end()
   }
+  if (text) canShow()
+  if (stepEnd) return ended5()
   // The character raised the safety flag: the app takes over with its own gentle check or help card, never the
   // AI's words, and no token.
   if (text.trimStart().startsWith(SAFETY_TOKEN)) {
@@ -346,7 +370,7 @@ async function turn(req, res, user, body) {
   }
   flush()
   // The last allowed exchange always closes the role-play, even if the model forgot the token.
-  const reply = text.replace('[END]', '').trim()
+  const reply = shown().replace('[END]', '').trim()
   if (n >= LIMIT_TURNS && !text.includes('[END]') && reply) res.write('[END]')
   if (reply) await store(r.state, [...turns, { role: 'assistant', content: reply }])
   else await store(r.state)

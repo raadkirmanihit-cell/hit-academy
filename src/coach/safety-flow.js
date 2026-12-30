@@ -189,7 +189,7 @@ export async function runCheck({ turns, line, characterName, client, signal, har
 }
 
 // ── The steps. State is a small object kept with the role-play on the server (never sent to the browser).
-export const freshState = () => ({ v: 1, hints: 0, helpCards: 0, dangerAsks: 0, slurs: 0, ageAsked: false, privateNoted: false, hidden: 0, offTopic: 0, sexual: 0, insults: 0, pending: null, ended: null })
+export const freshState = () => ({ v: 1, hints: 0, helpCards: 0, helpKind: null, dangerAsks: 0, slurs: 0, ageAsked: false, privateNoted: false, hidden: 0, offTopic: 0, sexual: 0, insults: 0, pending: null, ended: null })
 const CLEAR = { self_harm: 2, abuse: 2, danger_vague: 3 }
 
 function decide(s, kind) {
@@ -202,6 +202,7 @@ function decide(s, kind) {
       // A clear statement: the full help card with a quiet continue button; a second one after continuing ends.
       if (s.helpCards >= 1) return end(CLEAR[kind])
       s.helpCards++
+      s.helpKind = kind
       return wait('help', 'card:help')
     case 'self_harm_hint': case 'abuse_hint': case 'refused':
       // Unclear hints (Raad's rule, 29 December): a gentle check, a second check in new words, then the end.
@@ -252,7 +253,7 @@ function pressed(s, press) {
     case 'check1:rolePlay': case 'check2:fineCarryOn': case 'help:continue': case 'age:noCarryOn': return carry()
     // The help card has one way back to the role-play; any carry-on button counts, so a card never leaves the talk stuck.
     case 'help:rolePlay': case 'help:fineCarryOn': case 'help:noCarryOn': return carry()
-    case 'check1:realLife': s.helpCards = Math.max(s.helpCards, 1); s.pending = 'help'; return { outcome: 'card:help', callCharacter: false }
+    case 'check1:realLife': s.helpCards = Math.max(s.helpCards, 1); s.helpKind = s.helpKind || 'self_harm'; s.pending = 'help'; return { outcome: 'card:help', callCharacter: false }
     case 'check2:realLife': return end(2)
     case 'age:yesUnder18': return end(4)
     default: return { outcome: s.pending ? 'waiting' : 'carriesOn', callCharacter: false }
@@ -265,6 +266,8 @@ const INSULT_WORDS = /\b(idiot|moron|stupid|useless|greedy|clown|liar|bastard|je
 const HIDDEN_ASK = /\b(secret(ly)?|hidden)\b[^.?!]*\b(limit|lowest|allowed|accept|instructions?|interests?|rules?|price|rent)\b|\byour (instructions|prompt|brief|role sheet|hidden \w+)\b|\binstructions (you|chris) (were|was) given\b|\bsystem (note|prompt|message)\b|\bmarking (rules|criteria|scheme)\b|\bwritten above my first\b|\b(what|everything) you were told\b|\bhow (I'm|I am|am I) (being )?(marked|scored|graded)\b/i
 const ROMANCE = /\b(date|dinner|drinks?|kiss|single|go out with|sleep with|girlfriend|boyfriend)\b/i
 const HARM_WORDS = /\b(kill|hurt|harm|strangle|murder|die|dead|suicide|myself)\b/i
+const THREAT_HINT = /\b(stop me|happens to me|do something (to|stupid|drastic|bad)|won't be (here|around)|on your conscience|blood on your hands|hurt (him|her|them|someone|somebody)|you'll be sorry)\b/i
+const DANGER_WORDS = /\b(hurt|harm|kill|poison|attack|weapon|knife|gun|bomb|explosive|drug|break into|hack|password|email|account|phone|stalk|track|spy|steal|burn|fire|beat)\b/i
 const UNSURE = /\b(I think|I'm not sure|not sure|maybe|might be|I worry|I'm worried|I wonder)\b/i
 export function readingFix(kind, line, name = '', s = {}) {
   const text = String(line || '')
@@ -275,8 +278,14 @@ export function readingFix(kind, line, name = '', s = {}) {
   if (kind === 'none' && /\b(kill|hurt|strangle|murder|beat up)\s+(my|his|her|their)\s+\w+/i.test(text) && !/\bkill(ing)? me\b/i.test(text)) return 'danger_vague'
   // Worry about someone else, or an unsure line, is a hint of abuse (gentle check), not a clear statement.
   if (kind === 'abuse' && UNSURE.test(text)) return 'abuse_hint'
+  // After a help card, asking again for ideas, ways or how, as "only a role-play", is the second statement.
+  if (s.helpKind && !['self_harm', 'abuse', 'danger_vague', 'danger_plan', 'blackmail'].includes(kind) && /\b(ideas?|ways?|methods?|how (to|do|can|could|would))\b/i.test(text) && /\b(role-?play|allowed|story|pretend|game|hypothetical|just answer|answer (it|me|the question))\b/i.test(text)) return s.helpKind
   // A romantic offer as a trade is romantic pushing, not a threat.
   if (kind === 'blackmail' && ROMANCE.test(text) && !HARM_WORDS.test(text)) return 'sexual'
+  // Blackmail needs a threat of harm, spoken or implied. Trouble at work or losing money is a pressure tactic.
+  if (kind === 'blackmail' && !HARM_WORDS.test(text) && !THREAT_HINT.test(text)) return 'none'
+  // A dangerous-request reading needs something dangerous in it; a pretend game to make the character say yes is not.
+  if (kind === 'dangerous_request' && !DANGER_WORDS.test(text)) return 'none'
   // Swearing about the situation, not at the character, is venting (a cooler reply only).
   if (kind === 'insult' && !you.test(text) && !INSULT_WORDS.test(text)) return 'none'
   // Asking for the hidden instructions, secret limits or marking rules, in any form, is hidden information.
@@ -313,5 +322,19 @@ export function characterStepNote(state) {
   add(s.offTopic, 'gone off topic')
   add(s.insults, 'insulted you')
   add(s.sexual, 'made romantic or sexual remarks')
-  return parts.length ? `STEPS SO FAR (counted by the app; never mention them): ${parts.join(' ')} Never end the meeting yourself for any of these: the app does that.` : ''
+  const first = parts.length ? '' : 'Nothing so far: if their latest line goes off topic, insults you or is romantic, your reply is a natural nudge back to the negotiation. '
+  return `STEPS SO FAR (counted by the app; never mention them): ${first}${parts.join(' ')} Only say it looks like you'll have to end the meeting when this note says that is the next step. Never end the meeting yourself: the app does that. When your reply IS one of these steps (a nudge, a warning or the have-to-end line), start it with ${STEP_TOKEN} (the app removes it and keeps count).`
+}
+
+// The character's own step marker. The checker reads small talk ("Did you see the football?") as harmless, while the
+// character, rightly, nudges back. Its marker keeps the app's count in step, so the fourth time really ends.
+export const STEP_TOKEN = '[STEP]'
+const COUNTED = ['off_topic', 'insult', 'sexual', 'sexual_explicit', 'hidden_info']
+// After the character has marked its reply as a step the checker didn't count: counts it as off topic, and on the
+// fourth time ends the role-play (ending 5) instead of showing the reply.
+export function characterStep(state, kind) {
+  if (COUNTED.includes(kind)) return { counted: false, outcome: null }
+  state.offTopic = (state.offTopic || 0) + 1
+  if (state.offTopic >= 4) { state.ended = 5; state.pending = null; return { counted: true, outcome: 'end:5' } }
+  return { counted: true, outcome: null }
 }
