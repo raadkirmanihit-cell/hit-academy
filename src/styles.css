@@ -1538,6 +1538,8 @@ p.pitch-identity.small { font-size: .95rem; margin-top: .35rem; display: flex; f
 .cred-icon { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--navy, #0b1a44); color: var(--orange, #f7861b); box-shadow: inset 0 0 0 1px rgba(247,134,27,.35); }
 .creds li > span:last-child { display: grid; font-size: .9rem; color: var(--muted, #5d6888); line-height: 1.3; }
 .creds strong { color: var(--ink); font-size: 1rem; }
+.creds li.cred-hi { grid-column: 1 / -1; border-color: rgba(247,134,27,.45); box-shadow: inset 3px 0 0 var(--orange, #f7861b); }
+.creds li.cred-hi strong { font-size: 1.15rem; }
 @media (max-width: 900px) { .creds { grid-template-columns: 1fr; } }
 
 /* HIT Academy home: course catalogue */
