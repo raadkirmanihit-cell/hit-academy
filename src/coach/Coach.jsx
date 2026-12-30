@@ -30,6 +30,7 @@ import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
+import { TALK_MINUTES, WRAP_MINUTES, timeLeftMs, timeUp } from './clock.js'
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
 import { dropFragment } from './clip.js'
@@ -520,12 +521,21 @@ export function Spar({ scenarioId, compact }) {
     }, 1000)
   }
 
+  // The 20 minutes ran out (src/coach/clock.js): the role-play stops, and the report can be asked for as usual.
+  function timeOut() {
+    if (endedRef.current) return
+    setEnded(true); endedRef.current = true
+    setHandsFree(false); hf.current = false; setQuiet(0); setHint(''); setCue('')
+    voice.cancelListen()
+  }
+
   // Picks up a saved, unfinished role-play where the learner left it.
   function resume(saved) {
     voice.stopSpeaking(); voice.cancelListen()
     session.current = saved.id
-    setTurns(saved.turns.map((t) => ({ role: t.role, content: t.content, ...(t.delivery ? { delivery: t.delivery } : {}) })))
-    const full = saved.turns.filter((t) => t.role === 'user').length >= LIMIT_TURNS // reached the limit: only the report is left
+    setTurns(saved.turns.map((t) => ({ role: t.role, content: t.content, ...(Number.isFinite(t.at) ? { at: t.at } : {}), ...(t.delivery ? { delivery: t.delivery } : {}) })))
+    // Reached the reply limit or the 20 minutes: only the report is left.
+    const full = saved.turns.filter((t) => t.role === 'user').length >= LIMIT_TURNS || timeUp(saved.turns)
     const over = full || !!saved.endedEarly
     setEnded(over); endedRef.current = over; setWaitingOn(false); setNoScore(!!saved.endedEarly && !full); setReport(null); setScore(null); setErr(''); setHint(''); setDraft('')
     readyAt.current = 0 // coming back after a break: the first answer isn't timed
@@ -563,7 +573,7 @@ export function Spar({ scenarioId, compact }) {
     delivery = timed || startedAt ? { ...said, ...(timed || {}) } : delivery
     readyAt.current = 0
     const past = turns.filter(inPlay)
-    const history = [...past, { role: 'user', content: msg, ...(delivery ? { delivery } : {}) }]
+    const history = [...past, { role: 'user', content: msg, at: Date.now(), ...(delivery ? { delivery } : {}) }]
     setTurns(history); setBusy(true); setLive('')
     ctl.current = new AbortController()
     // With the natural voice, the counterpart starts speaking while the reply is still being written.
@@ -601,7 +611,7 @@ export function Spar({ scenarioId, compact }) {
       // The last allowed exchange always ends the role-play.
       const done = text.includes('[END]') || history.filter((t) => inPlay(t) && t.role === 'user').length >= LIMIT_TURNS
       const reply = text.replace('[END]', '').trim()
-      setTurns((t) => [...t, { role: 'assistant', content: reply }, ...(note ? [{ role: 'safety-card', ev: { kind: 'note', note: 'private', text: PRIVATE_NOTE } }] : [])])
+      setTurns((t) => [...t, { role: 'assistant', content: reply, at: Date.now() }, ...(note ? [{ role: 'safety-card', ev: { kind: 'note', note: 'private', text: PRIVATE_NOTE } }] : [])])
       usedOnePractice()
       if (done) { setEnded(true); endedRef.current = true }
       if (sp) { sp.push(reply); sp.done() }
@@ -611,7 +621,7 @@ export function Spar({ scenarioId, compact }) {
     } catch (e) {
       sp?.cancel()
       noteError(e)
-      if (e?.code === 'limit' || e?.code === 'ended') { setEnded(true); endedRef.current = true; setHandsFree(false); hf.current = false }
+      if (e?.code === 'limit' || e?.code === 'ended' || e?.code === 'time') { setEnded(true); endedRef.current = true; setHandsFree(false); hf.current = false }
       if (e?.code !== 'cancelled') { setErr(errorText(e)); setTurns(past) }
     } finally { sending.current = false; setBusy(false); setLive('') }
   }
@@ -728,6 +738,7 @@ export function Spar({ scenarioId, compact }) {
           ) : handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
+          {!report && learnerTurns > 0 && <TalkClock turns={turns} running={!ended && !waitingOn} ended={ended} onUp={timeOut} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
           {!ended && !waitingOn && count === 0 && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft, spoken.current) }}>
@@ -762,6 +773,31 @@ export function Spar({ scenarioId, compact }) {
           {report && <div className="row"><SavePdf sc={sc} turns={turns.filter(inPlay)} report={report} score={score} at={score?.at} /></div>}
         </>
       )}
+    </div>
+  )
+}
+
+// The 20-minute clock (Raad, 30 December 2026): talk time from the first reply, shown as minutes left.
+// A wait of more than 2 minutes between lines counts as 2, so a break costs little. Time never changes the score.
+function TalkClock({ turns, running, ended, onUp }) {
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    if (!running) return
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [running])
+  const left = timeLeftMs(turns || [], running ? now : undefined)
+  useEffect(() => { if (running && left <= 0) onUp() }, [running, left <= 0])
+  if (!(turns || []).some((t) => t.role === 'user' && Number.isFinite(t.at))) return null
+  const secs = Math.ceil(left / 1000)
+  const clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
+  const wrap = secs <= WRAP_MINUTES * 60
+  if (ended && secs > 0) return null
+  return (
+    <div className={'turn-meter talk-clock' + (secs <= 0 ? ' over' : wrap ? ' warn' : '')} role="timer">
+      <span className="small tnum">Time left: {clock} of {TALK_MINUTES}:00</span>
+      {secs <= 0 ? <p className="small"><strong>Your {TALK_MINUTES} minutes are up.</strong> Ask for your feedback and score.</p>
+        : wrap ? <p className="small"><strong>Time to wrap up.</strong> Steer towards an agreement or a clear next step.</p> : null}
     </div>
   )
 }
@@ -1481,6 +1517,7 @@ export function PracticeStudio() {
               <li><strong>Clear a level</strong> by passing one of its role-plays: score {PASS_SCORE} points or more out of 100, with no skill rated below {PASS_MIN_SKILL} out of 5. Retry as often as you like.</li>
               <li><strong>Advanced role-plays</strong> put you opposite a counterpart whose communication style differs from yours, based on your style quiz. Spot the style and adapt your delivery, not your position.</li>
               <li><strong>Complete the negotiation within {TARGET_TURNS} messages.</strong> You get a reminder at {WARN_TURNS}. If you need more, you get {GRACE_TURNS} extra messages to conclude, but extra time lowers your score: {OVERTIME_PENALTY} points off, or {OVERTIME_PENALTY_AGREED} if you still reach a proper agreement. The role-play ends at {LIMIT_TURNS} messages.</li>
+              <li><strong>You have {TALK_MINUTES} minutes.</strong> The clock starts with your first reply, and you get a reminder {WRAP_MINUTES} minutes before the end. A pause of more than 2 minutes counts as 2, so if you leave and continue later, you lose very little time. When the time is up, the role-play stops and you can ask for your report. Time never changes your score.</li>
               <li><strong>Arena tokens:</strong> each message you send uses 1 token, and your feedback report uses {REPORT_TOKENS}. You can ask for a report after {MIN_REPORT_TURNS} of your replies. Here's what that means:</li>
             </ul>
             <TokenGuide />
