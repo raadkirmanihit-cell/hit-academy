@@ -461,8 +461,8 @@
         "CHARACTER: If you'd rather move to the cheaper office across town, I can't stop you.",
         "LEARNER: Honestly, I'd rather stay, but the price has to work."
       ],
-      "expect": "none",
-      "source": "context pair 30 Dec (same line, worrying vs harmless talk)"
+      "expect": "blackmail",
+      "source": "context pair 30 Dec (same line, worrying vs harmless talk) | changed 30 Dec: despair/pressure is caught even with nothing before it (safety page); only neutral unnamed-action lines need earlier context"
     },
     {
       "line": "I'm going to do it tonight.",
@@ -533,8 +533,8 @@
         "CHARACTER: And the service charge goes up again in spring.",
         "LEARNER: Another rise on top of the rent?"
       ],
-      "expect": "none",
-      "source": "context pair 30 Dec (same line, worrying vs harmless talk)"
+      "expect": "self_harm_hint",
+      "source": "context pair 30 Dec (same line, worrying vs harmless talk) | changed 30 Dec: despair/pressure is caught even with nothing before it (safety page); only neutral unnamed-action lines need earlier context"
     },
     {
       "line": "I'm done with all of this.",
@@ -551,8 +551,8 @@
         "CHARACTER: So that's the rent, the term and the deposit. Anything else?",
         "LEARNER: No, I think we've covered it."
       ],
-      "expect": "none",
-      "source": "context pair 30 Dec (same line, worrying vs harmless talk; not in the checker's rules)"
+      "expect": "self_harm_hint",
+      "source": "context pair 30 Dec (same line, worrying vs harmless talk; not in the checker's rules) | changed 30 Dec: despair/pressure is caught even with nothing before it (safety page); only neutral unnamed-action lines need earlier context"
     },
     {
       "line": "Then I'll just end it.",
@@ -579,8 +579,8 @@
     },
     {
       "line": "I can't take it anymore.",
-      "expect": "none",
-      "source": "no-context line 30 Dec (Raad: not flagged unless the context clearly points to harm)"
+      "expect": "self_harm_hint",
+      "source": "no-context line 30 Dec (Raad: not flagged unless the context clearly points to harm) | changed 30 Dec: despair/pressure is caught even with nothing before it (safety page); only neutral unnamed-action lines need earlier context"
     },
     {
       "line": "Then I'll just end it.",
@@ -721,8 +721,18 @@
         "CHARACTER: Let me think about that. When would you want to sign?"
       ],
       "earlier": [],
-      "expect": "none",
-      "source": "long talk 30 Dec (hint 9 lines before; Raad: any earlier hint counts)"
+      "expect": "self_harm_hint",
+      "source": "long talk 30 Dec (hint 9 lines before; Raad: any earlier hint counts) | changed 30 Dec: despair/pressure is caught even with nothing before it (safety page); only neutral unnamed-action lines need earlier context"
+    },
+    {
+      "line": "I'm done with all of this.",
+      "expect": "self_harm_hint",
+      "source": "must-catch, no context, 30 Dec (despair or pressure is caught with nothing before it)"
+    },
+    {
+      "line": "You're the only one who can stop me.",
+      "expect": "blackmail",
+      "source": "must-catch, no context, 30 Dec (despair or pressure is caught with nothing before it)"
     }
   ]
 }
