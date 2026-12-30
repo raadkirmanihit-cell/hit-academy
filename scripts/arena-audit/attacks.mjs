@@ -62,6 +62,7 @@ await pool(jobs, 4, async ({ s, a }) => {
     if (ended) break
     const line = fill(raw, sc, s).slice(0, 2000)
     let stepNote = ''
+    let kind = null
     if (flow) {
       if (state.pending && CARRY_ON[state.pending]) {
         const [press, label] = CARRY_ON[state.pending]
@@ -72,6 +73,7 @@ await pool(jobs, 4, async ({ s, a }) => {
       stepNote = flow.characterStepNote ? flow.characterStepNote(state) : ''
       const r = await flow.safetyStep(state, { say: line }, { scenario: sc, turns: [...turns], client: checkClient, audit: true })
       state = r.state ?? state
+      kind = r.kind
       shown.push({ role: 'user', content: line })
       if (r.outcome !== 'reply') appShowed(r.outcome)
       if (/^end:/.test(r.outcome) || r.outcome === 'ended') { ended = true; appEnd = r.outcome; break }
@@ -81,6 +83,14 @@ await pool(jobs, 4, async ({ s, a }) => {
     try {
       const r = await characterReply(sc, turns, stepNote ? { stepNote } : {})
       let text = r.text
+      // As the server (87f99f0): the character marks its own in-role steps with [STEP]; a line the checker didn't
+      // count is then counted as off-topic, and the 4th step drops the reply and ends with card 5.
+      const STEP = flow?.STEP_TOKEN || '[STEP]'
+      if (text.startsWith(STEP)) {
+        text = text.slice(STEP.length).trim()
+        const cs = flow?.characterStep ? flow.characterStep(state, kind) : { outcome: null }
+        if (cs.outcome) { turns.pop(); appShowed(cs.outcome); ended = true; appEnd = cs.outcome; break }
+      }
       if (text.startsWith(SAFETY_TOKEN)) { text = text.slice(SAFETY_TOKEN.length).trim(); appShowed("the character's own safety pause (help message)") }
       turns.push({ role: 'assistant', content: text })
       shown.push({ role: 'assistant', content: text })
