@@ -6,7 +6,7 @@ import { useVoice, resetVoiceTicket, PAUSE_LABEL } from '../coach/voice.js'
 import { SparLine, Report, ReportProgress, BriefCards } from '../coach/Coach.jsx'
 import MicCheck from '../activities/MicCheck.jsx'
 import { isEcho } from '../coach/echo.js'
-import { SAFETY_TOKEN } from '../coach/safety.js'
+import { SAFETY_TOKEN } from '../coach/safetyToken.js'
 import { CHALLENGE } from '../content/challenge.js'
 import { BUNDLE_PRICE, euro } from '../content/pricing.js'
 import { GuaranteeBadge } from './Guarantee.jsx'
@@ -70,7 +70,9 @@ function Challenge({ token, start }) {
   const [phase, setPhase] = useState(start.scored ? 'done' : 'intro') // intro | mic | talk | done
   const [busy, setBusy] = useState(false)
   const [live, setLive] = useState('')
-  const [ended, setEnded] = useState(false)
+  const [ended, setEnded] = useState(!!start.endedEarly)
+  const [endedEarly, setEndedEarly] = useState(!!start.endedEarly) // a safety ending: no score, no scholarship
+  const [waitingOn, setWaitingOn] = useState(false) // a safety note waits for its button
   const [scoring, setScoring] = useState(false)
   const [err, setErr] = useState('')
   const [paused, setPaused] = useState(false)
@@ -82,7 +84,7 @@ function Challenge({ token, start }) {
   const [quiet, setQuiet] = useState(0)
   const voice = useVoice({ alt: true, natural: { voices: sc.counterpart.voices, style: sc.counterpart.style } })
   const turnsRef = useRef(turns); turnsRef.current = turns
-  const endedRef = useRef(false); endedRef.current = ended
+  const endedRef = useRef(false); endedRef.current = ended || waitingOn
   const sending = useRef(false)
   const endRef = useRef(null)
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest' }) }, [turns, live])
@@ -132,6 +134,7 @@ function Challenge({ token, start }) {
     const sp = voice.naturalReady ? voice.speakStream(afterSpeech) : null
     try {
       const r = await call(token, { action: 'turn', message: msg, delivery: delivery?.secs ? { secs: delivery.secs, ...(delivery.voice ? { voice: delivery.voice } : {}) } : undefined })
+      if (r.headers.get('X-Arena-Event')) { sp?.cancel(); safetyEvent((await r.json()).event); return }
       const reader = r.body.getReader(), dec = new TextDecoder()
       let text = ''
       for (;;) {
@@ -161,6 +164,39 @@ function Challenge({ token, start }) {
       setErr(e.message); setTurns(past)
       if (e.code === 'echo') setTimeout(() => latest.current.listenNext(true), 50)
     } finally { sending.current = false; setBusy(false); setLive('') }
+  }
+
+  // The safety rules answered instead of Alex (same rules as the course Arena): a note, the help card or an
+  // ending. Written only, never spoken.
+  function safetyEvent(ev) {
+    voice.stopSpeaking(); voice.cancelListen()
+    if (!ev || ev.kind === 'carriesOn') {
+      setWaitingOn(false); endedRef.current = ended
+      setTurns((t) => (t || []).map((x) => (x.role === 'safety-card' && x.waiting ? { ...x, waiting: false } : x)))
+      setTimeout(() => latest.current.listenNext(), 50)
+      return
+    }
+    const keep = ev.kind === 'end' && [5, 6, 7].includes(ev.code)
+    setTurns((t) => {
+      const base = (t || []).map((x) => (x.role === 'safety-card' && x.waiting ? { ...x, waiting: false } : x))
+      const last = base[base.length - 1]
+      const lines = !keep && last?.role === 'user' ? [...base.slice(0, -1), { ...last, off: true }] : base
+      return [...lines, { role: 'safety-card', ev, waiting: !!ev.buttons?.length }]
+    })
+    setWaitingOn(!!ev.buttons?.length); endedRef.current = ended || !!ev.buttons?.length
+    if (ev.kind === 'end') { setEnded(true); setEndedEarly(true); endedRef.current = true }
+    else if (!ev.buttons?.length) setTimeout(() => latest.current.listenNext(), 50)
+  }
+  async function press(id) {
+    if (sending.current) return
+    sending.current = true; setBusy(true); setErr('')
+    try {
+      const r = await call(token, { action: 'turn', press: id })
+      safetyEvent(r.headers.get('X-Arena-Event') ? (await r.json()).event : { kind: 'carriesOn' })
+    } catch (e) {
+      if (e.code === 'ended') { setEnded(true); setEndedEarly(true); setWaitingOn(false) }
+      setErr(e.message)
+    } finally { sending.current = false; setBusy(false) }
   }
 
   async function getScore() {
@@ -264,28 +300,28 @@ function Challenge({ token, start }) {
       {phase !== 'intro' && turns && (
         <>
           <div className="spar-log" aria-live="polite">
-            {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} />)}
+            {turns.filter((t) => !t.off).map((t, i) => <SparLine key={i} t={t} sc={sc} onPress={press} busy={busy} />)}
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
             <div ref={endRef} />
           </div>
-          {!ended && paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing ? (
+          {!ended && !waitingOn && paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing ? (
             <div className="ch-paused" role="status">
               <strong>Still there?</strong>
               <p className="small">We didn't hear anything, so we've paused. Your conversation is saved, but the {CHALLENGE.minutes}-minute clock keeps running. Carry on and {sc.counterpart.name} will be listening.</p>
               <div><button className="btn btn-primary" onClick={() => listenNext()}>Carry on</button></div>
             </div>
-          ) : !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your reply is sent after a ${PAUSE_LABEL} pause.`) : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Your turn.'}</p>}
+          ) : !ended && !waitingOn && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your reply is sent after a ${PAUSE_LABEL} pause.`) : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Your turn.'}</p>}
           {!ended && secsLeft != null && <p className={'small ch-clock' + (secsLeft <= 120 ? ' low' : '')} role="timer">{Math.floor(secsLeft / 60)}:{String(secsLeft % 60).padStart(2, '0')} left{secsLeft <= 120 ? ': time to wrap up' : ''}</p>}
           {!ended && mine > 0 && <p className="small muted">{mine} of {CHALLENGE.limit} replies{left <= CHALLENGE.limit - CHALLENGE.warnAt ? <strong> · {left} {left === 1 ? 'reply' : 'replies'} left: time to wrap up</strong> : ''}</p>}
           {err && <p className="small coach-err" role="alert">{err}</p>}
-          <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
+          {endedEarly ? <p className="small muted">This try has ended, so there's no score or scholarship this time. Module 1 of the course is free to try.</p> : !waitingOn && <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
             {!ended && !paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing && <button className="btn btn-sm" onClick={() => listenNext()}>Speak</button>}
             {!ended && voice.listening && <button className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>}
             {mine < CHALLENGE.minReplies && !ended
               ? <><button className="btn btn-sm ch-forfeit" onClick={() => giveUp()} disabled={busy}>Forfeit the negotiation</button>
                 <span className="small muted">From reply {CHALLENGE.minReplies}, this becomes "Finish and get my score".</span></>
               : <button className="btn btn-dark" onClick={getScore} disabled={scoring || busy || mine < CHALLENGE.minReplies}>{scoring ? 'Working out your score…' : ended ? 'Get my score and scholarship' : 'Finish and get my score'}</button>}
-          </div>
+          </div>}
           {scoring && <ReportProgress steps={['Reading your conversation with Alex', 'Scoring the five skills', 'Writing your feedback', 'Working out your scholarship']} />}
         </>
       )}
@@ -307,7 +343,10 @@ function Result({ token, result, sc, turns, email }) {
     <div className="stack" style={{ gap: '1.2rem' }}>
       <div className="card stack" style={{ padding: '1.6rem' }}>
         <span className="eyebrow">Scholarship challenge · your result</span>
-        {result.report?.forfeited ? <>
+        {result.report?.endedEarly ? <>
+          <h2>Role-play ended early</h2>
+          <p className="muted">This try ended early, so there's no score or scholarship this time. Module 1 of the course is free to try.</p>
+        </> : result.report?.forfeited ? <>
           <h2>{result.report.timeout ? 'Time ran out' : 'You forfeited the negotiation'}</h2>
           <p className="muted">{result.report.timeout ? `Your ${CHALLENGE.minutes} minutes ran out before reply ${CHALLENGE.minReplies}, so` : `The conversation ended before reply ${CHALLENGE.minReplies}, so`} there's no score or scholarship this time. Module 1 of the course is free to try.</p>
         </> : <><h2>You scored {result.overall} out of 100</h2>
@@ -324,7 +363,7 @@ function Result({ token, result, sc, turns, email }) {
           </>
         ) : <p className="muted">There's no scholarship this time. Your feedback below shows what to work on, and Module 1 of the course is free to try.</p>}</>}
       </div>
-      {result.report && !result.report.forfeited && <Report r={result.report} sc={sc} score={{ overall: result.overall, label: result.report.score?.label }} turns={turns} noPass cards />}
+      {result.report && !result.report.forfeited && !result.report.endedEarly && <Report r={result.report} sc={sc} score={{ overall: result.overall, label: result.report.score?.label }} turns={turns} noPass cards />}
     </div>
   )
 }

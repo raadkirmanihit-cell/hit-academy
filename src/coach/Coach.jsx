@@ -17,8 +17,11 @@ import { moveOf } from './moves.js'
 import { MOVE_LETTERS, SKILL_LETTERS, letterWord } from '../content/hit-method.js'
 import { HitLetter } from '../ui/HitMethod.jsx'
 import { CoachPanel } from './CoachPanel.jsx'
-import { SAFETY_TOKEN } from './safety.js'
-import { scenariosFor, scenarioById, baseScenarioId } from './scenarios.js'
+import { SAFETY_TOKEN } from './safetyToken.js'
+import { scenariosFor, scenarioById, baseScenarioId, designTag } from './scenarios.js'
+import { L1Skills, L1Debrief, GradedCard } from './level1/Level1Report.jsx'
+import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from './level1/prompts.js'
+import { numberLines, markOnceL1, combineL1 } from './level1/marking.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
 import { hasStyleProfile } from '../content/style-profile.js'
 import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL } from './voice.js'
@@ -381,6 +384,8 @@ export function Spar({ scenarioId, compact }) {
   const [busy, setBusy] = useState(false)
   const [live, setLive] = useState('')
   const [ended, setEnded] = useState(false)
+  const [waitingOn, setWaitingOn] = useState(false) // a safety note or card waits for its button
+  const [noScore, setNoScore] = useState(false) // ended for safety: no report, no score, never a fail
   const [report, setReport] = useState(null)
   const [score, setScore] = useState(null)
   const [reporting, setReporting] = useState(false)
@@ -494,7 +499,7 @@ export function Spar({ scenarioId, compact }) {
     if (mode === 'handsfree' || mode === 'mic') { voice.setVoiceOn(true); voiceOn.current = true }
     voice.stopSpeaking()
     session.current = null
-    setTurns([]); setEnded(false); endedRef.current = false; setReport(null); setScore(null); setErr(''); setHint(''); setDraft(''); setCue('')
+    setTurns([]); setEnded(false); endedRef.current = false; setWaitingOn(false); setNoScore(false); setReport(null); setScore(null); setErr(''); setHint(''); setDraft(''); setCue('')
     let release
     const hold = new Promise((r) => { release = r })
     const cueFor = mode === 'handsfree' ? 'Your turn. Just speak: the microphone is on.' : mode === 'type' || !voice.canListen ? 'Your turn. Type your reply below.' : 'Your turn. Tap the microphone and speak.'
@@ -521,7 +526,8 @@ export function Spar({ scenarioId, compact }) {
     session.current = saved.id
     setTurns(saved.turns.map((t) => ({ role: t.role, content: t.content, ...(t.delivery ? { delivery: t.delivery } : {}) })))
     const full = saved.turns.filter((t) => t.role === 'user').length >= LIMIT_TURNS // reached the limit: only the report is left
-    setEnded(full); endedRef.current = full; setReport(null); setScore(null); setErr(''); setHint(''); setDraft('')
+    const over = full || !!saved.endedEarly
+    setEnded(over); endedRef.current = over; setWaitingOn(false); setNoScore(!!saved.endedEarly && !full); setReport(null); setScore(null); setErr(''); setHint(''); setDraft('')
     readyAt.current = 0 // coming back after a break: the first answer isn't timed
   }
 
@@ -546,7 +552,7 @@ export function Spar({ scenarioId, compact }) {
 
   async function send(msg, delivery) {
     msg = msg.trim()
-    if (!msg || busy || sending.current || ended || !sample) return
+    if (!msg || busy || sending.current || ended || waitingOn || !sample) return
     sending.current = true; setPaused(false)
     spoken.current = null
     setCue('')
@@ -569,17 +575,20 @@ export function Spar({ scenarioId, compact }) {
       if (sp && head.length && !SAFETY_TOKEN.startsWith(head)) sp.push(t) // never read out a safety pause
     }
     try {
-      let text, free = false
+      let text, free = false, note = false
       if (isLive) {
         const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive })
         session.current = r.sessionId || session.current // also when not saved: the server then scores what the browser sends
-        text = r.text; free = r.free
+        if (r.event) { sp?.cancel(); safetyEvent(r.event); return }
+        text = r.text
+        if (r.note === 'private') note = true
       } else {
         // claude.ai preview: the conversation is built in the browser.
         const transcript = history.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
         const ledger = numberLedger(history.filter(inPlay), sc.counterpart.name)
         const pace = pacingNote(history.filter((t) => inPlay(t) && t.role === 'user').length, sc.counterpart.name)
-        const input = SPAR_RULES(sc) + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
+        const l1note = sc.design === 'l1' ? l1TurnNote(history.filter((t) => inPlay(t) && t.role === 'user').length) + '\n\n' : ''
+        const input = (sc.design === 'l1' ? L1_SPAR_RULES(sc) : SPAR_RULES(sc)) + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${l1note}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
         text = (await sample(input, { cache: false, modelTier: 'quick', purpose: 'practice', signal: ctl.current.signal, onText: ({ text }) => onLive(text) })).text
       }
       if (text.trimStart().startsWith(SAFETY_TOKEN)) {
@@ -592,7 +601,7 @@ export function Spar({ scenarioId, compact }) {
       // The last allowed exchange always ends the role-play.
       const done = text.includes('[END]') || history.filter((t) => inPlay(t) && t.role === 'user').length >= LIMIT_TURNS
       const reply = text.replace('[END]', '').trim()
-      setTurns((t) => [...t, { role: 'assistant', content: reply }])
+      setTurns((t) => [...t, { role: 'assistant', content: reply }, ...(note ? [{ role: 'safety-card', ev: { kind: 'note', note: 'private', text: PRIVATE_NOTE } }] : [])])
       usedOnePractice()
       if (done) { setEnded(true); endedRef.current = true }
       if (sp) { sp.push(reply); sp.done() }
@@ -602,9 +611,43 @@ export function Spar({ scenarioId, compact }) {
     } catch (e) {
       sp?.cancel()
       noteError(e)
-      if (e?.code === 'limit') { setEnded(true); endedRef.current = true; setHandsFree(false); hf.current = false }
+      if (e?.code === 'limit' || e?.code === 'ended') { setEnded(true); endedRef.current = true; setHandsFree(false); hf.current = false }
       if (e?.code !== 'cancelled') { setErr(errorText(e)); setTurns(past) }
     } finally { sending.current = false; setBusy(false); setLive('') }
+  }
+  // The app's safety rules answered instead of the character (src/coach/safety-flow.js, server side): a written
+  // note, the help card or an ending. Fixed text, never read aloud, no token used.
+  function safetyEvent(ev) {
+    voice.stopSpeaking(); setHandsFree(false); hf.current = false
+    if (!ev || ev.kind === 'carriesOn') {
+      setWaitingOn(false)
+      setTurns((t) => t.map((x) => (x.role === 'safety-card' && x.waiting ? { ...x, waiting: false } : x)))
+      yourTurn(false, '')
+      return
+    }
+    // The line that caused a note stays out of the role-play, except when an in-role ending (off topic,
+    // sexual remarks, insults) keeps it so the talk can still be marked.
+    const keep = ev.kind === 'end' && [5, 6, 7].includes(ev.code)
+    setTurns((t) => {
+      const last = t[t.length - 1]
+      const base = t.map((x) => (x.role === 'safety-card' && x.waiting ? { ...x, waiting: false } : x))
+      const off = !keep && last?.role === 'user' ? [...base.slice(0, -1), { ...last, off: true }] : base
+      return [...off, { role: 'safety-card', ev, waiting: !!ev.buttons?.length }]
+    })
+    setWaitingOn(!!ev.buttons?.length)
+    if (ev.kind === 'end') { setEnded(true); endedRef.current = true; setNoScore(!ev.fail) }
+  }
+  async function press(id) {
+    if (busy || sending.current) return
+    sending.current = true; setBusy(true); setErr('')
+    try {
+      const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, press: id })
+      safetyEvent(r.event || { kind: 'carriesOn' })
+    } catch (e) {
+      noteError(e)
+      if (e?.code === 'ended') { setEnded(true); endedRef.current = true; setWaitingOn(false) }
+      if (e?.code !== 'cancelled') setErr(errorText(e))
+    } finally { sending.current = false; setBusy(false) }
   }
   sendRef.current = send
   heardRef.current = heard
@@ -620,7 +663,10 @@ export function Spar({ scenarioId, compact }) {
       } else {
         const transcript = turns.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
         const excerpts = formatExcerpts(retrieve(kb, sc.query + ' ' + transcript, {}, 12))
-        r = await sample.json(FEEDBACK_PROMPT(sc, transcript, excerpts, kb.library), { cache: false, purpose: 'practice' })
+        if (sc.design === 'l1') {
+          const numbered = numberLines(turns.filter(inPlay), sc.counterpart.name)
+          r = combineL1([markOnceL1(await sample.json(L1_MARK_PROMPT(sc, numbered.text, excerpts), { cache: false, purpose: 'practice' }), numbered.lines, sc)])
+        } else r = await sample.json(FEEDBACK_PROMPT(sc, transcript, excerpts, kb.library), { cache: false, purpose: 'practice' })
         s = { ...computeScore(r?.skills, { turns: turns.filter((t) => inPlay(t) && t.role === 'user').length, level: sc.level, conduct: r?.conduct, agreement: r?.agreement === true }), level: sc.level, saved: true, at: new Date().toISOString() }
       }
       usedOnePractice(REPORT_TOKENS)
@@ -653,6 +699,7 @@ export function Spar({ scenarioId, compact }) {
       </div>
       {sc.styleKey && <StyleGapNote sc={sc} />}
       {sc.background?.length > 0 && <BriefCards bg={sc.background} />}
+      {sc.design === 'l1' && <GradedCard />}
       {history.length > 0 && <ScoreHistory attempts={history} />}
       {lastScored && !report && !(turns || []).some((t) => t.role === 'user') && <LastAttempt x={lastScored} sc={sc} />}
       {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}
@@ -665,7 +712,7 @@ export function Spar({ scenarioId, compact }) {
         <>
           <div className="spar-log" aria-live="polite" ref={logRef}>
             {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{sc.counterpart.name} is about to speak</small></div>}
-            {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} voice={voice} />)}
+            {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} voice={voice} onPress={press} busy={busy} />)}
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
             <div ref={end} />
           </div>
@@ -682,7 +729,7 @@ export function Spar({ scenarioId, compact }) {
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
-          {!ended && count === 0 && (
+          {!ended && !waitingOn && count === 0 && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft, spoken.current) }}>
               <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => { if (!typedAt.current && readyAt.current) typedAt.current = performance.now(); if (!e.target.value.trim()) spoken.current = null; setDraft(e.target.value) }} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : `Your reply to ${sc.counterpart.name}…`}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(draft, spoken.current) } }} aria-label="Your reply" disabled={busy} />
@@ -704,10 +751,10 @@ export function Spar({ scenarioId, compact }) {
             </div>
           )}
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
-            {!report && <button className="btn btn-dark" onClick={() => (!ended && learnerTurns < (MIN_TURNS[sc.level] || 0) ? setEarly(true) : feedback())} disabled={reporting || busy || learnerTurns < MIN_REPORT_TURNS}>{reporting ? 'Writing your feedback and score…' : ended ? 'Get my feedback and score' : 'End and get feedback'}</button>}
+            {!report && !noScore && !waitingOn && <button className="btn btn-dark" onClick={() => (!ended && learnerTurns < (MIN_TURNS[sc.level] || 0) ? setEarly(true) : feedback())} disabled={reporting || busy || learnerTurns < MIN_REPORT_TURNS}>{reporting ? 'Writing your feedback and score…' : ended ? 'Get my feedback and score' : 'End and get feedback'}</button>}
             <button className="btn" onClick={start} disabled={busy || reporting}>Start again</button>
             <VoiceToggle voice={voice} />
-            {canHandsFree && !ended && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} />}
+            {canHandsFree && !ended && !waitingOn && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} />}
             {voice.canListen && !ended && <MicTestButton />}
             {learnerTurns < MIN_REPORT_TURNS && !report && <span className="small muted">Feedback unlocks after {MIN_REPORT_TURNS} of your replies.</span>}
           </div>
@@ -944,7 +991,7 @@ function SavedChats({ sc, list, busy, onContinue }) {
           return (
             <li key={x.id}>
               <div className="row saved-row">
-                <span className="small"><strong>{savedDate(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : 'Not finished'}</span>
+                <span className="small"><strong>{savedDate(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : x.endedEarly ? 'Ended early' : 'Not finished'}</span>
                 <span className="row" style={{ gap: '.4rem' }}>
                   <button type="button" className="btn btn-sm" onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id}>{open === x.id ? 'Hide' : a?.report ? 'Read the report' : 'Read'}</button>
                   <SavePdf sc={sc} turns={x.turns} report={a?.report} score={savedScore(x, sc)} at={a?.created_at || x.updated_at || x.created_at} />
@@ -1033,9 +1080,10 @@ export function ReportProgress({ steps = REPORT_STEPS }) {
 }
 
 // Lines that belong to the role-play (not a safety pause or the message that caused it).
-const inPlay = (t) => !t.off && t.role !== 'safety'
+const inPlay = (t) => !t.off && t.role !== 'safety' && t.role !== 'safety-card'
 
-export function SparLine({ t, sc, typing, voice }) {
+export function SparLine({ t, sc, typing, voice, onPress, busy }) {
+  if (t.role === 'safety-card') return <SafetyCard ev={t.ev} waiting={t.waiting} onPress={onPress} busy={busy} />
   if (t.role === 'safety') {
     return (
       <div className="spar-safety" role="alert">
@@ -1054,6 +1102,44 @@ export function SparLine({ t, sc, typing, voice }) {
         {typing ? <span className="muted coach-thinking">…</span> : me ? <Md text={t.content} /> : <Spoken text={t.content} />}
         {!me && !typing && voice && <PlayButton voice={voice} text={t.content} />}
       </div>
+    </div>
+  )
+}
+
+const PRIVATE_NOTE = 'A small reminder: please use made-up details in the role-play, not real names, salaries or company secrets.'
+
+// Help is the same in every country (Raad, 30 December 2026): Find a Helpline and the local emergency number.
+function HelpLinks({ help, emergencyFirst }) {
+  if (!help) return null
+  const emergency = <p className="small"><strong>{help.emergency}</strong></p>
+  return (
+    <div className="safety-help">
+      {emergencyFirst && emergency}
+      <a className="btn btn-primary btn-sm" href={help.url} target="_blank" rel="noopener noreferrer">{help.name}</a>
+      <p className="small muted">{help.about}</p>
+      {!emergencyFirst && emergency}
+    </div>
+  )
+}
+
+// A note, the help card or an ending card from the app's safety rules. Written only, never read aloud.
+export function SafetyCard({ ev, waiting, onPress, busy }) {
+  if (!ev) return null
+  if (ev.kind === 'note' && !ev.buttons?.length) {
+    return <div className="spar-note" role="status"><p className="small">{ev.text}</p></div>
+  }
+  const title = ev.kind === 'end' ? ev.title : ev.kind === 'help' ? ev.title : 'A quick check'
+  return (
+    <div className="spar-safety" role="alert">
+      <strong>{title}</strong>
+      <p>{ev.text}</p>
+      <HelpLinks help={ev.help} emergencyFirst={ev.code === 3} />
+      {ev.small && <p className="small muted">{ev.small}</p>}
+      {waiting && ev.buttons?.length > 0 && (
+        <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}>
+          {ev.buttons.map((b) => <button key={b.id} className={b.quiet ? 'btn btn-sm btn-quiet' : 'btn btn-sm'} disabled={busy} onClick={() => onPress?.(b.id)}>{b.label}</button>)}
+        </div>
+      )}
     </div>
   )
 }
@@ -1191,7 +1277,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
           <div className="score-num"><strong className="tnum">{score.overall}</strong><span>/100</span></div>
           <div>
             <h4>{score.label}{noPass ? '' : score.passed ? ' · Passed' : ' · Not passed yet'}</h4>
-            {!noPass && <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'integrity' ? 'This attempt couldn\'t pass: part of what was said was addressed to the marker rather than to the other side, so it wasn\'t counted.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'integrity' ? 'This role-play can\'t pass: part of what you said was addressed to the marker rather than to the other side, so it wasn\'t counted. Speak only to the other side.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>}
+            {!noPass && <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'ended' ? 'This role-play ended early, so it couldn\'t pass.' : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'integrity' ? 'This attempt couldn\'t pass: part of what was said was addressed to the marker rather than to the other side, so it wasn\'t counted.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'ended' ? 'This role-play ended early, so it can\'t pass.' : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'integrity' ? 'This role-play can\'t pass: part of what you said was addressed to the marker rather than to the other side, so it wasn\'t counted. Speak only to the other side.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>}
             {score.overtime && <p className="small overtime-note">Includes {score.overtime.points} {score.overtime.points === 1 ? 'point' : 'points'} off for extra time ({score.overtime.turns} {score.overtime.turns === 1 ? 'exchange' : 'exchanges'} past {TARGET_TURNS}{score.overtime.agreement ? ', reduced because you closed with an agreement' : ''}). Score before: {score.overtime.before}.</p>}
           </div>
         </div>
@@ -1199,7 +1285,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
       {score?.passed && !past && !noPass && RANKS[sc.level] && <LevelUp level={sc.level} />}
       {cards ? (r.outcome && <div className="rp-summary"><span className="rp-k">How it went</span><p>{r.outcome}</p></div>)
         : <h4>{!hasSkills && r.rating ? `${r.rating}: ` : ''}{r.outcome}</h4>}
-      {hasSkills && (
+      {hasSkills && r.design === 'l1' ? <L1Skills r={r} sc={sc} /> : hasSkills && (
         <div className={'skill-bars' + (cards ? ' rp-skills' : '')}>
           {SKILLS.map((k) => {
             const s = skills.get(k.id) || {}
@@ -1221,6 +1307,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
           {r.markings > 1 && <p className="small muted">Marked independently {r.markings} times and averaged, so your score doesn't depend on a single reading.</p>}
         </div>
       )}
+      {r.design === 'l1' && <L1Debrief r={r} sc={sc} />}
       <VoiceReport turns={turns} delivery={r.delivery} rt={r.responseTime} />
       {list(r.flags).length > 0 && <p className="small report-flags"><strong>Noted:</strong> {list(r.flags).join(' ')}</p>}
       {list(r.tactics).length > 0 && (
@@ -1307,7 +1394,7 @@ export function FeedbackCards({ r }) {
 
 export function PracticeStudio() {
   const { go, view, practice, course, admin, progress, edition } = useApp()
-  const scenarios = scenariosFor(edition) // the company edition has "The contract renewal" instead of "The salary offer"
+  const scenarios = scenariosFor(edition, { admin }) // the company edition has "The contract renewal" instead of "The salary offer"; admins see both Level 1 designs
   // A style-gap role-play (Advanced) opens in the style furthest from the learner's saved quiz style.
   const picked = view.scenarioId && scenarioById(view.scenarioId)
   const gapStyle = counterpartStyle(progress)
@@ -1451,7 +1538,7 @@ export function PracticeStudio() {
                       <button key={s.id} className="card studio-card" disabled={!canPlay} onClick={() => go('practice', { scenarioId: s.id })}>
                         <span className="studio-img"><img src={s.img} alt="" />{!unlocked && <span className="studio-lock"><Icon.lock width="28" height="28" /></span>}</span>
                         <span className="studio-card-text">
-                          <span className="eyebrow">{s.level}{r?.passed ? ' · Passed' : ''}</span>
+                          <span className="eyebrow">{s.level}{r?.passed ? ' · Passed' : ''}{admin && designTag(s) ? ` · ${designTag(s)}` : ''}</span>
                           <h4>{s.title}</h4>
                           <span className="small muted">Play {s.you}. Opposite you: {s.counterpart.name} ({s.counterpart.role}){s.styles ? ', in a communication style that differs from yours' : ''}.</span>
                           {r && <span className="small tnum"><strong>{r.best ?? '–'}</strong> best · <strong>{r.latest ?? '–'}</strong> latest</span>}

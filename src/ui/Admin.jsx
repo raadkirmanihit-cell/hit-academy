@@ -3,7 +3,8 @@ import TeamsAdmin from './AdminTeams.jsx'
 import { useApp } from '../App.jsx'
 import { backend } from '../platform/backend.js'
 import { flatSteps } from '../platform/progress.js'
-import { scenarios as SCENARIOS, STYLE_PLAY } from '../coach/scenarios.js'
+import { allScenarios, STYLE_PLAY } from '../coach/scenarios.js'
+const SCENARIOS = allScenarios() // both Level 1 designs, so new preview role-plays show by name
 import { SKILLS, LEVELS, band } from '../coach/scoring.js'
 import { REMOVAL_REASONS } from '../content/forum.js'
 import { REJECT_REASONS, topicLabel } from '../content/reviews.js'
@@ -358,6 +359,7 @@ function Practice({ data }) {
         <Stat label="Scored role-plays" value={attempts.length} />
         <Stat label="Students practising" value={new Set(attempts.map((a) => a.email)).size} />
         <Stat label="Pass rate" value={attempts.length ? `${Math.round((attempts.filter((a) => a.passed).length / attempts.length) * 100)}%` : '–'} sub="65/100 or more, no skill below 2" />
+        <Stat label="Safety notes shown" value={data.safetyNotes ?? '–'} sub={data.safetyNotes == null ? 'Starts after database update 21 is run' : 'All role-plays together, a rough early warning. No names, no words.'} />
       </div>
       <div className="stack" style={{ gap: '.6rem' }}>
         <h3>By scenario</h3>

@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { pathToFileURL } from 'node:url'
 import { liveModulesCode } from './scripts/content-outline.mjs'
+import { scenarioSecrets } from './scripts/strip-scenario-secrets.mjs'
 import { stripQuiz } from './src/platform/quizCheck.js'
 
 // 'virtual:course-modules' is the course content the browser gets.
@@ -55,7 +56,7 @@ export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), 'VITE_'), ...process.env }
   const live = !!(env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY)
   return {
-    plugins: [react(), quizWithoutAnswers(live), courseModules(live), companyOverlays(live)],
+    plugins: [react(), quizWithoutAnswers(live), courseModules(live), companyOverlays(live), scenarioSecrets(live)],
     base: './',
     build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
   }

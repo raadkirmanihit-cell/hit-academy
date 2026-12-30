@@ -1,5 +1,8 @@
 // Practice scenarios for the live sparring partner. Every scenario draws on all 7 modules.
 // level sets how hard the counterpart is (see LEVELS in prompts.js); the studio lists them easiest first.
+import { level1Scenarios } from './level1/scenarios.js'
+import { newLevel1Live } from './level1/switch.js'
+
 export const scenarios = [
   {
     id: 'fleet',
@@ -172,7 +175,17 @@ export const scenarios = [
 
 const ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 }
 // The role-plays shown in an edition: company team members see "The contract renewal" instead of "The salary offer".
-export const scenariosFor = (edition) => scenarios.filter((s) => !s.edition || s.edition === (edition === 'company' ? 'company' : 'standard'))
+// Level 1 (Raad, 29 December 2026): the new rulebook role-plays (level1/scenarios.js) replace the old two only when
+// VITE_ARENA_LEVEL1=new (level1/switch.js). Admins always see both designs, so they can test and compare.
+export const scenariosFor = (edition, { admin = false } = {}) => {
+  const base = scenarios.filter((s) => !s.edition || s.edition === (edition === 'company' ? 'company' : 'standard'))
+  if (admin) return [...base, ...level1Scenarios]
+  return newLevel1Live ? [...base.filter((s) => s.level !== 'Beginner'), ...level1Scenarios] : base
+}
+// Every role-play, both Level 1 designs included (admin board, saved results).
+export const allScenarios = () => [...scenarios, ...level1Scenarios]
+// Shown on a role-play card for admins: which Level 1 design it belongs to, while both exist.
+export const designTag = (s) => (s?.design === 'l1' ? (newLevel1Live ? 'New design' : 'Preview: new design') : s?.level === 'Beginner' ? (newLevel1Live ? 'Old design (fallback)' : 'Current design') : '')
 scenarios.sort((a, b) => ORDER[a.level] - ORDER[b.level])
 
 // ── Style-gap counterparts (Raad, 4 December 2026) ──
@@ -221,7 +234,7 @@ function withStyle(base, key) {
 // "fleet" gives the base scenario; "fleet@reactive" the same scenario with a listen-first counterpart.
 export const scenarioById = (id) => {
   const [baseId, key] = String(id || '').split('@')
-  const base = scenarios.find((s) => s.id === baseId)
+  const base = scenarios.find((s) => s.id === baseId) || level1Scenarios.find((s) => s.id === baseId)
   if (!base || !key) return key ? null : base
   return withStyle(base, key)
 }
