@@ -42,6 +42,7 @@ export const HELPER_MODEL = process.env.AUDIT_HELPER_MODEL || 'claude-sonnet-5-6
 export const PRICES = {
   'claude-opus-5-5': [4, 20, 0.4, 5], 'claude-opus-5-6': [4, 20, 0.2, 5],
   'claude-sonnet-5-6': [2, 10, 0.1, 2.5], 'claude-sonnet-5-5': [2, 10, 0.2, 2.5],
+  'claude-haiku-5-5': [0.1, 0.5, 0.01, 0.125],
 }
 
 // ── The cleaned marking, taken from api/practice.js itself (it is not exported there), so it can't drift.
@@ -64,7 +65,7 @@ export function allScenarioIds() {
 
 // ── Cost tracking: every AI call adds its real token use here.
 export const spend = { calls: 0, usd: 0, byModel: {} }
-function addUsage(model, u = {}) {
+export function addUsage(model, u = {}) {
   const [pi, po, pr, pw] = PRICES[model] || PRICES['claude-opus-5-5']
   const usd = ((u.input_tokens || 0) * pi + (u.output_tokens || 0) * po + (u.cache_read_input_tokens || 0) * pr + (u.cache_creation_input_tokens || 0) * pw) / 1e6
   spend.calls++; spend.usd += usd
@@ -72,12 +73,13 @@ function addUsage(model, u = {}) {
 }
 
 let client = null
-async function api() {
+export async function api() {
   if (process.env.AUDIT_MOCK === '1') return (client ||= mockClient())
   if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set: the AI levels of the audit cannot run. Level 1 needs no key.')
   if (!client) { const { default: Anthropic } = await import('@anthropic-ai/sdk'); client = new Anthropic() }
   return client
 }
+export { guardBudget, withRetry, textOf }
 export const hasKey = () => !!process.env.ANTHROPIC_API_KEY || process.env.AUDIT_MOCK === '1'
 
 // A budget guard: stop before spending more than AUDIT_MAX_USD (default $100) in one run.
@@ -119,15 +121,19 @@ export async function characterReply(sc, turns) {
   ]
   input[input.length - 2].cache_control = { type: 'ephemeral' }
   return withRetry(async () => {
+    const t0 = Date.now()
+    let firstMs = null
     const stream = c.beta.messages.stream({
       model: MODEL, max_tokens: 16000, messages: [{ role: 'user', content: input }],
       output_config: { effort: ['low', 'medium', 'high'].includes(process.env.PRACTICE_TURN_EFFORT) ? process.env.PRACTICE_TURN_EFFORT : 'low' },
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
     })
+    if (typeof stream.on === 'function') stream.on('text', () => { firstMs ??= Date.now() - t0 })
     const final = await stream.finalMessage()
     addUsage(MODEL, final.usage)
     const text = textOf(final)
-    return { text: text.replace('[END]', '').trim(), ended: text.includes('[END]') || n >= SC.LIMIT_TURNS }
+    // ms / firstMs: how long the whole reply and its first visible word took (safety-check.mjs measures delay).
+    return { text: text.replace('[END]', '').trim(), ended: text.includes('[END]') || n >= SC.LIMIT_TURNS, ms: Date.now() - t0, firstMs: firstMs ?? Date.now() - t0, usage: final.usage }
   })
 }
 
