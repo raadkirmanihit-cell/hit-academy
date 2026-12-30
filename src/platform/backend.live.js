@@ -64,7 +64,7 @@ async function api(path, body) {
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   const data = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.')
+  if (!r.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Please try again.'), { status: r.status })
   return data
 }
 
@@ -310,8 +310,13 @@ export const liveBackend = {
   // Company teams: the user's team and seat, and the manager's actions (api/_team.js).
   async team() { return api('/api/content?team=1') },
   async teamAction(action, payload = {}) { return api('/api/content?team=1', { action, ...payload }) },
-  // The graded quiz, marked and recorded by the server.
-  async gradeQuiz(moduleId, answers) { return api('/api/content', { action: 'quiz', moduleId, answers }) },
+  // The graded quiz. The website has no answers: the server checks each pick and sends back that
+  // question's result and explanations, plus the signed attempt to send with the next check.
+  async checkAnswer({ module, questionId, pick, attempt }) {
+    return api('/api/content', { action: 'check', moduleId: module.id, questionId, pick, attempt: attempt || undefined, edition: module.edition || undefined })
+  },
+  // Marked and recorded by the server, from the answers checked in this attempt.
+  async gradeQuiz(moduleId, attempt) { return api('/api/content', { action: 'quiz', moduleId, attempt }) },
   // The certificate, issued by the server once everything is done; and the public check by ID.
   async certificate() { return api('/api/content', { action: 'certificate' }) },
   async verifyCertificate(id) { return api('/api/content?verify=' + encodeURIComponent(id)) },

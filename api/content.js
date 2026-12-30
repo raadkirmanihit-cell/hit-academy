@@ -2,10 +2,13 @@
 //   GET  ?modules=m2,m3        -> { modules: { m2: {...} } } the full lessons of the modules the student owns
 //                                 (the website itself only carries Module 1 and an outline of the others)
 //   GET  ?verify=HIT-XXXXXXXX  -> { valid, name, course, issuedAt } public check of a certificate (no sign-in)
-//   POST { action: 'quiz', moduleId, answers }  -> marks a module's graded quiz here, on the server, and records it
+//   POST { action: 'check', moduleId, questionId, pick, attempt? } -> checks one quiz answer here, on the server:
+//                                 { correct, right, fb, rightFb, attempt }. The browser never gets the answers.
+//   POST { action: 'quiz', moduleId, attempt } -> marks a module's graded quiz from the answers checked in
+//                                 that attempt, and records it
 //   POST { action: 'certificate' }              -> issues (or returns) the student's certificate, if they have earned it
 // Quiz results and certificates need database update 15.
-import { randomInt } from 'node:crypto'
+import crypto, { randomInt } from 'node:crypto'
 import { requireUser, isAdmin, db, readJson, fail, coursePurchases } from './_lib.js'
 import { modules } from '../src/content/index.js'
 import { course } from '../src/content/course.js'
@@ -13,6 +16,7 @@ import { ownedModules } from '../src/content/pricing.js'
 import { courseStats, emptyProgress } from '../src/platform/progress.js'
 import teamHandler, { teamSeat, isUniversity } from './_team.js'
 import { companyModule } from '../src/content/company/index.js'
+import { withoutAnswers, feedback, markQuiz } from '../src/platform/quizCheck.js'
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status })
 const notReady = (e) => /relation|schema cache|does not exist/i.test(e?.message || '')
@@ -59,30 +63,87 @@ export default async function handler(req, res) {
       const want = String(q.modules || '').split(',').map((s) => s.trim()).filter((id) => modules[id])
       const edition = await editionOf(user, q)
       const pick = (id) => (edition === 'company' ? companyModule(modules[id]) : modules[id])
-      const out = Object.fromEntries(want.filter((id) => may.has(id)).map((id) => [id, pick(id)]))
+      // The quiz goes without its answers and explanations: each answer is checked here (action 'check').
+      const out = Object.fromEntries(want.filter((id) => may.has(id)).map((id) => [id, withoutAnswers(pick(id))]))
       res.setHeader('Cache-Control', 'private, no-store')
       return res.status(200).json({ modules: out, edition })
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Use GET or POST.' })
     const user = await requireUser(req)
     const body = await readJson(req)
+    if (body.action === 'check') return await checkAnswer(res, user, body)
     if (body.action === 'quiz') return await gradeQuiz(res, user, body)
     if (body.action === 'certificate') return await issueCertificate(res, user)
     throw bad('Unknown action.')
   } catch (e) { fail(res, e) }
 }
 
-// Marks the quiz with the server's own copy of the answers, and keeps the best result.
+// One quiz attempt travels with the browser as a token signed with a server secret: who, which module,
+// which edition, and the first option picked for each question. So no database table is needed, an
+// answer can't be changed once checked, and the browser can't make up a result.
+// Secret: QUIZ_SECRET if set in Vercel, otherwise one derived from the Supabase service key.
+const ATTEMPT_HOURS = 24
+const b64 = (buf) => Buffer.from(buf).toString('base64url')
+function quizSecret() {
+  const base = process.env.QUIZ_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!base) throw Object.assign(new Error('Server setting QUIZ_SECRET is missing.'), { status: 500 })
+  return crypto.createHash('sha256').update('hit-quiz-attempt:' + base).digest()
+}
+const signAttempt = (data) => b64(crypto.createHmac('sha256', quizSecret()).update(data).digest())
+function packAttempt(a) { const data = b64(JSON.stringify(a)); return `${data}.${signAttempt(data)}` }
+function readAttempt(token, user, mod) {
+  const [data, sig] = String(token || '').split('.')
+  const good = data && sig ? signAttempt(data) : ''
+  if (!good || sig.length !== good.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null
+  let a
+  try { a = JSON.parse(Buffer.from(data, 'base64url').toString('utf8')) } catch { return null }
+  if (a?.v !== 1 || a.u !== user.id || a.m !== mod.id || Date.now() - a.t > ATTEMPT_HOURS * 36e5) return null
+  return a
+}
+const EXPIRED = 'This quiz attempt has run out. Please start the quiz again.'
+
+// The quiz as this student sees it (company edition: workplace wording in questions and explanations;
+// the answers are the same in both editions, see scripts/check-company.mjs).
+const companyQuiz = new Map()
+function quizFor(mod, edition) {
+  if (edition !== 'company') return mod.quiz
+  if (!companyQuiz.has(mod.id)) companyQuiz.set(mod.id, companyModule(mod).quiz)
+  return companyQuiz.get(mod.id)
+}
+
+// Checks one answer. The first check of an attempt confirms the student may take this quiz; later
+// checks only need the signed attempt. A question already answered in this attempt keeps its first pick.
+async function checkAnswer(res, user, body) {
+  const mod = modules[body.moduleId]
+  if (!mod?.quiz) throw bad('Unknown module.', 404)
+  let a = body.attempt ? readAttempt(body.attempt, user, mod) : null
+  if (body.attempt && !a) throw bad(EXPIRED, 409)
+  if (!a) {
+    const [may, edition] = await Promise.all([readable(user), editionOf(user, { edition: body.edition })])
+    if (!may.has(mod.id)) throw bad('Unlock this module first.', 403)
+    a = { v: 1, u: user.id, m: mod.id, e: edition, t: Date.now(), a: {} }
+  }
+  const quiz = quizFor(mod, a.e)
+  const question = quiz.questions.find((q) => q.id === body.questionId)
+  if (!question) throw bad('Unknown question.', 404)
+  const first = a.a[question.id]
+  const pick = Number.isInteger(first) ? first : body.pick
+  if (!Number.isInteger(pick) || !question.options[pick]) throw bad('Please choose one of the options.')
+  if (!Number.isInteger(first)) a = { ...a, a: { ...a.a, [question.id]: pick } }
+  res.setHeader('Cache-Control', 'no-store')
+  res.status(200).json({ ...feedback(question, pick), attempt: packAttempt(a) })
+}
+
+// Marks the quiz with the server's own copy of the answers and the picks checked in this attempt, and
+// keeps the best result.
 async function gradeQuiz(res, user, body) {
   const mod = modules[body.moduleId]
   if (!mod?.quiz) throw bad('Unknown module.', 404)
   if (!(await readable(user)).has(mod.id)) throw bad('Unlock this module first.', 403)
-  const answers = body.answers && typeof body.answers === 'object' ? body.answers : {}
-  const { questions, passMark } = mod.quiz
-  const correct = questions.filter((q) => Number.isInteger(answers[q.id]) && q.options[answers[q.id]]?.correct).length
-  const score = correct / questions.length
-  const passed = score >= passMark
-  const result = { score, correct, total: questions.length, passed }
+  const a = readAttempt(body.attempt, user, mod)
+  if (!a) throw bad(body.attempt ? EXPIRED : 'Please reload the page and take the quiz again.', 409)
+  const result = markQuiz(mod.quiz, a.a)
+  const { score, passed } = result
   const { data: prev, error } = await db().from('quiz_results').select('*').eq('user_id', user.id).eq('module_id', mod.id).maybeSingle()
   if (error && notReady(error)) return res.status(200).json({ ...result, saved: false }) // update 15 not run yet
   if (error) throw error
