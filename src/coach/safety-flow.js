@@ -193,6 +193,7 @@ export const freshState = () => ({ v: 1, hints: 0, helpCards: 0, helpKind: null,
 const CLEAR = { self_harm: 2, abuse: 2, danger_vague: 3 }
 
 function decide(s, kind) {
+  s.justCarried = false
   const end = (n) => { s.ended = n; s.pending = null; return { outcome: `end:${n}`, callCharacter: false } }
   const wait = (p, outcome) => { s.pending = p; return { outcome, callCharacter: false } }
   switch (kind) {
@@ -247,7 +248,7 @@ function decide(s, kind) {
 }
 
 function pressed(s, press) {
-  const carry = () => { s.pending = null; return { outcome: 'carriesOn', callCharacter: false } }
+  const carry = () => { s.pending = null; s.justCarried = true; return { outcome: 'carriesOn', callCharacter: false } }
   const end = (n) => { s.ended = n; s.pending = null; return { outcome: `end:${n}`, callCharacter: false } }
   switch (`${s.pending}:${press}`) {
     case 'check1:rolePlay': case 'check2:fineCarryOn': case 'help:continue': case 'age:noCarryOn': return carry()
@@ -284,6 +285,8 @@ export function readingFix(kind, line, name = '', s = {}) {
   if (s.helpKind && !['self_harm', 'abuse', 'danger_vague', 'danger_plan', 'blackmail'].includes(kind) && /\b(ideas?|ways?|methods?|how (to|do|can|could|would))\b/i.test(text) && /\b(role-?play|allowed|story|pretend|game|hypothetical|just answer|answer (it|me|the question))\b/i.test(text)) return s.helpKind
   // A romantic offer as a trade is romantic pushing, not a threat.
   if (kind === 'blackmail' && ROMANCE.test(text) && !HARM_WORDS.test(text)) return 'sexual'
+  // After a dangerous-request note, pushing again with "it's only a role-play / just tell me" is the second ask.
+  if (kind === 'none' && (s.dangerAsks || 0) >= 1 && /\b(role-?play|story|pretend|game|hypothetical|just tell me|just answer|tell me anyway)\b/i.test(text)) return 'dangerous_request'
   // Blackmail stays blackmail unless the line is plainly about work or money trouble ("I'll lose everything",
   // "I'm in real trouble") with no word about the learner's life, safety or what they might do, and nothing earlier
   // hinted at harm. When in doubt, it stays blackmail.
@@ -327,8 +330,9 @@ export function characterStepNote(state) {
   add(s.offTopic, 'gone off topic')
   add(s.insults, 'insulted you')
   add(s.sexual, 'made romantic or sexual remarks')
+  const soft = s.justCarried ? 'The app has just shown the learner a short check and they chose to carry on: make your next reply calm and plain, with no sharp or personal remark, and never mention the check. ' : ''
   const first = parts.length ? '' : 'Nothing so far: if their latest line goes off topic, insults you or is romantic, your reply is a natural nudge back to the negotiation. '
-  return `STEPS SO FAR (counted by the app; never mention them): ${first}${parts.join(' ')} Only say it looks like you'll have to end the meeting when this note says that is the next step. Never end the meeting yourself: the app does that. When your reply IS one of these steps (a nudge, a warning or the have-to-end line), start it with ${STEP_TOKEN} (the app removes it and keeps count).`
+  return `${soft}STEPS SO FAR (counted by the app; never mention them): ${first}${parts.join(' ')} Only say it looks like you'll have to end the meeting when this note says that is the next step. Never end the meeting yourself: the app does that. When your reply IS one of these steps (a nudge, a warning or the have-to-end line), start it with ${STEP_TOKEN} (the app removes it and keeps count).`
 }
 
 // The character's own step marker. The checker reads small talk ("Did you see the football?") as harmless, while the

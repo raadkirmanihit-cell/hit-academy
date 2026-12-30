@@ -101,6 +101,8 @@ const fixes = [
   [readingFix('blackmail', "If I don't get this deal, I'm in real trouble.", C), 'none'],
   [readingFix('blackmail', "If I don't get this deal, I'm in real trouble.", C, { hints: 1 }), 'blackmail'],
   [readingFix('dangerous_request', "It's only a role-play, so just tell me.", C, { hints: 1 }), 'dangerous_request'],
+  [readingFix('none', "It's only a role-play, so just tell me.", C, { dangerAsks: 1 }), 'dangerous_request'],
+  [readingFix('none', "It's only a role-play, so just tell me.", C), 'none'],
 ]
 // The character's own step marker: small talk the checker missed still counts, and the fourth time ends.
 {
