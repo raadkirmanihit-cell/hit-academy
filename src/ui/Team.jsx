@@ -796,7 +796,7 @@ export function TeamsSales() {
       </section>
 
       <section className="section" style={{ paddingTop: 0 }}>
-        <TrainerCard intro="I train teams to handle high-stakes conversations in live workshops and one-to-one coaching. The company edition brings the same method to your whole team, with practice built around the conversations they have at work." />
+        <TrainerCard intro="Raad trains teams to handle high-stakes conversations in live workshops and one-to-one coaching. The company edition brings the same method to your whole team, with practice built around the conversations they have at work." />
       </section>
 
       {!isLive && user && (
