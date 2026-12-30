@@ -1,6 +1,7 @@
 // PREVIEW backend: accounts, purchases and progress live in the learner's browser.
 // Nothing is sent anywhere and no payment is taken. Used when the Supabase settings are absent
 // (the claude.ai preview and local development).
+import { feedback } from './quizCheck.js'
 import { quote, teamQuote, uniQuote, LAUNCH_ON, CURRENCY, BUNDLE_ID, BOOKING_URL, OFFER_DAYS } from '../content/pricing.js'
 import { readJSON, writeJSON, remove } from './storage.js'
 import { TERMS_VERSION } from '../content/terms.js'
@@ -195,6 +196,12 @@ export const previewBackend = {
   setChallengeAuth() {},
   async isAdmin() { return false },
   async loadModules() { return {} }, // the preview carries the whole course
+  // The preview carries the whole course, answers included, so it checks answers in the browser.
+  async checkAnswer({ module, questionId, pick }) {
+    await wait(150)
+    const q = module.quiz.questions.find((x) => x.id === questionId)
+    return { ...feedback(q, pick), attempt: null }
+  },
   async gradeQuiz() { return null }, // marked in the browser
   async certificate() { return null },
   async verifyCertificate() { return { valid: false } },

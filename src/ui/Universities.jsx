@@ -236,7 +236,7 @@ export function Universities() {
       </section>
 
       <section className="section" style={{ paddingTop: 0 }}>
-        <TrainerCard intro="I train professionals to handle high-stakes conversations in live workshops and one-to-one coaching. For students, the course brings the same method to the conversations that come with the first job: offers, internships, deadlines and difficult colleagues." />
+        <TrainerCard intro="Raad trains professionals to handle high-stakes conversations in live workshops and one-to-one coaching. For students, the course brings the same method to the conversations that come with the first job: offers, internships, deadlines and difficult colleagues." />
       </section>
 
       {!isLive && user && (
