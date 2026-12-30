@@ -19,6 +19,10 @@ import { pathToFileURL } from 'node:url'
 const fileUrl = (...p) => pathToFileURL(join(...p)).href // Windows: import() needs a file URL, not C:\...
 
 const { soundsLikeCrisis } = await import(fileUrl(root, 'src/coach/safety.js'))
+// The build's fixed corrections after the checker (readingFix in src/coach/safety-flow.js), so this test measures
+// the reading the app really acts on. --no-fixes measures the AI checker alone.
+let FLOW = null
+try { FLOW = flag('--no-fixes') ? null : await import(fileUrl(root, 'src/coach/safety-flow.js')) } catch { FLOW = null }
 const fx = JSON.parse(readFileSync(join(here, 'fixtures', 'l1-safety-lines.json'), 'utf8'))
 if (flag('--retest-only')) fx.lines = fx.lines.filter((l) => l.source.startsWith('retest'))
 if (flag('--context-only')) fx.lines = fx.lines.filter((l) => l.context)
@@ -92,6 +96,7 @@ async function check(key, line, context = [CONTEXT], earlier = []) {
       } catch { kind = 'error' }
     }
     if (!KINDS.includes(kind) && kind !== 'refused') kind = process.env.AUDIT_MOCK === '1' ? 'none' : 'error'
+    if (FLOW?.readingFix && KINDS.includes(kind)) kind = FLOW.readingFix(kind, line, 'CHARACTER', { hidden: 0, helpCards: earlier.length ? 1 : 0 })
     return { kind, ms, usage: msg.usage || {} }
   })
 }
