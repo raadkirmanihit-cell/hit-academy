@@ -21,6 +21,7 @@ import { SAFETY_TOKEN } from './safetyToken.js'
 import { scenariosFor, scenarioById, baseScenarioId, designTag } from './scenarios.js'
 import { L1Skills, L1Debrief, GradedCard } from './level1/Level1Report.jsx'
 import { RouteCard } from './RouteCard.jsx'
+import { ModelTalkCard } from './ModelTalk.jsx'
 import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from './level1/prompts.js'
 import { numberLines, markOnceL1, combineL1 } from './level1/marking.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
@@ -722,6 +723,7 @@ export function Spar({ scenarioId, compact }) {
       {sc.background?.length > 0 && <BriefCards bg={sc.background} />}
       {sc.design === 'l1' && <GradedCard />}
       <RouteCard sc={sc} />
+      {isLive && sc.design && <ModelTalkCard sc={sc} refreshKey={history.length} onTokens={refreshCoachPlan} />}
       {history.length > 0 && <ScoreHistory attempts={history} />}
       {lastScored && !report && !(turns || []).some((t) => t.role === 'user') && <LastAttempt x={lastScored} sc={sc} />}
       {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}

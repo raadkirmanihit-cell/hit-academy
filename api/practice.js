@@ -27,6 +27,7 @@ import { guardTurns, screenWithAi, integrityOf, INTEGRITY_RULES, MARKER_SYSTEM }
 import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from '../src/coach/level1/prompts.js'
 import { numberLines, markOnceL1, combineL1, nearPassMark, BORDER_EXTRA } from '../src/coach/level1/marking.js'
 import { newLevel1Live } from '../src/coach/level1/switch.js'
+import { modelGet, modelUnlock, seenModelBefore } from './_model.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
@@ -154,6 +155,9 @@ export default async function handler(req, res) {
     // only as "Ended early", never why (safety rules page, 30 December 2026).
     return res.status(200).json({ sessions: (data || []).map((x) => ({ ...x, turns: playOf(x.turns), ...(safetyOf(x.turns).ended ? { endedEarly: true } : {}), attempt: by.get(x.id) ? { ...by.get(x.id), report: forLearner(by.get(x.id).report) } : null })) })
   }
+  // The model conversation for one role-play (Raad, 31 December 2026): see _model.js for the unlock rules.
+  const model = /[?&]model=([\w-]+)/.exec(req.url || '')
+  if (req.method === 'GET' && model) { try { return await modelGet(res, user, model[1]) } catch (e) { return fail(res, e) } }
   if (req.method === 'GET') {
     const { data, error } = await db().from('practice_attempts').select('id, scenario_id, level, overall, passed, skills, created_at')
       .eq('user_id', user.id).order('created_at', { ascending: true }).limit(500)
@@ -165,6 +169,7 @@ export default async function handler(req, res) {
 
   let body
   try { body = await readJson(req) } catch { return res.status(400).json({ error: 'Bad request.' }) }
+  if (body.action === 'model-unlock') { try { return await modelUnlock(res, user, String(body.scenarioId || '')) } catch (e) { return fail(res, e) } }
   return body.action === 'score' ? score(req, res, user, body) : turn(req, res, user, body)
 }
 
@@ -506,6 +511,7 @@ async function score(req, res, user, body) {
   if (ended) { result.passed = false; result.blocked = result.blocked || 'ended' }
   // The whole report is kept with the role-play, score summary included, so the learner can read it
   // again before a retry (Raad, 13 December 2026).
+  if (seenModelBefore(user, sc.id, session.created_at)) report.afterModel = true // shown on the admin board
   report.score = { overall: result.overall, label: result.label, passed: result.passed, blocked: result.blocked || null, minTurns: result.minTurns, overtime: result.overtime || null }
   const attempt = {
     user_id: user.id, session_id: session.id, scenario_id: sc.id, level: sc.level,

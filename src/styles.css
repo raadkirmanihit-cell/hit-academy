@@ -3154,3 +3154,8 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .route-node.last .route-num { background: var(--good); }
 .route-arrow { text-align: center; color: var(--orange); font-weight: 700; line-height: 1; padding: .2rem 0; }
 :root[data-theme="dark"] .route-node.last { background: var(--surface-2); }
+/* Model conversation card (Raad, 31 Dec 2026). */
+.model-talk { display: flex; flex-direction: column; gap: .4rem; }
+.model-line { margin: 0; padding: .5rem .7rem; border-radius: 10px; background: var(--surface-2); }
+.model-line.you { background: var(--info-soft); margin-left: 1.2rem; }
+:root[data-theme="dark"] .model-line.you { background: var(--navy-2); }

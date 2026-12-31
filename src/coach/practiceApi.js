@@ -68,3 +68,14 @@ export async function practiceSessions() {
   const r = await call('GET', null, undefined, '?sessions=1')
   return (await r.json()).sessions || []
 }
+
+// The model conversation for one role-play (Raad, 31 December 2026). Returns { state, why?, tokens?, talk? }.
+export async function modelTalk(scenarioId) {
+  const r = await call('GET', null, undefined, `?model=${encodeURIComponent(scenarioId)}`)
+  return r.json()
+}
+
+export async function unlockModelTalk(scenarioId) {
+  const r = await call('POST', { action: 'model-unlock', scenarioId })
+  return r.json()
+}
