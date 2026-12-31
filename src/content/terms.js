@@ -11,7 +11,7 @@ import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, ARENA_ROLEPLAYS
 
 // HIT Mentor parts appear only while MENTOR_ON is true (set aside 24 December 2026, Raad): when it comes back,
 // raise the version again and have the lawyer check sections 1, 3, 4, 5, 8, 10, 15 and the withdrawal form.
-export const TERMS_VERSION = '2026-12-24'
+export const TERMS_VERSION = '2026-12-31'
 export const TERMS_UPDATED = '24 December 2026'
 
 export const LEGAL = {

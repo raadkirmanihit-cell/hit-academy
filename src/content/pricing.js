@@ -36,14 +36,14 @@ export const MODULE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']
 export const FREE_MODULES = ['m1']
 export const PAID_MODULES = MODULE_IDS.filter((m) => !FREE_MODULES.includes(m))
 // Arena tokens that come with the Arena (Raad, 13 December 2026: 350, was 312). Enough for ARENA_ROLEPLAYS complete
-// role-plays even at the 25-reply maximum (25 replies + a 4-token report each), 4 attempts for each of the three levels.
+// role-plays even at the 20-reply maximum (20 replies + a 4-token report each; Raad 31 Dec 2026, was 25).
 export const ARENA_TOKENS = 350
-export const ARENA_ROLEPLAYS = Math.floor(ARENA_TOKENS / MAX_TOKENS_PER_ROLEPLAY) // 12
+export const ARENA_ROLEPLAYS = Math.floor(ARENA_TOKENS / MAX_TOKENS_PER_ROLEPLAY) // 14
 export const BUNDLE_PRACTICE_MESSAGES = ARENA_TOKENS // Arena tokens included with the complete course (valid 12 months)
 // Extra Arena tokens anyone signed in can buy, as often as they like (each pack valid 12 months).
 export const TOPUP_ID = 'hit-practice-topup'
 export const TOPUP_PRICE = 18 // Raad 2026-12-13, including taxes (was €14, before that €12)
-export const TOPUP_MESSAGES = 120 // Raad 2026-12-13 (was 160, before that 150): at least 4 complete role-plays (29 tokens each at most)
+export const TOPUP_MESSAGES = 120 // Raad 2026-12-13 (was 160, before that 150): at least 5 complete role-plays (24 tokens each at most)
 // Packs keep the size they were sold with: a pack bought before the change still counts as 160.
 // "Say it out loud" (one per module): AI feedback checks included per exercise, for everyone who can open
 // the module (the free module too). Each check after that uses 1 token. HIT Mentor messages are never used.

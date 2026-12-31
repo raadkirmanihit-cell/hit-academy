@@ -247,7 +247,7 @@ async function turn(req, res, user, body) {
   const now = Date.now()
   if (pastLimit(play, now)) return res.status(409).json({ error: `Your ${TALK_MINUTES} minutes for this role-play are up. Ask for your feedback report, or start again.`, code: 'time' })
   const turns = [...play, { role: 'user', content: message, at: now, ...(Object.keys(delivery).length ? { delivery } : {}) }]
-  // Hard limit (Raad, 8 December 2026): 25 replies from the learner, then only the report. Refused before any token is used.
+  // Hard limit (Raad, 31 December 2026: 20, was 25): LIMIT_TURNS replies from the learner, then only the report. Refused before any token is used.
   const n = turns.filter((t) => t.role === 'user').length
   if (n > LIMIT_TURNS) return res.status(409).json({ error: `This role-play has reached its limit of ${LIMIT_TURNS} exchanges. Ask for your feedback report, or start again.`, code: 'limit' })
 

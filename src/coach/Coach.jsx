@@ -32,7 +32,7 @@ import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
 import { wakeAudio } from '../activities/audioShared.js'
 import { TALK_MINUTES, WRAP_MINUTES, timeLeftMs, timeUp } from './clock.js'
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, LIMIT_TURNS, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
 import { dropFragment } from './clip.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, useMentorOn, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
@@ -812,20 +812,17 @@ function TalkClock({ turns, running, ended, onUp }) {
   )
 }
 
-// Length limit (Raad, 8 December 2026): close within 20 exchanges; a warning at 18; then 5 extra
-// exchanges to conclude, each costing points; 25 is the end.
+// Length limit (Raad, 31 December 2026): 20 exchanges is the hard limit, with a reminder at 18.
+// No extra exchanges and no points off for length.
 function TurnMeter({ n, ended }) {
-  const extra = Math.max(0, n - TARGET_TURNS)
-  const left = TARGET_TURNS - n
+  const left = LIMIT_TURNS - n
   let note = null, tone = ''
   if (n >= LIMIT_TURNS) { tone = ' over'; note = <><strong>That was the last exchange.</strong> Ask for your feedback and score.</> }
-  else if (extra > 0) { tone = ' over'; note = <><strong>Extra time: {LIMIT_TURNS - n} of {GRACE_TURNS} {LIMIT_TURNS - n === 1 ? 'exchange' : 'exchanges'} left.</strong> Extra time costs {OVERTIME_PENALTY} points off your score, or only {OVERTIME_PENALTY_AGREED} if you still close with a proper agreement. Close the deal now.</> }
-  else if (n === TARGET_TURNS) { tone = ' over'; note = <><strong>You've reached {TARGET_TURNS} exchanges.</strong> If you go on, you have {GRACE_TURNS} extra exchanges to conclude, and extra time costs {OVERTIME_PENALTY} points off your score ({OVERTIME_PENALTY_AGREED} if you close with a proper agreement). Wrap up now.</> }
-  else if (n >= WARN_TURNS) { tone = ' warn'; note = <><strong>{left} {left === 1 ? 'exchange' : 'exchanges'} left before {TARGET_TURNS}.</strong> Start steering towards an agreement or a clear next step.</> }
+  else if (n >= WARN_TURNS) { tone = ' warn'; note = <><strong>{left} {left === 1 ? 'exchange' : 'exchanges'} left.</strong> Start steering towards an agreement or a clear next step.</> }
   if (ended && n < LIMIT_TURNS) note = null
   return (
     <div className={'turn-meter' + tone} role="status">
-      <span className="small tnum">Exchanges: {Math.min(n, TARGET_TURNS)} of {TARGET_TURNS}{extra > 0 ? ` (+${extra} extra)` : ''}</span>
+      <span className="small tnum">Exchanges: {Math.min(n, LIMIT_TURNS)} of {LIMIT_TURNS}</span>
       {note && <p className="small">{note}</p>}
     </div>
   )
@@ -839,10 +836,10 @@ export function TokenGuide() {
     <div className="token-guide">
       <div className="tg-row">
         <p className="small"><strong>1 role-play</strong> uses up to {MAX_TOKENS_PER_ROLEPLAY} tokens</p>
-        <div className="tg-dots" role="img" aria-label={`${TARGET_TURNS} messages, ${GRACE_TURNS} extra messages and ${REPORT_TOKENS} for the report`}>
-          {Array.from({ length: MAX_TOKENS_PER_ROLEPLAY }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : i >= TARGET_TURNS ? ' extra' : '')} />)}
+        <div className="tg-dots" role="img" aria-label={`${LIMIT_TURNS} messages and ${REPORT_TOKENS} for the report`}>
+          {Array.from({ length: MAX_TOKENS_PER_ROLEPLAY }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : '')} />)}
         </div>
-        <p className="tg-legend small muted"><span><i className="tg-dot" /> {TARGET_TURNS} messages</span><span><i className="tg-dot extra" /> {GRACE_TURNS} extra (lower your score)</span><span><i className="tg-dot report" /> {REPORT_TOKENS} for the report</span></p>
+        <p className="tg-legend small muted"><span><i className="tg-dot" /> {LIMIT_TURNS} messages</span><span><i className="tg-dot report" /> {REPORT_TOKENS} for the report</span></p>
       </div>
       <div className="tg-row">
         <p className="small"><strong>{ARENA_TOKENS} tokens</strong> with the Arena = at least <strong>{n} complete role-plays</strong></p>
@@ -1525,7 +1522,7 @@ export function PracticeStudio() {
             <ul className="small rules-how">
               <li><strong>Clear a level</strong> by passing one of its role-plays: score {PASS_SCORE} points or more out of 100, with no skill rated below {PASS_MIN_SKILL} out of 5. Retry as often as you like.</li>
               <li><strong>Advanced role-plays</strong> put you opposite a counterpart whose communication style differs from yours, based on your style quiz. Spot the style and adapt your delivery, not your position.</li>
-              <li><strong>Complete the negotiation within {TARGET_TURNS} messages.</strong> You get a reminder at {WARN_TURNS}. If you need more, you get {GRACE_TURNS} extra messages to conclude, but extra time lowers your score: {OVERTIME_PENALTY} points off, or {OVERTIME_PENALTY_AGREED} if you still reach a proper agreement. The role-play ends at {LIMIT_TURNS} messages.</li>
+              <li><strong>Complete the negotiation within {LIMIT_TURNS} messages.</strong> You get a reminder at {WARN_TURNS}, and the role-play ends at {LIMIT_TURNS}. The number of messages never changes your score.</li>
               <li><strong>You have {TALK_MINUTES} minutes.</strong> The clock starts with your first reply, and you get a reminder {WRAP_MINUTES} minutes before the end. A pause of more than 2 minutes counts as 2, so if you leave and continue later, you lose very little time. When the time is up, the role-play stops and you can ask for your report. Time never changes your score.</li>
               <li><strong>Arena tokens:</strong> each message you send uses 1 token, and your feedback report uses {REPORT_TOKENS}. You can ask for a report after {MIN_REPORT_TURNS} of your replies. Here's what that means:</li>
             </ul>
