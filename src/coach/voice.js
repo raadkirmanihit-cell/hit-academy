@@ -12,10 +12,10 @@ const Recognition = () => (typeof window !== 'undefined' ? window.SpeechRecognit
 
 export { speakable } from './stage.js'
 
-// Prefer natural-sounding English voices where the browser has them.
-function pickVoice(alt) {
+// Prefer natural-sounding English voices where the browser has them (German ones in the German Arena trial).
+function pickVoice(alt, lang = 'en') {
   const s = synth(); if (!s) return null
-  const voices = s.getVoices().filter((v) => /^en[-_]/i.test(v.lang))
+  const voices = s.getVoices().filter((v) => (lang === 'de' ? /^de[-_]/i : /^en[-_]/i).test(v.lang))
   if (!voices.length) return null
   const rank = (v) => (/natural|neural|online/i.test(v.name) ? 0 : /google|samantha|daniel|serena|karen|moira|aria|jenny|guy|libby|ryan/i.test(v.name) ? 1 : 2)
   const sorted = [...voices].sort((a, b) => rank(a) - rank(b))
@@ -68,8 +68,8 @@ export function sttReady() {
   return sttCheck
 }
 
-async function transcribe(blob, context, verbatim) {
-  const r = await transcribeClip(blob, context, { verbatim })
+async function transcribe(blob, context, verbatim, lang) {
+  const r = await transcribeClip(blob, context, { verbatim, lang })
   // No voice access, or today's voice limit reached: the device's own recognition takes over.
   if (r.code === 'voice_access' || r.code === 'voice_limit') sttOff = r.code
   return r.text
@@ -78,13 +78,14 @@ async function transcribe(blob, context, verbatim) {
 // 'voice_access', 'voice_limit', 'signed_out' or 'error'). Also used by the microphone check and by
 // "Say it out loud". Counts towards the daily voice time only, never messages or Arena tokens.
 // verbatim: keep every filler and hesitation sound (um, hmm, aah), for activities that assess delivery.
-export async function transcribeClip(blob, context = '', { verbatim = false } = {}) {
+// lang: 'de' in the German Arena trial (admins), else English.
+export async function transcribeClip(blob, context = '', { verbatim = false, lang = 'en' } = {}) {
   try {
     const token = await backend.getToken()
     if (!token) return { text: '', code: 'signed_out' }
     blob = await speechFile(blob) // iPhone, iPad and Safari recordings (MP4) become WAV, which the service reads reliably
     const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob) })
-    const r = await fetch('/api/practice?stt=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: await recordingType(blob), context: String(context || '').slice(-700), verbatim }) })
+    const r = await fetch('/api/practice?stt=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: await recordingType(blob), context: String(context || '').slice(-700), verbatim, ...(lang === 'de' ? { lang } : {}) }) })
     if (!r.ok) {
       const code = r.status === 403 || r.status === 429 ? (await r.json().catch(() => ({}))).code : ''
       return { text: '', code: code === 'voice_access' || code === 'voice_limit' ? code : 'error' }
@@ -128,7 +129,9 @@ function voiceTicket() {
 // natural: { voices: { male, female, default }, style, choose, key } of a role-play character or HIT Mentor,
 // for the natural voice service (live site). With choose, the learner can pick a male or female voice; the
 // choice is remembered on this device under key (HIT Mentor and rehearsals each have their own).
-export function useVoice({ alt = false, natural = null } = {}) {
+// lang: 'de' for a German Arena role-play (admin trial): German voices, German speech-to-text.
+export function useVoice({ alt = false, natural = null, lang = 'en' } = {}) {
+  const langRef = useRef(lang); langRef.current = lang
   const [naturalReady, setNaturalReady] = useState(false)
   const naturalRef = useRef(natural); naturalRef.current = natural
   const key = natural?.key || GENDER_KEY
@@ -238,7 +241,8 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const s = synth(); if (!s) { onEnd?.(); return }
     s.cancel()
     const u = new SpeechSynthesisUtterance(speakable(text))
-    const v = pickVoice(alt); if (v) { u.voice = v; u.lang = v.lang } else u.lang = 'en-GB'
+    const de = langRef.current === 'de'
+    const v = pickVoice(alt, langRef.current); if (v) { u.voice = v; u.lang = v.lang } else u.lang = de ? 'de-DE' : 'en-GB'
     u.rate = rateRef.current; u.pitch = alt ? 0.95 : 1
     const id = speakId.current // stopped on purpose (a tap on the microphone): onEnd must not reopen hands-free
     u.onstart = () => setSpeaking(true)
@@ -259,14 +263,15 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const tokenP = backend.getToken().catch(() => null)
     const ticketP = voiceTicket()
     const voiceName = () => nat.voices?.[genderRef.current] || nat.voice || ''
-    const keyOf = (t) => clipKey({ voice: voiceName(), style: nat.style || '', tone, text: t })
+    const lang = langRef.current === 'de' ? 'de' : ''
+    const keyOf = (t) => clipKey({ voice: voiceName(), style: nat.style || '', tone, text: lang + t })
     const get = (t) => {
       const key = keyOf(t)
       if (clips.has(key)) return Promise.resolve(clips.get(key)) // made before on this visit: no new cost
       return tokenP.then((token) => (token ? fetch('/api/practice?tts=1', {
         method: 'POST', signal: ac.signal,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ text: t, voice: voiceName(), style: nat.style, tone }),
+        body: JSON.stringify({ text: t, voice: voiceName(), style: nat.style, tone, ...(lang ? { lang } : {}) }),
       }).then((r) => (r.ok ? r.blob() : null)) : null)).then((b) => { keepClip(key, b); return b }).catch(() => null)
     }
     // The first part streams straight into the player (sound starts with the first audio the service makes);
@@ -276,7 +281,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     // held the voice back for about 5 seconds; there the first part is fetched whole like the others.
     const streamUrl = (t) => (streamedLines.has(keyOf(t)) || isAppleWebKit() ? get(t)
       : ticketP.then((k) => (k ? (streamedLines.add(keyOf(t)), '/api/practice?' + new URLSearchParams({
-        tts: '1', k, text: t, v: voiceName(), s: nat.style || '', tone,
+        tts: '1', k, text: t, v: voiceName(), s: nat.style || '', tone, ...(lang ? { l: lang } : {}),
       })) : get(t))))
     // Held back (a countdown): the first part is fetched whole meanwhile, so it plays the moment it is released.
     const add = (t) => { t = t.trim(); if (!t) return; const p = { text: t, src: parts.length || hold ? get(t) : streamUrl(t) }; parts.push(p); wake?.() }
@@ -381,7 +386,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const R = Recognition(); if (!R) return
     stopSpeaking()
     const r = new R()
-    r.lang = 'en-US'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1
+    r.lang = langRef.current === 'de' ? 'de-DE' : 'en-US'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1
     let finalText = '', first = 0, last = 0, timer = 0, capture = null
     const stopAfter = (ms) => { clearTimeout(timer); timer = setTimeout(() => { try { r.stop() } catch { /* already stopped */ } }, ms) }
     stopAfter(nothingMs) // give up if nothing is said at all
@@ -467,7 +472,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       try {
         r = await c.stop()
         if (turn.cancelled) return
-        text = r.blob ? await transcribe(r.blob, context, verbatim) : ''
+        text = r.blob ? await transcribe(r.blob, context, verbatim, langRef.current) : ''
       } catch { text = '' }
       finally { setTranscribing(false) }
       if (turn.cancelled) return

@@ -1349,6 +1349,9 @@ html.coach-open-full, html.coach-open-full body { overflow: hidden; }
 .studio-card h4 { margin: 0; }
 @media (max-width: 420px) { .studio-card { grid-template-columns: 110px minmax(0, 1fr); gap: .8rem; } }
 .studio-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: start; justify-content: space-between; }
+.arena-lang { padding: .8rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; }
+.arena-lang .arena-lang-pick { display: flex; gap: .4rem; }
+.arena-lang .small { flex: 1 1 260px; }
 .practice-counter { display: flex; align-items: center; gap: .75rem; padding: .5rem .55rem .5rem .6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: 0 2px 10px rgba(11, 26, 68, .06); }
 .practice-counter-icon { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: var(--orange); flex: none; }
 .practice-counter-text { display: grid; line-height: 1.1; }

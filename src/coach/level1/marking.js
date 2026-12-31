@@ -103,8 +103,9 @@ function dealOf(ev, sc) {
 // ---- Counting ---------------------------------------------------------------
 
 const ORDER = ['i1', 'i2', 'i3']
-const ACCEPT_START = /^(?:ok|okay|fine|deal|yes|yeah|sure|alright|all right|agreed)\b/
-const BARE_YES = /^(?:(?:ok|okay|fine|deal|yes|yeah|sure|alright|all right|agreed|sounds good|that works|great|good|then|so|right|well)\s*)+$/
+// The German Arena trial (31 December 2026) adds the German short yeses ("Okay, 8 % dann" works like "Okay, 8% then").
+const ACCEPT_START = /^(?:ok|okay|fine|deal|yes|yeah|sure|alright|all right|agreed|ja|gut|na gut|also gut|passt|einverstanden|abgemacht|alles klar|in ordnung|geht klar|machen wir)\b/
+const BARE_YES = /^(?:(?:ok|okay|fine|deal|yes|yeah|sure|alright|all right|agreed|sounds good|that works|great|good|then|so|right|well|ja|gut|passt|einverstanden|abgemacht|alles klar|in ordnung|geht klar|klingt gut|prima|super|dann|also|na|machen wir)\s*)+$/
 
 // One marking (the AI's evidence) -> five counted marks, each with its three report parts.
 export function countMarking(raw, lines, sc) {

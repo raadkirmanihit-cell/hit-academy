@@ -229,7 +229,9 @@ export function trackPitch(x, rate, step = 0.03) {
 const median = (xs) => { if (!xs.length) return 0; const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] }
 const pct = (xs, p) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor((s.length - 1) * p)] || 0 }
 
-export const HEDGES = ['um', 'uh', 'erm', 'er', 'hmm', 'aah', 'kind of', 'sort of', 'i guess', 'maybe', 'just', 'i mean', 'you know', 'actually', 'sorry', 'i was wondering', 'a little bit', 'hopefully']
+export const HEDGES = ['um', 'uh', 'erm', 'er', 'hmm', 'aah', 'kind of', 'sort of', 'i guess', 'maybe', 'just', 'i mean', 'you know', 'actually', 'sorry', 'i was wondering', 'a little bit', 'hopefully',
+  // German Arena trial (31 December 2026), umlauts written out (see plainLetters): fillers, then softeners.
+  'aeh', 'aehm', 'oeh', 'irgendwie', 'vielleicht', 'eigentlich', 'sozusagen', 'quasi', 'ein bisschen', 'eventuell', 'hoffentlich', 'ich glaube', 'ich wollte fragen', 'ich weiss nicht']
 
 // Fillers written in different ways ("umm", "uhm", "errm", "hmmm", "aaah") are counted as one word each.
 export function fillerForms(t) {
@@ -237,8 +239,11 @@ export function fillerForms(t) {
     .replace(/\b(?:u+h*m+|u+m+)\b/g, 'um').replace(/\bu+h+\b/g, 'uh').replace(/\be+r+m+\b/g, 'erm').replace(/\be+r{2,}\b/g, 'er')
     .replace(/\bh+m{2,}\b|\bhm\b/g, 'hmm').replace(/\ba{2,}h*\b|\bah{2,}\b/g, 'aah')
 }
+// German letters written out, so German fillers (äh, ähm, öh) are counted too instead of losing their first letter.
+const plainLetters = (t) => t.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .replace(/\bae+h+\b/g, 'aeh').replace(/\bae+h*m+\b/g, 'aehm').replace(/\boe+h+m*\b/g, 'oeh')
 export function countHedges(text) {
-  const t = ' ' + fillerForms(String(text).toLowerCase().replace(/[^a-z' ]+/g, ' ')).replace(/\s+/g, ' ') + ' '
+  const t = ' ' + fillerForms(plainLetters(String(text).toLowerCase()).replace(/[^a-z' ]+/g, ' ')).replace(/\s+/g, ' ') + ' '
   const found = []
   for (const h of HEDGES) {
     const m = t.split(' ' + h + ' ').length - 1
@@ -454,7 +459,7 @@ export function raisedVoiceText(r) {
   }
 }
 export const RAISED_NOTE = 'Compared with your own normal voice in this role-play. A guide only: microphones and phones can even out or exaggerate volume, so it never changes your score.'
-export const FILLERS = ['um', 'uh', 'erm', 'er', 'hmm', 'aah']
+export const FILLERS = ['um', 'uh', 'erm', 'er', 'hmm', 'aah', 'aeh', 'aehm', 'oeh'] // the last three: German (äh, ähm, öh)
 // How many fillers is "a lot" (Raad, 2026-12-05), counted per 100 spoken words so long and short answers
 // compare fairly: up to 3 is natural, 4 to 6 is noticeable, 7 or more is a lot. At a key moment (the turn
 // that states a number, a limit or a no), 2 or more fillers already sound unsure.
