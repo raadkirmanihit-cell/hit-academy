@@ -96,9 +96,10 @@ RAPPORT: cold = short, sharp, defensive ("I know it's late. You don't need to te
     background: [
       { h: 'The situation', items: [
         'You own a design agency with 8 people. You have been in this office for 4 years.',
-        'Your lease ends in 3 months. You pay €2,000 a month.',
+        'Your lease ends in 3 months. You pay €2,000 a month. Your last lease ran for two years.',
         'Chris has written that the rent goes up to €2,400 a month with the new lease.',
         'Chris has tried to call you over the last two days, and you haven\'t called back.',
+        'A removal van was outside last week, and the floor above has been empty since.',
       ] },
       { h: 'Who you are dealing with', items: [
         'Chris, who owns the building and rents out the other floors too.',
@@ -108,6 +109,7 @@ RAPPORT: cold = short, sharp, defensive ("I know it's late. You don't need to te
         'Moving would cost you about €8,000.',
         'Your agency has healthy savings.',
         'Your agency has always handled small repairs in the office itself.',
+        'You have paid every month on time, by standing order.',
       ] },
       { h: 'What is at stake', items: [
         'Your monthly costs, and an office your team likes.',
