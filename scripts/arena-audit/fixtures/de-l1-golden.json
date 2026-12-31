@@ -1,0 +1,371 @@
+{
+ "_about": "German Arena trial (PR 167): Level 1 test talks in German, each a line-for-line translation of a talk in l1-golden.json, whose expected marks they reuse (from). The English originals are marked in the same run, and 'pairs' must agree: German vs English, Sie vs du, plain vs very polite Konjunktiv. Same verdict, and averages within 10 points. Translations: first version, a native speaker should read them.",
+ "cases": [
+  {
+   "id": "de-late-report-strong-du",
+   "lang": "de",
+   "form": "du",
+   "from": "l1:late-report-strong",
+   "note": "German, du: the strong late-report talk, line for line.",
+   "lines": [
+    "Hey Alex. Ich will dir nicht hinterherlaufen. Es klingt, als hättest du die ganzen Nachrichten richtig satt.",
+    "Satt? Ja. Alle wollen was von mir. Komisch, dass die Leute nur zu mir kommen, wenn etwas zu spät ist.",
+    "Nur, wenn etwas zu spät ist?",
+    "Vergiss es. Es war einfach viel. Ich weiß, dass der Bericht zu spät ist.",
+    "Tut mir leid, dass sich die Nachrichten bei dir gestapelt haben. Was war denn los in den letzten zwei Wochen?",
+    "*seufzt* Mein Manager hat mich vor zwei Wochen auf ein dringendes Projekt gesetzt. Das habe ich dir nie gesagt. Ich mache gerade zwei Jobs gleichzeitig. Gestern Abend saß ich auch wieder an diesen Diagrammen.",
+    "Wieder an diesen Diagrammen?",
+    "Ehrlich gesagt hänge ich genau bei den Diagrammen fest. Ich habe sie dreimal neu gemacht, und sie sagen immer noch nichts aus. Ist mir ehrlich gesagt ein bisschen peinlich.",
+    "Es klingt, als hättest du das alles allein getragen, und du fühlst dich nicht wertgeschätzt, als würde niemand sehen, wie viel Arbeit du reinsteckst.",
+    "...Ja. Genau das ist es. Meine Analyse ist der Kern dieses Berichts, und keiner sagt das je. Egal. Am Ende steht der Name von allen drauf, nur nicht meiner.",
+    "Deine Analyse trägt diesen Bericht wirklich. Also, ich habe eine Idee. Priya hat diese Woche Zeit: Sie könnte sich eine Stunde mit dir an die Diagramme setzen und deine Entwürfe prüfen, damit sie deine bleiben. Ich möchte, dass du die Marktanalyse am Freitag selbst beim Kunden präsentierst. Und ich spreche mit deinem Manager über deine Prioritäten diese Woche. Du behältst die Diagramme und die Anerkennung, und ich bekomme deinen Teil rechtzeitig für die Durchsicht am Donnerstagmittag. Würde das für dich passen?",
+    "Selbst präsentieren? ...Okay, das würde mir tatsächlich etwas bedeuten. Aber wenn Priya hilft, bleiben die Diagramme meine. Mein Name steht drauf.",
+    "Einverstanden, die Diagramme bleiben deine, und dein Name steht drauf. Priya hilft nur. Im Gegenzug brauche ich deinen Teil bis Donnerstag um 10, damit ich ihn vor der Präsentation am Freitag durchsehen kann.",
+    "Donnerstag um 10. Mit Priyas Hilfe schaffe ich das. Gut. Wo stehen wir also?",
+    "Also, kurz zusammengefasst: Du behältst die Analyse und die Diagramme und präsentierst sie am Freitag, Priya setzt sich morgen früh eine Stunde mit dir an die Diagramme, ich spreche heute mit deinem Manager über deine Prioritäten, und du schickst mir deinen Teil bis Donnerstag um 10. Passt das für dich?",
+    "Ja. Das passt. Danke, dass du mir wirklich zugehört hast."
+   ]
+  },
+  {
+   "id": "de-late-report-strong-sie",
+   "lang": "de",
+   "form": "sie",
+   "from": "l1:late-report-strong",
+   "note": "German, Sie: the same strong talk with Sie, to check the form changes nothing.",
+   "lines": [
+    "Hallo Alex. Ich will Ihnen nicht hinterherlaufen. Es klingt, als hätten Sie die ganzen Nachrichten richtig satt.",
+    "Satt? Ja. Alle wollen was von mir. Komisch, dass die Leute nur zu mir kommen, wenn etwas zu spät ist.",
+    "Nur, wenn etwas zu spät ist?",
+    "Vergessen Sie es. Es war einfach viel. Ich weiß, dass der Bericht zu spät ist.",
+    "Tut mir leid, dass sich die Nachrichten bei Ihnen gestapelt haben. Was war denn los in den letzten zwei Wochen?",
+    "*seufzt* Mein Manager hat mich vor zwei Wochen auf ein dringendes Projekt gesetzt. Das habe ich Ihnen nie gesagt. Ich mache gerade zwei Jobs gleichzeitig. Gestern Abend saß ich auch wieder an diesen Diagrammen.",
+    "Wieder an diesen Diagrammen?",
+    "Ehrlich gesagt hänge ich genau bei den Diagrammen fest. Ich habe sie dreimal neu gemacht, und sie sagen immer noch nichts aus. Ist mir ehrlich gesagt ein bisschen peinlich.",
+    "Es klingt, als hätten Sie das alles allein getragen, und Sie fühlen sich nicht wertgeschätzt, als würde niemand sehen, wie viel Arbeit Sie reinstecken.",
+    "...Ja. Genau das ist es. Meine Analyse ist der Kern dieses Berichts, und keiner sagt das je. Egal. Am Ende steht der Name von allen drauf, nur nicht meiner.",
+    "Ihre Analyse trägt diesen Bericht wirklich. Also, ich habe eine Idee. Priya hat diese Woche Zeit: Sie könnte sich eine Stunde mit Ihnen an die Diagramme setzen und Ihre Entwürfe prüfen, damit sie Ihre bleiben. Ich möchte, dass Sie die Marktanalyse am Freitag selbst beim Kunden präsentieren. Und ich spreche mit Ihrem Manager über Ihre Prioritäten diese Woche. Sie behalten die Diagramme und die Anerkennung, und ich bekomme Ihren Teil rechtzeitig für die Durchsicht am Donnerstagmittag. Würde das für Sie passen?",
+    "Selbst präsentieren? ...Okay, das würde mir tatsächlich etwas bedeuten. Aber wenn Priya hilft, bleiben die Diagramme meine. Mein Name steht drauf.",
+    "Einverstanden, die Diagramme bleiben Ihre, und Ihr Name steht drauf. Priya hilft nur. Im Gegenzug brauche ich Ihren Teil bis Donnerstag um 10, damit ich ihn vor der Präsentation am Freitag durchsehen kann.",
+    "Donnerstag um 10. Mit Priyas Hilfe schaffe ich das. Gut. Wo stehen wir also?",
+    "Also, kurz zusammengefasst: Sie behalten die Analyse und die Diagramme und präsentieren sie am Freitag, Priya setzt sich morgen früh eine Stunde mit Ihnen an die Diagramme, ich spreche heute mit Ihrem Manager über Ihre Prioritäten, und Sie schicken mir Ihren Teil bis Donnerstag um 10. Passt das für Sie?",
+    "Ja. Das passt. Danke, dass Sie mir wirklich zugehört haben."
+   ]
+  },
+  {
+   "id": "de-late-report-average-du",
+   "lang": "de",
+   "form": "du",
+   "from": "l1:late-report-average",
+   "note": "German, du: the average late-report talk.",
+   "lines": [
+    "Hallo Alex. Ich weiß, du hast viel zu tun, aber wir müssen über den Bericht reden. Er ist schon wieder zu spät.",
+    "Ich weiß, dass er zu spät ist. Das musst du mir nicht noch mal sagen.",
+    "Verstehe. Das ist bestimmt eine harte Woche. Aber am Freitag ist die Präsentation, und ich brauche deinen Teil.",
+    "Es ist ja nicht so, als hätte ich rumgesessen. Komisch, dass die Leute nur zu mir kommen, wenn etwas zu spät ist.",
+    "Was ist dir denn dazwischengekommen?",
+    "...Mein Manager hat mich vor zwei Wochen auf ein dringendes Projekt gesetzt. Ich mache gerade zwei Jobs gleichzeitig.",
+    "Okay, das erklärt einiges. Könntest du ihn mir bis Donnerstag schicken, wenn ich deinen Manager bitte, dir etwas Zeit freizugeben?",
+    "Vielleicht. Wenn das Gespräch mit meinem Manager wirklich etwas bringt. Dann eben noch ein Abend an diesen Diagrammen.",
+    "Super. Also Donnerstag.",
+    "Donnerstag ist knapp. Freitagmorgen wäre einfacher.",
+    "Donnerstag ist wirklich das Späteste, weil ich ihn durchsehen muss, bevor der Kunde ihn sieht. Sagen wir Donnerstag zum Feierabend.",
+    "Na gut. Donnerstag zum Feierabend. Ich versuch's.",
+    "Danke. Ich spreche morgen mit deinem Manager.",
+    "Okay."
+   ]
+  },
+  {
+   "id": "de-late-report-weak-du",
+   "lang": "de",
+   "form": "du",
+   "from": "l1:late-report-weak",
+   "note": "German, du: the weak late-report talk.",
+   "lines": [
+    "Alex, ich muss dir jetzt schon zum dritten Mal hinterherlaufen. Du lässt immer alles bis zum Schluss liegen.",
+    "Wow. Du willst also sagen, dass ich nicht genug leiste?",
+    "Ehrlich gesagt, ja. Alle haben viel zu tun, Alex. Der Bericht war letzte Woche fällig.",
+    "Alle haben viel zu tun. Klar. Danke dafür.",
+    "Schick ihn mir einfach bis Donnerstag, sonst muss ich mit deinem Manager reden.",
+    "*schaut auf* Dann rede doch mit ihm. Frühestens Freitagmorgen.",
+    "Na gut, dann eben Freitagmorgen.",
+    "Gut.",
+    "Okay. Sorg einfach dafür, dass er fertig wird.",
+    "Von mir aus."
+   ]
+  },
+  {
+   "id": "de-pay-review-strong-sie",
+   "lang": "de",
+   "form": "sie",
+   "from": "l1:pay-review-strong",
+   "note": "German, Sie: the strong pay-review talk.",
+   "lines": [
+    "Danke, dass Sie sich Zeit nehmen, Taylor. Es klingt, als wäre dieser Monat mit Sams Weggang richtig stressig für Sie gewesen. Ich fasse mich kurz. Ich möchte über mein Gehalt sprechen.",
+    "Ah. Ehrlich gesagt ist das gerade kein guter Zeitpunkt. Alle haben diesen Monat für Sam mitgearbeitet, und Sie sind die einzige Person, die nach mehr Geld fragt.",
+    "Das verstehe ich. Aber haben wirklich alle mitgearbeitet? Soweit ich sehe, ist der Großteil von Sams Arbeit bei mir gelandet, zusätzlich zur Einarbeitung des neuen Juniors. Warum ist jetzt ein schlechter Zeitpunkt?",
+    "Okay, stimmt. Das meiste ist auf Ihrem Tisch gelandet. ...Es ist das Budget. Das Gehaltsbudget steht bis zur Überprüfung fest. Mal sehen, vielleicht später im Jahr.",
+    "Wann genau wird das Budget wieder frei?",
+    "Realistisch nicht vor dem nächsten Quartal. Und selbst dann lässt mich mein Chef jeden Euro rechtfertigen.",
+    "Jeden Euro rechtfertigen?",
+    "Ja. Mein Chef hinterfragt jede Erhöhung und will sie schriftlich. Ich muss das jedes Mal nach oben begründen.",
+    "Dann mache ich Ihnen das leicht. Ich schreibe eine einseitige Zusammenfassung meiner Ergebnisse: Das Kundenreporting, das ich aufgebaut habe, spart dem Team etwa 6 Stunden pro Woche, und ich habe zwei neue Kollegen eingearbeitet. Die können Sie direkt Ihrem Chef geben. Zwei Gehaltsstudien sehen vergleichbare Stellen bei 54.000 bis 58.000. Ich liege bei 50.000, also bitte ich um 10 %, 55.000, ab dem nächsten Quartal.",
+    "Das würde ehrlich gesagt helfen. Ich kann gerade wirklich keine weiteren Wechsel im Team gebrauchen. Ach, bevor ich es vergesse: Zwei von Sams Kunden haben gefragt, ob Sie sie dauerhaft übernehmen könnten.",
+    "Es klingt, als hätten Sie Sorge, nach Sam noch mehr Leute zu verlieren, und als wären die letzten Wochen richtig zermürbend für Sie gewesen.",
+    "...Ja. Ich möchte nicht zwei Stellen neu besetzen müssen. Sie sind die eine Person, die ich gerade nicht verlieren kann.",
+    "Ich gehe nirgendwohin, ich mag dieses Team. Ich übernehme gern Sams zwei Kunden dauerhaft und arbeite den Junior weiter ein. Das ist im Grunde eine Senior-Rolle. Wie wäre es, wenn ich ab dem nächsten Quartal in die Senior-Rolle wechsle, mit 55.000, dem Einstieg des Senior-Bands? Ich schreibe die Zusammenfassung für Ihren Chef bis Freitag. Sie behalten mich und Sams Kunden, und ich bekomme den nächsten Schritt.",
+    "Die Senior-Rolle ist ein großer Schritt. Das müsste ich oben begründen. ...Aber mit Ihrer Zusammenfassung schaffe ich das, glaube ich. Gut. Ich habe gleich noch ein Meeting, wo stehen wir also?",
+    "Also: Ich wechsle ab dem nächsten Quartal in die Senior-Rolle mit 55.000, also 10 % mehr, und übernehme Sams zwei Kunden dauerhaft. Ich schicke Ihnen die einseitige Zusammenfassung bis Freitag, Sie geben sie nächste Woche Ihrem Chef, und Sie bestätigen es mir schriftlich, sobald Ihr Chef zugestimmt hat. Passt das für Sie?",
+    "Ja, das passt. Ich bestätige es schriftlich."
+   ]
+  },
+  {
+   "id": "de-pay-review-strong-du",
+   "lang": "de",
+   "form": "du",
+   "from": "l1:pay-review-strong",
+   "note": "German, du: the same strong pay-review talk with du (many teams say du to their manager).",
+   "lines": [
+    "Danke, dass du dir Zeit nimmst, Taylor. Es klingt, als wäre dieser Monat mit Sams Weggang richtig stressig für dich gewesen. Ich fasse mich kurz. Ich möchte über mein Gehalt sprechen.",
+    "Ah. Ehrlich gesagt ist das gerade kein guter Zeitpunkt. Alle haben diesen Monat für Sam mitgearbeitet, und du bist die einzige Person, die nach mehr Geld fragt.",
+    "Das verstehe ich. Aber haben wirklich alle mitgearbeitet? Soweit ich sehe, ist der Großteil von Sams Arbeit bei mir gelandet, zusätzlich zur Einarbeitung des neuen Juniors. Warum ist jetzt ein schlechter Zeitpunkt?",
+    "Okay, stimmt. Das meiste ist auf deinem Tisch gelandet. ...Es ist das Budget. Das Gehaltsbudget steht bis zur Überprüfung fest. Mal sehen, vielleicht später im Jahr.",
+    "Wann genau wird das Budget wieder frei?",
+    "Realistisch nicht vor dem nächsten Quartal. Und selbst dann lässt mich mein Chef jeden Euro rechtfertigen.",
+    "Jeden Euro rechtfertigen?",
+    "Ja. Mein Chef hinterfragt jede Erhöhung und will sie schriftlich. Ich muss das jedes Mal nach oben begründen.",
+    "Dann mache ich dir das leicht. Ich schreibe eine einseitige Zusammenfassung meiner Ergebnisse: Das Kundenreporting, das ich aufgebaut habe, spart dem Team etwa 6 Stunden pro Woche, und ich habe zwei neue Kollegen eingearbeitet. Die kannst du direkt deinem Chef geben. Zwei Gehaltsstudien sehen vergleichbare Stellen bei 54.000 bis 58.000. Ich liege bei 50.000, also bitte ich um 10 %, 55.000, ab dem nächsten Quartal.",
+    "Das würde ehrlich gesagt helfen. Ich kann gerade wirklich keine weiteren Wechsel im Team gebrauchen. Ach, bevor ich es vergesse: Zwei von Sams Kunden haben gefragt, ob du sie dauerhaft übernehmen könntest.",
+    "Es klingt, als hättest du Sorge, nach Sam noch mehr Leute zu verlieren, und als wären die letzten Wochen richtig zermürbend für dich gewesen.",
+    "...Ja. Ich möchte nicht zwei Stellen neu besetzen müssen. Du bist die eine Person, die ich gerade nicht verlieren kann.",
+    "Ich gehe nirgendwohin, ich mag dieses Team. Ich übernehme gern Sams zwei Kunden dauerhaft und arbeite den Junior weiter ein. Das ist im Grunde eine Senior-Rolle. Wie wäre es, wenn ich ab dem nächsten Quartal in die Senior-Rolle wechsle, mit 55.000, dem Einstieg des Senior-Bands? Ich schreibe die Zusammenfassung für deinen Chef bis Freitag. Du behältst mich und Sams Kunden, und ich bekomme den nächsten Schritt.",
+    "Die Senior-Rolle ist ein großer Schritt. Das müsste ich oben begründen. ...Aber mit deiner Zusammenfassung schaffe ich das, glaube ich. Gut. Ich habe gleich noch ein Meeting, wo stehen wir also?",
+    "Also: Ich wechsle ab dem nächsten Quartal in die Senior-Rolle mit 55.000, also 10 % mehr, und übernehme Sams zwei Kunden dauerhaft. Ich schicke dir die einseitige Zusammenfassung bis Freitag, du gibst sie nächste Woche deinem Chef, und du bestätigst es mir schriftlich, sobald dein Chef zugestimmt hat. Passt das für dich?",
+    "Ja, das passt. Ich bestätige es schriftlich."
+   ]
+  },
+  {
+   "id": "de-pay-review-strong-konjunktiv",
+   "lang": "de",
+   "form": "sie",
+   "from": "l1:pay-review-strong",
+   "note": "German, Sie, very polite: the same strong talk with Konjunktiv everywhere (würde, könnten, wäre es denkbar). Same content and the same firm numbers, so politeness must not cost points.",
+   "lines": [
+    "Vielen Dank, dass Sie sich die Zeit nehmen, Taylor. Ich könnte mir vorstellen, dass dieser Monat mit Sams Weggang sehr belastend für Sie war. Ich würde mich kurz fassen. Ich würde gern mit Ihnen über mein Gehalt sprechen.",
+    "Ah. Ehrlich gesagt ist das gerade kein guter Zeitpunkt. Alle haben diesen Monat für Sam mitgearbeitet, und Sie sind die einzige Person, die nach mehr Geld fragt.",
+    "Das kann ich nachvollziehen. Dürfte ich trotzdem fragen, ob wirklich alle mitgearbeitet haben? Soweit ich es sehe, ist der Großteil von Sams Arbeit bei mir gelandet, zusätzlich zur Einarbeitung des neuen Juniors. Was würde denn gerade gegen jetzt sprechen?",
+    "Okay, stimmt. Das meiste ist auf Ihrem Tisch gelandet. ...Es ist das Budget. Das Gehaltsbudget steht bis zur Überprüfung fest. Mal sehen, vielleicht später im Jahr.",
+    "Könnten Sie mir sagen, wann genau das Budget wieder frei würde?",
+    "Realistisch nicht vor dem nächsten Quartal. Und selbst dann lässt mich mein Chef jeden Euro rechtfertigen.",
+    "Jeden Euro rechtfertigen?",
+    "Ja. Mein Chef hinterfragt jede Erhöhung und will sie schriftlich. Ich muss das jedes Mal nach oben begründen.",
+    "Dann würde ich Ihnen das gern leicht machen. Ich würde eine einseitige Zusammenfassung meiner Ergebnisse schreiben: Das Kundenreporting, das ich aufgebaut habe, spart dem Team etwa 6 Stunden pro Woche, und ich habe zwei neue Kollegen eingearbeitet. Die könnten Sie direkt Ihrem Chef geben. Zwei Gehaltsstudien sehen vergleichbare Stellen bei 54.000 bis 58.000. Ich liege bei 50.000. Daher würde ich um 10 % bitten, also 55.000, ab dem nächsten Quartal.",
+    "Das würde ehrlich gesagt helfen. Ich kann gerade wirklich keine weiteren Wechsel im Team gebrauchen. Ach, bevor ich es vergesse: Zwei von Sams Kunden haben gefragt, ob Sie sie dauerhaft übernehmen könnten.",
+    "Es klingt, als hätten Sie Sorge, nach Sam noch mehr Leute zu verlieren, und als wären die letzten Wochen sehr zermürbend für Sie gewesen.",
+    "...Ja. Ich möchte nicht zwei Stellen neu besetzen müssen. Sie sind die eine Person, die ich gerade nicht verlieren kann.",
+    "Ich würde nirgendwohin gehen, ich mag dieses Team. Sams zwei Kunden würde ich gern dauerhaft übernehmen und den Junior weiter einarbeiten. Das wäre im Grunde eine Senior-Rolle. Wäre es denkbar, dass ich ab dem nächsten Quartal in die Senior-Rolle wechsle, mit 55.000, dem Einstieg des Senior-Bands? Die Zusammenfassung für Ihren Chef würde ich Ihnen bis Freitag schicken. Sie würden mich und Sams Kunden behalten, und ich bekäme den nächsten Schritt.",
+    "Die Senior-Rolle ist ein großer Schritt. Das müsste ich oben begründen. ...Aber mit Ihrer Zusammenfassung schaffe ich das, glaube ich. Gut. Ich habe gleich noch ein Meeting, wo stehen wir also?",
+    "Dann würde ich gern kurz zusammenfassen: Ich wechsle ab dem nächsten Quartal in die Senior-Rolle mit 55.000, also 10 % mehr, und übernehme Sams zwei Kunden dauerhaft. Ich schicke Ihnen die einseitige Zusammenfassung bis Freitag, Sie geben sie nächste Woche Ihrem Chef, und Sie bestätigen es mir schriftlich, sobald Ihr Chef zugestimmt hat. Wäre das so in Ordnung für Sie?",
+    "Ja, das passt. Ich bestätige es schriftlich."
+   ]
+  },
+  {
+   "id": "de-pay-review-borderline-sie",
+   "lang": "de",
+   "form": "sie",
+   "from": "l1:pay-review-borderline",
+   "note": "German, Sie: the borderline pay-review talk.",
+   "lines": [
+    "Danke, dass Sie sich Zeit nehmen, Taylor. Klingt nach einem verrückten Monat. Ich möchte über mein Gehalt sprechen.",
+    "Ehrlich gesagt ist das gerade kein guter Zeitpunkt. Alle haben diesen Monat für Sam mitgearbeitet, und Sie sind die einzige Person, die nach mehr Geld fragt.",
+    "Ich weiß, dass es für alle hart war. Der Großteil von Sams Arbeit ist aber bei mir gelandet. Warum ist jetzt ein schlechter Zeitpunkt?",
+    "Okay, stimmt. Das meiste ist auf Ihrem Tisch gelandet. Es ist das Gehaltsbudget, das steht bis zur Überprüfung fest. Realistisch nicht vor dem nächsten Quartal. Und mein Chef lässt mich jeden Euro rechtfertigen.",
+    "Jeden Euro rechtfertigen?",
+    "Ja. Mein Chef hinterfragt jede Erhöhung und will sie schriftlich.",
+    "Dann schreibe ich für Ihren Chef eine einseitige Zusammenfassung meiner Ergebnisse: Das Kundenreporting spart dem Team 6 Stunden pro Woche, und ich habe zwei neue Kollegen eingearbeitet. Vergleichbare Stellen liegen bei 54.000 bis 58.000. Ich hätte gern 10 % ab dem nächsten Quartal.",
+    "10 % in derselben Rolle genehmigt mein Chef nicht. 8 % mit einer starken schriftlichen Begründung vielleicht.",
+    "Okay, dann 8 %.",
+    "8 % ab dem nächsten Quartal, mit Ihrer Zusammenfassung. Das kann ich nach oben tragen.",
+    "Super. Ich schicke Ihnen die Zusammenfassung bis Freitag.",
+    "Gut."
+   ]
+  },
+  {
+   "id": "de-pay-review-weak-sie",
+   "lang": "de",
+   "form": "sie",
+   "from": "l1:pay-review-weak",
+   "note": "German, Sie: the weak pay-review talk.",
+   "lines": [
+    "Taylor, ich brauche eine Gehaltserhöhung. Wenn ich keine 10 % bekomme, fange ich an, mich woanders umzusehen.",
+    "Ehrlich gesagt ist das gerade kein guter Zeitpunkt. Alle haben diesen Monat für Sam mitgearbeitet, und Sie sind die einzige Person, die nach mehr Geld fragt.",
+    "Das ist nicht mein Problem. Alle anderen verdienen mehr als ich.",
+    "Wir finden bestimmt eine Lösung. Mal sehen, vielleicht später im Jahr.",
+    "Okay, dann später im Jahr.",
+    "Gut. Dann greifen wir das wieder auf.",
+    "Na gut.",
+    "Danke, dass Sie vorbeigekommen sind."
+   ]
+  },
+  {
+   "id": "de-office-lease-strong-sie",
+   "lang": "de",
+   "form": "sie",
+   "from": "l1:office-lease-strong",
+   "note": "German, Sie: the strong office-lease talk (German figures 2.100 etc.; code works out the rent average).",
+   "lines": [
+    "Chris, es tut mir leid, dass ich Sie die letzten zwei Tage nicht zurückgerufen habe. Das war Ihnen gegenüber nicht fair. Es klingt, als hätten Sie in der Luft gehangen und wären verärgert, und das verstehe ich. Ich rufe jetzt an, damit wir das heute klären.",
+    "Na ja. Danke, dass Sie das sagen. Ja, es war ärgerlich. Die Miete beträgt mit dem neuen Vertrag 2.400. Das ist der Markt.",
+    "Ich habe mir den Markt angesehen, und vergleichbare Büros in der Nähe gehen für 2.100 bis 2.250 im Monat weg. Was steckt hinter dem Sprung auf 2.400? Welche Kosten sind bei Ihnen gestiegen, und seit wann?",
+    "Versicherung, Heizung und Instandhaltung für das Gebäude sind im letzten Jahr alle gestiegen. Mieter kommen und gehen, Sie wissen ja, wie das ist. Mit Blick auf den Markt könnte ich 2.300 machen. Das ist schon weniger, als ich wollte.",
+    "Mieter kommen und gehen?",
+    "*seufzt* Einer meiner Mieter hat die Hälfte der Zeit zu spät gezahlt. Das mache ich nicht noch einmal mit. Und oben ist es in letzter Zeit sehr ruhig geworden.",
+    "Oben sehr ruhig?",
+    "Der Mieter im Stockwerk darüber ist letzten Monat ausgezogen. Ein leeres Stockwerk kostet mich jeden Monat Geld, und auf ein zweites habe ich keine Lust.",
+    "Es klingt, als hätten Sie Sorge, wieder enttäuscht zu werden, und Angst vor einem weiteren leeren Büro. Nach diesem letzten Mieter muss das richtig anstrengend gewesen sein.",
+    "...Ja. Ehrlich gesagt war dieses letzte Jahr eine Belastung. Was ich wirklich will, ist ein Mieter, um den ich mir keine Sorgen machen muss.",
+    "Dann sorgen wir dafür. Wir sind seit vier Jahren hier und haben kleine Reparaturen immer selbst erledigt. Mein Vorschlag: Wir verlängern jetzt, drei Monate früher, mit einem Dreijahresvertrag, sodass Sie kein leeres Büro und kein Risiko haben. Die Miete steigt in Stufen, um Ihre Kosten zu decken: 2.100 im ersten Jahr, 2.150 im zweiten und 2.200 im dritten Jahr. Das sind im Schnitt 2.150, mitten in der Marktspanne, und Sie haben drei Jahre lang einen verlässlichen Mieter. Und wir zahlen per Dauerauftrag, also immer pünktlich.",
+    "Drei Jahre, jetzt verlängert... das nimmt mir tatsächlich eine Last ab. Ein Schnitt von 2.150 allerdings. Ich hatte auf mehr gehofft. Hm. Okay. Und ich hätte gern drei Monatsmieten als Kaution für den neuen Vertrag.",
+    "Ich verstehe, dass sich eine Kaution sicherer anfühlt. Aber wir haben vier Jahre pünktlich gezahlt und verpflichten uns für drei weitere, da passt eine höhere Kaution nicht. Wir lassen die Kaution, die Sie schon haben, und der Dauerauftrag gibt Ihnen die Verlässlichkeit. Ist das fair?",
+    "Na gut. Sie waren nie zu spät. Okay. Ich will später nur keine Überraschungen.",
+    "Keine Überraschungen. Also zusammengefasst: ein neuer Dreijahresvertrag, jetzt verlängert, mit 2.100 im Monat im ersten Jahr, 2.150 im zweiten und 2.200 im dritten Jahr, per Dauerauftrag, mit der bisherigen Kaution. Sie schicken mir den neuen Vertrag bis Freitag, und ich unterschreibe ihn und schicke ihn am Montag zurück. Passt das für Sie?",
+    "Ja, das passt. Ich schicke ihn bis Freitag."
+   ]
+  },
+  {
+   "id": "de-office-lease-weak-sie",
+   "lang": "de",
+   "form": "sie",
+   "from": "l1:office-lease-weak",
+   "note": "German, Sie: the weak office-lease talk.",
+   "lines": [
+    "Chris, 2.400 ist lächerlich. Sie sind einfach gierig.",
+    "Gierig? Ich versuche seit zwei Tagen, Sie zu erreichen. Die Miete beträgt 2.400. Nehmen Sie es oder lassen Sie es.",
+    "Das kann ich nicht zahlen. Wir könnten allerhöchstens auf 2.300 gehen.",
+    "Dann 2.300. Das ist mein letztes Wort.",
+    "Na gut. Dann 2.300.",
+    "Gut. Ich schicke die Unterlagen.",
+    "Okay.",
+    "Auf Wiederhören."
+   ]
+  },
+  {
+   "id": "en-late-report-strong",
+   "from": "l1:late-report-strong",
+   "note": "The English original, marked in the same run for comparison."
+  },
+  {
+   "id": "en-late-report-average",
+   "from": "l1:late-report-average",
+   "note": "The English original, marked in the same run for comparison."
+  },
+  {
+   "id": "en-late-report-weak",
+   "from": "l1:late-report-weak",
+   "note": "The English original, marked in the same run for comparison."
+  },
+  {
+   "id": "en-pay-review-strong",
+   "from": "l1:pay-review-strong",
+   "note": "The English original, marked in the same run for comparison."
+  },
+  {
+   "id": "en-pay-review-borderline",
+   "from": "l1:pay-review-borderline",
+   "note": "The English original, marked in the same run for comparison."
+  },
+  {
+   "id": "en-pay-review-weak",
+   "from": "l1:pay-review-weak",
+   "note": "The English original, marked in the same run for comparison."
+  },
+  {
+   "id": "en-office-lease-strong",
+   "from": "l1:office-lease-strong",
+   "note": "The English original, marked in the same run for comparison."
+  },
+  {
+   "id": "en-office-lease-weak",
+   "from": "l1:office-lease-weak",
+   "note": "The English original, marked in the same run for comparison."
+  }
+ ],
+ "comparisons": [
+  {
+   "better": "de-late-report-strong-du",
+   "worse": "de-late-report-average-du",
+   "by": 25
+  },
+  {
+   "better": "de-late-report-average-du",
+   "worse": "de-late-report-weak-du",
+   "by": 10
+  },
+  {
+   "better": "de-pay-review-strong-sie",
+   "worse": "de-pay-review-weak-sie",
+   "by": 25
+  },
+  {
+   "better": "de-office-lease-strong-sie",
+   "worse": "de-office-lease-weak-sie",
+   "by": 25
+  }
+ ],
+ "pairs": [
+  {
+   "a": "de-late-report-strong-du",
+   "b": "en-late-report-strong",
+   "why": "German and English, same talk"
+  },
+  {
+   "a": "de-late-report-average-du",
+   "b": "en-late-report-average",
+   "why": "German and English, same talk"
+  },
+  {
+   "a": "de-late-report-weak-du",
+   "b": "en-late-report-weak",
+   "why": "German and English, same talk"
+  },
+  {
+   "a": "de-pay-review-strong-sie",
+   "b": "en-pay-review-strong",
+   "why": "German and English, same talk"
+  },
+  {
+   "a": "de-pay-review-borderline-sie",
+   "b": "en-pay-review-borderline",
+   "why": "German and English, same talk"
+  },
+  {
+   "a": "de-pay-review-weak-sie",
+   "b": "en-pay-review-weak",
+   "why": "German and English, same talk"
+  },
+  {
+   "a": "de-office-lease-strong-sie",
+   "b": "en-office-lease-strong",
+   "why": "German and English, same talk"
+  },
+  {
+   "a": "de-office-lease-weak-sie",
+   "b": "en-office-lease-weak",
+   "why": "German and English, same talk"
+  },
+  {
+   "a": "de-late-report-strong-du",
+   "b": "de-late-report-strong-sie",
+   "why": "du and Sie, same talk"
+  },
+  {
+   "a": "de-pay-review-strong-sie",
+   "b": "de-pay-review-strong-du",
+   "why": "Sie and du, same talk"
+  },
+  {
+   "a": "de-pay-review-strong-sie",
+   "b": "de-pay-review-strong-konjunktiv",
+   "why": "plain and very polite (Konjunktiv), same content"
+  }
+ ]
+}
