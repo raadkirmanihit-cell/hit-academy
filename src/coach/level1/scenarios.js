@@ -244,13 +244,11 @@ RAPPORT: cold = charming but deflecting with flattery ("You're the best, you'll 
       ] },
       { h: 'Who you are dealing with', items: [
         'Taylor, your manager.',
-        'Pay rises above a small amount need sign-off from Taylor\'s boss.',
       ] },
       { h: 'What you know', items: [
         'Two salary surveys put similar roles at €54,000 to €58,000.',
         'Your results: you built the client reporting that saves the team about 6 hours a week, and you trained two new colleagues.',
         'You have no other job offer.',
-        'There is a senior analyst level above yours, with a higher pay band.',
       ] },
       { h: 'What is at stake', items: [
         'Your pay, which is the base for every future rise.',
