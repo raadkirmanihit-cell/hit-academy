@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { backend, isLive } from '../platform/backend.js'
 import { TermsLink } from '../ui/Terms.jsx'
 import { LEGAL } from '../content/terms.js'
-import { rolePlaysFor, rolePlaysAtTarget, TARGET_TURNS, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS } from './scoring.js'
+import { rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS } from './scoring.js'
 import { TOPUP_PRICE, TOPUP_MESSAGES, ARENA_PRICE, ARENA_TOKENS, COACH_MONTHLY_PRICE, SAY_FREE_CHECKS, MENTOR_ON, hasArena, offers } from '../content/pricing.js'
 import { useApp } from '../App.jsx'
 
@@ -316,7 +316,7 @@ export function TopUpCard({ onClose }) {
         <p className="coach-price"><strong className="tnum">€{TOPUP_PRICE}</strong> <span className="muted">one payment, including taxes</span></p>
       </div>
       <ul className="small">
-        <li>Enough for at least {rolePlaysFor(TOPUP_MESSAGES)} complete role-plays with feedback reports, about {rolePlaysAtTarget(TOPUP_MESSAGES)} if you close each within {TARGET_TURNS} messages</li>
+        <li>Enough for at least {rolePlaysFor(TOPUP_MESSAGES)} complete role-plays with feedback reports</li>
         <li>Valid for 12 months from today, added to what you have left</li>
         <li>For Arena role-plays and extra "Say it out loud" checks (1 token each){MENTOR_ON ? '; HIT Mentor has its own messages' : ''}</li>
         <li>No subscription: you pay once</li>

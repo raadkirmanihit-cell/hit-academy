@@ -12,7 +12,12 @@ import { isEcho } from '../src/coach/echo.js'
 import { MENTOR_ON } from '../src/content/pricing.js'
 import { challengeVoiceUser, challengeVoiceWithin } from './_challenge.js'
 
-const MODEL = () => process.env.OPENAI_STT_MODEL || 'gpt-4o-transcribe'
+// gpt-transcribe (Raad, 31 December 2026): OpenAI shuts gpt-4o-transcribe down on 26 February 2027. The new model
+// takes keywords and a languages list instead of one long instruction; if it ever refuses a turn, the old model
+// writes it down instead, until it is switched off.
+const MODEL = () => process.env.OPENAI_STT_MODEL || 'gpt-transcribe'
+const OLD_MODEL = 'gpt-4o-transcribe'
+const isNew = (m) => m === 'gpt-transcribe'
 const MAX_BYTES = 3 * 1024 * 1024 // a turn is at most 2.5 minutes; some phones record at a higher quality than asked
 
 // A simple brake against misuse, per server instance: 120 turns an hour per learner.
@@ -139,6 +144,36 @@ export function promptFor(context, verbatim = false) {
     (terms.length ? `Names, numbers and terms that may come up: ${terms.join(', ')}.` : '')
 }
 
+// The fillers are literal sounds that may be in the audio, so they go in as keywords for the new model, with
+// the scene's names and numbers and the words of the character's last line (a reply often repeats them:
+// "I'm not chasing you"). Keywords are only hints: the model writes one only when it is heard.
+export const FILLERS = ['um', 'uh', 'erm', 'er', 'hmm', 'mm', 'aah']
+const PLAIN = new Set(('about above after again against because before being below between both could does doing down during each ' +
+  'from further have having here into itself just more most much myself only other ought ourselves over same should some such than ' +
+  'that their theirs them themselves then there these they this those through under until very were what when where which while ' +
+  'whom with would your yours yourself really still thing things think going want need know like make sure right okay well even ' +
+  'said says something anything everything nothing someone people never always maybe mean actually').split(' '))
+export function lastLineWords(context) {
+  const said = String(context || '').split(/just said:/i)[1] || ''
+  const out = new Set()
+  for (const w of said.toLowerCase().match(/[a-z][a-z'’-]{4,}/g) || []) {
+    if (PLAIN.has(w) || /['’]/.test(w)) continue
+    out.add(w.replace(/['’]s$/, ''))
+    if (out.size >= 20) break
+  }
+  return [...out]
+}
+export function keywordsFor(context, verbatim = false) {
+  const words = [...(verbatim ? FILLERS : []), ...contextTerms(context), ...lastLineWords(context)]
+  return [...new Set(words)].slice(0, 60)
+}
+// Context for the new model: the setting only. OpenAI's guide says not to restate the transcription task there.
+export function settingFor(verbatim = false) {
+  return 'A learner on a negotiation course speaking English, possibly with a non-native accent, in a spoken role-play or to a mentor. ' +
+    (verbatim ? 'This is a strict verbatim record for speaking feedback: hesitation sounds (um, uh, erm, hmm), false starts and repeated words are kept exactly as spoken. ' : '') +
+    'British English spelling; money in euros, like €1,100.'
+}
+
 export async function transcribeHandler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   try {
@@ -154,14 +189,27 @@ export async function transcribeHandler(req, res) {
     if (buf.length < 800) return res.status(200).json({ text: '' })
     if (!await withinDailyVoice(user.id, recordedSecs(buf.length, buf), isAdmin(user))) return res.status(429).json(LIMIT)
     const mime = sniffType(buf, type)
-    const form = new FormData()
-    form.append('file', new Blob([buf], { type: mime }), `turn.${EXT[mime] || 'webm'}`)
-    form.append('model', MODEL())
-    form.append('language', 'en')
-    form.append('response_format', 'json')
-    form.append('temperature', '0')
-    form.append('prompt', promptFor(context, !!verbatim))
-    const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: form })
+    const ask = async (model) => {
+      const form = new FormData()
+      form.append('file', new Blob([buf], { type: mime }), `turn.${EXT[mime] || 'webm'}`)
+      form.append('model', model)
+      form.append('response_format', 'json')
+      form.append('temperature', '0')
+      if (isNew(model)) {
+        form.append('languages[]', 'en')
+        for (const k of keywordsFor(context, !!verbatim)) form.append('keywords[]', k)
+        form.append('prompt', settingFor(!!verbatim))
+      } else {
+        form.append('language', 'en')
+        form.append('prompt', promptFor(context, !!verbatim))
+      }
+      return fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: form })
+    }
+    let r = await ask(MODEL())
+    if (!r.ok && isNew(MODEL()) && r.status >= 400 && r.status < 500 && r.status !== 429) {
+      console.error('transcribe (new model) refused, using the old one', r.status, (await r.text().catch(() => '')).slice(0, 300))
+      r = await ask(OLD_MODEL)
+    }
     if (!r.ok) {
       console.error('transcribe failed', r.status, (await r.text().catch(() => '')).slice(0, 300))
       return res.status(502).json({ error: 'The speech service did not answer.' })

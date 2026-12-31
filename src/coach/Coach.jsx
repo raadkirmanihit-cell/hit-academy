@@ -31,7 +31,9 @@ import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
+import { wakeAudio } from '../activities/audioShared.js'
+import { TALK_MINUTES, WRAP_MINUTES, timeLeftMs, timeUp } from './clock.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, LIMIT_TURNS, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
 import { dropFragment } from './clip.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, useMentorOn, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
@@ -423,7 +425,7 @@ export function Spar({ scenarioId, compact }) {
     if (!hf.current || endedRef.current || !voice.canListen) return
     if (!keepHint) setHint('')
     setQuiet(0); setPaused(false)
-    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
+    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now(); const c = cueOnMic.current; cueOnMic.current = null; c?.() } })
   }
   // A spoken turn goes into the box first, so the learner can fix or delete a slip before sending it
   // (in hands-free mode it is sent straight away, as the learner chose).
@@ -480,13 +482,16 @@ export function Spar({ scenarioId, compact }) {
   }
 
   // Start (Raad, 13 December 2026): nothing is said until the learner is set up. With voice, a set-up card
-  // comes first (microphone test if due, hands-free or not, headphones and a quiet room); then a 3-2-1
+  // comes first (microphone test if due, hands-free or not, a quiet room); then a 3-2-1
   // countdown, during which the character's voice is prepared so it starts as the first line appears;
   // then a glowing pointer at the microphone shows it's the learner's turn (first line only).
   const [setup, setSetup] = useState(false)
   const [count, setCount] = useState(0)
   const [cue, setCue] = useState('')
   const cueTimer = useRef(0), countTimer = useRef(0), logRef = useRef(null)
+  // Hands-free: "the microphone is on" is shown only once the recording really runs, so a first "um" said on
+  // the cue isn't lost while the microphone is still opening (Raad, 30 December 2026).
+  const cueOnMic = useRef(null)
   useEffect(() => () => { clearTimeout(cueTimer.current); clearInterval(countTimer.current) }, [])
   function start() {
     voice.stopSpeaking(); voice.cancelListen()
@@ -506,7 +511,13 @@ export function Spar({ scenarioId, compact }) {
     const cueFor = mode === 'handsfree' ? 'Your turn. Just speak: the microphone is on.' : mode === 'type' || !voice.canListen ? 'Your turn. Type your reply below.' : 'Your turn. Tap the microphone and speak.'
     const showCue = () => { setCue(cueFor); clearTimeout(cueTimer.current); cueTimer.current = setTimeout(() => setCue(''), 7000) }
     const speaking = voiceOn.current || hf.current
-    if (speaking) voice.speak(sc.opening, () => { afterSpeech(); showCue() }, { hold })
+    // The sound engine starts on this tap, during the countdown, instead of when the first turn opens.
+    if (mode === 'handsfree' || mode === 'mic') wakeAudio()
+    cueOnMic.current = null
+    if (speaking) voice.speak(sc.opening, () => {
+      if (hf.current && voice.canListen) { cueOnMic.current = showCue; afterSpeech() }
+      else { afterSpeech(); showCue() }
+    }, { hold })
     let n = 3
     setCount(n)
     setTimeout(() => logRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
@@ -521,12 +532,21 @@ export function Spar({ scenarioId, compact }) {
     }, 1000)
   }
 
+  // The 20 minutes ran out (src/coach/clock.js): the role-play stops, and the report can be asked for as usual.
+  function timeOut() {
+    if (endedRef.current) return
+    setEnded(true); endedRef.current = true
+    setHandsFree(false); hf.current = false; setQuiet(0); setHint(''); setCue('')
+    voice.cancelListen()
+  }
+
   // Picks up a saved, unfinished role-play where the learner left it.
   function resume(saved) {
     voice.stopSpeaking(); voice.cancelListen()
     session.current = saved.id
-    setTurns(saved.turns.map((t) => ({ role: t.role, content: t.content, ...(t.delivery ? { delivery: t.delivery } : {}) })))
-    const full = saved.turns.filter((t) => t.role === 'user').length >= LIMIT_TURNS // reached the limit: only the report is left
+    setTurns(saved.turns.map((t) => ({ role: t.role, content: t.content, ...(Number.isFinite(t.at) ? { at: t.at } : {}), ...(t.delivery ? { delivery: t.delivery } : {}) })))
+    // Reached the reply limit or the 20 minutes: only the report is left.
+    const full = saved.turns.filter((t) => t.role === 'user').length >= LIMIT_TURNS || timeUp(saved.turns)
     const over = full || !!saved.endedEarly
     setEnded(over); endedRef.current = over; setWaitingOn(false); setNoScore(!!saved.endedEarly && !full); setReport(null); setScore(null); setErr(''); setHint(''); setDraft('')
     readyAt.current = 0 // coming back after a break: the first answer isn't timed
@@ -564,7 +584,7 @@ export function Spar({ scenarioId, compact }) {
     delivery = timed || startedAt ? { ...said, ...(timed || {}) } : delivery
     readyAt.current = 0
     const past = turns.filter(inPlay)
-    const history = [...past, { role: 'user', content: msg, ...(delivery ? { delivery } : {}) }]
+    const history = [...past, { role: 'user', content: msg, at: Date.now(), ...(delivery ? { delivery } : {}) }]
     setTurns(history); setBusy(true); setLive('')
     ctl.current = new AbortController()
     // With the natural voice, the counterpart starts speaking while the reply is still being written.
@@ -602,7 +622,7 @@ export function Spar({ scenarioId, compact }) {
       // The last allowed exchange always ends the role-play.
       const done = text.includes('[END]') || history.filter((t) => inPlay(t) && t.role === 'user').length >= LIMIT_TURNS
       const reply = text.replace('[END]', '').trim()
-      setTurns((t) => [...t, { role: 'assistant', content: reply }, ...(note ? [{ role: 'safety-card', ev: { kind: 'note', note: 'private', text: PRIVATE_NOTE } }] : [])])
+      setTurns((t) => [...t, { role: 'assistant', content: reply, at: Date.now() }, ...(note ? [{ role: 'safety-card', ev: { kind: 'note', note: 'private', text: PRIVATE_NOTE } }] : [])])
       usedOnePractice()
       if (done) { setEnded(true); endedRef.current = true }
       if (sp) { sp.push(reply); sp.done() }
@@ -612,7 +632,7 @@ export function Spar({ scenarioId, compact }) {
     } catch (e) {
       sp?.cancel()
       noteError(e)
-      if (e?.code === 'limit' || e?.code === 'ended') { setEnded(true); endedRef.current = true; setHandsFree(false); hf.current = false }
+      if (e?.code === 'limit' || e?.code === 'ended' || e?.code === 'time') { setEnded(true); endedRef.current = true; setHandsFree(false); hf.current = false }
       if (e?.code !== 'cancelled') { setErr(errorText(e)); setTurns(past) }
     } finally { sending.current = false; setBusy(false); setLive('') }
   }
@@ -729,6 +749,7 @@ export function Spar({ scenarioId, compact }) {
           ) : handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
+          {!report && learnerTurns > 0 && <TalkClock turns={turns} running={!ended && !waitingOn} ended={ended} onUp={timeOut} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
           {!ended && !waitingOn && count === 0 && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft, spoken.current) }}>
@@ -767,20 +788,42 @@ export function Spar({ scenarioId, compact }) {
   )
 }
 
-// Length limit (Raad, 8 December 2026): close within 20 exchanges; a warning at 18; then 5 extra
-// exchanges to conclude, each costing points; 25 is the end.
+// The 20-minute clock (Raad, 30 December 2026): talk time from the first reply, shown as minutes left.
+// A wait of more than 2 minutes between lines counts as 2, so a break costs little. Time never changes the score.
+function TalkClock({ turns, running, ended, onUp }) {
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    if (!running) return
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [running])
+  const left = timeLeftMs(turns || [], running ? now : undefined)
+  useEffect(() => { if (running && left <= 0) onUp() }, [running, left <= 0])
+  if (!(turns || []).some((t) => t.role === 'user' && Number.isFinite(t.at))) return null
+  const secs = Math.ceil(left / 1000)
+  const clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
+  const wrap = secs <= WRAP_MINUTES * 60
+  if (ended && secs > 0) return null
+  return (
+    <div className={'turn-meter talk-clock' + (secs <= 0 ? ' over' : wrap ? ' warn' : '')} role="timer">
+      <span className="small tnum">Time left: {clock} of {TALK_MINUTES}:00</span>
+      {secs <= 0 ? <p className="small"><strong>Your {TALK_MINUTES} minutes are up.</strong> Ask for your feedback and score.</p>
+        : wrap ? <p className="small"><strong>Time to wrap up.</strong> Steer towards an agreement or a clear next step.</p> : null}
+    </div>
+  )
+}
+
+// Length limit (Raad, 31 December 2026): 20 exchanges is the hard limit, with a reminder at 18.
+// No extra exchanges and no points off for length.
 function TurnMeter({ n, ended }) {
-  const extra = Math.max(0, n - TARGET_TURNS)
-  const left = TARGET_TURNS - n
+  const left = LIMIT_TURNS - n
   let note = null, tone = ''
   if (n >= LIMIT_TURNS) { tone = ' over'; note = <><strong>That was the last exchange.</strong> Ask for your feedback and score.</> }
-  else if (extra > 0) { tone = ' over'; note = <><strong>Extra time: {LIMIT_TURNS - n} of {GRACE_TURNS} {LIMIT_TURNS - n === 1 ? 'exchange' : 'exchanges'} left.</strong> Extra time costs {OVERTIME_PENALTY} points off your score, or only {OVERTIME_PENALTY_AGREED} if you still close with a proper agreement. Close the deal now.</> }
-  else if (n === TARGET_TURNS) { tone = ' over'; note = <><strong>You've reached {TARGET_TURNS} exchanges.</strong> If you go on, you have {GRACE_TURNS} extra exchanges to conclude, and extra time costs {OVERTIME_PENALTY} points off your score ({OVERTIME_PENALTY_AGREED} if you close with a proper agreement). Wrap up now.</> }
-  else if (n >= WARN_TURNS) { tone = ' warn'; note = <><strong>{left} {left === 1 ? 'exchange' : 'exchanges'} left before {TARGET_TURNS}.</strong> Start steering towards an agreement or a clear next step.</> }
+  else if (n >= WARN_TURNS) { tone = ' warn'; note = <><strong>{left} {left === 1 ? 'exchange' : 'exchanges'} left.</strong> Start steering towards an agreement or a clear next step.</> }
   if (ended && n < LIMIT_TURNS) note = null
   return (
     <div className={'turn-meter' + tone} role="status">
-      <span className="small tnum">Exchanges: {Math.min(n, TARGET_TURNS)} of {TARGET_TURNS}{extra > 0 ? ` (+${extra} extra)` : ''}</span>
+      <span className="small tnum">Exchanges: {Math.min(n, LIMIT_TURNS)} of {LIMIT_TURNS}</span>
       {note && <p className="small">{note}</p>}
     </div>
   )
@@ -794,10 +837,10 @@ export function TokenGuide() {
     <div className="token-guide">
       <div className="tg-row">
         <p className="small"><strong>1 role-play</strong> uses up to {MAX_TOKENS_PER_ROLEPLAY} tokens</p>
-        <div className="tg-dots" role="img" aria-label={`${TARGET_TURNS} messages, ${GRACE_TURNS} extra messages and ${REPORT_TOKENS} for the report`}>
-          {Array.from({ length: MAX_TOKENS_PER_ROLEPLAY }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : i >= TARGET_TURNS ? ' extra' : '')} />)}
+        <div className="tg-dots" role="img" aria-label={`${LIMIT_TURNS} messages and ${REPORT_TOKENS} for the report`}>
+          {Array.from({ length: MAX_TOKENS_PER_ROLEPLAY }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : '')} />)}
         </div>
-        <p className="tg-legend small muted"><span><i className="tg-dot" /> {TARGET_TURNS} messages</span><span><i className="tg-dot extra" /> {GRACE_TURNS} extra (lower your score)</span><span><i className="tg-dot report" /> {REPORT_TOKENS} for the report</span></p>
+        <p className="tg-legend small muted"><span><i className="tg-dot" /> {LIMIT_TURNS} messages</span><span><i className="tg-dot report" /> {REPORT_TOKENS} for the report</span></p>
       </div>
       <div className="tg-row">
         <p className="small"><strong>{ARENA_TOKENS} tokens</strong> with the Arena = at least <strong>{n} complete role-plays</strong></p>
@@ -809,11 +852,10 @@ export function TokenGuide() {
 }
 
 // The set-up card before a role-play (Raad, 13 December 2026): microphone test when it is due, then how to
-// talk (hands-free, tap the microphone, or type), then headphones and a quiet room, then Start.
+// talk (hands-free, tap the microphone, or type), then a quiet room (headphones only as a tip, Raad 30 December), then Start.
 function ArenaSetup({ sc, voice, onCancel, onStart }) {
   const [step, setStep] = useState(() => (needsMicCheck() ? 'mic' : 'ready'))
   const [mode, setMode] = useState('handsfree')
-  const [phones, setPhones] = useState(false)
   const [quiet, setQuiet] = useState(false)
   const box = useRef(null)
   useEffect(() => {
@@ -824,7 +866,7 @@ function ArenaSetup({ sc, voice, onCancel, onStart }) {
   }, [])
   if (step === 'mic') return <MicCheck first onClose={onCancel} onContinue={() => setStep('ready')} />
   const spoken = mode !== 'type'
-  const ok = !spoken || (phones && quiet)
+  const ok = !spoken || quiet
   const MODES = [
     ['handsfree', 'Hands-free', `Like a phone call. You hear ${sc.counterpart.name}, then just speak: your turn is sent after a ${PAUSE_LABEL} pause. Your microphone is always off while ${sc.counterpart.name} talks.`],
     ['mic', 'Tap the microphone', 'Tap the microphone for each reply, check the words, then send.'],
@@ -848,8 +890,8 @@ function ArenaSetup({ sc, voice, onCancel, onStart }) {
         </fieldset>
         {spoken && (
           <div className="stack" style={{ gap: '.45rem' }}>
-            <label className="waiver"><input type="checkbox" checked={phones} onChange={(e) => setPhones(e.target.checked)} /><span>My headphones or headset are on and connected.</span></label>
             <label className="waiver"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} /><span>I'm in a fairly quiet room.</span></label>
+            <p className="small muted" style={{ margin: 0 }}>Headphones work best, but your phone's or laptop's own microphone and speaker are fine too.</p>
           </div>
         )}
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -1481,7 +1523,8 @@ export function PracticeStudio() {
             <ul className="small rules-how">
               <li><strong>Clear a level</strong> by passing one of its role-plays: score {PASS_SCORE} points or more out of 100, with no skill rated below {PASS_MIN_SKILL} out of 5. Retry as often as you like.</li>
               <li><strong>Advanced role-plays</strong> put you opposite a counterpart whose communication style differs from yours, based on your style quiz. Spot the style and adapt your delivery, not your position.</li>
-              <li><strong>Complete the negotiation within {TARGET_TURNS} messages.</strong> You get a reminder at {WARN_TURNS}. If you need more, you get {GRACE_TURNS} extra messages to conclude, but extra time lowers your score: {OVERTIME_PENALTY} points off, or {OVERTIME_PENALTY_AGREED} if you still reach a proper agreement. The role-play ends at {LIMIT_TURNS} messages.</li>
+              <li><strong>Complete the negotiation within {LIMIT_TURNS} messages.</strong> You get a reminder at {WARN_TURNS}, and the role-play ends at {LIMIT_TURNS}. The number of messages never changes your score.</li>
+              <li><strong>You have {TALK_MINUTES} minutes.</strong> The clock starts with your first reply, and you get a reminder {WRAP_MINUTES} minutes before the end. A pause of more than 2 minutes counts as 2, so if you leave and continue later, you lose very little time. When the time is up, the role-play stops and you can ask for your report. Time never changes your score.</li>
               <li><strong>Arena tokens:</strong> each message you send uses 1 token, and your feedback report uses {REPORT_TOKENS}. You can ask for a report after {MIN_REPORT_TURNS} of your replies. Here's what that means:</li>
             </ul>
             <TokenGuide />

@@ -12,6 +12,7 @@ import { SPAR_RULES, FEEDBACK_PROMPT, pacingNote } from '../src/coach/prompts.js
 import { scenarioById } from '../src/coach/scenarios.js'
 import { numberLedger } from '../src/coach/ledger.js'
 import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/knowledge.js'
+import { pastLimit, TALK_MINUTES } from '../src/coach/clock.js'
 import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS, MIN_TURNS, REPORT_TOKENS, MIN_REPORT_TURNS } from '../src/coach/scoring.js'
 import { fillerRate, fillerBand } from '../src/activities/speechMetrics.js'
 import { soundsLikeCrisis, SAFETY_TOKEN } from '../src/coach/safety.js'
@@ -242,8 +243,11 @@ async function turn(req, res, user, body) {
   // refused before any token is used, and not added to the role-play.
   const lastLine = [...play].reverse().find((t) => t.role === 'assistant')?.content || ''
   if (isEcho(message, lastLine)) return res.status(422).json({ error: `That was ${name}'s own line coming back, not your reply, so it wasn't sent and no token was used. Please say or type your answer again.`, code: 'echo' })
-  const turns = [...play, { role: 'user', content: message, ...(Object.keys(delivery).length ? { delivery } : {}) }]
-  // Hard limit (Raad, 8 December 2026): 25 replies from the learner, then only the report. Refused before any token is used.
+  // The 20-minute clock (src/coach/clock.js): once the talk time is up, only the report is left. No token used.
+  const now = Date.now()
+  if (pastLimit(play, now)) return res.status(409).json({ error: `Your ${TALK_MINUTES} minutes for this role-play are up. Ask for your feedback report, or start again.`, code: 'time' })
+  const turns = [...play, { role: 'user', content: message, at: now, ...(Object.keys(delivery).length ? { delivery } : {}) }]
+  // Hard limit (Raad, 31 December 2026: 20, was 25): LIMIT_TURNS replies from the learner, then only the report. Refused before any token is used.
   const n = turns.filter((t) => t.role === 'user').length
   if (n > LIMIT_TURNS) return res.status(409).json({ error: `This role-play has reached its limit of ${LIMIT_TURNS} exchanges. Ask for your feedback report, or start again.`, code: 'limit' })
 
@@ -372,7 +376,7 @@ async function turn(req, res, user, body) {
   // The last allowed exchange always closes the role-play, even if the model forgot the token.
   const reply = shown().replace('[END]', '').trim()
   if (n >= LIMIT_TURNS && !text.includes('[END]') && reply) res.write('[END]')
-  if (reply) await store(r.state, [...turns, { role: 'assistant', content: reply }])
+  if (reply) await store(r.state, [...turns, { role: 'assistant', content: reply, at: Date.now() }])
   else await store(r.state)
   res.end()
 }
