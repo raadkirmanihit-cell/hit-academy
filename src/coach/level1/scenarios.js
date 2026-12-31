@@ -26,7 +26,9 @@ export const level1Scenarios = [
         'It is Tuesday. The client presentation is on Friday morning, and you want the full draft by Thursday midday to review it.',
         'Alex owns the market analysis section and the data charts, and has missed two agreed deadlines for them.',
         'You\'ve already messaged Alex twice this week about the report.',
-        'The report goes to the client on Friday under the project team\'s names, and you present it.',
+        'The report goes to the client on Friday under the project team\'s names.',
+        'At past meetings, people often presented the part they wrote. For Friday, only your name is on the agenda so far.',
+        'As project lead, you decide the deadlines, who helps whom and who presents.',
       ] },
       { h: 'Who you are dealing with', items: [
         'Alex, a colleague of three years, usually reliable.',
