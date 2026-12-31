@@ -244,7 +244,7 @@ RAPPORT: cold = charming but deflecting with flattery ("You're the best, you'll 
       ] },
       { h: 'Who you are dealing with', items: [
         'Taylor, your manager.',
-        'Raises above a small amount need sign-off from Taylor\'s boss.',
+        'Pay rises above a small amount need sign-off from Taylor\'s boss.',
       ] },
       { h: 'What you know', items: [
         'Two salary surveys put similar roles at €54,000 to €58,000.',
