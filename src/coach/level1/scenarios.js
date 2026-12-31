@@ -33,7 +33,7 @@ export const level1Scenarios = [
       { h: 'Who you are dealing with', items: [
         'Alex, a colleague of three years, usually reliable.',
         'Until two weeks ago, Alex was ahead of schedule.',
-        'Alex reports to a different manager, not to you.',
+        'Alex reports to a different manager, not to you. You get on well with Alex\'s manager.',
       ] },
       { h: 'What you know', items: [
         'Without Alex\'s section, the report cannot go to the client.',
