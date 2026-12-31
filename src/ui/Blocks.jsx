@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../App.jsx'
+import { ui } from '../content/de/lang.js'
 import { Spar } from '../coach/Coach.jsx'
 import { Md } from './md.jsx'
 import { Icon } from './icons.jsx'
@@ -326,13 +327,14 @@ function Traits({ b }) {
 
 export function Line({ who, text, note, cast, right }) {
   const c = cast[who] || {}
-  const initials = c.initials || (who === 'You' ? 'YOU' : who.slice(0, 2).toUpperCase())
+  const lang = useApp()?.courseLang
+  const initials = c.initials || (who === 'You' ? ui('You', lang).toUpperCase() : who.slice(0, 2).toUpperCase())
   const isRight = right ?? (c.side === 'right' || who === 'You')
   return (
     <div className={'line' + (isRight ? ' right' : '')}>
       <span className="who" style={who === 'You' ? { background: 'var(--orange)', color: '#1c0f00', fontSize: '.7rem' } : undefined}>{initials}</span>
       <div className="bubble">
-        <span className="name">{who}</span>
+        <span className="name">{ui(who, lang)}</span>
         <span>{text}</span>
         {note && <span className="annot">{note}</span>}
       </div>

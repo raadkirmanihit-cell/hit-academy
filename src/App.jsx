@@ -7,6 +7,8 @@ import { backend, isLive } from './platform/backend.js'
 import { emptyProgress, update } from './platform/progress.js'
 import { readJSON, writeJSON } from './platform/storage.js'
 import { cachedLessons, keepLessons, forgetLessons } from './platform/lessonCache.js'
+import { translateModule } from './content/de/translate.js'
+import { GERMAN, savedLang, saveLang, cleanLang } from './content/de/lang.js'
 import Topbar from './ui/Topbar.jsx'
 import Landing from './ui/Landing.jsx'
 import AuthScreen from './ui/Auth.jsx'
@@ -64,19 +66,35 @@ export default function App() {
   const [editionView, setEditionViewState] = useState(null)
   const edition = editionView || user?.edition || 'standard'
   const loadedModules = useMemo(() => loadedAll[edition] || {}, [loadedAll, edition])
+  const [admin, setAdmin] = useState(false)
+  // German trial (Raad, 31 December 2026): an admin can switch the course to German. Students always get English.
+  const [langPick, setLangPick] = useState(savedLang)
+  const courseLang = admin ? langPick : 'en'
+  const setCourseLang = useCallback((l) => { setLangPick(cleanLang(l)); saveLang(l) }, [])
+  const [germanDicts, setGermanDicts] = useState(null) // { [moduleId]: { english: german } }, loaded on first use
+  useEffect(() => {
+    if (courseLang !== 'de' || germanDicts) return
+    let live = true
+    Promise.all(Object.entries(GERMAN).map(([id, load]) => load().then((d) => [id, d.default || d])))
+      .then((pairs) => { if (live) setGermanDicts(Object.fromEntries(pairs)) }, () => {})
+    return () => { live = false }
+  }, [courseLang, germanDicts])
+  const german = courseLang === 'de' ? germanDicts : null
   const modules = useMemo(() => {
     const base = edition === 'company'
       ? Object.fromEntries(Object.entries(bundled).map(([id, m]) => [id, m.outline ? m : applyOverlay(m, overlays[id])]))
       : bundled
-    return { ...base, ...loadedModules }
-  }, [loadedModules, edition])
+    const all = { ...base, ...loadedModules }
+    // German trial (admins only): modules with a German version are shown in German.
+    if (!german) return all
+    return Object.fromEntries(Object.entries(all).map(([id, m]) => [id, german[id] && !m.outline ? translateModule(m, german[id]) : m]))
+  }, [loadedModules, edition, german])
   const [contentError, setContentError] = useState(false)
   const paid = owned.size > 0
   const [view, setView] = useState({ name: 'landing' })
   const [toast, setToast] = useState(null)
   const [launch, setLaunch] = useState({ launch: false }) // launch price for the complete course
   const [authorMode, setAuthorMode] = useState(false)
-  const [admin, setAdmin] = useState(false)
   // The Arena scores. Live site: the server's record (loaded on sign-in). Preview: kept with progress.
   const [practiceLive, setPracticeLive] = useState([])
   const toastTimer = useRef()
@@ -297,7 +315,7 @@ export default function App() {
 
   const practice = isLive ? practiceLive : (progress.practice || [])
   const api = useMemo(() => ({
-    course, modules, user, paid, owned, launch, progress, view, go, notify, authorMode, setAuthorMode, admin, isLive, practice,
+    course, modules, user, paid, owned, launch, progress, view, go, notify, authorMode, setAuthorMode, admin, isLive, practice, courseLang, setCourseLang,
     edition, editionView, setEditionView,
     // Reloads the signed-in user (after joining or leaving a company team, the course unlocks or locks).
     async refreshUser() { const u = await backend.refreshUser(); setUser(u); return u },
@@ -391,7 +409,7 @@ export default function App() {
     markCertified(id) {
       setProgress((p) => (p.certified?.id === id ? p : { ...p, certified: { id, at: p.certified?.at || new Date().toISOString() } }))
     },
-  }), [modules, user, paid, owned, launch, progress, view, go, notify, authorMode, admin, enter, practice, edition, editionView, setEditionView, bothSides])
+  }), [modules, user, paid, owned, launch, progress, view, go, notify, authorMode, admin, enter, practice, edition, editionView, setEditionView, bothSides, courseLang, setCourseLang])
 
   if (!booted) return <div className="boot" aria-busy="true"><span className="boot-dot" /></div>
 

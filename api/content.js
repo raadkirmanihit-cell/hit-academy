@@ -17,6 +17,11 @@ import { courseStats, emptyProgress } from '../src/platform/progress.js'
 import teamHandler, { teamSeat, isUniversity } from './_team.js'
 import { companyModule } from '../src/content/company/index.js'
 import { withoutAnswers, feedback, markQuiz } from '../src/platform/quizCheck.js'
+import { translateText } from '../src/content/de/translate.js'
+import m1QuizDe from '../src/content/de/m1-quiz.js'
+
+// German trial (admins only, Raad 31 December 2026): the graded quiz explanations in German.
+const QUIZ_DE = { m1: m1QuizDe }
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status })
 const notReady = (e) => /relation|schema cache|does not exist/i.test(e?.message || '')
@@ -131,7 +136,12 @@ async function checkAnswer(res, user, body) {
   if (!Number.isInteger(pick) || !question.options[pick]) throw bad('Please choose one of the options.')
   if (!Number.isInteger(first)) a = { ...a, a: { ...a.a, [question.id]: pick } }
   res.setHeader('Cache-Control', 'no-store')
-  res.status(200).json({ ...feedback(question, pick), attempt: packAttempt(a) })
+  const fb = feedback(question, pick)
+  if (body.lang === 'de' && QUIZ_DE[mod.id] && isAdmin(user)) {
+    const d = QUIZ_DE[mod.id]
+    Object.assign(fb, { fb: translateText(fb.fb, d), rightFb: translateText(fb.rightFb, d) })
+  }
+  res.status(200).json({ ...fb, attempt: packAttempt(a) })
 }
 
 // Marks the quiz with the server's own copy of the answers and the picks checked in this attempt, and

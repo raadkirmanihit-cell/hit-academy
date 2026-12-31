@@ -1,13 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../App.jsx'
 import { flatSteps, moduleState, moduleStats, courseStats } from '../platform/progress.js'
 import { Blocks } from './Blocks.jsx'
 import { Icon } from './icons.jsx'
+import { COURSE_LANGS, hasGerman, ui } from '../content/de/lang.js'
+import { useGermanDom } from '../content/de/useGermanDom.js'
 
 const kindLabel = { overview: '', quiz: 'Quiz', takeaways: '', resources: 'PDF' }
 
 export default function Player({ module, initialStep }) {
-  const { progress, markDone, visit, go, view, completeModule, notify } = useApp()
+  const { progress, markDone, visit, go, view, completeModule, notify, admin, courseLang, setCourseLang } = useApp()
+  const t = (text) => ui(text, courseLang)
+  // German trial: the app's own words on these screens (buttons, labels, diagrams) in German too.
+  const rootRef = useRef(null)
+  useGermanDom(rootRef, courseLang === 'de' && hasGerman(module.id))
   const steps = useMemo(() => flatSteps(module), [module])
   const ms = moduleState(progress, module.id)
   const firstOpen = steps.find((s) => !ms.done[s.id])?.id
@@ -47,14 +53,14 @@ export default function Player({ module, initialStep }) {
 
   const sections = module.sections
   return (
-    <div className="player">
+    <div className="player" ref={rootRef} key={courseLang /* a fresh screen when the language changes, so no swapped word stays behind */}>
       <aside className={'rail' + (railOpen ? ' open' : '')} aria-label="Module outline">
-        <div className="rail-back-bar"><button className="btn btn-sm" onClick={() => go('dashboard')}><Icon.arrowL /> Back to dashboard</button></div>
-        <span className="eyebrow">Module {module.number}</span>
+        <div className="rail-back-bar"><button className="btn btn-sm" onClick={() => go('dashboard')}><Icon.arrowL /> {t('Back to dashboard')}</button></div>
+        <span className="eyebrow">{t('Module')} {module.number}</span>
         <h4 style={{ marginTop: '.3rem' }}>{module.title}</h4>
         <div className="module-progress">
           <div className="bar"><span style={{ width: stats.pct + '%' }} /></div>
-          <span className="small muted tnum">{stats.done} of {stats.total} sections · {stats.pct}%</span>
+          <span className="small muted tnum">{stats.done} {t('of')} {stats.total} {t('sections')} · {stats.pct}%</span>
         </div>
         {sections.map((sec) => (
           <div className="rail-group" key={sec.id}>
@@ -72,23 +78,37 @@ export default function Player({ module, initialStep }) {
       <section className="stage">
         <div className="stage-inner">
           <div className="row mobile-outline" style={{ justifyContent: 'space-between' }}>
-            <button className="btn btn-sm" onClick={() => setRailOpen((o) => !o)} aria-expanded={railOpen}>{railOpen ? <Icon.close /> : <Icon.menu />} Outline</button>
+            <button className="btn btn-sm" onClick={() => setRailOpen((o) => !o)} aria-expanded={railOpen}>{railOpen ? <Icon.close /> : <Icon.menu />} {t('Outline')}</button>
             <span className="small muted tnum">{idx + 1} / {steps.length} · {stats.pct}%</span>
           </div>
 
+          {admin && hasGerman(module.id) && (
+            <div className="card course-lang" role="group" aria-label="Course language">
+              <span className="eyebrow">Admin preview · Course language</span>
+              <span className="course-lang-pick">
+                {COURSE_LANGS.map((l) => (
+                  <button key={l.id} type="button" className={'btn btn-sm' + (courseLang === l.id ? ' btn-primary' : '')} aria-pressed={courseLang === l.id}
+                    onClick={() => setCourseLang(l.id)}>{l.label}</button>
+                ))}
+              </span>
+              <span className="small muted">{courseLang === 'de'
+                ? 'German trial, not yet checked by a native speaker. Audio clips and the worksheet are still English. Only admins see this switch, and it also switches the Arena.'
+                : 'Only admins see this switch. Choose Deutsch to read this module in German.'}</span>
+            </div>
+          )}
           {finished ? <Finished module={module} /> : (
             <>
               <div className="step-head fade-in" key={step.id + '-h'}>
-                <span className="eyebrow">Module {module.number} · {step.sectionTitle}</span>
+                <span className="eyebrow">{t('Module')} {module.number} · {step.sectionTitle}</span>
                 <h1 style={{ fontSize: 'clamp(1.7rem, 3.6vw, 2.5rem)' }}>{step.kind === 'overview' ? module.title : step.title}</h1>
               </div>
               <div className="stack fade-in" key={step.id} style={{ gap: '1.5rem' }}>
                 <Blocks blocks={step.blocks} module={module} step={step} />
               </div>
               <nav className="step-nav" aria-label="Step navigation">
-                <button className="btn" onClick={() => goTo(steps[idx - 1].id)} disabled={idx === 0}><Icon.arrowL /> Back</button>
+                <button className="btn" onClick={() => goTo(steps[idx - 1].id)} disabled={idx === 0}><Icon.arrowL /> {t('Back')}</button>
                 <button className="btn btn-primary" onClick={next}>
-                  {idx === steps.length - 1 ? 'Finish module' : step.kind === 'overview' ? 'Start lesson 1' : 'Next'} <Icon.arrowR />
+                  {t(idx === steps.length - 1 ? 'Finish module' : step.kind === 'overview' ? 'Start lesson 1' : 'Next')} <Icon.arrowR />
                 </button>
               </nav>
             </>
