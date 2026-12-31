@@ -378,10 +378,12 @@ export function CoachLauncher() {
 // ---- Live sparring partner -------------------------------------------------
 
 // lang: 'de' starts the role-play in German (the Arena's admin switch, German trial of 31 December 2026).
-export function Spar({ scenarioId, compact, lang: startLang = 'en', form: startForm = 'sie' }) {
+export function Spar({ scenarioId, compact, lang: startLang = 'en' }) {
   const sc = scenarioById(scenarioId)
   // A saved role-play picked up again keeps the language it started in.
   const [resumed, setResumed] = useState(null) // { lang, form } of a picked-up role-play
+  // Sie or du (Raad, 31 December 2026): chosen on the role-play page, next to the description, before it starts.
+  const [startForm, setStartForm] = useState(savedArenaForm)
   const lang = resumed?.lang || cleanLang(startLang)
   const form = resumed?.form || cleanForm(startForm)
   const kb = useKb()
@@ -734,6 +736,15 @@ export function Spar({ scenarioId, compact, lang: startLang = 'en', form: startF
       {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}
       {!ready ? <p className="small muted">Starting…</p> : !sample ? <Unavailable /> : locked && !report ? (arenaAccess ? <TopUpCard /> : <ArenaUnlockCard compact />) : !turns ? (
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
+          {cleanLang(startLang) === 'de' && (
+            <div className="arena-form" role="group" aria-label="Form of address in German">
+              <span className="small">In German, {sc.counterpart.name} addresses you as</span>
+              {GERMAN_FORMS.map((f) => (
+                <button key={f.id} type="button" className={'btn btn-sm' + (cleanForm(startForm) === f.id ? ' btn-primary' : '')} aria-pressed={cleanForm(startForm) === f.id}
+                  onClick={() => { setStartForm(f.id); saveArenaForm(f.id) }}>{f.label}</button>
+              ))}
+            </div>
+          )}
           <button className="btn btn-primary" onClick={start}>Start the negotiation</button>
           {!canHandsFree && <VoiceToggle voice={voice} />}
         </div>
@@ -1456,7 +1467,6 @@ export function PracticeStudio() {
   const arenaAccess = useArenaAccess()
   // English / Deutsch (German trial, Raad 31 December 2026): admins only for now, remembered on this device.
   const [langPick, setLangPick] = useState(savedArenaLang)
-  const [formPick, setFormPick] = useState(savedArenaForm) // Sie or du, for German
   const arenaLang = admin ? langPick : 'en'
   const open = (level) => admin || levelOpen(level, sum.levels)
   const rank = currentRank(sum.levels)
@@ -1487,7 +1497,7 @@ export function PracticeStudio() {
   return (
     <div className="wrap" style={{ paddingTop: '1.5rem', paddingBottom: '4rem', maxWidth: 920 }}>
       <button className="btn btn-sm" onClick={() => (active ? go('practice') : go('dashboard'))} style={{ marginBottom: '1rem' }}>← {active ? 'All scenarios' : 'Dashboard'}</button>
-      {active ? <Spar key={active.id} scenarioId={active.id} lang={arenaLang} form={formPick} /> : (
+      {active ? <Spar key={active.id} scenarioId={active.id} lang={arenaLang} /> : (
         <div className="stack" style={{ gap: '.9rem' }}>
           <div className="studio-head">
             <div className="stack" style={{ gap: '.6rem' }}>
@@ -1506,16 +1516,8 @@ export function PracticeStudio() {
                     onClick={() => { setLangPick(l.id); saveArenaLang(l.id) }}>{l.label}</button>
                 ))}
               </div>
-              {arenaLang === 'de' && (
-                <div className="arena-lang-pick" role="group" aria-label="Form of address">
-                  {GERMAN_FORMS.map((f) => (
-                    <button key={f.id} type="button" className={'btn btn-sm' + (formPick === f.id ? ' btn-primary' : '')} aria-pressed={formPick === f.id}
-                      onClick={() => { setFormPick(f.id); saveArenaForm(f.id) }}>{f.label}</button>
-                  ))}
-                </div>
-              )}
               <span className="small muted">{arenaLang === 'de'
-                ? `German trial: new role-plays start in German, and the character speaks, listens and answers in German, saying "${formPick === 'du' ? 'du' : 'Sie'}" to you throughout. The briefing and your feedback report stay in English. Only admins see this switch.`
+                ? `German trial: new role-plays start in German, and the character speaks, listens and answers in German, saying "Sie" or "du" to you as you choose on each role-play page. The briefing and your feedback report stay in English. Only admins see this switch.`
                 : 'Only admins see this switch. Choose Deutsch to start new role-plays in German.'}</span>
             </div>
           )}
