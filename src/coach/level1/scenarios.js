@@ -126,9 +126,11 @@ RAPPORT: cold = short, sharp, defensive ("I know it's late. You don't need to te
     tactics: ['The deadline from the missed calls: "I need something today."', 'The market as a wall: "I can easily get €2,400 for this." (a bluff the true market prices answer)', 'One nibble once a deal is near: "And I\'d want three months\' rent as a deposit on the new lease."'],
     interests: [
       { id: 'i1', short: 'His running costs are up', unlocks: 'Rent that rises in steps instead of one jump.' },
-      { id: 'i2', short: 'A tenant has just left and he fears an empty office', unlocks: 'A longer lease for a lower rent.' },
+      { id: 'i2', short: 'He worries the empty floor above will stay empty', unlocks: 'A longer lease for a lower rent.' },
       { id: 'i3', short: 'He is tired of unreliable tenants (the hidden key)', unlocks: 'His best price for a dependable tenant who renews early.' },
     ],
+    // Raad 2026-12-31: the empty floor is in the learner's brief, so only Chris's worry counts as i2.
+    markNote: 'i2: the learner\'s brief already says the floor above has been empty since last week. Chris merely confirming that the tenant moved out does NOT count as found; i2 is found only when Chris reveals his worry that the floor stays empty or costs him.',
     deals: [
       { id: 'best', label: 'Best', found: 'All three, including the hidden key', text: 'An average of about €2,100 to €2,150 a month on a longer lease, renewed now. For example three years at €2,100, €2,150 and €2,200 (average €2,150). The deposit nibble is turned down or traded.' },
       { id: 'middle', label: 'Good', found: 'One or two interests, without the hidden key', text: 'An average above €2,150, up to €2,250 (the top of the market), for example a longer lease at about €2,200.' },
