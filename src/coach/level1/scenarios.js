@@ -307,6 +307,7 @@ RAPPORT: cold = vague, changes the subject ("Let's see, maybe later in the year.
       { h: 'Who you are dealing with', items: [
         'Pat, your boss. Pat took over the team two months ago.',
         'Pat\'s slot at board meetings is usually no more than 15 minutes.',
+        'The process review was given to you by your previous manager.',
       ] },
       { h: 'What you know', items: [
         'Your two weeks are already full before this new piece of work.',
