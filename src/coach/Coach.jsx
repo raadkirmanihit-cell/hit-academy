@@ -29,7 +29,7 @@ import { isEcho } from './echo.js'
 import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
-import { ARENA_LANGS, cleanLang, savedArenaLang, saveArenaLang, langOfTurns, openingFor, GERMAN_CHARACTER } from './arenaLang.js'
+import { ARENA_LANGS, GERMAN_FORMS, cleanLang, cleanForm, savedArenaLang, saveArenaLang, savedArenaForm, saveArenaForm, langOfTurns, formOfTurns, openingFor, germanCharacter } from './arenaLang.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
 import { wakeAudio } from '../activities/audioShared.js'
 import { TALK_MINUTES, WRAP_MINUTES, timeLeftMs, timeUp } from './clock.js'
@@ -378,11 +378,12 @@ export function CoachLauncher() {
 // ---- Live sparring partner -------------------------------------------------
 
 // lang: 'de' starts the role-play in German (the Arena's admin switch, German trial of 31 December 2026).
-export function Spar({ scenarioId, compact, lang: startLang = 'en' }) {
+export function Spar({ scenarioId, compact, lang: startLang = 'en', form: startForm = 'sie' }) {
   const sc = scenarioById(scenarioId)
   // A saved role-play picked up again keeps the language it started in.
-  const [resumedLang, setResumedLang] = useState(null)
-  const lang = resumedLang || cleanLang(startLang)
+  const [resumed, setResumed] = useState(null) // { lang, form } of a picked-up role-play
+  const lang = resumed?.lang || cleanLang(startLang)
+  const form = resumed?.form || cleanForm(startForm)
   const kb = useKb()
   const { ready, sample } = useSample()
   const { practice, recordPractice } = useApp()
@@ -509,8 +510,8 @@ export function Spar({ scenarioId, compact, lang: startLang = 'en' }) {
     if (mode === 'handsfree' || mode === 'mic') { voice.setVoiceOn(true); voiceOn.current = true }
     voice.stopSpeaking()
     session.current = null
-    setResumedLang(null)
-    const opening = openingFor(sc, startLang)
+    setResumed(null)
+    const opening = openingFor(sc, startLang, startForm)
     setTurns([]); setEnded(false); endedRef.current = false; setWaitingOn(false); setNoScore(false); setReport(null); setScore(null); setErr(''); setHint(''); setDraft(''); setCue('')
     let release
     const hold = new Promise((r) => { release = r })
@@ -550,7 +551,7 @@ export function Spar({ scenarioId, compact, lang: startLang = 'en' }) {
   function resume(saved) {
     voice.stopSpeaking(); voice.cancelListen()
     session.current = saved.id
-    setResumedLang(langOfTurns(saved.turns))
+    setResumed({ lang: langOfTurns(saved.turns), form: formOfTurns(saved.turns) })
     setTurns(saved.turns.map((t) => ({ role: t.role, content: t.content, ...(Number.isFinite(t.at) ? { at: t.at } : {}), ...(t.delivery ? { delivery: t.delivery } : {}) })))
     // Reached the reply limit or the 20 minutes: only the report is left.
     const full = saved.turns.filter((t) => t.role === 'user').length >= LIMIT_TURNS || timeUp(saved.turns)
@@ -605,7 +606,7 @@ export function Spar({ scenarioId, compact, lang: startLang = 'en' }) {
     try {
       let text, free = false, note = false
       if (isLive) {
-        const r = await practiceTurn({ scenarioId: sc.id, lang, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive })
+        const r = await practiceTurn({ scenarioId: sc.id, lang, form, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive })
         session.current = r.sessionId || session.current // also when not saved: the server then scores what the browser sends
         if (r.event) { sp?.cancel(); safetyEvent(r.event); return }
         text = r.text
@@ -616,7 +617,7 @@ export function Spar({ scenarioId, compact, lang: startLang = 'en' }) {
         const ledger = numberLedger(history.filter(inPlay), sc.counterpart.name)
         const pace = pacingNote(history.filter((t) => inPlay(t) && t.role === 'user').length, sc.counterpart.name)
         const l1note = sc.design === 'l1' ? l1TurnNote(history.filter((t) => inPlay(t) && t.role === 'user').length) + '\n\n' : ''
-        const input = (sc.design === 'l1' ? L1_SPAR_RULES(sc) : SPAR_RULES(sc)) + (lang === 'de' ? '\n\n' + GERMAN_CHARACTER : '') + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${l1note}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
+        const input = (sc.design === 'l1' ? L1_SPAR_RULES(sc) : SPAR_RULES(sc)) + (lang === 'de' ? '\n\n' + germanCharacter(form) : '') + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${l1note}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
         text = (await sample(input, { cache: false, modelTier: 'quick', purpose: 'practice', signal: ctl.current.signal, onText: ({ text }) => onLive(text) })).text
       }
       if (text.trimStart().startsWith(SAFETY_TOKEN)) {
@@ -1455,6 +1456,7 @@ export function PracticeStudio() {
   const arenaAccess = useArenaAccess()
   // English / Deutsch (German trial, Raad 31 December 2026): admins only for now, remembered on this device.
   const [langPick, setLangPick] = useState(savedArenaLang)
+  const [formPick, setFormPick] = useState(savedArenaForm) // Sie or du, for German
   const arenaLang = admin ? langPick : 'en'
   const open = (level) => admin || levelOpen(level, sum.levels)
   const rank = currentRank(sum.levels)
@@ -1485,7 +1487,7 @@ export function PracticeStudio() {
   return (
     <div className="wrap" style={{ paddingTop: '1.5rem', paddingBottom: '4rem', maxWidth: 920 }}>
       <button className="btn btn-sm" onClick={() => (active ? go('practice') : go('dashboard'))} style={{ marginBottom: '1rem' }}>← {active ? 'All scenarios' : 'Dashboard'}</button>
-      {active ? <Spar key={active.id} scenarioId={active.id} lang={arenaLang} /> : (
+      {active ? <Spar key={active.id} scenarioId={active.id} lang={arenaLang} form={formPick} /> : (
         <div className="stack" style={{ gap: '.9rem' }}>
           <div className="studio-head">
             <div className="stack" style={{ gap: '.6rem' }}>
@@ -1504,8 +1506,16 @@ export function PracticeStudio() {
                     onClick={() => { setLangPick(l.id); saveArenaLang(l.id) }}>{l.label}</button>
                 ))}
               </div>
+              {arenaLang === 'de' && (
+                <div className="arena-lang-pick" role="group" aria-label="Form of address">
+                  {GERMAN_FORMS.map((f) => (
+                    <button key={f.id} type="button" className={'btn btn-sm' + (formPick === f.id ? ' btn-primary' : '')} aria-pressed={formPick === f.id}
+                      onClick={() => { setFormPick(f.id); saveArenaForm(f.id) }}>{f.label}</button>
+                  ))}
+                </div>
+              )}
               <span className="small muted">{arenaLang === 'de'
-                ? 'German trial: new role-plays start in German, and the character speaks, listens and answers in German. The briefing and your feedback report stay in English. Only admins see this switch.'
+                ? `German trial: new role-plays start in German, and the character speaks, listens and answers in German, saying "${formPick === 'du' ? 'du' : 'Sie'}" to you throughout. The briefing and your feedback report stay in English. Only admins see this switch.`
                 : 'Only admins see this switch. Choose Deutsch to start new role-plays in German.'}</span>
             </div>
           )}

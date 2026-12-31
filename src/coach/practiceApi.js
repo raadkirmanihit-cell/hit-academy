@@ -30,8 +30,8 @@ async function call(method, body, signal, query = '') {
 // instead of the character (a note, a help card or an ending, src/coach/safety-flow.js), it returns
 // { event, sessionId, saved } and no text: fixed text from the server, never read aloud, no token used.
 // lang: 'de' asks for a German role-play (admins only; the server ignores it for everyone else and for a saved one).
-export async function practiceTurn({ scenarioId, lang, sessionId, message, press, delivery, turns, onText, signal }) {
-  const r = await call('POST', { action: 'turn', scenarioId, sessionId, ...(lang === 'de' ? { lang } : {}), ...(press ? { press } : { message, delivery, turns }) }, signal)
+export async function practiceTurn({ scenarioId, lang, form, sessionId, message, press, delivery, turns, onText, signal }) {
+  const r = await call('POST', { action: 'turn', scenarioId, sessionId, ...(lang === 'de' ? { lang, form } : {}), ...(press ? { press } : { message, delivery, turns }) }, signal)
   const meta = { sessionId: r.headers.get('X-Session-Id') || sessionId, saved: r.headers.get('X-Session-Saved') === '1' }
   if (r.headers.get('X-Arena-Event') === '1') {
     const data = await r.json().catch(() => ({}))
