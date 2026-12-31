@@ -35,10 +35,11 @@ export const MODULE_PRICE = 62 // Raad 2026-12-08, including taxes (six paid mod
 export const MODULE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']
 export const FREE_MODULES = ['m1']
 export const PAID_MODULES = MODULE_IDS.filter((m) => !FREE_MODULES.includes(m))
-// Arena tokens that come with the Arena (Raad, 13 December 2026: 350, was 312). Enough for ARENA_ROLEPLAYS complete
+// Arena tokens that come with the Arena (Raad, 31 December 2026: 375, was 350, before that 312): one full play of all
+// 15 planned scenarios (5 per level). Enough for ARENA_ROLEPLAYS complete
 // role-plays even at the 20-reply maximum (20 replies + a 5-token report each; Raad 31 Dec 2026, was 25 + 4).
-export const ARENA_TOKENS = 350
-export const ARENA_ROLEPLAYS = Math.floor(ARENA_TOKENS / MAX_TOKENS_PER_ROLEPLAY) // 14
+export const ARENA_TOKENS = 375
+export const ARENA_ROLEPLAYS = Math.floor(ARENA_TOKENS / MAX_TOKENS_PER_ROLEPLAY) // 15
 export const BUNDLE_PRACTICE_MESSAGES = ARENA_TOKENS // Arena tokens included with the complete course (valid 12 months)
 // Extra Arena tokens anyone signed in can buy, as often as they like (each pack valid 12 months).
 export const TOPUP_ID = 'hit-practice-topup'
