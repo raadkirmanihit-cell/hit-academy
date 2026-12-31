@@ -176,7 +176,9 @@ async function eligibility(user) {
   const passedQuiz = new Map((quiz.data || []).map((r) => [r.module_id, r]))
   // The saved progress, with each quiz result replaced by the server's own record.
   const data = progress.data?.data && typeof progress.data.data === 'object' ? progress.data.data : emptyProgress()
-  const patched = { ...data, modules: { ...(data.modules || {}) } }
+  // certified is the browser's own note and is never trusted here: only the certificates table counts.
+  const { certified, ...rest } = data // eslint-disable-line no-unused-vars
+  const patched = { ...rest, modules: { ...(rest.modules || {}) } }
   for (const m of course.modules) {
     const ms = patched.modules[m.id] || { done: {}, activities: {}, reflections: {}, quiz: null }
     const q = passedQuiz.get(m.id)
@@ -190,6 +192,18 @@ async function eligibility(user) {
 }
 
 async function issueCertificate(res, user) {
+  const now = new Date().toISOString()
+  const { data: cur, error } = await db().from('certificates').select('*').eq('user_id', user.id).maybeSingle()
+  if (error) { if (notReady(error)) throw bad(NOT_READY, 503); throw error }
+  if (cur) {
+    // Once issued, a certificate stays the student's for good, even if the course gains lessons or
+    // requirements later (Raad 2026-12-31). Keep the ID and date; the printed name follows the
+    // student's current name.
+    const { data: profile } = await db().from('profiles').select('name').eq('id', user.id).maybeSingle()
+    const name = String(profile?.name || user.user_metadata?.name || '').trim() || cur.name
+    if (cur.name !== name) await db().from('certificates').update({ name, updated_at: now }).eq('id', cur.id)
+    return res.status(200).json({ eligible: true, id: cur.id, name, issuedAt: cur.issued_at, revoked: !!cur.revoked_at })
+  }
   let e
   try { e = await eligibility(user) } catch (err) { if (notReady(err)) throw bad(NOT_READY, 503); throw err }
   if (!e.eligible) {
@@ -199,14 +213,6 @@ async function issueCertificate(res, user) {
         ? `Your quiz results are now checked on our server. Please take the quiz again in Module ${e.missingQuizzes.join(', ')} to confirm your pass.`
         : 'Some parts of the course are not finished yet.',
     })
-  }
-  const now = new Date().toISOString()
-  const { data: cur, error } = await db().from('certificates').select('*').eq('user_id', user.id).maybeSingle()
-  if (error) { if (notReady(error)) throw bad(NOT_READY, 503); throw error }
-  if (cur) {
-    // Keep the ID and date; the printed name follows the student's current name.
-    if (cur.name !== e.name) await db().from('certificates').update({ name: e.name, updated_at: now }).eq('id', cur.id)
-    return res.status(200).json({ eligible: true, id: cur.id, name: e.name, issuedAt: cur.issued_at, revoked: !!cur.revoked_at })
   }
   for (let i = 0; i < 5; i++) {
     const row = { id: newCertId(), user_id: user.id, name: e.name, course: course.title, issued_at: now, updated_at: now }
