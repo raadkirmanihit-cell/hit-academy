@@ -32,13 +32,22 @@ export function moduleState(progress, moduleId) {
   return progress.modules[moduleId] || { done: {}, activities: {}, reflections: {}, quiz: null, completedAt: null }
 }
 
+// A student who has been issued a certificate stays finished for good: lessons, quiz questions or
+// requirements added to the course later never reopen their modules or lock their certificate again
+// (Raad 2026-12-31). New lesson steps still show unticked, as optional extras.
+// progress.certified = { id, at } is set when the server issues or returns their certificate
+// (see Certificate.jsx); the server never trusts it (api/content.js strips it before its own check).
+export const isCertified = (progress) => !!progress?.certified?.id
+
 export function moduleStats(module, progress) {
   const steps = flatSteps(module)
   const ms = moduleState(progress, module.id)
   const done = steps.filter((s) => ms.done[s.id]).length
-  const quizPassed = !!ms.quiz?.passed
-  const complete = done === steps.length && quizPassed
-  return { total: steps.length, done, pct: steps.length ? Math.round((done / steps.length) * 100) : 0, quizPassed, complete, best: ms.quiz?.best ?? null }
+  const certified = isCertified(progress)
+  const quizPassed = !!ms.quiz?.passed || certified
+  const complete = (done === steps.length && quizPassed) || certified
+  const pct = complete ? 100 : steps.length ? Math.round((done / steps.length) * 100) : 0
+  return { total: steps.length, done, pct, quizPassed, complete, best: ms.quiz?.best ?? null }
 }
 
 // practice: the student's scored Arena role-plays (see coach/scoring.js).
@@ -55,15 +64,18 @@ export function courseStats(course, modules, progress, practice = []) {
   const needLevels = course.certificate.practiceLevels || []
   const passedLevels = new Set((practice || []).filter((a) => a.passed).map((a) => a.level))
   const practiceDone = needLevels.filter((l) => passedLevels.has(l))
-  const practiceOk = practiceDone.length === needLevels.length
+  const certified = isCertified(progress)
+  const practiceOk = practiceDone.length === needLevels.length || certified
   const selfEval = selfEvalStatus(progress)
-  const pct = certificatePct(course, stats, needLevels.length, practiceDone.length)
+  if (certified) selfEval.ok = true
+  const pct = certified ? 100 : certificatePct(course, stats, needLevels.length, practiceDone.length)
   return {
+    certified,
     completeCount, required, published: published.length, totalSteps, doneSteps, pctAll,
     practiceLevels: needLevels, practicePassed: practiceDone, practiceOk,
-    modulesOk: completeCount >= required && required > 0,
+    modulesOk: certified || (completeCount >= required && required > 0),
     selfEval, selfEvalOk: selfEval.ok,
-    eligible: completeCount >= required && required > 0 && practiceOk && selfEval.ok,
+    eligible: certified || (completeCount >= required && required > 0 && practiceOk && selfEval.ok),
     // Progress towards the certificate: each module and the Arena count as one equal part,
     // so finishing the seven modules alone never shows 100%.
     // Never 100% while the self-evaluation is unfinished.
@@ -95,10 +107,11 @@ export function certificateChecklist(course, modules, progress, practice = []) {
   const levels = course.certificate.practiceLevels || []
   if (levels.length) {
     const passed = new Set((practice || []).filter((a) => a.passed).map((a) => a.level))
-    items.push({ id: 'arena', kind: 'arena', title: 'The Arena', levels: levels.map((l) => ({ level: l, passed: passed.has(l) })), complete: levels.every((l) => passed.has(l)) })
+    items.push({ id: 'arena', kind: 'arena', title: 'The Arena', levels: levels.map((l) => ({ level: l, passed: passed.has(l) })), complete: isCertified(progress) || levels.every((l) => passed.has(l)) })
   }
   const se = selfEvalStatus(progress)
-  items.push({ id: 'selfeval', kind: 'selfeval', title: 'Self-evaluation', beforeOk: se.beforeOk, missing: se.missing, complete: se.ok })
+  const seOk = se.ok || isCertified(progress)
+  items.push({ id: 'selfeval', kind: 'selfeval', title: 'Self-evaluation', beforeOk: se.beforeOk || seOk, missing: seOk ? [] : se.missing, complete: seOk })
   return items
 }
 
