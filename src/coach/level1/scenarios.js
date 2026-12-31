@@ -99,6 +99,7 @@ RAPPORT: cold = short, sharp, defensive ("I know it's late. You don't need to te
         'Your lease ends in 3 months. You pay €2,000 a month. Your last lease ran for two years.',
         'Chris has written that the rent goes up to €2,400 a month with the new lease.',
         'Chris has tried to call you over the last two days, and you haven\'t called back.',
+        'A moving van was outside the building last week.',
       ] },
       { h: 'Who you are dealing with', items: [
         'Chris, who owns the building and rents out the other floors too.',
@@ -108,7 +109,6 @@ RAPPORT: cold = short, sharp, defensive ("I know it's late. You don't need to te
         'Moving would cost you about €8,000.',
         'Your agency has healthy savings.',
         'Your agency has always handled small repairs in the office itself.',
-        'You have paid every month on time, by standing order.',
       ] },
       { h: 'What is at stake', items: [
         'Your monthly costs, and an office your team likes.',
@@ -139,7 +139,7 @@ RAPPORT: cold = short, sharp, defensive ("I know it's late. You don't need to te
     sheet: `PERSONALITY: firm but not angry, businesslike, a little annoyed at first (unlike angry Alex). You speak like a real landlord, never like a guide.
 WHAT ONLY YOU KNOW (${SHARED_FACTS}):
 1. Interest 1: your running costs are up (insurance, heating and maintenance for the building over the last year). This comes out only when the learner asks which costs have gone up and since when, not from a general "why".
-2. Interest 2: a tenant on the floor above has just left, and you fear an empty office. Hint, said once in passing as a throwaway grumble, never a suggestion: "It's been very quiet upstairs lately" (meaning only).
+2. Interest 2: a tenant on the floor above has just left, and you fear an empty office. The learner's brief only says a moving van was outside the building last week. Do NOT hint at it yourself (this overrides the general hint rule). If the learner raises it in any way (the moving van, the quiet building, the neighbours, empty space, whether someone has left), admit briefly and a little reluctantly that the tenant upstairs moved out ("Yes, the firm upstairs moved out. These things happen."); your worry about an empty office comes out only if they then ask what that means for you. If the learner never raises it, let it slip once, only when rapport is open, as a throwaway grumble, never a suggestion: "It's been very quiet upstairs lately" (meaning only).
 3. Interest 3, the hidden key: you are tired of unreliable tenants. First clue in passing: "Tenants come and go, you know how it is." If missed, one second, clearer clue: "One of my tenants paid late half the time. I'm not going through that again." It opens only through real empathy once there is rapport. Never say it outright.
 4. True market range: €2,100 to €2,250. €2,400 is your opening, not the market.
 STRESS MOMENT (decided): you open annoyed about the two days of missed calls and say you need something today or you open viewings. The pressure is real but partly a bluff, because it covers your fear of an empty office.
