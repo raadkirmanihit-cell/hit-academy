@@ -173,7 +173,8 @@ RAPPORT: cold = polite, businesslike, only numbers ("The rent is 2,400 with the 
         'You are a project manager at a small web agency, building a website for a client at a fixed price of €12,000.',
         'Launch is in two weeks. Your team has about 10 spare hours as a buffer before launch.',
         'Earlier in the project you already did two small extras for Robin for free. They are finished, and their time is already spent.',
-        'The agreed scope includes a blog section (about 16 hours of work, not started yet).',
+        'The agreed scope includes a blog section (about 16 hours of work).',
+        'The blog section isn\'t started yet. At the kick-off, the owner talked mostly about bookings and hardly mentioned the blog.',
       ] },
       { h: 'Who you are dealing with', items: [
         'Robin, the client\'s contact for the project.',
@@ -182,6 +183,7 @@ RAPPORT: cold = polite, businesslike, only numbers ("The rent is 2,400 with the 
       { h: 'What you know', items: [
         'Robin has asked for three extras: a booking form (about 16 hours), a newsletter sign-up (about 4 hours) and a second language (about 30 hours, plus translations from the client).',
         'Extra work is normally charged at €80 an hour.',
+        'Robin\'s company sets new budgets each quarter, and the next one starts soon.',
       ] },
       { h: 'What is at stake', items: [
         'The launch date, your team\'s time and the agency\'s margin.',
