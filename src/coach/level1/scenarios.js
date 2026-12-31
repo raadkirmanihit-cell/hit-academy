@@ -181,6 +181,8 @@ RAPPORT: cold = polite, businesslike, only numbers ("The rent is 2,400 with the 
       { h: 'What you know', items: [
         'Robin has asked for three extras: a booking form (about 16 hours), a newsletter sign-up (about 4 hours) and a second language (about 30 hours, plus translations from the client).',
         'Extra work is normally charged at €80 an hour.',
+        'Your agency often splits bigger client wishes into a second phase.',
+        'Apart from that 10-hour buffer, your team is fully booked until launch, but has free capacity the month after.',
       ] },
       { h: 'What is at stake', items: [
         'The launch date, your team\'s time and the agency\'s margin.',
