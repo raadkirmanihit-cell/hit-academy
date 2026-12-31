@@ -313,7 +313,7 @@ export const liveBackend = {
   // The graded quiz. The website has no answers: the server checks each pick and sends back that
   // question's result and explanations, plus the signed attempt to send with the next check.
   async checkAnswer({ module, questionId, pick, attempt }) {
-    return api('/api/content', { action: 'check', moduleId: module.id, questionId, pick, attempt: attempt || undefined, edition: module.edition || undefined })
+    return api('/api/content', { action: 'check', moduleId: module.id, questionId, pick, attempt: attempt || undefined, edition: module.edition || undefined, lang: module.lang === 'de' ? 'de' : undefined })
   },
   // Marked and recorded by the server, from the answers checked in this attempt.
   async gradeQuiz(moduleId, attempt) { return api('/api/content', { action: 'quiz', moduleId, attempt }) },

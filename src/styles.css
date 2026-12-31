@@ -3144,3 +3144,7 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .spar-brief.ch-premise { background: linear-gradient(150deg, #0b1a44, #1b2c66); color: #f4f6fb; padding: 1.1rem; }
 .spar-brief.ch-premise strong { color: #ffb26b; }
 .spar-brief.ch-premise p.small, .spar-brief.ch-premise .muted { color: rgba(244, 246, 251, .78); }
+
+/* German trial: the admin's English / Deutsch switch on a module page (31 December 2026) */
+.course-lang { display: grid; gap: .45rem; padding: .8rem 1rem; margin-bottom: 1.2rem; }
+.course-lang-pick { display: flex; gap: .4rem; flex-wrap: wrap; }
