@@ -739,10 +739,12 @@ export function Spar({ scenarioId, compact, lang: startLang = 'en' }) {
           {cleanLang(startLang) === 'de' && (
             <div className="arena-form" role="group" aria-label="Form of address in German">
               <span className="small">In German, {sc.counterpart.name} addresses you as</span>
-              {GERMAN_FORMS.map((f) => (
-                <button key={f.id} type="button" className={'btn btn-sm' + (cleanForm(startForm) === f.id ? ' btn-primary' : '')} aria-pressed={cleanForm(startForm) === f.id}
-                  onClick={() => { setStartForm(f.id); saveArenaForm(f.id) }}>{f.label}</button>
-              ))}
+              <span className="arena-form-btns">
+                {GERMAN_FORMS.map((f) => (
+                  <button key={f.id} type="button" className={'btn btn-sm' + (cleanForm(startForm) === f.id ? ' btn-primary' : '')} aria-pressed={cleanForm(startForm) === f.id}
+                    onClick={() => { setStartForm(f.id); saveArenaForm(f.id) }}>{f.label}</button>
+                ))}
+              </span>
             </div>
           )}
           <button className="btn btn-primary" onClick={start}>Start the negotiation</button>
