@@ -4,7 +4,7 @@
 // imports the files directly and keeps everything. Public parts stay: title, brief, background, picture,
 // opening, level, ids, the counterpart's name, voice and style.
 export const SECRET_FIELDS = ['situation', 'hidden', 'tactics', 'query', 'feedbackFocus', 'interests', 'deals', 'clues', 'sheet']
-const FILES = [/\/src\/coach\/scenarios\.js$/, /\/src\/coach\/level1\/scenarios\.js$/]
+const FILES = [/\/src\/coach\/scenarios\.js$/, /\/src\/coach\/level[123]\/scenarios\.js$/]
 
 function walk(node, fn) {
   if (!node || typeof node.type !== 'string') return

@@ -1,7 +1,12 @@
 // Practice scenarios for the live sparring partner. Every scenario draws on all 7 modules.
 // level sets how hard the counterpart is (see LEVELS in prompts.js); the studio lists them easiest first.
 import { level1Scenarios } from './level1/scenarios.js'
-import { newLevel1Live } from './level1/switch.js'
+import { level2Scenarios } from './level2/scenarios.js'
+import { level3Scenarios } from './level3/scenarios.js'
+import { levelLive, isRulebook } from './level1/switch.js'
+
+// The rulebook role-plays of all three levels (new design), next to the old ones until each level's switch says new.
+export const rulebookScenarios = [...level1Scenarios, ...level2Scenarios, ...level3Scenarios]
 
 export const scenarios = [
   {
@@ -175,17 +180,21 @@ export const scenarios = [
 
 const ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 }
 // The role-plays shown in an edition: company team members see "The contract renewal" instead of "The salary offer".
-// Level 1 (Raad, 29 December 2026): the new rulebook role-plays (level1/scenarios.js) replace the old two only when
-// VITE_ARENA_LEVEL1=new (level1/switch.js). Admins always see both designs, so they can test and compare.
+// Level 1 (Raad, 29 December 2026), Levels 2 and 3 (30 December): the new rulebook role-plays of a level replace
+// the old ones of that level only when its switch says new (level1/switch.js: VITE_ARENA_LEVEL1, _LEVEL2, _LEVEL3).
+// Admins always see both designs, so they can test and compare.
+const forEdition = (list, edition) => list.filter((s) => !s.edition || s.edition === (edition === 'company' ? 'company' : 'standard'))
 export const scenariosFor = (edition, { admin = false } = {}) => {
-  const base = scenarios.filter((s) => !s.edition || s.edition === (edition === 'company' ? 'company' : 'standard'))
-  if (admin) return [...base, ...level1Scenarios]
-  return newLevel1Live ? [...base.filter((s) => s.level !== 'Beginner'), ...level1Scenarios] : base
+  const base = forEdition(scenarios, edition), fresh = forEdition(rulebookScenarios, edition)
+  if (admin) return [...base, ...fresh]
+  return [...base.filter((s) => !levelLive(s.level)), ...fresh.filter((s) => levelLive(s.level))]
 }
-// Every role-play, both Level 1 designs included (admin board, saved results).
-export const allScenarios = () => [...scenarios, ...level1Scenarios]
-// Shown on a role-play card for admins: which Level 1 design it belongs to, while both exist.
-export const designTag = (s) => (s?.design === 'l1' ? (newLevel1Live ? 'New design' : 'Preview: new design') : s?.level === 'Beginner' ? (newLevel1Live ? 'Old design (fallback)' : 'Current design') : '')
+// Every role-play, both designs included (admin board, saved results).
+export const allScenarios = () => [...scenarios, ...rulebookScenarios]
+// Shown on a role-play card for admins: which design it belongs to, while both exist.
+export const designTag = (s) => (isRulebook(s)
+  ? (levelLive(s.level) ? 'New design' : 'Preview: new design')
+  : (levelLive(s?.level) ? 'Old design (fallback)' : 'Current design'))
 scenarios.sort((a, b) => ORDER[a.level] - ORDER[b.level])
 
 // ── Style-gap counterparts (Raad, 4 December 2026) ──
@@ -234,7 +243,7 @@ function withStyle(base, key) {
 // "fleet" gives the base scenario; "fleet@reactive" the same scenario with a listen-first counterpart.
 export const scenarioById = (id) => {
   const [baseId, key] = String(id || '').split('@')
-  const base = scenarios.find((s) => s.id === baseId) || level1Scenarios.find((s) => s.id === baseId)
+  const base = scenarios.find((s) => s.id === baseId) || rulebookScenarios.find((s) => s.id === baseId)
   if (!base || !key) return key ? null : base
   return withStyle(base, key)
 }
