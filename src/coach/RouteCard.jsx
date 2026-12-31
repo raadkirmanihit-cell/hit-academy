@@ -21,9 +21,17 @@ export function RouteCard({ sc, after = false }) {
     <details className="card route-card" open={open} style={{ padding: '1rem 1.2rem' }}>
       <summary><strong>{title}</strong></summary>
       <p className="small">{route.start}</p>
-      <ol className="small route-steps" style={{ paddingLeft: '1.3rem' }}>
-        {route.steps.map((s) => <li key={s.t}><strong>{s.t}.</strong> {s.d}</li>)}
-      </ol>
+      <div className="route-flow" role="list">
+        {route.steps.map((s, i) => (
+          <div key={s.t} className="route-node-wrap" role="listitem">
+            <div className={'route-node' + (i === route.steps.length - 1 ? ' last' : '')}>
+              <span className="route-num">{i + 1}</span>
+              <div><strong>{s.t}</strong><p className="small">{s.d}</p></div>
+            </div>
+            {i < route.steps.length - 1 && <div className="route-arrow" aria-hidden="true">↓</div>}
+          </div>
+        ))}
+      </div>
       <p className="small muted">{ROUTE_NOTE}</p>
     </details>
   )

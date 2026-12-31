@@ -12,7 +12,7 @@ export const ROUTES = {
   'late-report': {
     start: 'Alex is angry before you say a word. Calm comes first, the report comes later.',
     steps: [
-      { t: 'Let him vent', d: 'Don\'t defend yourself or bring up the deadline yet. Show you\'re listening, and say the feeling you hear, carefully ("It sounds like you\'re fed up with being chased").' },
+      { t: 'Let him vent', d: 'Don\'t defend yourself or bring up the deadline yet. Show you\'re listening, and name the feeling you hear, carefully.' },
       { t: 'Ask, then let him finish', d: 'Once he\'s calmer, ask one open question about what\'s going on for him. Don\'t interrupt the answer.' },
       { t: 'Follow up small remarks', d: 'People let things slip in passing. When he does, pick it up: repeat his words back or ask about it.' },
       { t: 'Name what sits underneath', d: 'When you sense how he really feels, say it in your own words. This is what builds trust, not "I understand".' },
