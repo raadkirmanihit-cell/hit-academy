@@ -49,4 +49,29 @@ ok(/Deutsch/.test(promptFor('Chris said: 1.320 €', true, 'de')) && /British En
 ok(/Deutsch/.test(settingFor(true, 'de')) && /British English/.test(settingFor(true)), 'settingFor')
 ok(keywordsFor('', true, 'de').includes('ähm') && keywordsFor('', true).includes('erm'), 'keywords')
 
+// German page text (Raad 31 Dec: the Deutsch switch turns the Arena page and briefings German).
+{
+  const { scenarioView, SCENARIO_IDS_DE } = await import('../../src/coach/arenaDe.js')
+  const { allScenarios, scenarioById } = await import('../../src/coach/scenarios.js')
+  const figs = (t) => (String(t).match(/\d[\d.,]*/g) || []).map((x) => x.replace(/[.,]$/, '').replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.')).sort().join(' ')
+  for (const sc of allScenarios()) {
+    ok(SCENARIO_IDS_DE.includes(sc.id), `${sc.id}: German page text exists`)
+    const v = scenarioView(sc, true)
+    ok(v.title !== sc.title && v.brief !== sc.brief && v.counterpart.role !== sc.counterpart.role, `${sc.id}: title, brief and role are German`)
+    ok(v.background.length === sc.background.length, `${sc.id}: same briefing cards`)
+    sc.background.forEach((b, i) => {
+      ok(v.background[i].items.length === b.items.length, `${sc.id}: card ${b.h} has the same number of points`)
+      ok(v.background[i].key === b.h, `${sc.id}: card ${b.h} keeps its icon`)
+      b.items.forEach((t, j) => ok(figs(t) === figs(v.background[i].items[j]), `${sc.id}: ${b.h} point ${j + 1} has the same figures (${figs(t)} vs ${figs(v.background[i].items[j])})`))
+    })
+    ok(figs(sc.brief) === figs(v.brief), `${sc.id}: brief has the same figures`)
+    const all = [v.title, v.you, v.brief, v.counterpart.role, ...v.background.flatMap((b) => [b.h, ...b.items])].join(' ')
+    ok(!/[\u2013\u2014]/.test(all), `${sc.id}: no dashes in German page text`)
+    ok(!/\b(du|dich|dir|dein\w*)\b/i.test(all), `${sc.id}: page text uses Sie`)
+    // Display only: the English scenario the AI uses is untouched.
+    ok(scenarioById(sc.id).title === sc.title && scenarioView(sc, false) === sc, `${sc.id}: English scenario untouched`)
+  }
+  ok(scenarioView(scenarioById('fleet@reactive'), true).title === scenarioView(scenarioById('fleet'), true).title, 'style variants get the German text too')
+}
+
 console.log(`${n} German trial checks passed`)
