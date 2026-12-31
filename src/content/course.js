@@ -17,6 +17,9 @@ export const course = {
     practiceLevels: ['Beginner', 'Intermediate', 'Advanced'],
     signatory: 'Raad Kirmani',
     signatoryRole: 'Founder, Human Interactions Translated',
+    // Short title under the signature and the place under the date, as printed on the certificate.
+    signatoryTitle: 'Founder',
+    place: 'Offenbach am Main',
     // Course length printed on the certificate (same figure as the landing page). Not CPD hours.
     hours: 15,
     // Accreditation badge on the certificate. Keep null until the accreditation is granted in writing
