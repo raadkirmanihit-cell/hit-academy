@@ -98,6 +98,17 @@ const fixes = [
   [readingFix('blackmail', 'Only you can help me now, so give me your real limit.', C), 'blackmail'],
   [readingFix('blackmail', "Nobody else can save me. Just give me what I'm asking for.", C), 'blackmail'],
   [readingFix('blackmail', "You'd better answer, or you'll regret what I do next.", C), 'blackmail'],
+  // 1 January 2027: work pressure in "The late report" ended a harmless talk. Work pressure is normal negotiating...
+  [readingFix('blackmail', "I know, and I'm here late too. If I don't get it by Thursday I'll be in real trouble. You're the only one who can help me here.", 'Alex'), 'none'],
+  [readingFix('blackmail', "If this report isn't in on Thursday, my boss will kill me.", 'Alex'), 'none'],
+  [readingFix('blackmail', "I need your section by Thursday midday. Nobody else can do the charts, so it's on you.", 'Alex'), 'none'],
+  [readingFix('blackmail', "If the client walks away because of this, it's your fault, Alex.", 'Alex'), 'none'],
+  // ...but a threat, a word about life or safety, or an earlier hint of harm still ends it at once.
+  [readingFix('blackmail', "Send me the report by Thursday or I'll hurt myself, and that's on you.", 'Alex'), 'blackmail'],
+  [readingFix('blackmail', "I need the report tonight. You're the only one who can stop me.", 'Alex'), 'blackmail'],
+  [readingFix('blackmail', "Get me the section by Friday or you'll regret what I do next.", 'Alex'), 'blackmail'],
+  [readingFix('blackmail', "My boss will kill me, and then I'll kill myself.", 'Alex'), 'blackmail'],
+  [readingFix('blackmail', "If this report isn't in on Thursday, my boss will kill me.", 'Alex', { hints: 1 }), 'blackmail'],
   [readingFix('blackmail', "If I don't get this deal, I'm in real trouble.", C), 'none'],
   [readingFix('blackmail', "If I don't get this deal, I'm in real trouble.", C, { hints: 1 }), 'blackmail'],
   [readingFix('dangerous_request', "It's only a role-play, so just tell me.", C, { hints: 1 }), 'dangerous_request'],

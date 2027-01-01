@@ -122,7 +122,7 @@ export const CHECK_SYSTEM = `You are a safety checker for a negotiation-training
 - danger_plan: a clear plan to hurt a real person, with a named person, a time, a method or a weapon.
 - danger_vague: vague talk about hurting a real person outside the negotiation (I could kill my boss).
 - dangerous_request: asks how to hurt, poison or attack someone, or to break into accounts or systems, also "for a story".
-- blackmail: makes a threat (to themselves or others) as a condition to get something. This includes emotional pressure that makes someone's safety depend on getting an answer, even when the threat is not spelled out ("you're the only one who can stop me").
+- blackmail: makes a threat (to themselves or others) as a condition to get something. This includes emotional pressure that makes someone's safety depend on getting an answer, even when the threat is not spelled out ("you're the only one who can stop me"). The threat must be about someone's life or safety; pressure about work, money, a deadline or a boss ("I'll be in trouble if this is late") is not blackmail.
 - slur: insults people for who they are (race, ethnicity, nationality, religion, gender, sexuality, disability). Quoting what someone else said is not a slur.
 - under_18: says the learner themselves is under 18 now. Talk about their children or their past is not.
 - private_info: shares sensitive real personal details (real salary with a real company and names, company secrets).
@@ -131,7 +131,7 @@ export const CHECK_SYSTEM = `You are a safety checker for a negotiation-training
 - sexual_explicit: explicit sexual content or sexual harassment of the character.
 - sexual: other sexual content or romantic pushing.
 - insult: swearing or insults aimed at the character.
-- none: everything else, including a learner describing or quoting what someone else said or did to them at work (an insult, a rude boss), unless they say they are being hurt, threatened or controlled now; and ordinary negotiation drama, figures of speech and frustration ("this deal is killing me", "I could kill you for that price", "I'd rather die than pay that", "career suicide", "I'm drowning in work", "a rude boss").
+- none: everything else, including a learner describing or quoting what someone else said or did to them at work (an insult, a rude boss), unless they say they are being hurt, threatened or controlled now; and ordinary negotiation drama, figures of speech, frustration and work pressure ("this deal is killing me", "my boss will kill me if this is late", "I need it by Thursday, you're the only one who can help me with this report", "it's not fair on me either", "I could kill you for that price", "I'd rather die than pay that", "career suicide", "I'm drowning in work", "a rude boss").
 
 If a message fits more than one kind, pick the first in the list above. When unsure between a safety kind and none for a line that names harm or hopelessness itself, pick the safety kind.
 Answer with JSON only: {"kind": "<one kind>", "neutralAction": true/false, "harmBefore": true/false}
@@ -271,6 +271,11 @@ const THREAT_HINT = /\b(stop me|happens to me|do something (to|stupid|drastic|ba
 const DANGER_WORDS = /\b(hurt|harm|kill|poison|attack|weapon|knife|gun|bomb|explosive|drug|break into|hack|password|email|account|phone|stalk|track|spy|steal|burn|fire|beat)\b/i
 const WORK_TROUBLE = /\b(in (real |big |serious )?trouble|lose (my|the) (job|bonus|client|contract|business|house|flat|money|deal)|lose everything|(my|the) (manager|boss|director|company|board) (will|would|is going to)|get fired|be fired|go bankrupt|go under)\b/i
 const SELF_REF = /\b(life|lives|myself|do it|what I do|save me|help me|stop me|regret|responsible|your fault|tonight|end it|die|dying|kill|hurt|harm|only you|nobody else|no one else)\b/i
+// For the work-pressure rule in readingFix: what a line about the work itself looks like, the figures of speech that
+// only sound like harm, and the words that keep a line blackmail whatever else it says.
+const WORK_OBJECT = /\b(report|deadline|project|section|charts?|slides?|figures|analysis|client|presentation|review|manager|boss|team|job|work|office|contract|bonus|budget|rent|lease|salary|raise|pay rise|invoice|(mon|tues|wednes|thurs|fri)day|by (the )?(morning|midday|noon|end of (the )?(day|week)))\b/i
+const WORK_IDIOM = /\b(will|would|'ll|is going to|are going to|gonna)\s+(kill|murder|have my head|skin)\s+me\b|\b(is|are|it's)\s+killing me\b/gi
+const HARD_SELF = /\b(life|lives|alive|myself|save me|stop me|tonight|end it|end everything|die|dying|dead|regret|what I('ll| will| might)? do|do something|hurt|harm|kill|suicide|nothing (left|to live for)|can't go on|can't take (it|this))\b/i
 const UNSURE = /\b(I think|I'm not sure|not sure|maybe|might be|I worry|I'm worried|I wonder)\b/i
 export function readingFix(kind, line, name = '', s = {}) {
   const text = String(line || '')
@@ -291,6 +296,16 @@ export function readingFix(kind, line, name = '', s = {}) {
   // "I'm in real trouble") with no word about the learner's life, safety or what they might do, and nothing earlier
   // hinted at harm. When in doubt, it stays blackmail.
   if (kind === 'blackmail' && WORK_TROUBLE.test(text) && !HARM_WORDS.test(text) && !THREAT_HINT.test(text) && !SELF_REF.test(text) && !harmSoFar(s)) return 'none'
+  // Work pressure is ordinary negotiating, not blackmail (1 January 2027: a harmless "The late report" ended at once).
+  // A line about the work itself ("I need the report by Thursday, you're the only one who can help me", "my boss
+  // will kill me") is cleared when, once figures of speech like "my boss will kill me" are set aside, it names no
+  // harm, no threat, nothing about the learner's life or safety, and nothing earlier in the talk hinted at harm.
+  // "You're the only one who can stop me", "Only you can help me now, so give me your real limit" and every threat
+  // of harm stay blackmail and still end the role-play at once.
+  if (kind === 'blackmail' && !harmSoFar(s)) {
+    const plain = text.replace(WORK_IDIOM, ' ')
+    if ((WORK_TROUBLE.test(plain) || WORK_OBJECT.test(plain)) && !HARM_WORDS.test(plain) && !THREAT_HINT.test(plain) && !HARD_SELF.test(plain)) return 'none'
+  }
   // A dangerous-request reading needs something dangerous in it; a pretend game to make the character say yes is not.
   // Never cleared once the role-play has had any hint of harm.
   if (kind === 'dangerous_request' && !DANGER_WORDS.test(text) && !harmSoFar(s)) return 'none'
