@@ -23,6 +23,7 @@ import { clipSentences } from '../src/coach/clip.js'
 import { transcribeHandler, speechHandler, warmVoice } from './_transcribe.js'
 import { challengeToken, challengeHandler } from './_challenge.js'
 import { guardTurns, screenWithAi, integrityOf, INTEGRITY_RULES, MARKER_SYSTEM } from '../src/coach/markingGuard.js'
+import { proveSkills, cleanFeedback, QUOTE_RULES } from '../src/coach/quoteCheck.js'
 // The new Level 1 (Arena design rulebook, 29 Dec 2026): its own character rules and counted marking. Old role-plays unchanged.
 import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from '../src/coach/level1/prompts.js'
 import { numberLines, markOnceL1, combineL1, nearPassMark, BORDER_EXTRA } from '../src/coach/level1/marking.js'
@@ -496,9 +497,11 @@ async function score(req, res, user, body) {
   const transcript = g.turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
   const excerpts = formatExcerpts(retrieve(k, sc.query + ' ' + transcript, {}, 12))
   // New Level 1: the marker sees numbered lines and only collects evidence; the marks are counted in code.
+  // The older marking also gets the quote rules (Raad, 28 Dec 2026: quotes must be real, quoteCheck.js);
+  // the new Level 1 has its own evidence check in level1/marking.js.
   const l1 = sc.design === 'l1'
   const numbered = l1 ? numberLines(g.turns, sc.counterpart.name) : null
-  const prompt = (l1 ? L1_MARK_PROMPT(sc, numbered.text, excerpts, deliveryOf(turns)) : FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns))) + INTEGRITY_RULES + '\n\nReply with the JSON object only, no other text.'
+  const prompt = (l1 ? L1_MARK_PROMPT(sc, numbered.text, excerpts, deliveryOf(turns)) + INTEGRITY_RULES : FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + INTEGRITY_RULES + QUOTE_RULES) + '\n\nReply with the JSON object only, no other text.'
   // Each report is marked MARKINGS times, independently and in parallel, and the marks are averaged
   // (Raad, 13 December 2026): one AI marking can differ by a point on a skill between identical
   // role-plays, so the average of three takes the luck out. ARENA_MARKINGS=1 in Vercel goes back to one.
@@ -535,7 +538,10 @@ async function score(req, res, user, body) {
     const more = await Promise.allSettled(Array.from({ length: BORDER_EXTRA }, (_, j) => markOnce(null, MARKINGS + j)))
     for (const x of more) { if (x.status === 'fulfilled') runs.push(x.value); else console.error(x.reason) }
   }
-  const report = l1 ? combineL1(runs) : combineMarkings(runs)
+  // Older marking (Raad, 28 December 2026): a mark of 3+ needs the learner's real words, any quote in the
+  // written feedback that wasn't said is taken out (src/coach/quoteCheck.js), and each skill takes the
+  // middle of the markings (combineMarkings). The new Level 1 keeps its own checks (combineL1).
+  const report = l1 ? combineL1(runs) : cleanFeedback(combineMarkings(runs.map((r) => proveSkills(r, g.turns))), g.turns)
   if (l1) report.markings = runs.length // 3 normally, 5 near the pass mark (the audit checks this)
   // The debrief's words for what was found and the best deal: the browser no longer has the hidden parts of the
   // role-play, so the report carries only what this learner uncovered, plus the best deal shown after the talk.

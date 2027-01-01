@@ -12,39 +12,14 @@
 //    halved, so how well someone handled the talk still decides the order, and reaching the goal decides
 //    the level. Length earns nothing on its own.
 import { SKILLS, computeScore, band } from './scoring.js'
+import { proven, evidenceProven, PROOF_MIN } from './quoteCheck.js'
 
 export const CHALLENGE_SCORING_VERSION = '2026-12-28'
-export const PROOF_MIN = 3 // skill marks from here up need a verified quote
 export const NO_AGREEMENT_FACTOR = 0.5
 export const SPREAD_FLAG = 2 // marks this far apart on one skill flag the result for a human look
 
-// Lower case, curly quotes and dashes made plain, punctuation dropped, spaces collapsed.
-export const norm = (s) => String(s || '').toLowerCase()
-  .replace(/[\u2018\u2019\u201B`´]/g, "'").replace(/[\u201C\u201D]/g, '"')
-  .replace(/[^a-z0-9'\s]/g, ' ').replace(/'/g, '').replace(/\s+/g, ' ').trim()
-
-// The quoted parts of a marker's evidence ("..." or “...”), or the whole text when nothing is quoted.
-export function quotesIn(evidence) {
-  const text = String(evidence || '')
-  const found = [...text.matchAll(/["\u201C]([^"\u201D]{3,})["\u201D]/g)].map((m) => m[1])
-  return found.length ? found : [text]
-}
-
-// True when the quote (3+ words) is in one of the lines: word for word, or with at least 85% of its words
-// appearing in order in a single line (speech-to-text and the marker may tidy a word or two). An
-// ellipsis in a quote joins parts that must each be found.
-export function quoteFound(quote, lines) {
-  const parts = String(quote || '').split(/\.\.\.|\u2026/).map(norm).filter((p) => p.split(' ').length >= 2)
-  if (!parts.length || parts.join(' ').split(' ').length < 3) return false
-  const ls = lines.map(norm)
-  return parts.every((p) => ls.some((l) => l.includes(p) || inOrderShare(p.split(' '), l.split(' ')) >= 0.85))
-}
-function inOrderShare(words, line) {
-  let i = 0, hit = 0
-  for (const w of words) { const j = line.indexOf(w, i); if (j >= 0) { hit++; i = j + 1 } }
-  return hit / words.length
-}
-export const proven = (evidence, lines) => quotesIn(evidence).some((q) => quoteFound(q, lines))
+// The quote checks are shared with the course Arena (quoteCheck.js).
+export { norm, quotesIn, quoteFound, proven, PROOF_MIN } from './quoteCheck.js'
 
 // One marking, checked against the talk. turns: [{ role: 'user' | 'assistant', content }].
 export function checkMarking(marking, turns) {
@@ -56,7 +31,7 @@ export function checkMarking(marking, turns) {
     const n = Math.round(Number(x.score))
     const evidence = String(x.evidence || '').trim(), reason = String(x.reason || '').trim()
     if (!(n >= 1 && n <= 5) || !(evidence || (n <= 2 && reason))) return { id, score: null, evidence, reason }
-    if (n < PROOF_MIN || proven(evidence, mine)) return { id, score: n, evidence, reason }
+    if (n < PROOF_MIN || evidenceProven(evidence, turns)) return { id, score: n, evidence, reason }
     return { id, score: 2, given: n, unproven: true, evidence, reason }
   })
   const p = marking?.agreement_proof || {}
