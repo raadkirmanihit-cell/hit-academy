@@ -30,13 +30,13 @@ import { newLevel1Live } from '../src/coach/level1/switch.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
-// Fast mode for the character's replies (Raad, 1 January 2027: replies felt slow). ARENA_FAST_MODE=off in Vercel
-// switches it off. The thinking before the first word counts as writing too, so fast mode shortens that wait.
+// Fast mode for the character's replies (Raad, 1 January 2027: replies felt slow). OFF unless ARENA_FAST_MODE=on
+// in Vercel (Raad, 1 January 2027: leave it out for now; it costs more and the account's tier didn't allow it). The thinking before the first word counts as writing too, so fast mode shortens that wait.
 // If the service refuses it (for example the account's usage tier doesn't include it), this server copy stops
 // asking for 30 minutes; if it is busy, for 1 minute. The reason shows on the admins' speed line.
 const fastState = { off: 'on', until: 0, why: '' } // off: 'on' | 'nofallbacks' (fast works only without the refusal fallback) | 'off'
 const fastMode = () => {
-  if (process.env.ARENA_FAST_MODE === 'off') return { fast: false, why: 'switched off' }
+  if (process.env.ARENA_FAST_MODE !== 'on') return { fast: false, why: 'fast mode off' }
   if (fastState.off === 'off' && Date.now() < fastState.until) return { fast: false, why: `not asked, ${fastState.why} earlier` } // not tried on this reply: no time lost
   if (fastState.off === 'off') { fastState.off = 'on'; fastState.why = '' }
   return { fast: true, plain: fastState.off === 'nofallbacks', why: '' }
