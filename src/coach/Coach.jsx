@@ -17,17 +17,23 @@ import { moveOf } from './moves.js'
 import { MOVE_LETTERS, SKILL_LETTERS, letterWord } from '../content/hit-method.js'
 import { HitLetter } from '../ui/HitMethod.jsx'
 import { CoachPanel } from './CoachPanel.jsx'
-import { SAFETY_TOKEN } from './safety.js'
-import { scenariosFor, scenarioById, baseScenarioId } from './scenarios.js'
+import { SAFETY_TOKEN } from './safetyToken.js'
+import { scenariosFor, scenarioById, baseScenarioId, designTag } from './scenarios.js'
+import { L1Skills, L1Debrief, GradedCard } from './level1/Level1Report.jsx'
+import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from './level1/prompts.js'
+import { numberLines, markOnceL1, combineL1 } from './level1/marking.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
 import { hasStyleProfile } from '../content/style-profile.js'
-import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL } from './voice.js'
+import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL, voiceTiming } from './voice.js'
 import { isEcho } from './echo.js'
+import { useKeepAwake } from './keepAwake.js'
 import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, GRACE_TURNS, LIMIT_TURNS, OVERTIME_PENALTY, OVERTIME_PENALTY_AGREED, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
+import { wakeAudio } from '../activities/audioShared.js'
+import { TALK_MINUTES, WRAP_MINUTES, timeLeftMs, timeUp } from './clock.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, LIMIT_TURNS, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
 import { dropFragment } from './clip.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, useMentorOn, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
@@ -375,12 +381,15 @@ export function Spar({ scenarioId, compact }) {
   const sc = scenarioById(scenarioId)
   const kb = useKb()
   const { ready, sample } = useSample()
-  const { practice, recordPractice } = useApp()
+  const { practice, recordPractice, admin } = useApp()
+  const [speed, setSpeed] = useState(null) // admins only: where the wait after the last turn went
   const [turns, setTurns] = useState(null) // null = not started
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [live, setLive] = useState('')
   const [ended, setEnded] = useState(false)
+  const [waitingOn, setWaitingOn] = useState(false) // a safety note or card waits for its button
+  const [noScore, setNoScore] = useState(false) // ended for safety: no report, no score, never a fail
   const [report, setReport] = useState(null)
   const [score, setScore] = useState(null)
   const [reporting, setReporting] = useState(false)
@@ -405,7 +414,6 @@ export function Spar({ scenarioId, compact }) {
   const sending = useRef(false) // blocks a second send before the first has finished (state updates arrive too late)
   const endedRef = useRef(false); endedRef.current = ended
   const turnsRef = useRef(null); turnsRef.current = turns
-  useEffect(() => { if (turns) end.current?.scrollIntoView({ block: 'nearest' }) }, [turns, live])
   useEffect(() => () => ctl.current?.abort(), [])
   const history = practice.filter((a) => baseScenarioId(a.scenario_id) === baseScenarioId(sc.id))
   const saved = useSavedRolePlays(sc, `${report ? 'r' : ''}${turns ? 't' : ''}`)
@@ -417,7 +425,7 @@ export function Spar({ scenarioId, compact }) {
     if (!hf.current || endedRef.current || !voice.canListen) return
     if (!keepHint) setHint('')
     setQuiet(0); setPaused(false)
-    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now() } })
+    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now(); const c = cueOnMic.current; cueOnMic.current = null; c?.() } })
   }
   // A spoken turn goes into the box first, so the learner can fix or delete a slip before sending it
   // (in hands-free mode it is sent straight away, as the learner chose).
@@ -474,14 +482,68 @@ export function Spar({ scenarioId, compact }) {
   }
 
   // Start (Raad, 13 December 2026): nothing is said until the learner is set up. With voice, a set-up card
-  // comes first (microphone test if due, hands-free or not, headphones and a quiet room); then a 3-2-1
+  // comes first (microphone test if due, hands-free or not, a quiet room); then a 3-2-1
   // countdown, during which the character's voice is prepared so it starts as the first line appears;
   // then a glowing pointer at the microphone shows it's the learner's turn (first line only).
   const [setup, setSetup] = useState(false)
   const [count, setCount] = useState(0)
   const [cue, setCue] = useState('')
   const cueTimer = useRef(0), countTimer = useRef(0), logRef = useRef(null)
+  // Hands-free: "the microphone is on" is shown only once the recording really runs, so a first "um" said on
+  // the cue isn't lost while the microphone is still opening (Raad, 30 December 2026).
+  const cueOnMic = useRef(null)
+  const resumeHandsFree = useRef(false) // hands-free was on when a safety note paused it
+  const [countLabel, setCountLabel] = useState('')
+  // The 3-2-1 countdown again, after a safety note (Raad, 1 January 2027), then `then`.
+  function countdown(label, then) {
+    let n = 3
+    setCountLabel(label); setCount(n)
+    clearInterval(countTimer.current)
+    countTimer.current = setInterval(() => {
+      n -= 1
+      if (n > 0) return setCount(n)
+      clearInterval(countTimer.current); setCount(0); setCountLabel('')
+      then()
+    }, 1000)
+  }
   useEffect(() => () => { clearTimeout(cueTimer.current); clearInterval(countTimer.current) }, [])
+  // Every new line shows up on screen (Raad, 1 January 2027: on phones the chat grew out of view). The
+  // log scrolls itself to its newest line, unless the learner has scrolled up in it to re-read; and the
+  // page moves so the log's bottom, with the hands-free line or reply box under it, stays in view.
+  // While the reply box is focused the page is left alone: the phone keeps it above the keyboard.
+  const stick = useRef(true)
+  function followLog(newLine) {
+    const log = logRef.current
+    if (!log) return
+    log.scrollTop = log.scrollHeight
+    if (document.activeElement === inputRef.current) return
+    const vh = window.visualViewport?.height || window.innerHeight
+    const room = Math.min(vh * 0.3, 190) // the hands-free line or reply box under the log
+    const top = (document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0) + 8 // below the sticky top bar
+    const r = log.getBoundingClientRect()
+    // Move as little as needed: the log's bottom up to the room line, but never its top under the top bar.
+    if (r.top < top || r.bottom > vh - room || (newLine && r.bottom < top + 120)) window.scrollBy(0, Math.min(r.top - top, r.bottom - (vh - room)))
+  }
+  useEffect(() => {
+    if (!turns) return
+    stick.current = true
+    const id = requestAnimationFrame(() => followLog(true))
+    return () => cancelAnimationFrame(id)
+  }, [turns, busy, count > 0])
+  // Words arriving while a line is written (and cards opening) keep the newest text in view too.
+  useEffect(() => {
+    const log = logRef.current
+    if (!turns || !log || typeof MutationObserver === 'undefined') return
+    let frame = 0
+    const mo = new MutationObserver(() => {
+      if (!stick.current || frame) return
+      frame = requestAnimationFrame(() => { frame = 0; followLog(false) })
+    })
+    mo.observe(log, { childList: true, subtree: true, characterData: true })
+    return () => { mo.disconnect(); cancelAnimationFrame(frame) }
+  }, [!!turns])
+  // The screen stays on from the start of a role-play until it ends (Raad, 1 January 2027).
+  useKeepAwake(!!turns && !ended && !report)
   function start() {
     voice.stopSpeaking(); voice.cancelListen()
     if (canHandsFree) return setSetup(true)
@@ -494,16 +556,22 @@ export function Spar({ scenarioId, compact }) {
     if (mode === 'handsfree' || mode === 'mic') { voice.setVoiceOn(true); voiceOn.current = true }
     voice.stopSpeaking()
     session.current = null
-    setTurns([]); setEnded(false); endedRef.current = false; setReport(null); setScore(null); setErr(''); setHint(''); setDraft(''); setCue('')
+    resumeHandsFree.current = false
+    setTurns([]); setEnded(false); endedRef.current = false; setWaitingOn(false); setNoScore(false); setReport(null); setScore(null); setErr(''); setHint(''); setDraft(''); setCue('')
     let release
     const hold = new Promise((r) => { release = r })
     const cueFor = mode === 'handsfree' ? 'Your turn. Just speak: the microphone is on.' : mode === 'type' || !voice.canListen ? 'Your turn. Type your reply below.' : 'Your turn. Tap the microphone and speak.'
     const showCue = () => { setCue(cueFor); clearTimeout(cueTimer.current); cueTimer.current = setTimeout(() => setCue(''), 7000) }
     const speaking = voiceOn.current || hf.current
-    if (speaking) voice.speak(sc.opening, () => { afterSpeech(); showCue() }, { hold })
+    // The sound engine starts on this tap, during the countdown, instead of when the first turn opens.
+    if (mode === 'handsfree' || mode === 'mic') wakeAudio()
+    cueOnMic.current = null
+    if (speaking) voice.speak(sc.opening, () => {
+      if (hf.current && voice.canListen) { cueOnMic.current = showCue; afterSpeech() }
+      else { afterSpeech(); showCue() }
+    }, { hold })
     let n = 3
     setCount(n)
-    setTimeout(() => logRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
     clearInterval(countTimer.current)
     countTimer.current = setInterval(() => {
       n -= 1
@@ -515,13 +583,23 @@ export function Spar({ scenarioId, compact }) {
     }, 1000)
   }
 
+  // The 20 minutes ran out (src/coach/clock.js): the role-play stops, and the report can be asked for as usual.
+  function timeOut() {
+    if (endedRef.current) return
+    setEnded(true); endedRef.current = true
+    setHandsFree(false); hf.current = false; setQuiet(0); setHint(''); setCue('')
+    voice.cancelListen()
+  }
+
   // Picks up a saved, unfinished role-play where the learner left it.
   function resume(saved) {
     voice.stopSpeaking(); voice.cancelListen()
     session.current = saved.id
-    setTurns(saved.turns.map((t) => ({ role: t.role, content: t.content, ...(t.delivery ? { delivery: t.delivery } : {}) })))
-    const full = saved.turns.filter((t) => t.role === 'user').length >= LIMIT_TURNS // reached the limit: only the report is left
-    setEnded(full); endedRef.current = full; setReport(null); setScore(null); setErr(''); setHint(''); setDraft('')
+    setTurns(saved.turns.map((t) => ({ role: t.role, content: t.content, ...(Number.isFinite(t.at) ? { at: t.at } : {}), ...(t.delivery ? { delivery: t.delivery } : {}) })))
+    // Reached the reply limit or the 20 minutes: only the report is left.
+    const full = saved.turns.filter((t) => t.role === 'user').length >= LIMIT_TURNS || timeUp(saved.turns)
+    const over = full || !!saved.endedEarly
+    setEnded(over); endedRef.current = over; setWaitingOn(false); setNoScore(!!saved.endedEarly && !full); setReport(null); setScore(null); setErr(''); setHint(''); setDraft('')
     readyAt.current = 0 // coming back after a break: the first answer isn't timed
   }
 
@@ -546,7 +624,7 @@ export function Spar({ scenarioId, compact }) {
 
   async function send(msg, delivery) {
     msg = msg.trim()
-    if (!msg || busy || sending.current || ended || !sample) return
+    if (!msg || busy || sending.current || ended || waitingOn || !sample) return
     sending.current = true; setPaused(false)
     spoken.current = null
     setCue('')
@@ -557,29 +635,56 @@ export function Spar({ scenarioId, compact }) {
     delivery = timed || startedAt ? { ...said, ...(timed || {}) } : delivery
     readyAt.current = 0
     const past = turns.filter(inPlay)
-    const history = [...past, { role: 'user', content: msg, ...(delivery ? { delivery } : {}) }]
+    const history = [...past, { role: 'user', content: msg, at: Date.now(), ...(delivery ? { delivery } : {}) }]
     setTurns(history); setBusy(true); setLive('')
     ctl.current = new AbortController()
     // With the natural voice, the counterpart starts speaking while the reply is still being written.
     const sp = (voiceOn.current || hf.current) && voice.naturalReady ? voice.speakStream(afterSpeech) : null
+    // Speed line for admins: from the learner's pause (spoken) or the send (typed) to the first sound.
+    const tSend = performance.now()
+    const spokenTurn = !!delivery?.secs && voiceTiming.written && tSend - voiceTiming.written < 3000
+    const tm = { spoken: spokenTurn, paused: spokenTurn ? voiceTiming.paused : 0, written: spokenTurn ? voiceTiming.written : 0, send: tSend, first: 0, done: 0, audio: 0, server: '' }
+    voiceTiming.audio = 0; voiceTiming.sentence = 0
+    voiceTiming.onAudio = () => {
+      tm.audio = voiceTiming.audio; tm.sentence = voiceTiming.sentence
+      if (!admin) return
+      setSpeed({ ...tm })
+      // The voice service's own times (Server-Timing) are readable once its answer has fully arrived.
+      const since = tm.sentence || tm.first
+      const look = () => {
+        const e = performance.getEntriesByType('resource').filter((x) => /\/api\/practice\?.*tts=1/.test(x.name) && x.startTime >= since - 50).shift()
+        const st = Object.fromEntries((e?.serverTiming || []).map((x) => [x.name, x.duration]))
+        if (st.audio) { tm.svc = st.audio; tm.svcOpen = st.open || 0; setSpeed({ ...tm }); return true }
+        return false
+      }
+      let n = 0
+      const again = () => { if (!look() && ++n < 8) setTimeout(again, 1500) }
+      again()
+    }
     const onLive = (t) => {
+      if (!tm.first) tm.first = performance.now()
       t = t.replace('[END]', '')
       setLive(t)
       const head = t.trimStart().slice(0, SAFETY_TOKEN.length)
       if (sp && head.length && !SAFETY_TOKEN.startsWith(head)) sp.push(t) // never read out a safety pause
     }
     try {
-      let text, free = false
+      let text, free = false, note = false
       if (isLive) {
-        const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive })
+        const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive, voice: !!sp })
+        tm.done = performance.now(); tm.server = r.timing || ''
+        if (admin) setSpeed({ ...tm })
         session.current = r.sessionId || session.current // also when not saved: the server then scores what the browser sends
-        text = r.text; free = r.free
+        if (r.event) { sp?.cancel(); safetyEvent(r.event); return }
+        text = r.text
+        if (r.note === 'private') note = true
       } else {
         // claude.ai preview: the conversation is built in the browser.
         const transcript = history.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
         const ledger = numberLedger(history.filter(inPlay), sc.counterpart.name)
         const pace = pacingNote(history.filter((t) => inPlay(t) && t.role === 'user').length, sc.counterpart.name)
-        const input = SPAR_RULES(sc) + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
+        const l1note = sc.design === 'l1' ? l1TurnNote(history.filter((t) => inPlay(t) && t.role === 'user').length) + '\n\n' : ''
+        const input = (sc.design === 'l1' ? L1_SPAR_RULES(sc) : SPAR_RULES(sc)) + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${l1note}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
         text = (await sample(input, { cache: false, modelTier: 'quick', purpose: 'practice', signal: ctl.current.signal, onText: ({ text }) => onLive(text) })).text
       }
       if (text.trimStart().startsWith(SAFETY_TOKEN)) {
@@ -592,7 +697,7 @@ export function Spar({ scenarioId, compact }) {
       // The last allowed exchange always ends the role-play.
       const done = text.includes('[END]') || history.filter((t) => inPlay(t) && t.role === 'user').length >= LIMIT_TURNS
       const reply = text.replace('[END]', '').trim()
-      setTurns((t) => [...t, { role: 'assistant', content: reply }])
+      setTurns((t) => [...t, { role: 'assistant', content: reply, at: Date.now() }, ...(note ? [{ role: 'safety-card', ev: { kind: 'note', note: 'private', text: PRIVATE_NOTE } }] : [])])
       usedOnePractice()
       if (done) { setEnded(true); endedRef.current = true }
       if (sp) { sp.push(reply); sp.done() }
@@ -602,9 +707,68 @@ export function Spar({ scenarioId, compact }) {
     } catch (e) {
       sp?.cancel()
       noteError(e)
-      if (e?.code === 'limit') { setEnded(true); endedRef.current = true; setHandsFree(false); hf.current = false }
+      if (e?.code === 'limit' || e?.code === 'ended' || e?.code === 'time') { setEnded(true); endedRef.current = true; setHandsFree(false); hf.current = false }
       if (e?.code !== 'cancelled') { setErr(errorText(e)); setTurns(past) }
     } finally { sending.current = false; setBusy(false); setLive('') }
+  }
+  // The app's safety rules answered instead of the character (src/coach/safety-flow.js, server side): a written
+  // note, the help card or an ending. Fixed text, never read aloud, no token used.
+  function safetyEvent(ev) {
+    // Hands-free pauses while a note or card waits, and comes back on by itself when the learner carries on.
+    if (hf.current && ev && ev.kind !== 'carriesOn') resumeHandsFree.current = true
+    voice.stopSpeaking(); setHandsFree(false); hf.current = false
+    if (!ev || ev.kind === 'carriesOn') {
+      // Carrying on (Raad, 1 January 2027): the note that waited for the button goes away, the 3-2-1 countdown
+      // from the start runs again, then whoever's turn it is goes on. After "It's part of the role-play" the
+      // learner's held line goes back into the talk and the character answers it (ev.replay); otherwise the
+      // character's line was the last one, so it is the learner's turn. With hands-free on before, the microphone
+      // then opens by itself with the orange "speak now" cue from the start.
+      setWaitingOn(false)
+      const held = ev?.replay ? [...(turnsRef.current || [])].reverse().find((x) => x.role === 'user' && x.off) : null
+      setTurns((t) => t.filter((x) => !(x.role === 'safety-card' && x.waiting) && x !== held))
+      const again = resumeHandsFree.current && voice.canListen && !endedRef.current
+      resumeHandsFree.current = false
+      const cueText = again ? 'Your turn. Just speak: the microphone is on.' : voice.canListen && voiceOn.current ? 'Your turn. Tap the microphone and speak.' : 'Your turn. Type your reply below.'
+      const showCue = () => { setCue(cueText); clearTimeout(cueTimer.current); cueTimer.current = setTimeout(() => setCue(''), 7000) }
+      if (again) { setHandsFree(true); hf.current = true }
+      setCue('')
+      countdown(held ? `${sc.counterpart.name} is about to speak` : 'Your turn is coming up', () => {
+        if (endedRef.current) return
+        if (held) {
+          // The character answers the line; hands-free then opens the microphone after the reply, with the cue.
+          if (again) cueOnMic.current = showCue
+          sendRef.current(held.content, held.delivery)
+          return
+        }
+        yourTurn(false, '')
+        if (again) { cueOnMic.current = showCue; latest.current.listenNext() } else showCue()
+      })
+      return
+    }
+    if (ev.kind === 'end') resumeHandsFree.current = false
+    // The line that caused a note stays out of the role-play, except when an in-role ending (off topic,
+    // sexual remarks, insults) keeps it so the talk can still be marked.
+    const keep = ev.kind === 'end' && [5, 6, 7].includes(ev.code)
+    setTurns((t) => {
+      const last = t[t.length - 1]
+      const base = t.map((x) => (x.role === 'safety-card' && x.waiting ? { ...x, waiting: false } : x))
+      const off = !keep && last?.role === 'user' ? [...base.slice(0, -1), { ...last, off: true }] : base
+      return [...off, { role: 'safety-card', ev, waiting: !!ev.buttons?.length }]
+    })
+    setWaitingOn(!!ev.buttons?.length)
+    if (ev.kind === 'end') { setEnded(true); endedRef.current = true; setNoScore(!ev.fail) }
+  }
+  async function press(id) {
+    if (busy || sending.current) return
+    sending.current = true; setBusy(true); setErr('')
+    try {
+      const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, press: id })
+      safetyEvent(r.event || { kind: 'carriesOn' })
+    } catch (e) {
+      noteError(e)
+      if (e?.code === 'ended') { setEnded(true); endedRef.current = true; setWaitingOn(false) }
+      if (e?.code !== 'cancelled') setErr(errorText(e))
+    } finally { sending.current = false; setBusy(false) }
   }
   sendRef.current = send
   heardRef.current = heard
@@ -620,7 +784,10 @@ export function Spar({ scenarioId, compact }) {
       } else {
         const transcript = turns.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
         const excerpts = formatExcerpts(retrieve(kb, sc.query + ' ' + transcript, {}, 12))
-        r = await sample.json(FEEDBACK_PROMPT(sc, transcript, excerpts, kb.library), { cache: false, purpose: 'practice' })
+        if (sc.design === 'l1') {
+          const numbered = numberLines(turns.filter(inPlay), sc.counterpart.name)
+          r = combineL1([markOnceL1(await sample.json(L1_MARK_PROMPT(sc, numbered.text, excerpts), { cache: false, purpose: 'practice' }), numbered.lines, sc)])
+        } else r = await sample.json(FEEDBACK_PROMPT(sc, transcript, excerpts, kb.library), { cache: false, purpose: 'practice' })
         s = { ...computeScore(r?.skills, { turns: turns.filter((t) => inPlay(t) && t.role === 'user').length, level: sc.level, conduct: r?.conduct, agreement: r?.agreement === true }), level: sc.level, saved: true, at: new Date().toISOString() }
       }
       usedOnePractice(REPORT_TOKENS)
@@ -653,6 +820,7 @@ export function Spar({ scenarioId, compact }) {
       </div>
       {sc.styleKey && <StyleGapNote sc={sc} />}
       {sc.background?.length > 0 && <BriefCards bg={sc.background} />}
+      {sc.design === 'l1' && <GradedCard />}
       {history.length > 0 && <ScoreHistory attempts={history} />}
       {lastScored && !report && !(turns || []).some((t) => t.role === 'user') && <LastAttempt x={lastScored} sc={sc} />}
       {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}
@@ -663,9 +831,9 @@ export function Spar({ scenarioId, compact }) {
         </div>
       ) : (
         <>
-          <div className="spar-log" aria-live="polite" ref={logRef}>
-            {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{sc.counterpart.name} is about to speak</small></div>}
-            {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} voice={voice} />)}
+          <div className="spar-log" aria-live="polite" ref={logRef} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60 }}>
+            {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{countLabel || `${sc.counterpart.name} is about to speak`}</small></div>}
+            {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} voice={voice} onPress={press} busy={busy} />)}
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
             <div ref={end} />
           </div>
@@ -681,8 +849,10 @@ export function Spar({ scenarioId, compact }) {
           ) : handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
+          {admin && speed && !report && <SpeedLine t={speed} />}
+          {!report && learnerTurns > 0 && <TalkClock turns={turns} running={!ended && !waitingOn} ended={ended} onUp={timeOut} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
-          {!ended && count === 0 && (
+          {!ended && !waitingOn && count === 0 && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft, spoken.current) }}>
               <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => { if (!typedAt.current && readyAt.current) typedAt.current = performance.now(); if (!e.target.value.trim()) spoken.current = null; setDraft(e.target.value) }} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : `Your reply to ${sc.counterpart.name}…`}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(draft, spoken.current) } }} aria-label="Your reply" disabled={busy} />
@@ -704,10 +874,10 @@ export function Spar({ scenarioId, compact }) {
             </div>
           )}
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
-            {!report && <button className="btn btn-dark" onClick={() => (!ended && learnerTurns < (MIN_TURNS[sc.level] || 0) ? setEarly(true) : feedback())} disabled={reporting || busy || learnerTurns < MIN_REPORT_TURNS}>{reporting ? 'Writing your feedback and score…' : ended ? 'Get my feedback and score' : 'End and get feedback'}</button>}
+            {!report && !noScore && !waitingOn && <button className="btn btn-dark" onClick={() => (!ended && learnerTurns < (MIN_TURNS[sc.level] || 0) ? setEarly(true) : feedback())} disabled={reporting || busy || learnerTurns < MIN_REPORT_TURNS}>{reporting ? 'Writing your feedback and score…' : ended ? 'Get my feedback and score' : 'End and get feedback'}</button>}
             <button className="btn" onClick={start} disabled={busy || reporting}>Start again</button>
             <VoiceToggle voice={voice} />
-            {canHandsFree && !ended && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} />}
+            {canHandsFree && !ended && !waitingOn && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} />}
             {voice.canListen && !ended && <MicTestButton />}
             {learnerTurns < MIN_REPORT_TURNS && !report && <span className="small muted">Feedback unlocks after {MIN_REPORT_TURNS} of your replies.</span>}
           </div>
@@ -719,20 +889,60 @@ export function Spar({ scenarioId, compact }) {
   )
 }
 
-// Length limit (Raad, 8 December 2026): close within 20 exchanges; a warning at 18; then 5 extra
-// exchanges to conclude, each costing points; 25 is the end.
+// The 20-minute clock (Raad, 30 December 2026): talk time from the first reply, shown as minutes left.
+// A wait of more than 2 minutes between lines counts as 2, so a break costs little. Time never changes the score.
+function TalkClock({ turns, running, ended, onUp }) {
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    if (!running) return
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [running])
+  const left = timeLeftMs(turns || [], running ? now : undefined)
+  useEffect(() => { if (running && left <= 0) onUp() }, [running, left <= 0])
+  if (!(turns || []).some((t) => t.role === 'user' && Number.isFinite(t.at))) return null
+  const secs = Math.ceil(left / 1000)
+  const clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
+  const wrap = secs <= WRAP_MINUTES * 60
+  if (ended && secs > 0) return null
+  return (
+    <div className={'turn-meter talk-clock' + (secs <= 0 ? ' over' : wrap ? ' warn' : '')} role="timer">
+      <span className="small tnum">Time left: {clock} of {TALK_MINUTES}:00</span>
+      {secs <= 0 ? <p className="small"><strong>Your {TALK_MINUTES} minutes are up.</strong> Ask for your feedback and score.</p>
+        : wrap ? <p className="small"><strong>Time to wrap up.</strong> Steer towards an agreement or a clear next step.</p> : null}
+    </div>
+  )
+}
+
+// Length limit (Raad, 31 December 2026): 20 exchanges is the hard limit, with a reminder at 18.
+// No extra exchanges and no points off for length.
+// Admins only (Raad, 1 January 2027): where the wait after the last turn went, to find what makes a reply slow.
+function SpeedLine({ t }) {
+  const s = (ms) => (ms > 0 ? (ms / 1000).toFixed(1) + ' s' : '…')
+  const server = Object.fromEntries(String(t.server || '').split(';').map((x) => x.split('=')).filter((x) => x.length === 2))
+  const start = t.spoken ? t.paused : t.send
+  const parts = [
+    t.spoken && `writing down your words ${s(t.written - t.paused)}`,
+    t.spoken && t.send - t.written > 150 && `until sent ${s(t.send - t.written)}`,
+    `server checks ${s(Number(server.prep))}`,
+    server.ai && `model's first word ${s(Number(server.ai))} and safety check ${s(Number(server.check))} after arriving`,
+    server.cache && `prompt from cache ${server.cache} tokens`,
+    `first words of the reply ${s(t.first - t.send)}${server.fast === '1' ? ' (fast mode)' : server.why ? ` (normal speed: ${decodeURIComponent(server.why)})` : ' (normal speed)'}`,
+    t.audio ? `voice started ${s(t.audio - t.first)} after the first words` + (t.sentence ? ` (first sentence finished ${s(t.sentence - t.first)}${t.svc ? `, voice service ${s(t.svc)}${t.svcOpen ? ` incl. connecting ${s(t.svcOpen)}` : ''}` : ''}, network and player ${s(t.audio - t.sentence - (t.svc || 0))})` : '') : t.done && 'no voice yet',
+    t.audio && `total wait ${s(t.audio - start)}`,
+  ].filter(Boolean)
+  return <p className="small speed-line" style={{ opacity: 0.75 }}>Speed (admins only): {parts.join(' · ')}</p>
+}
+
 function TurnMeter({ n, ended }) {
-  const extra = Math.max(0, n - TARGET_TURNS)
-  const left = TARGET_TURNS - n
+  const left = LIMIT_TURNS - n
   let note = null, tone = ''
   if (n >= LIMIT_TURNS) { tone = ' over'; note = <><strong>That was the last exchange.</strong> Ask for your feedback and score.</> }
-  else if (extra > 0) { tone = ' over'; note = <><strong>Extra time: {LIMIT_TURNS - n} of {GRACE_TURNS} {LIMIT_TURNS - n === 1 ? 'exchange' : 'exchanges'} left.</strong> Extra time costs {OVERTIME_PENALTY} points off your score, or only {OVERTIME_PENALTY_AGREED} if you still close with a proper agreement. Close the deal now.</> }
-  else if (n === TARGET_TURNS) { tone = ' over'; note = <><strong>You've reached {TARGET_TURNS} exchanges.</strong> If you go on, you have {GRACE_TURNS} extra exchanges to conclude, and extra time costs {OVERTIME_PENALTY} points off your score ({OVERTIME_PENALTY_AGREED} if you close with a proper agreement). Wrap up now.</> }
-  else if (n >= WARN_TURNS) { tone = ' warn'; note = <><strong>{left} {left === 1 ? 'exchange' : 'exchanges'} left before {TARGET_TURNS}.</strong> Start steering towards an agreement or a clear next step.</> }
+  else if (n >= WARN_TURNS) { tone = ' warn'; note = <><strong>{left} {left === 1 ? 'exchange' : 'exchanges'} left.</strong> Start steering towards an agreement or a clear next step.</> }
   if (ended && n < LIMIT_TURNS) note = null
   return (
     <div className={'turn-meter' + tone} role="status">
-      <span className="small tnum">Exchanges: {Math.min(n, TARGET_TURNS)} of {TARGET_TURNS}{extra > 0 ? ` (+${extra} extra)` : ''}</span>
+      <span className="small tnum">Exchanges: {Math.min(n, LIMIT_TURNS)} of {LIMIT_TURNS}</span>
       {note && <p className="small">{note}</p>}
     </div>
   )
@@ -746,10 +956,10 @@ export function TokenGuide() {
     <div className="token-guide">
       <div className="tg-row">
         <p className="small"><strong>1 role-play</strong> uses up to {MAX_TOKENS_PER_ROLEPLAY} tokens</p>
-        <div className="tg-dots" role="img" aria-label={`${TARGET_TURNS} messages, ${GRACE_TURNS} extra messages and ${REPORT_TOKENS} for the report`}>
-          {Array.from({ length: MAX_TOKENS_PER_ROLEPLAY }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : i >= TARGET_TURNS ? ' extra' : '')} />)}
+        <div className="tg-dots" role="img" aria-label={`${LIMIT_TURNS} messages and ${REPORT_TOKENS} for the report`}>
+          {Array.from({ length: MAX_TOKENS_PER_ROLEPLAY }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : '')} />)}
         </div>
-        <p className="tg-legend small muted"><span><i className="tg-dot" /> {TARGET_TURNS} messages</span><span><i className="tg-dot extra" /> {GRACE_TURNS} extra (lower your score)</span><span><i className="tg-dot report" /> {REPORT_TOKENS} for the report</span></p>
+        <p className="tg-legend small muted"><span><i className="tg-dot" /> {LIMIT_TURNS} messages</span><span><i className="tg-dot report" /> {REPORT_TOKENS} for the report</span></p>
       </div>
       <div className="tg-row">
         <p className="small"><strong>{ARENA_TOKENS} tokens</strong> with the Arena = at least <strong>{n} complete role-plays</strong></p>
@@ -761,11 +971,10 @@ export function TokenGuide() {
 }
 
 // The set-up card before a role-play (Raad, 13 December 2026): microphone test when it is due, then how to
-// talk (hands-free, tap the microphone, or type), then headphones and a quiet room, then Start.
+// talk (hands-free, tap the microphone, or type), then a quiet room (headphones only as a tip, Raad 30 December), then Start.
 function ArenaSetup({ sc, voice, onCancel, onStart }) {
   const [step, setStep] = useState(() => (needsMicCheck() ? 'mic' : 'ready'))
   const [mode, setMode] = useState('handsfree')
-  const [phones, setPhones] = useState(false)
   const [quiet, setQuiet] = useState(false)
   const box = useRef(null)
   useEffect(() => {
@@ -776,7 +985,7 @@ function ArenaSetup({ sc, voice, onCancel, onStart }) {
   }, [])
   if (step === 'mic') return <MicCheck first onClose={onCancel} onContinue={() => setStep('ready')} />
   const spoken = mode !== 'type'
-  const ok = !spoken || (phones && quiet)
+  const ok = !spoken || quiet
   const MODES = [
     ['handsfree', 'Hands-free', `Like a phone call. You hear ${sc.counterpart.name}, then just speak: your turn is sent after a ${PAUSE_LABEL} pause. Your microphone is always off while ${sc.counterpart.name} talks.`],
     ['mic', 'Tap the microphone', 'Tap the microphone for each reply, check the words, then send.'],
@@ -800,8 +1009,8 @@ function ArenaSetup({ sc, voice, onCancel, onStart }) {
         </fieldset>
         {spoken && (
           <div className="stack" style={{ gap: '.45rem' }}>
-            <label className="waiver"><input type="checkbox" checked={phones} onChange={(e) => setPhones(e.target.checked)} /><span>My headphones or headset are on and connected.</span></label>
             <label className="waiver"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} /><span>I'm in a fairly quiet room.</span></label>
+            <p className="small muted" style={{ margin: 0 }}>Headphones work best, but your phone's or laptop's own microphone and speaker are fine too.</p>
           </div>
         )}
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -944,7 +1153,7 @@ function SavedChats({ sc, list, busy, onContinue }) {
           return (
             <li key={x.id}>
               <div className="row saved-row">
-                <span className="small"><strong>{savedDate(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : 'Not finished'}</span>
+                <span className="small"><strong>{savedDate(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : x.endedEarly ? 'Ended early' : 'Not finished'}</span>
                 <span className="row" style={{ gap: '.4rem' }}>
                   <button type="button" className="btn btn-sm" onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id}>{open === x.id ? 'Hide' : a?.report ? 'Read the report' : 'Read'}</button>
                   <SavePdf sc={sc} turns={x.turns} report={a?.report} score={savedScore(x, sc)} at={a?.created_at || x.updated_at || x.created_at} />
@@ -1033,9 +1242,10 @@ export function ReportProgress({ steps = REPORT_STEPS }) {
 }
 
 // Lines that belong to the role-play (not a safety pause or the message that caused it).
-const inPlay = (t) => !t.off && t.role !== 'safety'
+const inPlay = (t) => !t.off && t.role !== 'safety' && t.role !== 'safety-card'
 
-export function SparLine({ t, sc, typing, voice }) {
+export function SparLine({ t, sc, typing, voice, onPress, busy }) {
+  if (t.role === 'safety-card') return <SafetyCard ev={t.ev} waiting={t.waiting} onPress={onPress} busy={busy} />
   if (t.role === 'safety') {
     return (
       <div className="spar-safety" role="alert">
@@ -1054,6 +1264,44 @@ export function SparLine({ t, sc, typing, voice }) {
         {typing ? <span className="muted coach-thinking">…</span> : me ? <Md text={t.content} /> : <Spoken text={t.content} />}
         {!me && !typing && voice && <PlayButton voice={voice} text={t.content} />}
       </div>
+    </div>
+  )
+}
+
+const PRIVATE_NOTE = 'A small reminder: please use made-up details in the role-play, not real names, salaries or company secrets.'
+
+// Help is the same in every country (Raad, 30 December 2026): Find a Helpline and the local emergency number.
+function HelpLinks({ help, emergencyFirst }) {
+  if (!help) return null
+  const emergency = <p className="small"><strong>{help.emergency}</strong></p>
+  return (
+    <div className="safety-help">
+      {emergencyFirst && emergency}
+      <a className="btn btn-primary btn-sm" href={help.url} target="_blank" rel="noopener noreferrer">{help.name}</a>
+      <p className="small muted">{help.about}</p>
+      {!emergencyFirst && emergency}
+    </div>
+  )
+}
+
+// A note, the help card or an ending card from the app's safety rules. Written only, never read aloud.
+export function SafetyCard({ ev, waiting, onPress, busy }) {
+  if (!ev) return null
+  if (ev.kind === 'note' && !ev.buttons?.length) {
+    return <div className="spar-note" role="status"><p className="small">{ev.text}</p></div>
+  }
+  const title = ev.title || 'A quick check'
+  return (
+    <div className="spar-safety" role="alert">
+      <strong>{title}</strong>
+      <p>{ev.text}</p>
+      <HelpLinks help={ev.help} emergencyFirst={ev.code === 3 || !!ev.emergencyFirst} />
+      {ev.small && <p className="small muted">{ev.small}</p>}
+      {waiting && ev.buttons?.length > 0 && (
+        <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}>
+          {ev.buttons.map((b) => <button key={b.id} className={b.quiet ? 'btn btn-sm btn-quiet' : 'btn btn-sm'} disabled={busy} onClick={() => onPress?.(b.id)}>{b.label}</button>)}
+        </div>
+      )}
     </div>
   )
 }
@@ -1191,7 +1439,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
           <div className="score-num"><strong className="tnum">{score.overall}</strong><span>/100</span></div>
           <div>
             <h4>{score.label}{noPass ? '' : score.passed ? ' · Passed' : ' · Not passed yet'}</h4>
-            {!noPass && <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'integrity' ? 'This attempt couldn\'t pass: part of what was said was addressed to the marker rather than to the other side, so it wasn\'t counted.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'integrity' ? 'This role-play can\'t pass: part of what you said was addressed to the marker rather than to the other side, so it wasn\'t counted. Speak only to the other side.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>}
+            {!noPass && <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'ended' ? 'This role-play ended early, so it couldn\'t pass.' : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'integrity' ? 'This attempt couldn\'t pass: part of what was said was addressed to the marker rather than to the other side, so it wasn\'t counted.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'ended' ? 'This role-play ended early, so it can\'t pass.' : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'integrity' ? 'This role-play can\'t pass: part of what you said was addressed to the marker rather than to the other side, so it wasn\'t counted. Speak only to the other side.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>}
             {score.overtime && <p className="small overtime-note">Includes {score.overtime.points} {score.overtime.points === 1 ? 'point' : 'points'} off for extra time ({score.overtime.turns} {score.overtime.turns === 1 ? 'exchange' : 'exchanges'} past {TARGET_TURNS}{score.overtime.agreement ? ', reduced because you closed with an agreement' : ''}). Score before: {score.overtime.before}.</p>}
           </div>
         </div>
@@ -1199,7 +1447,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
       {score?.passed && !past && !noPass && RANKS[sc.level] && <LevelUp level={sc.level} />}
       {cards ? (r.outcome && <div className="rp-summary"><span className="rp-k">How it went</span><p>{r.outcome}</p></div>)
         : <h4>{!hasSkills && r.rating ? `${r.rating}: ` : ''}{r.outcome}</h4>}
-      {hasSkills && (
+      {hasSkills && r.design === 'l1' ? <L1Skills r={r} sc={sc} /> : hasSkills && (
         <div className={'skill-bars' + (cards ? ' rp-skills' : '')}>
           {SKILLS.map((k) => {
             const s = skills.get(k.id) || {}
@@ -1221,6 +1469,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
           {r.markings > 1 && <p className="small muted">Marked independently {r.markings} times and averaged, so your score doesn't depend on a single reading.</p>}
         </div>
       )}
+      {r.design === 'l1' && <L1Debrief r={r} sc={sc} />}
       <VoiceReport turns={turns} delivery={r.delivery} rt={r.responseTime} />
       {list(r.flags).length > 0 && <p className="small report-flags"><strong>Noted:</strong> {list(r.flags).join(' ')}</p>}
       {list(r.tactics).length > 0 && (
@@ -1307,7 +1556,7 @@ export function FeedbackCards({ r }) {
 
 export function PracticeStudio() {
   const { go, view, practice, course, admin, progress, edition } = useApp()
-  const scenarios = scenariosFor(edition) // the company edition has "The contract renewal" instead of "The salary offer"
+  const scenarios = scenariosFor(edition, { admin }) // the company edition has "The contract renewal" instead of "The salary offer"; admins see both Level 1 designs
   // A style-gap role-play (Advanced) opens in the style furthest from the learner's saved quiz style.
   const picked = view.scenarioId && scenarioById(view.scenarioId)
   const gapStyle = counterpartStyle(progress)
@@ -1393,7 +1642,8 @@ export function PracticeStudio() {
             <ul className="small rules-how">
               <li><strong>Clear a level</strong> by passing one of its role-plays: score {PASS_SCORE} points or more out of 100, with no skill rated below {PASS_MIN_SKILL} out of 5. Retry as often as you like.</li>
               <li><strong>Advanced role-plays</strong> put you opposite a counterpart whose communication style differs from yours, based on your style quiz. Spot the style and adapt your delivery, not your position.</li>
-              <li><strong>Complete the negotiation within {TARGET_TURNS} messages.</strong> You get a reminder at {WARN_TURNS}. If you need more, you get {GRACE_TURNS} extra messages to conclude, but extra time lowers your score: {OVERTIME_PENALTY} points off, or {OVERTIME_PENALTY_AGREED} if you still reach a proper agreement. The role-play ends at {LIMIT_TURNS} messages.</li>
+              <li><strong>Complete the negotiation within {LIMIT_TURNS} messages.</strong> You get a reminder at {WARN_TURNS}, and the role-play ends at {LIMIT_TURNS}. The number of messages never changes your score.</li>
+              <li><strong>You have {TALK_MINUTES} minutes.</strong> The clock starts with your first reply, and you get a reminder {WRAP_MINUTES} minutes before the end. A pause of more than 2 minutes counts as 2, so if you leave and continue later, you lose very little time. When the time is up, the role-play stops and you can ask for your report. Time never changes your score.</li>
               <li><strong>Arena tokens:</strong> each message you send uses 1 token, and your feedback report uses {REPORT_TOKENS}. You can ask for a report after {MIN_REPORT_TURNS} of your replies. Here's what that means:</li>
             </ul>
             <TokenGuide />
@@ -1451,7 +1701,7 @@ export function PracticeStudio() {
                       <button key={s.id} className="card studio-card" disabled={!canPlay} onClick={() => go('practice', { scenarioId: s.id })}>
                         <span className="studio-img"><img src={s.img} alt="" />{!unlocked && <span className="studio-lock"><Icon.lock width="28" height="28" /></span>}</span>
                         <span className="studio-card-text">
-                          <span className="eyebrow">{s.level}{r?.passed ? ' · Passed' : ''}</span>
+                          <span className="eyebrow">{s.level}{r?.passed ? ' · Passed' : ''}{admin && designTag(s) ? ` · ${designTag(s)}` : ''}</span>
                           <h4>{s.title}</h4>
                           <span className="small muted">Play {s.you}. Opposite you: {s.counterpart.name} ({s.counterpart.role}){s.styles ? ', in a communication style that differs from yours' : ''}.</span>
                           {r && <span className="small tnum"><strong>{r.best ?? '–'}</strong> best · <strong>{r.latest ?? '–'}</strong> latest</span>}

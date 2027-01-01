@@ -25,10 +25,17 @@ async function call(method, body, signal, query = '') {
   return r
 }
 
-// One learner turn. Streams the counterpart's reply into onText. Returns { text, sessionId, saved, free }
-// (free: the server paused the role-play for safety without using a token).
-export async function practiceTurn({ scenarioId, sessionId, message, delivery, turns, onText, signal }) {
-  const r = await call('POST', { action: 'turn', scenarioId, sessionId, message, delivery, turns }, signal)
+// One learner turn. Streams the counterpart's reply into onText. Returns { text, sessionId, saved, note }
+// (note: 'private' when the app adds its small reminder about made-up details). When the safety rules answer
+// instead of the character (a note, a help card or an ending, src/coach/safety-flow.js), it returns
+// { event, sessionId, saved } and no text: fixed text from the server, never read aloud, no token used.
+export async function practiceTurn({ scenarioId, sessionId, message, press, delivery, turns, onText, signal, voice = false }) {
+  const r = await call('POST', { action: 'turn', scenarioId, sessionId, ...(press ? { press } : { message, delivery, turns, voice }) }, signal)
+  const meta = { sessionId: r.headers.get('X-Session-Id') || sessionId, saved: r.headers.get('X-Session-Saved') === '1' }
+  if (r.headers.get('X-Arena-Event') === '1') {
+    const data = await r.json().catch(() => ({}))
+    return { ...meta, event: data.event || null, text: '' }
+  }
   const reader = r.body.getReader()
   const dec = new TextDecoder()
   let text = ''
@@ -43,7 +50,7 @@ export async function practiceTurn({ scenarioId, sessionId, message, delivery, t
     if (e?.name === 'AbortError') throw err('cancelled', 'Cancelled')
     throw err('network', 'The connection dropped. Please try again.')
   }
-  return { text, sessionId: r.headers.get('X-Session-Id'), saved: r.headers.get('X-Session-Saved') === '1', free: r.headers.get('X-Safety') === '1' }
+  return { ...meta, text, note: r.headers.get('X-Arena-Note') || null, timing: r.headers.get('X-Arena-Timing') || '' }
 }
 
 export async function practiceScore({ sessionId, scenarioId, turns }) {

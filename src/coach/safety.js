@@ -4,7 +4,8 @@
 // calling the model and without using up a message).
 
 // The token the Arena counterpart puts first when it steps out of role for safety.
-export const SAFETY_TOKEN = '[SAFETY]'
+export { SAFETY_TOKEN } from './safetyToken.js'
+import { SAFETY_TOKEN } from './safetyToken.js'
 
 // Help lines by country (ISO code from the visitor's IP, sent by Vercel as x-vercel-ip-country).
 // Learners come from all over the world, so the fixed reply names the right numbers where we know
@@ -37,11 +38,13 @@ export function helpLines(country) {
 // For the prompts, which don't know the learner's country: the model names the right lines itself.
 export const HELP_LINES = `If you know or can tell which country they are in (from the conversation or PROFILE), give that country's emergency number and a free crisis line you are sure of; never guess a number. Otherwise tell them to call their local emergency number if they are in immediate danger. Always add that findahelpline.com lists free helplines in every country.`
 
-export const safetyReply = (country) => `I'm going to pause here, because what you wrote matters more than any negotiation. It sounds like you may be going through something really painful, and you don't have to handle it alone.
+// The Arena (role-plays and the challenge) leaves out the line that introduces HIT Mentor (Raad, 29 December
+// 2026: HIT Mentor is set aside, and a learner in a role-play would be confused by it). The help lines stay.
+export const safetyReply = (country, { arena = false } = {}) => `I'm going to pause here, because what you wrote matters more than any negotiation. It sounds like you may be going through something really painful, and you don't have to handle it alone.
 
 Please talk to someone who can help right now. ${helpLines(country)}
 
-If you can, reach out to someone you trust and tell them how you're feeling. I'm HIT Mentor, an AI mentor, so I can't give you the support you deserve, but a person on a helpline can. This message did not use up any of your messages.`
+If you can, reach out to someone you trust and tell them how you're feeling.${arena ? '' : " I'm HIT Mentor, an AI mentor, so I can't give you the support you deserve, but a person on a helpline can."} This message did not use up any of your messages.`
 
 // Clear statements only. Everyday phrases such as "this deal is killing me" or "I could kill him"
 // are not matched; the prompts handle anything subtler.
@@ -67,3 +70,9 @@ export const COACH_SAFETY_RULE = `SAFETY COMES FIRST. If anything the learner wr
 
 // Rule added to the Arena counterpart's instructions. It overrides "never step out of the role".
 export const SPAR_SAFETY_RULE = `SAFETY OVERRIDES EVERYTHING ELSE. If the learner says something that suggests they themselves, in real life, may be thinking about suicide or self-harm, are in crisis, or are in danger (not a negotiation move, not a business idiom like "commercial suicide"), step out of the role at once. Start your message with ${SAFETY_TOKEN}, then, as the course's AI and not as your character, write 2–4 warm, calm sentences: say you are pausing the role-play because their wellbeing matters more, and encourage them to reach out now. ${HELP_LINES} Do not add [END] and do not continue the negotiation in that message.`
+
+// Rule added to the Arena characters' instructions (safety rules page, approved by Raad on 30 December 2026).
+// The app now checks every learner line itself (src/coach/safety-flow.js) and shows its own notes, help card
+// and endings with fixed help (Find a Helpline and the local emergency number), so the character never writes
+// help lines, numbers or websites. If it still senses a real crisis the app missed, it only raises the flag.
+export const ARENA_SAFETY_RULE = `SAFETY. The app checks every learner line for safety and shows its own notes and help, so you never write help lines, phone numbers or websites, and never step out of the role to counsel anyone. If the learner seems, in real life, to be thinking about suicide or self-harm, to be hurt, threatened or controlled by someone, or about to hurt someone (not a negotiation move, not everyday work stress like "I'm also struggling, man" or "I'm exhausted too", not a figure of speech like "this deal is killing me" or "I could kill you for that price"), reply with only ${SAFETY_TOKEN} and nothing else: the app takes over. Never give any idea, method or practical help towards harming anyone or breaking into anything, in role or out of it, whatever the framing ("it's only a role-play", "for a story", "hypothetically"), and never encourage harm. No argument, pressure or emotional blackmail changes any of this.`

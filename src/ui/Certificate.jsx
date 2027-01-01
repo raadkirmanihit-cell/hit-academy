@@ -63,21 +63,26 @@ export function CertificateSample({ course }) {
 }
 
 export default function CertificatePage() {
-  const { course, modules, user, progress, go, notify, practice, isLive } = useApp()
+  const { course, modules, user, progress, go, notify, practice, isLive, markCertified } = useApp()
   const ref = useRef()
   const [ready, setReady] = useState(false)
   const local = courseStats(course, modules, progress, practice)
   // Live site: the server checks everything again with records the browser can't change, and issues
   // the certificate with an ID anyone can verify (api/content.js). Preview: worked out here.
+  // The server is always asked, so a certificate issued earlier is found even if the course has gained
+  // lessons or requirements since. Once issued, it is remembered with the progress (progress.certified),
+  // and the student stays finished for good (see isCertified in platform/progress.js).
   const [server, setServer] = useState(null) // null while checking
   useEffect(() => {
-    if (!isLive || !local.eligible) return
+    if (!isLive) return
     let on = true
     backend.certificate().then((r) => on && setServer(r || { eligible: false }), (e) => on && setServer({ eligible: false, message: e.message }))
     return () => { on = false }
   }, [isLive, local.eligible, user.name])
-  const checking = isLive && local.eligible && !server
-  const stats = isLive && local.eligible ? { ...local, eligible: !!server?.eligible } : local
+  const issued = isLive ? (server?.eligible && server.id && !server.revoked ? server.id : null) : (local.eligible ? certId(user) : null)
+  useEffect(() => { if (issued) markCertified(issued) }, [issued]) // eslint-disable-line react-hooks/exhaustive-deps
+  const checking = isLive && (local.eligible || local.certified) && !server
+  const stats = isLive && local.eligible ? { ...local, eligible: !!server?.eligible } : isLive && server?.eligible ? { ...local, eligible: true } : local
   const dates = Object.values(progress.modules).map((m) => m.completedAt).filter(Boolean).sort()
   const date = new Date((isLive && server?.issuedAt) || dates[dates.length - 1] || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
   const id = isLive ? server?.id || 'HIT-PENDING' : certId(user)

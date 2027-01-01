@@ -387,6 +387,10 @@ export default function App() {
     completeModule(moduleId) {
       setProgress((p) => update(p, moduleId, (ms) => { if (!ms.completedAt) ms.completedAt = new Date().toISOString() }))
     },
+    // The student has been issued a certificate: they stay finished for good (see isCertified in platform/progress.js).
+    markCertified(id) {
+      setProgress((p) => (p.certified?.id === id ? p : { ...p, certified: { id, at: p.certified?.at || new Date().toISOString() } }))
+    },
   }), [modules, user, paid, owned, launch, progress, view, go, notify, authorMode, admin, enter, practice, edition, editionView, setEditionView, bothSides])
 
   if (!booted) return <div className="boot" aria-busy="true"><span className="boot-dot" /></div>

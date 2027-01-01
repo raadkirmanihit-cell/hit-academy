@@ -2,6 +2,7 @@
 // (no server request, no token): the conversation, then the full feedback report.
 // jsPDF is loaded only when a learner asks for the file.
 import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, RANKS, rtGuide, fmtScore } from './scoring.js'
+import { skillNameFor } from './level1/marking.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
 
 const NAVY = [11, 26, 68], INK = [27, 37, 71], MUTED = [93, 104, 136], ORANGE = [247, 134, 27], LINE = [219, 224, 236]
@@ -94,14 +95,21 @@ export async function saveRolePlayPdf({ sc, turns = [], report, score, at, name 
       for (const k of SKILLS) {
         const s = skills.get(k.id) || {}
         room(18)
-        font(10.5, 'bold', NAVY); pdf.text(clean(k.name), M, y + 4)
+        font(10.5, 'bold', NAVY); pdf.text(clean(skillNameFor(k.id, r.design)), M, y + 4)
         font(10, 'bold', s.score && s.score < PASS_MIN_SKILL ? BAD : NAVY); pdf.text(s.score ? `${fmtScore(s.score)} / 5` : 'Not shown', W - M, y + 4, { align: 'right' })
         y += 6
         pdf.setFillColor(...LINE); pdf.roundedRect(M, y, CW, 2, 1, 1, 'F')
         if (s.score) { pdf.setFillColor(...(s.score < PASS_MIN_SKILL ? BAD : TEAL)); pdf.roundedRect(M, y, CW * s.score / 5, 2, 1, 1, 'F') }
         y += 4.5
+        if (r.design === 'l1') {
+          // New Level 1: the three parts (what you said, why, how to get a 5); the quotes already carry their marks.
+          if (s.evidence) text(`What you said: ${s.evidence}`, { size: 9, style: 'italic', color: MUTED, gap: 0.8 })
+          if (s.reason) text(`Why: ${s.reason}`, { size: 9.5, gap: 0.8 })
+          if (s.next) text(`${s.nextLabel || 'How to get a 5 next time'}: ${s.next}`, { size: 9.5, gap: 0.8 })
+        } else {
         if (s.reason) text(s.reason, { size: 9.5, gap: 0.8 })
         if (s.evidence) text(`"${unquote(s.evidence)}"`, { size: 9, style: 'italic', color: MUTED, gap: 0.8 })
+        }
         y += 2.5
       }
     }
