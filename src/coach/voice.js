@@ -94,6 +94,11 @@ export async function transcribeClip(blob, context = '', { verbatim = false } = 
 }
 let sttOff = '' // set when the speech service said no for this page visit
 
+// Where the wait after a spoken turn goes (shown to admins in the Arena, Raad 1 January 2027): when the pause
+// ended the turn, when the words came back written down, and when the character's voice started playing.
+// Times are performance.now() milliseconds; onAudio is called once, when the first sound of a reply plays.
+export const voiceTiming = { paused: 0, written: 0, audio: 0, onAudio: null }
+
 // Natural-voice audio already made on this visit, so "Listen" and replays don't pay for the same line
 // again. Keyed by the line and how it is spoken; the oldest are dropped past MAX_CLIPS.
 const clips = new Map()
@@ -241,7 +246,10 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const v = pickVoice(alt); if (v) { u.voice = v; u.lang = v.lang } else u.lang = 'en-GB'
     u.rate = rateRef.current; u.pitch = alt ? 0.95 : 1
     const id = speakId.current // stopped on purpose (a tap on the microphone): onEnd must not reopen hands-free
-    u.onstart = () => setSpeaking(true)
+    u.onstart = () => {
+      setSpeaking(true)
+      if (!voiceTiming.audio) { voiceTiming.audio = performance.now(); const f = voiceTiming.onAudio; voiceTiming.onAudio = null; f?.() }
+    }
     u.onend = () => { setSpeaking(false); if (speakId.current === id) onEnd?.() }
     u.onerror = () => setSpeaking(false)
     s.speak(u)
@@ -260,13 +268,14 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const ticketP = voiceTicket()
     const voiceName = () => nat.voices?.[genderRef.current] || nat.voice || ''
     const keyOf = (t) => clipKey({ voice: voiceName(), style: nat.style || '', tone, text: t })
-    const get = (t) => {
+    // first: the opening sentence of a reply, made in one take (no second take to check it), so it starts sooner.
+    const get = (t, first = false) => {
       const key = keyOf(t)
       if (clips.has(key)) return Promise.resolve(clips.get(key)) // made before on this visit: no new cost
       return tokenP.then((token) => (token ? fetch('/api/practice?tts=1', {
         method: 'POST', signal: ac.signal,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ text: t, voice: voiceName(), style: nat.style, tone }),
+        body: JSON.stringify({ text: t, voice: voiceName(), style: nat.style, tone, ...(first ? { first: true } : {}) }),
       }).then((r) => (r.ok ? r.blob() : null)) : null)).then((b) => { keepClip(key, b); return b }).catch(() => null)
     }
     // The first part streams straight into the player (sound starts with the first audio the service makes);
@@ -274,7 +283,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
     // A streamed part can't be kept, so on a replay it is fetched whole once and kept from then on.
     // Safari, iPhone and iPad don't play a stream of unknown length (they first ask for a byte range), which
     // held the voice back for about 5 seconds; there the first part is fetched whole like the others.
-    const streamUrl = (t) => (streamedLines.has(keyOf(t)) || isAppleWebKit() ? get(t)
+    const streamUrl = (t) => (streamedLines.has(keyOf(t)) || isAppleWebKit() ? get(t, true)
       : ticketP.then((k) => (k ? (streamedLines.add(keyOf(t)), '/api/practice?' + new URLSearchParams({
         tts: '1', k, text: t, v: voiceName(), s: nat.style || '', tone,
       })) : get(t))))
@@ -337,7 +346,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       let done = false, stall = 0
       const end = (ok) => {
         if (done) return; done = true; clearTimeout(stall)
-        a.onended = null; a.onerror = null; if (own) URL.revokeObjectURL(url)
+        a.onended = null; a.onerror = null; a.onplaying = null; if (own) URL.revokeObjectURL(url)
         resolve(ok)
       }
       // A stream that breaks after it was mostly heard counts as heard (never repeat it); one that never
@@ -345,6 +354,10 @@ export function useVoice({ alt = false, natural = null } = {}) {
       const failed = () => end(!own && a.currentTime > 0.5)
       a.onended = () => end(true)
       a.onerror = failed
+      a.onplaying = () => {
+        a.onplaying = null
+        if (!voiceTiming.audio) { voiceTiming.audio = performance.now(); const f = voiceTiming.onAudio; voiceTiming.onAudio = null; f?.() }
+      }
       if (!own) stall = setTimeout(() => { if (a.currentTime === 0) { a.pause(); failed() } }, 5000)
       a.src = url
       a.defaultPlaybackRate = rateRef.current; a.playbackRate = rateRef.current; a.preservesPitch = true // loading a new file resets the rate to the default
@@ -462,6 +475,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       if (cap.current === c) cap.current = null
       const heard = te.heard()
       if (!heard) { c.stop().catch(() => {}); missed(nothingMs); return onNothing?.() }
+      voiceTiming.paused = performance.now(); voiceTiming.written = 0
       setTranscribing(true); onText('')
       let r = null, text = ''
       try {
@@ -469,7 +483,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
         if (turn.cancelled) return
         text = r.blob ? await transcribe(r.blob, context, verbatim) : ''
       } catch { text = '' }
-      finally { setTranscribing(false) }
+      finally { setTranscribing(false); voiceTiming.written = performance.now() }
       if (turn.cancelled) return
       if (sttOff && accurate.current) {
         // From now on the device's own recognition writes the turns down (this visit).

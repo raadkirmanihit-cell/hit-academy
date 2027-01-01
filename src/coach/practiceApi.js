@@ -50,7 +50,7 @@ export async function practiceTurn({ scenarioId, sessionId, message, press, deli
     if (e?.name === 'AbortError') throw err('cancelled', 'Cancelled')
     throw err('network', 'The connection dropped. Please try again.')
   }
-  return { ...meta, text, note: r.headers.get('X-Arena-Note') || null }
+  return { ...meta, text, note: r.headers.get('X-Arena-Note') || null, timing: r.headers.get('X-Arena-Timing') || '' }
 }
 
 export async function practiceScore({ sessionId, scenarioId, turns }) {

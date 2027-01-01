@@ -24,7 +24,7 @@ import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from './level1/prompts.js'
 import { numberLines, markOnceL1, combineL1 } from './level1/marking.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
 import { hasStyleProfile } from '../content/style-profile.js'
-import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL } from './voice.js'
+import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL, voiceTiming } from './voice.js'
 import { isEcho } from './echo.js'
 import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
@@ -380,7 +380,8 @@ export function Spar({ scenarioId, compact }) {
   const sc = scenarioById(scenarioId)
   const kb = useKb()
   const { ready, sample } = useSample()
-  const { practice, recordPractice } = useApp()
+  const { practice, recordPractice, admin } = useApp()
+  const [speed, setSpeed] = useState(null) // admins only: where the wait after the last turn went
   const [turns, setTurns] = useState(null) // null = not started
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
@@ -588,7 +589,14 @@ export function Spar({ scenarioId, compact }) {
     ctl.current = new AbortController()
     // With the natural voice, the counterpart starts speaking while the reply is still being written.
     const sp = (voiceOn.current || hf.current) && voice.naturalReady ? voice.speakStream(afterSpeech) : null
+    // Speed line for admins: from the learner's pause (spoken) or the send (typed) to the first sound.
+    const tSend = performance.now()
+    const spokenTurn = !!delivery?.secs && voiceTiming.written && tSend - voiceTiming.written < 3000
+    const tm = { spoken: spokenTurn, paused: spokenTurn ? voiceTiming.paused : 0, written: spokenTurn ? voiceTiming.written : 0, send: tSend, first: 0, done: 0, audio: 0, server: '' }
+    voiceTiming.audio = 0
+    voiceTiming.onAudio = () => { tm.audio = voiceTiming.audio; if (admin) setSpeed({ ...tm }) }
     const onLive = (t) => {
+      if (!tm.first) tm.first = performance.now()
       t = t.replace('[END]', '')
       setLive(t)
       const head = t.trimStart().slice(0, SAFETY_TOKEN.length)
@@ -598,6 +606,8 @@ export function Spar({ scenarioId, compact }) {
       let text, free = false, note = false
       if (isLive) {
         const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive })
+        tm.done = performance.now(); tm.server = r.timing || ''
+        if (admin) setSpeed({ ...tm })
         session.current = r.sessionId || session.current // also when not saved: the server then scores what the browser sends
         if (r.event) { sp?.cancel(); safetyEvent(r.event); return }
         text = r.text
@@ -748,6 +758,7 @@ export function Spar({ scenarioId, compact }) {
           ) : handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
+          {admin && speed && !report && <SpeedLine t={speed} />}
           {!report && learnerTurns > 0 && <TalkClock turns={turns} running={!ended && !waitingOn} ended={ended} onUp={timeOut} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
           {!ended && !waitingOn && count === 0 && (
@@ -814,6 +825,22 @@ function TalkClock({ turns, running, ended, onUp }) {
 
 // Length limit (Raad, 31 December 2026): 20 exchanges is the hard limit, with a reminder at 18.
 // No extra exchanges and no points off for length.
+// Admins only (Raad, 1 January 2027): where the wait after the last turn went, to find what makes a reply slow.
+function SpeedLine({ t }) {
+  const s = (ms) => (ms > 0 ? (ms / 1000).toFixed(1) + ' s' : '…')
+  const server = Object.fromEntries(String(t.server || '').split(';').map((x) => x.split('=')).filter((x) => x.length === 2))
+  const start = t.spoken ? t.paused : t.send
+  const parts = [
+    t.spoken && `writing down your words ${s(t.written - t.paused)}`,
+    t.spoken && t.send - t.written > 150 && `until sent ${s(t.send - t.written)}`,
+    `server checks ${s(Number(server.prep))}`,
+    `first words of the reply ${s(t.first - t.send)}${server.fast === '1' ? ' (fast mode)' : ''}`,
+    t.audio ? `voice started ${s(t.audio - t.first)} after the first words` : t.done && 'no voice yet',
+    t.audio && `total wait ${s(t.audio - start)}`,
+  ].filter(Boolean)
+  return <p className="small speed-line" style={{ opacity: 0.75 }}>Speed (admins only): {parts.join(' · ')}</p>
+}
+
 function TurnMeter({ n, ended }) {
   const left = LIMIT_TURNS - n
   let note = null, tone = ''

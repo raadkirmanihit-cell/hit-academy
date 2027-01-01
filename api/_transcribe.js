@@ -288,7 +288,7 @@ export async function speechHandler(req, res) {
     if (!await withinDailyVoice(userId, spokenSecs(text))) return res.status(429).json(LIMIT)
     const voice = VOICES.includes(opts.voice) ? opts.voice : RETIRED[opts.voice] || 'cedar'
     const instructions = instructionsFor(clean(opts.style, 200), clean(opts.tone, 120))
-    if (!legacyTts()) return await realtimeSpeech(res, { key, voice, text, instructions, stream: req.method === 'GET' })
+    if (!legacyTts()) return await realtimeSpeech(res, { key, voice, text, instructions, stream: req.method === 'GET', once: !!opts.first })
     const r = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -369,7 +369,7 @@ function drift(text, said) {
   const added = got.filter((x) => !w.has(x) && x.length > 2).length
   return { missed, added, bad: !!said && (added >= 2 || (want.length > 3 && missed > 0.3)) }
 }
-async function realtimeSpeech(res, { key, voice, text, instructions, stream }) {
+async function realtimeSpeech(res, { key, voice, text, instructions, stream, once = false }) {
   // Stage directions (*smiles*) are never sent to be read; an unclosed asterisk is dropped too.
   text = unemphasise(text).replace(/\*[^*]*\*/g, ' ').replace(/\*/g, '').replace(/\s+/g, ' ').trim()
   if (!text) return res.status(400).json({ error: 'Nothing to say.' })
@@ -393,9 +393,10 @@ async function realtimeSpeech(res, { key, voice, text, instructions, stream }) {
   }
   // Later sentences are made whole before they are sent, so they are checked against the line: if the voice
   // added words (for example described a gesture) or skipped part of it, it is made once more and the
-  // closer take is used.
+  // closer take is used. The first sentence of a reply (fetched whole on iPhone, iPad and Safari) is made only
+  // once, like the streamed one elsewhere, so the character starts talking without waiting for a second take.
   let best = null
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < (once ? 1 : 2); i++) {
     const chunks = []
     try {
       const said = await realtimeSay({ key, voice, text, instructions, onAudio: (b) => chunks.push(b) })
