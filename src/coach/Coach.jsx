@@ -383,6 +383,7 @@ export function Spar({ scenarioId, compact }) {
   const { ready, sample } = useSample()
   const { practice, recordPractice, admin } = useApp()
   const [speed, setSpeed] = useState(null) // admins only: where the wait after the last turn went
+  const [reportDone, setReportDone] = useState(false) // the bar shows 100% for a moment before the report
   const [reportSpeed, setReportSpeed] = useState(null) // admins only: where the wait for the report went
   const [turns, setTurns] = useState(null) // null = not started
   const [draft, setDraft] = useState('')
@@ -796,13 +797,14 @@ export function Spar({ scenarioId, compact }) {
       }
       usedOnePractice(REPORT_TOKENS)
       if (!r || typeof r !== 'object') { setErr('The feedback report could not be created. Please try again.'); return }
+      setReportDone(true); await new Promise((ok) => setTimeout(ok, 500))
       setReport(r); setScore(s)
       if (s?.saved) recordPractice({ scenario_id: sc.id, level: sc.level, overall: s.overall, passed: s.passed, skills: r.skills, created_at: s.at })
     } catch (e) {
       noteError(e)
       setErr(e?.code === 'invalid_json' ? 'The feedback report could not be read. Please try again.' : errorText(e))
       if (e?.code !== 'finished') setEnded(false)
-    } finally { setReporting(false) }
+    } finally { setReporting(false); setReportDone(false) }
   }
 
   const learnerTurns = turns ? turns.filter((t) => inPlay(t) && t.role === 'user').length : 0
@@ -841,7 +843,7 @@ export function Spar({ scenarioId, compact }) {
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
             <div ref={end} />
           </div>
-          {reporting && <ReportProgress />}
+          {reporting && <ReportProgress done={reportDone} />}
           {err && <p className="small coach-err" role="alert">{err}</p>}
           <MicNote voice={voice} />
           {handsFree && !ended && paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing ? (
@@ -1246,11 +1248,14 @@ function ReportSpeedLine({ t }) {
   return <p className="small speed-line" style={{ opacity: 0.75 }}>Report speed (admins only): {parts.join(' · ')}</p>
 }
 
-export function ReportProgress({ steps = REPORT_STEPS }) {
+// The bar's pace (Raad, 1 January 2027): quick to about 80% in the first 20 seconds, then a slow crawl
+// towards 97% while the last marking finishes, and a jump to 100% when the report arrives (done).
+export const reportPct = (secs) => Math.round(secs <= 20 ? 80 * (1 - (1 - secs / 20) ** 2) : Math.min(97, 80 + 17 * (1 - Math.exp(-(secs - 20) / 30))))
+export function ReportProgress({ steps = REPORT_STEPS, done = false }) {
   const [secs, setSecs] = useState(0)
-  useEffect(() => { const id = setInterval(() => setSecs((x) => x + 0.5), 500); return () => clearInterval(id) }, [])
-  const pct = Math.min(97, Math.round(100 * (1 - Math.exp(-secs / 25))))
-  const step = steps[pct < 25 ? 0 : pct < 55 ? 1 : pct < 85 ? 2 : 3]
+  useEffect(() => { const id = setInterval(() => setSecs((x) => x + 0.25), 250); return () => clearInterval(id) }, [])
+  const pct = done ? 100 : reportPct(secs)
+  const step = done ? 'Done' : steps[pct < 25 ? 0 : pct < 55 ? 1 : pct < 85 ? 2 : 3]
   return (
     <div className="report-progress" role="status" aria-live="polite">
       <div className="row" style={{ justifyContent: 'space-between' }}><span className="small">{step}…</span><span className="small tnum">{pct}%</span></div>
