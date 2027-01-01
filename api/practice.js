@@ -20,7 +20,7 @@ import { safetyStep, runCheck, characterStepNote, noScoreEnding, harmSoFar, STEP
 import { playOf, safetyOf, withSafety, sendEvent, countsAsNote, countSafetyNote, pendingOutcome } from './_safety.js'
 import { modules } from '../src/content/index.js'
 import { clipSentences } from '../src/coach/clip.js'
-import { transcribeHandler, speechHandler } from './_transcribe.js'
+import { transcribeHandler, speechHandler, warmVoice } from './_transcribe.js'
 import { challengeToken, challengeHandler } from './_challenge.js'
 import { guardTurns, screenWithAi, integrityOf, INTEGRITY_RULES, MARKER_SYSTEM } from '../src/coach/markingGuard.js'
 // The new Level 1 (Arena design rulebook, 29 Dec 2026): its own character rules and counted marking. Old role-plays unchanged.
@@ -30,6 +30,19 @@ import { newLevel1Live } from '../src/coach/level1/switch.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
+// Fast mode for the character's replies (Raad, 1 January 2027: replies felt slow). OFF unless ARENA_FAST_MODE=on
+// in Vercel (Raad, 1 January 2027: leave it out for now; it costs more and the account's tier didn't allow it). The thinking before the first word counts as writing too, so fast mode shortens that wait.
+// If the service refuses it (for example the account's usage tier doesn't include it), this server copy stops
+// asking for 30 minutes; if it is busy, for 1 minute. The reason shows on the admins' speed line.
+const fastState = { off: 'on', until: 0, why: '' } // off: 'on' | 'nofallbacks' (fast works only without the refusal fallback) | 'off'
+const fastMode = () => {
+  if (process.env.ARENA_FAST_MODE !== 'on') return { fast: false, why: 'fast mode off' }
+  if (fastState.off === 'off' && Date.now() < fastState.until) return { fast: false, why: `not asked, ${fastState.why} earlier` } // not tried on this reply: no time lost
+  if (fastState.off === 'off') { fastState.off = 'on'; fastState.why = '' }
+  return { fast: true, plain: fastState.off === 'nofallbacks', why: '' }
+}
+const fastPause = (ms, why) => { fastState.off = 'off'; fastState.until = Date.now() + ms; fastState.why = why }
+let busyInRow = 0 // fast mode busy on several tries in a row: most likely no fast mode allowance, so wait longer
 const MAX_MESSAGE = 2000 // characters in one learner turn
 const missingTable = (e) => /relation|schema cache|does not exist|column/i.test(e?.message || '')
 
@@ -173,6 +186,7 @@ export default async function handler(req, res) {
 // card goes to the safety rules only. Notes, cards and endings are fixed text, cost no token, and the line that
 // caused them stays out of the role-play (so out of the reply limit and the marking).
 async function turn(req, res, user, body) {
+  const t0 = Date.now() // timings for the admin speed line and the server log (no text, only milliseconds)
   const press = typeof body.press === 'string' ? body.press.slice(0, 40) : ''
   const message = press ? '' : String(body.message || '').trim().slice(0, MAX_MESSAGE)
   if (!message && !press) return res.status(400).json({ error: 'Nothing to answer.' })
@@ -261,10 +275,12 @@ async function turn(req, res, user, body) {
     return sendEvent(res, r.outcome, { name, sessionId: session.id, saved })
   }
 
-  try {
-    const stop = await chargeCoach(user, { practice: true })
-    if (stop) return res.status(stop.status).json(stop.body)
-  } catch (e) { return fail(res, e) }
+  // Speed (Raad, 1 January 2027): the token is charged while the character already starts on its reply, instead
+  // of first. Nothing is shown or saved until the charge has gone through; if it refuses, the reply is stopped.
+  const charging = chargeCoach(user, { practice: true }).then((stop) => ({ stop }), (e) => ({ e }))
+  // The reply will be spoken: the voice connection is opened now, while the character thinks.
+  if (body.voice === true) warmVoice()
+  const prepMs = Date.now() - t0
 
   const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
   const ctl = new AbortController()
@@ -291,6 +307,7 @@ async function turn(req, res, user, body) {
   let started = false
   let flushed = 0
   let header = {}
+  let firstMs = 0, fast = false, fastWhy = '', aiMs = 0, checkMs = 0, cached = '' // cached: prompt tokens read from the cache / all prompt tokens; aiMs: first word from the model; checkMs: safety check answered
   let r = null // the safety rules' answer for this line
   let stepChecked = false
   let stepEnd = null // the character's own step marker reached the fourth off-topic step: the app ends it
@@ -309,29 +326,71 @@ async function turn(req, res, user, body) {
   }
   const flush = () => {
     const out = shown()
-    if (!started) { started = true; res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', ...header }) }
+    if (!started) {
+      started = true; firstMs = Date.now() - t0
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};ai=${aiMs};check=${checkMs};cache=${cached};fast=${fast ? 1 : 0}${fastWhy ? ';why=' + encodeURIComponent(fastWhy) : ''}`, ...header })
+    }
     if (out.length > flushed) { res.write(out.slice(flushed)); flushed = out.length }
   }
+  // quick: fast mode; plain: without the refusal fallback (only tried if fast mode is refused together with it).
+  const ask = (quick, plain = false) => client.beta.messages.stream({
+    model: MODEL, max_tokens: 16000,
+    messages: [{ role: 'user', content: input }],
+    // The counterpart's lines are short, so 'low' effort answers noticeably faster with the same quality;
+    // PRACTICE_TURN_EFFORT=medium in Vercel switches back. The feedback report keeps 'medium'.
+    output_config: { effort: ['low', 'medium', 'high'].includes(process.env.PRACTICE_TURN_EFFORT) ? process.env.PRACTICE_TURN_EFFORT : 'low' },
+    ...(plain ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
+    ...(quick ? { speed: 'fast' } : {}),
+  }, { signal: charCtl.signal, ...(quick ? { maxRetries: 0 } : {}) }) // busy fast mode: normal speed at once, no waiting
   const character = (async () => {
-    const stream = client.beta.messages.stream({
-      model: MODEL, max_tokens: 16000,
-      messages: [{ role: 'user', content: input }],
-      // The counterpart's lines are short, so 'low' effort answers noticeably faster with the same quality;
-      // PRACTICE_TURN_EFFORT=medium in Vercel switches back. The feedback report keeps 'medium'.
-      output_config: { effort: ['low', 'medium', 'high'].includes(process.env.PRACTICE_TURN_EFFORT) ? process.env.PRACTICE_TURN_EFFORT : 'low' },
-      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-    }, { signal: charCtl.signal })
-    for await (const ev of stream) {
-      if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
-        text += ev.delta.text
-        if (!held && canShow()) flush()
+    // Fast mode (same model, same words, written up to 2.5 times faster, at twice the price per reply).
+    // If it is busy or refused, the reply is written at normal speed instead, so it never fails because of it.
+    const m = fastMode()
+    fast = m.fast; fastWhy = m.why
+    let plain = !!m.plain
+    let stream = ask(fast, plain)
+    for (;;) {
+      let refused = false
+      try {
+        for await (const ev of stream) {
+          if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
+            if (!aiMs) aiMs = Date.now() - t0
+            text += ev.delta.text
+            if (!held && canShow()) flush()
+          } else if (ev.type === 'message_start') cached = `${ev.message?.usage?.cache_read_input_tokens || 0}/${(ev.message?.usage?.input_tokens || 0) + (ev.message?.usage?.cache_read_input_tokens || 0) + (ev.message?.usage?.cache_creation_input_tokens || 0)}`
+          else if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') refused = true
+        }
+        if (fast) busyInRow = 0
+        // Fast mode without the fallback was refused before writing anything: normal speed with the fallback.
+        if (refused && plain && !text) { fast = false; plain = false; fastWhy = 'refusal, normal speed'; stream = ask(false); continue }
+        return
+      } catch (e) {
+        const st = e?.status
+        if (!fast || text || charCtl.signal.aborted || !st || st >= 500 && st !== 529) throw e
+        const msg = String(e?.message || e).slice(0, 300)
+        if (st === 429 || st === 529) { busyInRow++; fastPause((busyInRow >= 2 ? 30 : 1) * 60 * 1000, `fast mode busy (${st})`); fastWhy = fastState.why; console.warn('fast mode busy', st, msg) }
+        else if (!plain && st === 400 && /fallback/i.test(msg)) {
+          // Fast mode may not combine with the refusal fallback: try fast mode on its own.
+          console.error('fast mode refused with the fallback, trying without it', msg)
+          fastState.off = 'nofallbacks'; plain = true; stream = ask(true, true); continue
+        } else { fastPause(30 * 60 * 1000, `fast mode refused (${st})`); fastWhy = fastState.why; console.error('fast mode refused', st, msg) }
+        fast = false; plain = false
+        stream = ask(false)
       }
     }
   })()
   character.catch(() => {})
 
+  // The token: if it couldn't be charged, the reply is stopped and nothing is saved.
+  const charged = await charging
+  if (charged.e || charged.stop) {
+    charCtl.abort(); ctl.abort()
+    if (charged.e) return fail(res, charged.e)
+    return res.status(charged.stop.status).json(charged.stop.body)
+  }
   // The safety rules decide on the line, with the check's answer.
   const check = await checking
+  checkMs = Date.now() - t0
   r = await safetyStep(safety, { say: message }, { check, scenario: sc })
   if (!r.callCharacter) {
     charCtl.abort()
@@ -379,6 +438,7 @@ async function turn(req, res, user, body) {
   if (reply) await store(r.state, [...turns, { role: 'assistant', content: reply, at: Date.now() }])
   else await store(r.state)
   res.end()
+  console.log('arena timing', { prepMs, aiMs, checkMs, cached, firstMs, totalMs: Date.now() - t0, fast, fastWhy, chars: reply.length })
 }
 
 // The feedback report and score for a finished role-play.
