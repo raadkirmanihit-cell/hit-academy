@@ -1249,9 +1249,9 @@ function ReportSpeedLine({ t }) {
 }
 
 // The bar's pace (Raad, 1 January 2027): one smooth curve, quick at first and easing off gradually, timed so
-// it is at about 90% when a typical report arrives (~64% at 20 s, 84% at 40 s, 89% at 55 s), never above 93%,
+// it is at about 90% when a typical report arrives (~64% at 20 s, 84% at 40 s, 89% at 55 s), never above 94%,
 // then a jump to 100% when the report arrives (done).
-export const reportPct = (secs) => Math.round(Math.min(93, 93 * (1 - Math.exp(-secs / 17))))
+export const reportPct = (secs) => Math.round(Math.min(94, 95 * (1 - Math.exp(-secs / 17))))
 export function ReportProgress({ steps = REPORT_STEPS, done = false }) {
   const [secs, setSecs] = useState(0)
   useEffect(() => { const id = setInterval(() => setSecs((x) => x + 0.25), 250); return () => clearInterval(id) }, [])
