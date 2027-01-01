@@ -849,6 +849,7 @@ function SpeedLine({ t }) {
     t.spoken && `writing down your words ${s(t.written - t.paused)}`,
     t.spoken && t.send - t.written > 150 && `until sent ${s(t.send - t.written)}`,
     `server checks ${s(Number(server.prep))}`,
+    server.ai && `model's first word ${s(Number(server.ai))} and safety check ${s(Number(server.check))} after arriving`,
     `first words of the reply ${s(t.first - t.send)}${server.fast === '1' ? ' (fast mode)' : server.why ? ` (normal speed: ${decodeURIComponent(server.why)})` : ' (normal speed)'}`,
     t.audio ? `voice started ${s(t.audio - t.first)} after the first words` + (t.sentence ? ` (first sentence finished ${s(t.sentence - t.first)}${t.svc ? `, voice service ${s(t.svc)}${t.svcOpen ? ` incl. connecting ${s(t.svcOpen)}` : ''}` : ''}, network and player ${s(t.audio - t.sentence - (t.svc || 0))})` : '') : t.done && 'no voice yet',
     t.audio && `total wait ${s(t.audio - start)}`,

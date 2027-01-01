@@ -304,7 +304,7 @@ async function turn(req, res, user, body) {
   let started = false
   let flushed = 0
   let header = {}
-  let firstMs = 0, fast = false, fastWhy = ''
+  let firstMs = 0, fast = false, fastWhy = '', aiMs = 0, checkMs = 0 // aiMs: first word from the model; checkMs: safety check answered
   let r = null // the safety rules' answer for this line
   let stepChecked = false
   let stepEnd = null // the character's own step marker reached the fourth off-topic step: the app ends it
@@ -325,7 +325,7 @@ async function turn(req, res, user, body) {
     const out = shown()
     if (!started) {
       started = true; firstMs = Date.now() - t0
-      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};fast=${fast ? 1 : 0}${fastWhy ? ';why=' + encodeURIComponent(fastWhy) : ''}`, ...header })
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};ai=${aiMs};check=${checkMs};fast=${fast ? 1 : 0}${fastWhy ? ';why=' + encodeURIComponent(fastWhy) : ''}`, ...header })
     }
     if (out.length > flushed) { res.write(out.slice(flushed)); flushed = out.length }
   }
@@ -351,6 +351,7 @@ async function turn(req, res, user, body) {
       try {
         for await (const ev of stream) {
           if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
+            if (!aiMs) aiMs = Date.now() - t0
             text += ev.delta.text
             if (!held && canShow()) flush()
           } else if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') refused = true
@@ -384,6 +385,7 @@ async function turn(req, res, user, body) {
   }
   // The safety rules decide on the line, with the check's answer.
   const check = await checking
+  checkMs = Date.now() - t0
   r = await safetyStep(safety, { say: message }, { check, scenario: sc })
   if (!r.callCharacter) {
     charCtl.abort()
@@ -431,7 +433,7 @@ async function turn(req, res, user, body) {
   if (reply) await store(r.state, [...turns, { role: 'assistant', content: reply, at: Date.now() }])
   else await store(r.state)
   res.end()
-  console.log('arena timing', { prepMs, firstMs, totalMs: Date.now() - t0, fast, fastWhy, chars: reply.length })
+  console.log('arena timing', { prepMs, aiMs, checkMs, firstMs, totalMs: Date.now() - t0, fast, fastWhy, chars: reply.length })
 }
 
 // The feedback report and score for a finished role-play.
