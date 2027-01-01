@@ -34,14 +34,23 @@ const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
 // The characters' spoken replies (Raad, 1 January 2027: try Sonnet for the talking, to start speaking sooner; the
 // reports, marking and safety check stay as they are). ARENA_TURN_MODEL=claude-opus-5-5 in Vercel switches back.
 const TURN_MODEL = process.env.ARENA_TURN_MODEL || 'claude-sonnet-5-6'
+// Admins can pick the talking model per role-play from the speed line, to compare on the same site. Every model
+// thinks a little before it answers (effort 'low'); Sonnet 5.6 and Opus 5.5 can't switch that off, Sonnet 5.5 can
+// ({ type: 'between_tools' } = no thinking when there are no tools), which is the quickest start.
+const TALK_CHOICES = {
+  opus: { model: 'claude-opus-5-5' },
+  sonnet: { model: 'claude-sonnet-5-6' },
+  'sonnet-nothink': { model: 'claude-sonnet-5-5', thinking: { type: 'between_tools' } },
+}
+const talkFor = (user, pick) => (isAdmin(user) && TALK_CHOICES[pick]) || { model: TURN_MODEL }
 // Fast mode for the character's replies (Raad, 1 January 2027: replies felt slow). OFF unless ARENA_FAST_MODE=on
 // in Vercel (Raad, 1 January 2027: leave it out for now; it costs more and the account's tier didn't allow it). The thinking before the first word counts as writing too, so fast mode shortens that wait.
 // If the service refuses it (for example the account's usage tier doesn't include it), this server copy stops
 // asking for 30 minutes; if it is busy, for 1 minute. The reason shows on the admins' speed line.
 const fastState = { off: 'on', until: 0, why: '' } // off: 'on' | 'nofallbacks' (fast works only without the refusal fallback) | 'off'
-const fastMode = () => {
+const fastMode = (model) => {
   if (process.env.ARENA_FAST_MODE !== 'on') return { fast: false, why: 'fast mode off' }
-  if (TURN_MODEL !== 'claude-opus-5-5') return { fast: false, why: 'no fast mode for this model' }
+  if (model !== 'claude-opus-5-5') return { fast: false, why: 'no fast mode for this model' }
   if (fastState.off === 'off' && Date.now() < fastState.until) return { fast: false, why: `not asked, ${fastState.why} earlier` } // not tried on this reply: no time lost
   if (fastState.off === 'off') { fastState.off = 'on'; fastState.why = '' }
   return { fast: true, plain: fastState.off === 'nofallbacks', why: '' }
@@ -285,6 +294,7 @@ async function turn(req, res, user, body) {
   const charging = chargeCoach(user, { practice: true }).then((stop) => ({ stop }), (e) => ({ e }))
   // The reply will be spoken: the voice connection is opened now, while the character thinks.
   if (body.voice === true) warmVoice()
+  const talk = talkFor(user, body.talk)
   const prepMs = Date.now() - t0
 
   const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
@@ -316,7 +326,7 @@ async function turn(req, res, user, body) {
   let started = false
   let flushed = 0
   let header = {}
-  let firstMs = 0, fast = false, fastWhy = '', aiMs = 0, checkMs = 0, cached = '' // cached: prompt tokens read from the cache / all prompt tokens; aiMs: first word from the model; checkMs: safety check answered
+  let firstMs = 0, startMs = 0, fast = false, fastWhy = '', aiMs = 0, checkMs = 0, cached = '' // cached: prompt tokens read from the cache / all prompt tokens; aiMs: first word from the model; checkMs: safety check answered
   let r = null // the safety rules' answer for this line
   let stepChecked = false
   let stepEnd = null // the character's own step marker reached the fourth off-topic step: the app ends it
@@ -337,13 +347,13 @@ async function turn(req, res, user, body) {
     const out = shown()
     if (!started) {
       started = true; firstMs = Date.now() - t0
-      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};ai=${aiMs};check=${checkMs};cache=${cached};fast=${fast ? 1 : 0};model=${TURN_MODEL.replace('claude-', '')}${fastWhy ? ';why=' + encodeURIComponent(fastWhy) : ''}`, ...header })
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};ai=${aiMs};check=${checkMs};cache=${cached};fast=${fast ? 1 : 0};model=${talk.model.replace('claude-', '')}${talk.thinking ? '-nothink' : ''};start=${startMs}${fastWhy ? ';why=' + encodeURIComponent(fastWhy) : ''}`, ...header })
     }
     if (out.length > flushed) { res.write(out.slice(flushed)); flushed = out.length }
   }
   // quick: fast mode; plain: without the refusal fallback (only tried if fast mode is refused together with it).
   const ask = (quick, plain = false) => client.beta.messages.stream({
-    model: TURN_MODEL, max_tokens: 16000,
+    model: talk.model, max_tokens: 16000, ...(talk.thinking ? { thinking: talk.thinking } : {}),
     messages: [{ role: 'user', content: input }],
     // The counterpart's lines are short, so 'low' effort answers noticeably faster with the same quality;
     // PRACTICE_TURN_EFFORT=medium in Vercel switches back. The feedback report keeps 'medium'.
@@ -354,7 +364,7 @@ async function turn(req, res, user, body) {
   const character = (async () => {
     // Fast mode (same model, same words, written up to 2.5 times faster, at twice the price per reply).
     // If it is busy or refused, the reply is written at normal speed instead, so it never fails because of it.
-    const m = fastMode()
+    const m = fastMode(talk.model)
     fast = m.fast; fastWhy = m.why
     let plain = !!m.plain
     let stream = ask(fast, plain)
@@ -366,7 +376,7 @@ async function turn(req, res, user, body) {
             if (!aiMs) aiMs = Date.now() - t0
             text += ev.delta.text
             if (!held && canShow()) flush()
-          } else if (ev.type === 'message_start') cached = `${ev.message?.usage?.cache_read_input_tokens || 0}/${(ev.message?.usage?.input_tokens || 0) + (ev.message?.usage?.cache_read_input_tokens || 0) + (ev.message?.usage?.cache_creation_input_tokens || 0)}`
+          } else if (ev.type === 'message_start') startMs = startMs || Date.now() - t0, cached = `${ev.message?.usage?.cache_read_input_tokens || 0}/${(ev.message?.usage?.input_tokens || 0) + (ev.message?.usage?.cache_read_input_tokens || 0) + (ev.message?.usage?.cache_creation_input_tokens || 0)}`
           else if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') refused = true
         }
         if (fast) busyInRow = 0
@@ -449,7 +459,7 @@ async function turn(req, res, user, body) {
   if (reply) await store(r.state, [...turns, { role: 'assistant', content: reply, at: Date.now() }])
   else await store(r.state)
   res.end()
-  console.log('arena timing', { prepMs, aiMs, checkMs, cached, firstMs, totalMs: Date.now() - t0, fast, fastWhy, chars: reply.length })
+  console.log('arena timing', { model: talk.model + (talk.thinking ? ' nothink' : ''), startMs, prepMs, aiMs, checkMs, cached, firstMs, totalMs: Date.now() - t0, fast, fastWhy, chars: reply.length })
 }
 
 // The feedback report and score for a finished role-play.

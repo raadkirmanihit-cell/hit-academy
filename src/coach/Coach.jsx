@@ -383,6 +383,7 @@ export function Spar({ scenarioId, compact }) {
   const { ready, sample } = useSample()
   const { practice, recordPractice, admin } = useApp()
   const [speed, setSpeed] = useState(null) // admins only: where the wait after the last turn went
+  const [talk, setTalk] = useState(() => { try { return localStorage.getItem('arena-talk-model') || 'sonnet' } catch { return 'sonnet' } }) // admins only: which model speaks
   const [turns, setTurns] = useState(null) // null = not started
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
@@ -671,7 +672,7 @@ export function Spar({ scenarioId, compact }) {
     try {
       let text, free = false, note = false
       if (isLive) {
-        const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive, voice: !!sp })
+        const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive, voice: !!sp, ...(admin ? { talk } : {}) })
         tm.done = performance.now(); tm.server = r.timing || ''
         if (admin) setSpeed({ ...tm })
         session.current = r.sessionId || session.current // also when not saved: the server then scores what the browser sends
@@ -850,6 +851,15 @@ export function Spar({ scenarioId, compact }) {
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
           {admin && speed && !report && <SpeedLine t={speed} />}
+          {admin && !report && !ended && (
+            <p className="small speed-line" style={{ opacity: 0.75 }}>
+              <label>Talking model (admins only):{' '}
+                <select value={talk} onChange={(e) => { setTalk(e.target.value); try { localStorage.setItem('arena-talk-model', e.target.value) } catch {} }}>
+                  {TALK_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+              </label>
+            </p>
+          )}
           {!report && learnerTurns > 0 && <TalkClock turns={turns} running={!ended && !waitingOn} ended={ended} onUp={timeOut} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
           {!ended && !waitingOn && count === 0 && (
@@ -917,6 +927,8 @@ function TalkClock({ turns, running, ended, onUp }) {
 // Length limit (Raad, 31 December 2026): 20 exchanges is the hard limit, with a reminder at 18.
 // No extra exchanges and no points off for length.
 // Admins only (Raad, 1 January 2027): where the wait after the last turn went, to find what makes a reply slow.
+const TALK_OPTIONS = [['opus', 'Opus 5.5 (today)'], ['sonnet', 'Sonnet 5.6'], ['sonnet-nothink', 'Sonnet 5.5, no thinking']]
+const modelName = (m) => m.replace(/-nothink$/, '').replace(/-(\d+)-(\d+)$/, ' $1.$2') + (m.endsWith('-nothink') ? ', no thinking' : '')
 function SpeedLine({ t }) {
   const s = (ms) => (ms > 0 ? (ms / 1000).toFixed(1) + ' s' : '…')
   const server = Object.fromEntries(String(t.server || '').split(';').map((x) => x.split('=')).filter((x) => x.length === 2))
@@ -925,9 +937,9 @@ function SpeedLine({ t }) {
     t.spoken && `writing down your words ${s(t.written - t.paused)}`,
     t.spoken && t.send - t.written > 150 && `until sent ${s(t.send - t.written)}`,
     `server checks ${s(Number(server.prep))}`,
-    server.ai && `model's first word ${s(Number(server.ai))} and safety check ${s(Number(server.check))} after arriving`,
+    server.ai && `model's first word ${s(Number(server.ai))}${Number(server.start) > 0 ? ` (model began ${s(Number(server.start))}, then thinking about ${s(Number(server.ai) - Number(server.start))})` : ''} and safety check ${s(Number(server.check))} after arriving`,
     server.cache && `prompt from cache ${server.cache} tokens`,
-    `first words of the reply ${s(t.first - t.send)}${server.model ? ` (${server.model.replace(/-(\d+)-(\d+)$/, ' $1.$2')})` : ''}${server.fast === '1' ? ' (fast mode)' : server.why ? ` (normal speed: ${decodeURIComponent(server.why)})` : ' (normal speed)'}`,
+    `first words of the reply ${s(t.first - t.send)}${server.model ? ` (${modelName(server.model)})` : ''}${server.fast === '1' ? ' (fast mode)' : server.why ? ` (normal speed: ${decodeURIComponent(server.why)})` : ' (normal speed)'}`,
     t.audio ? `voice started ${s(t.audio - t.first)} after the first words` + (t.sentence ? ` (first sentence finished ${s(t.sentence - t.first)}${t.svc ? `, voice service ${s(t.svc)}${t.svcOpen ? ` incl. connecting ${s(t.svcOpen)}` : ''}` : ''}, network and player ${s(t.audio - t.sentence - (t.svc || 0))})` : '') : t.done && 'no voice yet',
     t.audio && `total wait ${s(t.audio - start)}`,
   ].filter(Boolean)
