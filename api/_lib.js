@@ -333,7 +333,10 @@ export const COACH_DAILY_LIMIT = Number(process.env.COACH_DAILY_LIMIT || 80)
 // practice: an Arena role-play turn or report, paid with one Arena token.
 // Otherwise a coach answer, paid with one coach message. The two are never mixed.
 // amount: Arena tokens to use (a feedback report uses REPORT_TOKENS; everything else 1).
-export async function chargeCoach(user, { practice = false, amount = 1 } = {}) {
+// capped: false skips the daily cap. Used for a role-play already under way and its report (Raad, 1 January
+// 2027: the cap is checked only when a role-play starts, so a started one can always finish). Tokens still count,
+// and a role-play is bounded (25 exchanges + a 4-token report), so the overshoot stays small.
+export async function chargeCoach(user, { practice = false, amount = 1, capped = true } = {}) {
   const userId = typeof user === 'string' ? user : user.id
   const access = await coachAccess(user)
   let count, error
@@ -352,7 +355,7 @@ export async function chargeCoach(user, { practice = false, amount = 1 } = {}) {
   }
   if (error) throw error
   // The admin account (testing) is never stopped by the daily cap (Raad, 1 January 2027); tokens still count.
-  if (count > COACH_DAILY_LIMIT && !(typeof user === 'object' && isAdmin(user))) {
+  if (capped && count > COACH_DAILY_LIMIT && !(typeof user === 'object' && isAdmin(user))) {
     // The message or token counted just above was not used: it is given back, so a refused try costs nothing.
     await refundCoach(user, { practice, amount })
     return { status: 429, body: { error: 'You have reached today\'s AI limit. It resets at midnight.', code: 'rate_limited' } }

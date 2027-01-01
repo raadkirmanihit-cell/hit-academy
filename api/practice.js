@@ -278,7 +278,10 @@ async function turn(req, res, user, body) {
 
   // Speed (Raad, 1 January 2027): the token is charged while the character already starts on its reply, instead
   // of first. Nothing is shown or saved until the charge has gone through; if it refuses, the reply is stopped.
-  const charging = chargeCoach(user, { practice: true }).then((stop) => ({ stop }), (e) => ({ e }))
+  // The daily cap is checked only on the first line of a role-play (Raad, 1 January 2027); once the learner has
+  // replied in a saved role-play, it always runs to its end. The browser's own turn list is never trusted for this.
+  const underWay = saved && play.some((t) => t.role === 'user')
+  const charging = chargeCoach(user, { practice: true, capped: !underWay }).then((stop) => ({ stop }), (e) => ({ e }))
   // The reply will be spoken: the voice connection is opened now, while the character thinks.
   if (body.voice === true) warmVoice()
   const prepMs = Date.now() - t0
@@ -481,7 +484,8 @@ async function score(req, res, user, body) {
   if (!(await claim(true))) return res.status(409).json({ error: 'This role-play already has its report.', code: 'finished' })
 
   try {
-    const stop = await chargeCoach(user, { practice: true, amount: REPORT_TOKENS })
+    // A started role-play always gets its report: the daily cap is not checked here (Raad, 1 January 2027).
+    const stop = await chargeCoach(user, { practice: true, amount: REPORT_TOKENS, capped: !saved })
     if (stop) { await claim(false); return res.status(stop.status).json(stop.body) }
   } catch (e) { await claim(false); return fail(res, e) }
 
