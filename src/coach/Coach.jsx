@@ -1248,9 +1248,10 @@ function ReportSpeedLine({ t }) {
   return <p className="small speed-line" style={{ opacity: 0.75 }}>Report speed (admins only): {parts.join(' · ')}</p>
 }
 
-// The bar's pace (Raad, 1 January 2027): quick to about 80% in the first 20 seconds, then a slow crawl
-// towards 97% while the last marking finishes, and a jump to 100% when the report arrives (done).
-export const reportPct = (secs) => Math.round(secs <= 20 ? 80 * (1 - (1 - secs / 20) ** 2) : Math.min(97, 80 + 17 * (1 - Math.exp(-(secs - 20) / 30))))
+// The bar's pace (Raad, 1 January 2027): one smooth curve, quick at first and easing off gradually (about 70%
+// at 20 s, 84% at 30 s, 92% at 45 s) with a slight steady creep so it never looks stuck, capped at 98%, and a
+// jump to 100% when the report arrives (done).
+export const reportPct = (secs) => Math.round(Math.min(98, 95 * (1 - Math.exp(-secs / 15)) + 0.05 * secs))
 export function ReportProgress({ steps = REPORT_STEPS, done = false }) {
   const [secs, setSecs] = useState(0)
   useEffect(() => { const id = setInterval(() => setSecs((x) => x + 0.25), 250); return () => clearInterval(id) }, [])
