@@ -41,6 +41,8 @@ const TALK_CHOICES = {
   opus: { model: 'claude-opus-5-5' },
   sonnet: { model: 'claude-sonnet-5-6' },
   'sonnet-nothink': { model: 'claude-sonnet-5-5', thinking: { type: 'between_tools' } },
+  // Opus 5 still lets thinking be switched off (at effort 'high' or below): Opus-level writing, no wait for thinking.
+  'opus5-nothink': { model: 'claude-opus-5', thinking: { type: 'disabled' } },
 }
 const talkFor = (user, pick) => (isAdmin(user) && TALK_CHOICES[pick]) || { model: TURN_MODEL }
 // Fast mode for the character's replies (Raad, 1 January 2027: replies felt slow). OFF unless ARENA_FAST_MODE=on

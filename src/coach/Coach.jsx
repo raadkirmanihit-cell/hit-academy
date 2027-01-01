@@ -927,8 +927,8 @@ function TalkClock({ turns, running, ended, onUp }) {
 // Length limit (Raad, 31 December 2026): 20 exchanges is the hard limit, with a reminder at 18.
 // No extra exchanges and no points off for length.
 // Admins only (Raad, 1 January 2027): where the wait after the last turn went, to find what makes a reply slow.
-const TALK_OPTIONS = [['opus', 'Opus 5.5 (today)'], ['sonnet', 'Sonnet 5.6'], ['sonnet-nothink', 'Sonnet 5.5, no thinking']]
-const modelName = (m) => m.replace(/-nothink$/, '').replace(/-(\d+)-(\d+)$/, ' $1.$2') + (m.endsWith('-nothink') ? ', no thinking' : '')
+const TALK_OPTIONS = [['opus', 'Opus 5.5 (today)'], ['sonnet', 'Sonnet 5.6'], ['opus5-nothink', 'Opus 5, no thinking'], ['sonnet-nothink', 'Sonnet 5.5, no thinking']]
+const modelName = (m) => m.replace(/-nothink$/, '').replace(/-(\d+)-(\d+)$/, ' $1.$2').replace(/-(\d+)$/, ' $1') + (m.endsWith('-nothink') ? ', no thinking' : '')
 function SpeedLine({ t }) {
   const s = (ms) => (ms > 0 ? (ms / 1000).toFixed(1) + ' s' : '…')
   const server = Object.fromEntries(String(t.server || '').split(';').map((x) => x.split('=')).filter((x) => x.length === 2))
