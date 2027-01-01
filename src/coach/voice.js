@@ -31,7 +31,7 @@ const micAllowedByPage = () => {
 }
 
 // How long the learner can pause before their spoken turn is sent, and how long to wait for them to start.
-export const PAUSE_MS = 2000 // silence that ends a spoken turn (Raad 2026-12-08: 4 s felt too long)
+export const PAUSE_MS = 2500 // silence that ends a spoken turn (Raad 2026-12-08: 4 s felt too long; 1 January 2027: 2 s cut off breaths and soft endings, now 2.5 s)
 export const PAUSE_LABEL = `${PAUSE_MS / 1000}-second`
 const NOTHING_MS = 25000
 // Splits text at sentence ends into parts of at most about 600 characters (short first part, so the
