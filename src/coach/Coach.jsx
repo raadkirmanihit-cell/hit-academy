@@ -492,6 +492,20 @@ export function Spar({ scenarioId, compact }) {
   // Hands-free: "the microphone is on" is shown only once the recording really runs, so a first "um" said on
   // the cue isn't lost while the microphone is still opening (Raad, 30 December 2026).
   const cueOnMic = useRef(null)
+  const resumeHandsFree = useRef(false) // hands-free was on when a safety note paused it
+  const [countLabel, setCountLabel] = useState('')
+  // The 3-2-1 countdown again, after a safety note (Raad, 1 January 2027), then `then`.
+  function countdown(label, then) {
+    let n = 3
+    setCountLabel(label); setCount(n)
+    clearInterval(countTimer.current)
+    countTimer.current = setInterval(() => {
+      n -= 1
+      if (n > 0) return setCount(n)
+      clearInterval(countTimer.current); setCount(0); setCountLabel('')
+      then()
+    }, 1000)
+  }
   useEffect(() => () => { clearTimeout(cueTimer.current); clearInterval(countTimer.current) }, [])
   // Every new line shows up on screen (Raad, 1 January 2027: on phones the chat grew out of view). The
   // log scrolls itself to its newest line, unless the learner has scrolled up in it to re-read; and the
@@ -542,6 +556,7 @@ export function Spar({ scenarioId, compact }) {
     if (mode === 'handsfree' || mode === 'mic') { voice.setVoiceOn(true); voiceOn.current = true }
     voice.stopSpeaking()
     session.current = null
+    resumeHandsFree.current = false
     setTurns([]); setEnded(false); endedRef.current = false; setWaitingOn(false); setNoScore(false); setReport(null); setScore(null); setErr(''); setHint(''); setDraft(''); setCue('')
     let release
     const hold = new Promise((r) => { release = r })
@@ -699,13 +714,38 @@ export function Spar({ scenarioId, compact }) {
   // The app's safety rules answered instead of the character (src/coach/safety-flow.js, server side): a written
   // note, the help card or an ending. Fixed text, never read aloud, no token used.
   function safetyEvent(ev) {
+    // Hands-free pauses while a note or card waits, and comes back on by itself when the learner carries on.
+    if (hf.current && ev && ev.kind !== 'carriesOn') resumeHandsFree.current = true
     voice.stopSpeaking(); setHandsFree(false); hf.current = false
     if (!ev || ev.kind === 'carriesOn') {
+      // Carrying on (Raad, 1 January 2027): the note that waited for the button goes away, the 3-2-1 countdown
+      // from the start runs again, then whoever's turn it is goes on. After "It's part of the role-play" the
+      // learner's held line goes back into the talk and the character answers it (ev.replay); otherwise the
+      // character's line was the last one, so it is the learner's turn. With hands-free on before, the microphone
+      // then opens by itself with the orange "speak now" cue from the start.
       setWaitingOn(false)
-      setTurns((t) => t.map((x) => (x.role === 'safety-card' && x.waiting ? { ...x, waiting: false } : x)))
-      yourTurn(false, '')
+      const held = ev?.replay ? [...(turnsRef.current || [])].reverse().find((x) => x.role === 'user' && x.off) : null
+      setTurns((t) => t.filter((x) => !(x.role === 'safety-card' && x.waiting) && x !== held))
+      const again = resumeHandsFree.current && voice.canListen && !endedRef.current
+      resumeHandsFree.current = false
+      const cueText = again ? 'Your turn. Just speak: the microphone is on.' : voice.canListen && voiceOn.current ? 'Your turn. Tap the microphone and speak.' : 'Your turn. Type your reply below.'
+      const showCue = () => { setCue(cueText); clearTimeout(cueTimer.current); cueTimer.current = setTimeout(() => setCue(''), 7000) }
+      if (again) { setHandsFree(true); hf.current = true }
+      setCue('')
+      countdown(held ? `${sc.counterpart.name} is about to speak` : 'Your turn is coming up', () => {
+        if (endedRef.current) return
+        if (held) {
+          // The character answers the line; hands-free then opens the microphone after the reply, with the cue.
+          if (again) cueOnMic.current = showCue
+          sendRef.current(held.content, held.delivery)
+          return
+        }
+        yourTurn(false, '')
+        if (again) { cueOnMic.current = showCue; latest.current.listenNext() } else showCue()
+      })
       return
     }
+    if (ev.kind === 'end') resumeHandsFree.current = false
     // The line that caused a note stays out of the role-play, except when an in-role ending (off topic,
     // sexual remarks, insults) keeps it so the talk can still be marked.
     const keep = ev.kind === 'end' && [5, 6, 7].includes(ev.code)
@@ -792,7 +832,7 @@ export function Spar({ scenarioId, compact }) {
       ) : (
         <>
           <div className="spar-log" aria-live="polite" ref={logRef} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60 }}>
-            {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{sc.counterpart.name} is about to speak</small></div>}
+            {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{countLabel || `${sc.counterpart.name} is about to speak`}</small></div>}
             {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} voice={voice} onPress={press} busy={busy} />)}
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
             <div ref={end} />
@@ -1250,12 +1290,12 @@ export function SafetyCard({ ev, waiting, onPress, busy }) {
   if (ev.kind === 'note' && !ev.buttons?.length) {
     return <div className="spar-note" role="status"><p className="small">{ev.text}</p></div>
   }
-  const title = ev.kind === 'end' ? ev.title : ev.kind === 'help' ? ev.title : 'A quick check'
+  const title = ev.title || 'A quick check'
   return (
     <div className="spar-safety" role="alert">
       <strong>{title}</strong>
       <p>{ev.text}</p>
-      <HelpLinks help={ev.help} emergencyFirst={ev.code === 3} />
+      <HelpLinks help={ev.help} emergencyFirst={ev.code === 3 || !!ev.emergencyFirst} />
       {ev.small && <p className="small muted">{ev.small}</p>}
       {waiting && ev.buttons?.length > 0 && (
         <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}>

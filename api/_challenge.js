@@ -212,7 +212,7 @@ async function turn(req, res, e, body) {
     }
   })()
   character.catch(() => {})
-  r = await safetyStep(safety, { say: message }, { check: await checking, scenario: s })
+  r = await safetyStep(safety, { say: message }, { check: await checking, scenario: s, turns: before })
   const startedAt = e.started_at ? {} : { started_at: new Date().toISOString() }
   if (!r.callCharacter) {
     charCtl.abort()
@@ -242,7 +242,7 @@ async function turn(req, res, e, body) {
   if (text) canShow()
   if (stepEnd) return ended5()
   if (text.trimStart().startsWith(SAFETY_TOKEN)) {
-    const f = await safetyStep(r.state, { say: message }, { check: { kind: 'self_harm_hint' } })
+    const f = await safetyStep(r.state, { say: message }, { check: { kind: 'self_harm_hint' }, raw: true })
     await store(f.state, before)
     countSafetyNote()
     if (/^end:/.test(f.outcome)) await endTry(e)
