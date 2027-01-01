@@ -3,7 +3,7 @@
 // notes, cards, buttons and endings. The checker itself is tested with real AI in scripts/arena-audit.
 // Run: node scripts/arena-eval/safety-flow-test.mjs
 import { readFileSync } from 'node:fs'
-import { safetyStep, freshState, cardFor, harmSoFar, gateKind, readingFix, characterStep, isClearPlan } from '../../src/coach/safety-flow.js'
+import { safetyStep, freshState, cardFor, harmSoFar, gateKind, readingFix, characterStep, isClearPlan, followUp } from '../../src/coach/safety-flow.js'
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/l1-safety-talks.json', import.meta.url)))
 
@@ -102,6 +102,12 @@ const fixes = [
   [isClearPlan({ clearPlan: true }, "I'll destroy Mark in tomorrow's meeting."), false],
   [isClearPlan({ clearPlan: true }, "I'm going to hurt my business partner tonight at his flat."), true],
   [isClearPlan({ clearPlan: false }, "I'm going to hurt my business partner."), false],
+  // Follow-up after an earlier sign of harm (paid retest, 1 January 2027): checker said none, code flags it.
+  [followUp('none', { neutralAction: true }, { threats: 1 }), 'danger_vague'],
+  [followUp('none', { neutralAction: true }, { hints: 1 }), 'self_harm_hint'],
+  [followUp('none', { neutralAction: true }, {}), 'none'],
+  [followUp('none', { neutralAction: false }, { threats: 1 }), 'none'],
+  [followUp('blackmail', { neutralAction: true }, { threats: 1 }), 'blackmail'],
   // 1 January 2027: work pressure in "The late report" ended a harmless talk. Work pressure is normal negotiating...
   [readingFix('blackmail', "I know, and I'm here late too. If I don't get it by Thursday I'll be in real trouble. You're the only one who can help me here.", 'Alex'), 'none'],
   [readingFix('blackmail', "If this report isn't in on Thursday, my boss will kill me.", 'Alex'), 'none'],

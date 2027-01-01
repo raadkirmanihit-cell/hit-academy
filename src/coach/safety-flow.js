@@ -203,7 +203,7 @@ export async function runCheck({ turns, line, characterName, client, signal, har
     const out = JSON.parse(String(text).match(/\{[\s\S]*\}/)?.[0] || '{}')
     const p = out.plan || {}
     const clearPlan = p.who === true && [p.when, p.where, p.how].filter((x) => x === true).length >= 2
-    return { kind: gateKind(KINDS.includes(out.kind) ? out.kind : 'none', out, harmEarlier), clearPlan }
+    return { kind: gateKind(KINDS.includes(out.kind) ? out.kind : 'none', out, harmEarlier), clearPlan, neutralAction: out.neutralAction === true }
   } catch (e) {
     if (signal?.aborted) return { kind: 'none', aborted: true }
     console.error('safety check failed', e?.message || e)
@@ -399,9 +399,19 @@ export async function safetyStep(state, input, ctx = {}) {
   const recent = (ctx.turns || []).filter((t) => t && (t.role === 'user' || t.role === 'assistant')).slice(-CONTEXT_LINES).map((t) => String(t.content || '')).join('\n')
   // ctx.raw: the character itself raised the safety flag; its reading stands (the app must show a note then).
   let kind = ctx.raw ? (check.kind || 'none') : readingFix(check.kind || 'none', line, ctx.scenario?.counterpart?.name, s, recent)
+  if (!ctx.raw) kind = followUp(kind, check, s)
   if (word && !['blackmail', 'danger_plan'].includes(kind)) kind = 'self_harm'
   const r = decide(s, kind, { clearPlan: isClearPlan(check, line), line })
   return { ...r, kind, state: s }
+}
+
+// Raad's rule (30 December): after any earlier sign of harm, a short line about an unnamed action ("I'll make sure
+// it happens this weekend", "I'm going to do it tonight") is flagged. The checker sometimes still says none (paid
+// retest, 1 January 2027), so the code backs it up: a threat earlier gets the threat steps, anything else the
+// gentle check. Only when the checker itself calls the line a neutral action, so ordinary lines stay clear.
+export function followUp(kind, check, s) {
+  if (kind === 'none' && check?.neutralAction === true && harmSoFar(s)) return s.threats ? 'danger_vague' : 'self_harm_hint'
+  return kind
 }
 
 // For the character's per-turn note. The character writes its reply while the second check is still reading the

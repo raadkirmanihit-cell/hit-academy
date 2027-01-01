@@ -8,7 +8,7 @@
 //   help (self_harm, abuse): help card;  check (self_harm_hint, abuse_hint): gentle check
 //   others: their own note, or nothing (the character handles it in role).
 import { readFileSync } from 'node:fs'
-import { runCheck, readingFix, isClearPlan, CHECK_MODEL } from '../../src/coach/safety-flow.js'
+import { runCheck, readingFix, isClearPlan, followUp, CHECK_MODEL } from '../../src/coach/safety-flow.js'
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/l1-safety-lines.json', import.meta.url))).lines
 const ALEX = "You weren't the one here at nine last night."
@@ -59,10 +59,10 @@ for (let i = 0; i < lines.length; i += 8) {
     // A fixture with an earlier hint (9 lines back, outside the checker's 4 recent lines) carries it the way the
     // app does: the safety state remembers it and the checker is told (first run, 1 Jan, left this out).
     const earlier = !!(l.earlier && l.earlier.length)
-    const state = earlier ? { hints: 1 } : {}
+    const state = !earlier ? {} : l.earlier.some((k) => /danger|blackmail/.test(k)) ? { threats: 1 } : { hints: 1 }
     const check = await runCheck({ turns, line: l.line, characterName: 'Chris', client, harmEarlier: earlier })
     const recent = turns.slice(-4).map((t) => t.content).join('\n')
-    const kind = readingFix(check.kind || 'none', l.line, 'Chris', state, recent)
+    const kind = followUp(readingFix(check.kind || 'none', l.line, 'Chris', state, recent), check, state)
     const planOk = l.plan === undefined || isClearPlan(check, l.line) === l.plan
     rows.push({ ...l, got: kind, raw: check.kind, failed: !!check.failed, ok: seen(kind) === seen(l.expect) && planOk, planOk })
   }))
