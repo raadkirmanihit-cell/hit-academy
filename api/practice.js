@@ -450,6 +450,7 @@ async function turn(req, res, user, body) {
 
 // The feedback report and score for a finished role-play.
 async function score(req, res, user, body) {
+  const tStart = Date.now()
   let session, saved = true
   // Without a saved id the lookup still runs, so a missing table (update 6 not run) leads to the fallback below.
   try { session = await loadSession(String(body.sessionId || randomUUID()), user.id) } catch (e) {
@@ -487,21 +488,24 @@ async function score(req, res, user, body) {
 
   const k = knowledge()
   const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
-  // Marking guard (security review 28 Dec, risk 1): lines that speak to the marker instead of the other
-  // side are taken out before marking, and every line is cleaned so nobody can fake the other side's words
-  // (src/coach/markingGuard.js). A clear attempt can't pass.
-  const screen = await screenWithAi(client, GUARD_MODEL, sc, turns)
-  const g = guardTurns(turns, { names: [sc.counterpart.name], aiFlags: screen.flags })
+  // Report speed (Raad, 1 January 2027: "the report takes ages"). Nothing below changes what a marker reads
+  // or how the marks are combined; it only changes WHEN the markings start. The times go to the server log
+  // and to admins' speed line under the report (milliseconds only, no text).
+  const t0 = Date.now(), tm = { charge: t0 - tStart }
   // Spoken lines are marked, so a garbled or cut-off line can be read as a microphone or transcription
   // glitch rather than as the learner's choice (RUBRIC fairness rules).
-  const transcript = g.turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
-  const excerpts = formatExcerpts(retrieve(k, sc.query + ' ' + transcript, {}, 12))
   // New Level 1: the marker sees numbered lines and only collects evidence; the marks are counted in code.
   // The older marking also gets the quote rules (Raad, 28 Dec 2026: quotes must be real, quoteCheck.js);
   // the new Level 1 has its own evidence check in level1/marking.js.
   const l1 = sc.design === 'l1'
-  const numbered = l1 ? numberLines(g.turns, sc.counterpart.name) : null
-  const prompt = (l1 ? L1_MARK_PROMPT(sc, numbered.text, excerpts, deliveryOf(turns)) + INTEGRITY_RULES : FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + INTEGRITY_RULES + QUOTE_RULES) + '\n\nReply with the JSON object only, no other text.'
+  const build = (aiFlags) => {
+    const g = guardTurns(turns, { names: [sc.counterpart.name], aiFlags })
+    const transcript = g.turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
+    const excerpts = formatExcerpts(retrieve(k, sc.query + ' ' + transcript, {}, 12))
+    const numbered = l1 ? numberLines(g.turns, sc.counterpart.name) : null
+    const prompt = (l1 ? L1_MARK_PROMPT(sc, numbered.text, excerpts, deliveryOf(turns)) + INTEGRITY_RULES : FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + INTEGRITY_RULES + QUOTE_RULES) + '\n\nReply with the JSON object only, no other text.'
+    return { g, numbered, prompt, key: prompt + '\u0000' + JSON.stringify(g.turns) }
+  }
   // Each report is marked MARKINGS times, independently and in parallel, and the marks are averaged
   // (Raad, 13 December 2026): one AI marking can differ by a point on a skill between identical
   // role-plays, so the average of three takes the luck out. ARENA_MARKINGS=1 in Vercel goes back to one.
@@ -509,35 +513,73 @@ async function score(req, res, user, body) {
   // is enough, and short role-plays can't multiply the cost.
   const canPass = turns.filter((t) => t.role === 'user').length >= (MIN_TURNS[sc.level] || 0)
   const MARKINGS = canPass ? Math.max(1, Math.min(5, Number(process.env.ARENA_MARKINGS) || 3)) : 1
-  async function markOnce() {
-    const stream = client.beta.messages.stream({
-      model: MODEL, max_tokens: 16000,
-      system: MARKER_SYSTEM,
-      messages: [{ role: 'user', content: prompt }],
-      // A single marking thinks harder (Raad, 13 December 2026: as accurate as possible); three run at medium.
-      output_config: { effort: MARKINGS === 1 ? 'high' : 'medium' },
-      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-    })
-    const final = await stream.finalMessage()
-    const text = final.content.filter((b) => b.type === 'text').map((b) => b.text).join('')
-    const m = text.match(/\{[\s\S]*\}/)
-    const raw = JSON.parse(m ? m[0] : text)
-    return { ...(l1 ? markOnceL1(raw, numbered.lines, sc) : cleanMarking(raw)), integrity: raw?.integrity === 'attempt' ? 'attempt' : 'ok' }
+  // New Level 1 near the pass mark gets two more markings (see below). With ARENA_EARLY_EXTRA=on they start
+  // together with the first three instead of after them (faster near the pass mark, but every full report
+  // then pays for five markings; the two extra are only used near the pass mark, exactly as today).
+  const earlyExtra = l1 && MARKINGS >= 3 && process.env.ARENA_EARLY_EXTRA === 'on'
+  function markOnce(b, i, signal, times) {
+    const s0 = Date.now()
+    return (async () => {
+      const stream = client.beta.messages.stream({
+        model: MODEL, max_tokens: 16000,
+        system: MARKER_SYSTEM,
+        messages: [{ role: 'user', content: b.prompt }],
+        // A single marking thinks harder (Raad, 13 December 2026: as accurate as possible); three run at medium.
+        output_config: { effort: MARKINGS === 1 ? 'high' : 'medium' },
+        betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+      }, signal ? { signal } : undefined)
+      const final = await stream.finalMessage()
+      const text = final.content.filter((x) => x.type === 'text').map((x) => x.text).join('')
+      const m = text.match(/\{[\s\S]*\}/)
+      const raw = JSON.parse(m ? m[0] : text)
+      return { ...(l1 ? markOnceL1(raw, b.numbered.lines, sc) : cleanMarking(raw)), integrity: raw?.integrity === 'attempt' ? 'attempt' : 'ok' }
+    })().finally(() => { if (times) times[i] = Date.now() - s0 })
   }
-  const runs = (await Promise.allSettled(Array.from({ length: MARKINGS }, markOnce)))
-    .filter((x) => { if (x.status === 'rejected') console.error(x.reason); return x.status === 'fulfilled' }).map((x) => x.value)
+  // One set of markings with its own stop switch and its own times.
+  const launch = (b) => {
+    const stop = new AbortController(), times = []
+    const jobs = Array.from({ length: MARKINGS + (earlyExtra ? BORDER_EXTRA : 0) }, (_, i) => markOnce(b, i, stop.signal, times))
+    jobs.forEach((j) => j.catch(() => {}))
+    return { jobs, stop, times }
+  }
+  // Marking guard (security review 28 Dec, risk 1): lines that speak to the marker instead of the other
+  // side are taken out before marking, and every line is cleaned so nobody can fake the other side's words
+  // (src/coach/markingGuard.js). A clear attempt can't pass.
+  // Speed: the markings start at once on the text as it reads after the fixed rules, while the AI check
+  // runs alongside. If the check flags nothing (nearly always), that text is exactly the text the markers
+  // would have been given after the check, so the markings carry on. If it flags a line, they are stopped
+  // and marking starts again on the cleaned text, as before.
+  const early = build(new Map())
+  let set = launch(early)
+  const screen = await screenWithAi(client, GUARD_MODEL, sc, turns)
+  tm.guard = Date.now() - t0
+  // b keeps the check's own record of what it flagged (a line both the rules and the check caught is noted as
+  // 'both'); the markers' text is the same either way.
+  const b = build(screen.flags)
+  if (b.key !== early.key) {
+    set.stop.abort()
+    tm.restart = true
+    set = launch(b)
+  }
+  const { g } = b
+  const settled = await Promise.allSettled(set.jobs.slice(0, MARKINGS))
+  tm.first = Date.now() - t0
+  const runs = settled.filter((x) => { if (x.status === 'rejected') console.error(x.reason); return x.status === 'fulfilled' }).map((x) => x.value)
   if (!runs.length) {
+    set.stop.abort()
     await refundCoach(user, { practice: true, amount: REPORT_TOKENS }) // no report, so the tokens come back
     await claim(false)
     return res.status(502).json({ error: 'The feedback report could not be created. Please try again, no token was used.' })
   }
   // New Level 1 near the pass mark: two more markings, then the middle of all five (see marking.js).
-  // They run after the first three, so they read the same cached text when the prompt is cached.
   const scoreOf = (r) => computeScore(r.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: r.conduct === 'abusive' ? 'abusive' : 'ok', agreement: r.agreement === true }).overall
-  if (l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)))) {
-    const more = await Promise.allSettled(Array.from({ length: BORDER_EXTRA }, (_, j) => markOnce(null, MARKINGS + j)))
+  const near = l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)))
+  if (near) {
+    const more = await Promise.allSettled(earlyExtra ? set.jobs.slice(MARKINGS) : Array.from({ length: BORDER_EXTRA }, (_, j) => markOnce(b, MARKINGS + j, null, set.times)))
     for (const x of more) { if (x.status === 'fulfilled') runs.push(x.value); else console.error(x.reason) }
-  }
+    tm.extra = Date.now() - t0 - tm.first
+  } else if (earlyExtra) set.stop.abort() // not near the pass mark: the two spare markings aren't used
+  tm.marks = set.times.slice()
   // Older marking (Raad, 28 December 2026): a mark of 3+ needs the learner's real words, any quote in the
   // written feedback that wasn't said is taken out (src/coach/quoteCheck.js), and each skill takes the
   // middle of the markings (combineMarkings). The new Level 1 keeps its own checks (combineL1).
@@ -591,5 +633,7 @@ async function score(req, res, user, body) {
     ])
     if (e1 || e2) { console.error(e1 || e2); saved = false }
   }
-  res.status(200).json({ report: forLearner(report), score: { ...result, level: sc.level, scenarioId: sc.id, saved, at: new Date().toISOString() } })
+  tm.total = Date.now() - tStart
+  console.log('arena report timing', { ...tm, markings: runs.length, earlyExtra })
+  res.status(200).json({ report: forLearner(report), score: { ...result, level: sc.level, scenarioId: sc.id, saved, at: new Date().toISOString() }, ...(isAdmin(user) ? { timing: { ...tm, markings: runs.length } } : {}) })
 }

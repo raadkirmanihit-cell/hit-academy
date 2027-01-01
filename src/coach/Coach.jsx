@@ -383,6 +383,7 @@ export function Spar({ scenarioId, compact }) {
   const { ready, sample } = useSample()
   const { practice, recordPractice, admin } = useApp()
   const [speed, setSpeed] = useState(null) // admins only: where the wait after the last turn went
+  const [reportSpeed, setReportSpeed] = useState(null) // admins only: where the wait for the report went
   const [turns, setTurns] = useState(null) // null = not started
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
@@ -780,7 +781,10 @@ export function Spar({ scenarioId, compact }) {
     try {
       let r, s
       if (isLive) {
-        ({ report: r, score: s } = await practiceScore({ sessionId: session.current, scenarioId: sc.id, turns: turns.filter(inPlay) }))
+        const t0 = performance.now()
+        let timing
+        ({ report: r, score: s, timing } = await practiceScore({ sessionId: session.current, scenarioId: sc.id, turns: turns.filter(inPlay) }))
+        if (admin && timing) setReportSpeed({ ...timing, wait: performance.now() - t0 })
       } else {
         const transcript = turns.filter(inPlay).map((t) => `${t.role === 'user' ? 'LEARNER' : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
         const excerpts = formatExcerpts(retrieve(kb, sc.query + ' ' + transcript, {}, 12))
@@ -850,6 +854,7 @@ export function Spar({ scenarioId, compact }) {
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
           {admin && speed && !report && <SpeedLine t={speed} />}
+          {admin && reportSpeed && report && <ReportSpeedLine t={reportSpeed} />}
           {!report && learnerTurns > 0 && <TalkClock turns={turns} running={!ended && !waitingOn} ended={ended} onUp={timeOut} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
           {!ended && !waitingOn && count === 0 && (
@@ -1225,6 +1230,20 @@ export function BriefCards({ bg }) {
     </div>
   )
   return <div className="ch-brief">{goals && card(goals, 'ch-bgoal')}<div className="ch-bgrid">{rest.map((b) => card(b))}</div></div>
+}
+
+// Admins only (Raad, 1 January 2027): where the wait for the report went. Times only, no text.
+function ReportSpeedLine({ t }) {
+  const sec = (ms) => (Number(ms) / 1000).toFixed(1) + ' s'
+  const parts = [
+    `token check ${sec(t.charge)}`,
+    `cheating check ${sec(t.guard)} (markings ran alongside${t.restart ? '; it flagged a line, so marking started again' : ''})`,
+    `markings ${(t.marks || []).filter((x) => x != null).map(sec).join(' / ')}`,
+    t.extra ? `2 extra near the pass mark +${sec(t.extra)}` : null,
+    `server total ${sec(t.total)}`,
+    `you waited ${sec(t.wait)}`,
+  ].filter(Boolean)
+  return <p className="small speed-line" style={{ opacity: 0.75 }}>Report speed (admins only): {parts.join(' · ')}</p>
 }
 
 export function ReportProgress({ steps = REPORT_STEPS }) {
