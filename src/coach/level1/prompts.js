@@ -57,6 +57,18 @@ export const l1TurnNote = (n) => n > SECOND_CLUE_LAST
   ? `CLUE NOTE (for you only, never mention it): this is the learner's reply ${n}. Too late for the second clue to the hidden key: if it has not come yet, it doesn't come now.`
   : `CLUE NOTE (for you only, never mention it): this is the learner's reply ${n} of about ${TARGET_TURNS}. If the learner missed the first clue to the hidden key and has not found the key, the second clue should come by about reply ${SECOND_CLUE_BY}, at a moment where it fits, and not at all after reply ${SECOND_CLUE_LAST}.`
 
+// Sent after the conversation on every turn ONLY when the character answers without thinking (the fast
+// admin-trial versions, PR 175). Raad's test 1 Jan 2027: Opus 5 without thinking was 3x faster but gave the
+// hidden key away almost outright and opened interests too early. Thinking models don't get this note, so
+// today's Opus 5.5 talks are unchanged.
+export const NO_THINK_NOTE = (name) => `PACE CHECK (for you only, never mention it). Before you write, check each point:
+- ANSWER THE LAST LINE FIRST. React to what the learner just said. Never ask for something they have just answered, offered or agreed.
+- ONE NEW THING AT MOST per reply: one hint, one clue or one interest, never two. Many replies give nothing new.
+- AN INTEREST OPENS ONLY WHEN EARNED: the learner's own last line must lead straight to it (as HOW LEVEL 1 WORKS says). A sympathetic line alone is not enough. If in doubt, hold it back for now and show a little warmth instead.
+- WHEN AN INTEREST DOES OPEN, it comes out partly and a bit reluctantly, in ${name}'s own words; the rest follows only if the learner asks more.
+- THE HIDDEN KEY is never said outright or in words close to your sheet's description of it, not even at the end. Clues stay indirect: a side remark, a shrug, something half said. It comes out only after the learner has named a feeling carefully more than once AND followed up a clue with their own question, and even then ${name} says it haltingly, as something hard to admit.
+- MOOD MOVES ONE SMALL STEP AT A TIME, and only after a good line. Keep some edge until the deal is agreed; never turn fully warm after two or three kind lines.`
+
 // ---- Marking ---------------------------------------------------------------
 // The marker only COLLECTS EVIDENCE: numbered lines and the learner's exact words. The marks themselves are
 // counted in code (marking.js) from that evidence, after every quote has been checked against the transcript,
