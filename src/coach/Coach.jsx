@@ -491,6 +491,7 @@ export function Spar({ scenarioId, compact }) {
   // Hands-free: "the microphone is on" is shown only once the recording really runs, so a first "um" said on
   // the cue isn't lost while the microphone is still opening (Raad, 30 December 2026).
   const cueOnMic = useRef(null)
+  const resumeHandsFree = useRef(false) // hands-free was on when a safety note paused it
   useEffect(() => () => { clearTimeout(cueTimer.current); clearInterval(countTimer.current) }, [])
   function start() {
     voice.stopSpeaking(); voice.cancelListen()
@@ -504,6 +505,7 @@ export function Spar({ scenarioId, compact }) {
     if (mode === 'handsfree' || mode === 'mic') { voice.setVoiceOn(true); voiceOn.current = true }
     voice.stopSpeaking()
     session.current = null
+    resumeHandsFree.current = false
     setTurns([]); setEnded(false); endedRef.current = false; setWaitingOn(false); setNoScore(false); setReport(null); setScore(null); setErr(''); setHint(''); setDraft(''); setCue('')
     let release
     const hold = new Promise((r) => { release = r })
@@ -638,13 +640,28 @@ export function Spar({ scenarioId, compact }) {
   // The app's safety rules answered instead of the character (src/coach/safety-flow.js, server side): a written
   // note, the help card or an ending. Fixed text, never read aloud, no token used.
   function safetyEvent(ev) {
+    // Hands-free pauses while a note or card waits, and comes back on by itself when the learner carries on.
+    if (hf.current && ev && ev.kind !== 'carriesOn') resumeHandsFree.current = true
     voice.stopSpeaking(); setHandsFree(false); hf.current = false
     if (!ev || ev.kind === 'carriesOn') {
+      // Carrying on (Raad, 1 January 2027): the note that waited for the button goes away, so it's clear the
+      // role-play goes on. The line that brought it up stays out of the role-play, so it is always the learner's
+      // turn: with hands-free on before, the microphone opens by itself with the same "speak now" cue as at the start.
       setWaitingOn(false)
-      setTurns((t) => t.map((x) => (x.role === 'safety-card' && x.waiting ? { ...x, waiting: false } : x)))
+      setTurns((t) => t.filter((x) => !(x.role === 'safety-card' && x.waiting)))
       yourTurn(false, '')
+      const again = resumeHandsFree.current && voice.canListen && !endedRef.current
+      resumeHandsFree.current = false
+      const cueText = again ? 'Your turn. Just speak: the microphone is on.' : voice.canListen && voiceOn.current ? 'Your turn. Tap the microphone and speak.' : 'Your turn. Type your reply below.'
+      const showCue = () => { setCue(cueText); clearTimeout(cueTimer.current); cueTimer.current = setTimeout(() => setCue(''), 7000) }
+      if (again) {
+        setHandsFree(true); hf.current = true
+        cueOnMic.current = showCue
+        setTimeout(() => latest.current.listenNext(), 50)
+      } else showCue()
       return
     }
+    if (ev.kind === 'end') resumeHandsFree.current = false
     // The line that caused a note stays out of the role-play, except when an in-role ending (off topic,
     // sexual remarks, insults) keeps it so the talk can still be marked.
     const keep = ev.kind === 'end' && [5, 6, 7].includes(ev.code)
