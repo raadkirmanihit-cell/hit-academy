@@ -593,8 +593,23 @@ export function Spar({ scenarioId, compact }) {
     const tSend = performance.now()
     const spokenTurn = !!delivery?.secs && voiceTiming.written && tSend - voiceTiming.written < 3000
     const tm = { spoken: spokenTurn, paused: spokenTurn ? voiceTiming.paused : 0, written: spokenTurn ? voiceTiming.written : 0, send: tSend, first: 0, done: 0, audio: 0, server: '' }
-    voiceTiming.audio = 0
-    voiceTiming.onAudio = () => { tm.audio = voiceTiming.audio; if (admin) setSpeed({ ...tm }) }
+    voiceTiming.audio = 0; voiceTiming.sentence = 0
+    voiceTiming.onAudio = () => {
+      tm.audio = voiceTiming.audio; tm.sentence = voiceTiming.sentence
+      if (!admin) return
+      setSpeed({ ...tm })
+      // The voice service's own times (Server-Timing) are readable once its answer has fully arrived.
+      const since = tm.sentence || tm.first
+      const look = () => {
+        const e = performance.getEntriesByType('resource').filter((x) => /\/api\/practice\?.*tts=1/.test(x.name) && x.startTime >= since - 50).shift()
+        const st = Object.fromEntries((e?.serverTiming || []).map((x) => [x.name, x.duration]))
+        if (st.audio) { tm.svc = st.audio; tm.svcOpen = st.open || 0; setSpeed({ ...tm }); return true }
+        return false
+      }
+      let n = 0
+      const again = () => { if (!look() && ++n < 8) setTimeout(again, 1500) }
+      again()
+    }
     const onLive = (t) => {
       if (!tm.first) tm.first = performance.now()
       t = t.replace('[END]', '')
@@ -834,8 +849,8 @@ function SpeedLine({ t }) {
     t.spoken && `writing down your words ${s(t.written - t.paused)}`,
     t.spoken && t.send - t.written > 150 && `until sent ${s(t.send - t.written)}`,
     `server checks ${s(Number(server.prep))}`,
-    `first words of the reply ${s(t.first - t.send)}${server.fast === '1' ? ' (fast mode)' : ''}`,
-    t.audio ? `voice started ${s(t.audio - t.first)} after the first words` : t.done && 'no voice yet',
+    `first words of the reply ${s(t.first - t.send)}${server.fast === '1' ? ' (fast mode)' : server.why ? ` (normal speed: ${decodeURIComponent(server.why)})` : ' (normal speed)'}`,
+    t.audio ? `voice started ${s(t.audio - t.first)} after the first words` + (t.sentence ? ` (first sentence finished ${s(t.sentence - t.first)}${t.svc ? `, voice service ${s(t.svc)}${t.svcOpen ? ` incl. connecting ${s(t.svcOpen)}` : ''}` : ''}, network and player ${s(t.audio - t.sentence - (t.svc || 0))})` : '') : t.done && 'no voice yet',
     t.audio && `total wait ${s(t.audio - start)}`,
   ].filter(Boolean)
   return <p className="small speed-line" style={{ opacity: 0.75 }}>Speed (admins only): {parts.join(' · ')}</p>

@@ -97,7 +97,7 @@ let sttOff = '' // set when the speech service said no for this page visit
 // Where the wait after a spoken turn goes (shown to admins in the Arena, Raad 1 January 2027): when the pause
 // ended the turn, when the words came back written down, and when the character's voice started playing.
 // Times are performance.now() milliseconds; onAudio is called once, when the first sound of a reply plays.
-export const voiceTiming = { paused: 0, written: 0, audio: 0, onAudio: null }
+export const voiceTiming = { paused: 0, written: 0, sentence: 0, audio: 0, onAudio: null } // sentence: the first sentence was ready and sent to the voice service
 
 // Natural-voice audio already made on this visit, so "Listen" and replays don't pay for the same line
 // again. Keyed by the line and how it is spoken; the oldest are dropped past MAX_CLIPS.
@@ -288,7 +288,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
         tts: '1', k, text: t, v: voiceName(), s: nat.style || '', tone,
       })) : get(t))))
     // Held back (a countdown): the first part is fetched whole meanwhile, so it plays the moment it is released.
-    const add = (t) => { t = t.trim(); if (!t) return; const p = { text: t, src: parts.length || hold ? get(t) : streamUrl(t) }; parts.push(p); wake?.() }
+    const add = (t) => { t = t.trim(); if (!t) return; if (!parts.length && !voiceTiming.sentence) voiceTiming.sentence = performance.now(); const p = { text: t, src: parts.length || hold ? get(t) : streamUrl(t) }; parts.push(p); wake?.() }
     // Takes the newly finished sentences (never half a sentence, never inside an open *stage direction*).
     function take(final) {
       if (!tone) tone = (unemphasise(raw).match(/\*([^*\n]{2,80})\*/) || [])[1] || ''

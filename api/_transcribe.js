@@ -266,6 +266,7 @@ function instructionsFor(style, tone) {
 
 export async function speechHandler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
+  const t0 = Date.now() // for the Server-Timing header (the admins' speed line reads it in the browser)
   try {
     let userId, opts
     if (req.method === 'GET') {
@@ -288,7 +289,7 @@ export async function speechHandler(req, res) {
     if (!await withinDailyVoice(userId, spokenSecs(text))) return res.status(429).json(LIMIT)
     const voice = VOICES.includes(opts.voice) ? opts.voice : RETIRED[opts.voice] || 'cedar'
     const instructions = instructionsFor(clean(opts.style, 200), clean(opts.tone, 120))
-    if (!legacyTts()) return await realtimeSpeech(res, { key, voice, text, instructions, stream: req.method === 'GET', once: !!opts.first })
+    if (!legacyTts()) return await realtimeSpeech(res, { key, voice, text, instructions, stream: req.method === 'GET', once: !!opts.first, t0 })
     const r = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -330,7 +331,7 @@ const READER = 'You are a voice actor reading one line of a role-play aloud. Rea
   '(such as smiling, sighing, leaning back), never narrate, never add sound effects. Speak British English.\n\n'
 
 // Reads one line; calls onAudio with each piece of PCM as it arrives. Resolves with the words actually spoken.
-export function realtimeSay({ key, voice, text, instructions, onAudio, timeoutMs = 30000 }) {
+export function realtimeSay({ key, voice, text, instructions, onAudio, onOpen, timeoutMs = 30000 }) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(`wss://api.openai.com/v1/realtime?model=${encodeURIComponent(TTS_MODEL())}`, { headers: { Authorization: `Bearer ${key}` } })
     let said = '', settled = false
@@ -342,6 +343,7 @@ export function realtimeSay({ key, voice, text, instructions, onAudio, timeoutMs
     const timer = setTimeout(() => end(new Error('voice timeout')), timeoutMs)
     const send = (o) => ws.send(JSON.stringify(o))
     ws.onopen = () => {
+      onOpen?.()
       send({ type: 'session.update', session: { type: 'realtime', output_modalities: ['audio'], instructions: READER + instructions,
         audio: { output: { voice, format: { type: 'audio/pcm', rate: RATE } } } } })
       send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: `Read this line aloud:\n${text}` }] } })
@@ -369,20 +371,25 @@ function drift(text, said) {
   const added = got.filter((x) => !w.has(x) && x.length > 2).length
   return { missed, added, bad: !!said && (added >= 2 || (want.length > 3 && missed > 0.3)) }
 }
-async function realtimeSpeech(res, { key, voice, text, instructions, stream, once = false }) {
+async function realtimeSpeech(res, { key, voice, text, instructions, stream, once = false, t0 = Date.now() }) {
   // Stage directions (*smiles*) are never sent to be read; an unclosed asterisk is dropped too.
   text = unemphasise(text).replace(/\*[^*]*\*/g, ' ').replace(/\*/g, '').replace(/\s+/g, ' ').trim()
   if (!text) return res.status(400).json({ error: 'Nothing to say.' })
   if (stream) {
     // The first sentence plays as it arrives, so it can't be checked first; it is only logged.
-    let started = false
+    let started = false, opened = t0
+    const onOpen = () => { opened = Date.now() }
     const onAudio = (b) => {
       // Streamed straight into the player: the length isn't known yet, so the header says "as long as it runs".
-      if (!started) { started = true; res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }); res.write(wavHeader(0xffffffff)) }
+      if (!started) {
+        started = true
+        res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'Server-Timing': `open;dur=${opened - t0}, audio;dur=${Date.now() - t0}` })
+        res.write(wavHeader(0xffffffff))
+      }
       res.write(b)
     }
     try {
-      const said = await realtimeSay({ key, voice, text, instructions, onAudio })
+      const said = await realtimeSay({ key, voice, text, instructions, onAudio, onOpen })
       const d = drift(text, said); if (d.bad) console.warn('voice drifted from the line (streamed)', { added: d.added, missed: d.missed, said: said.slice(0, 160) })
     } catch (e) {
       console.error('realtime voice failed', e.message)
@@ -410,5 +417,6 @@ async function realtimeSpeech(res, { key, voice, text, instructions, stream, onc
   if (!best?.chunks.length) return res.status(502).json({ error: 'The voice service did not answer.' })
   const audio = Buffer.concat(best.chunks)
   res.setHeader('Content-Type', 'audio/wav')
+  res.setHeader('Server-Timing', `audio;dur=${Date.now() - t0}`)
   res.status(200).send(Buffer.concat([wavHeader(audio.length), audio]))
 }

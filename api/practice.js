@@ -31,9 +31,17 @@ import { newLevel1Live } from '../src/coach/level1/switch.js'
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
 // Fast mode for the character's replies (Raad, 1 January 2027: replies felt slow). ARENA_FAST_MODE=off in Vercel
-// switches it off. If the service refuses it once, this server copy stops asking for it.
-let fastRefused = false
-const fastOn = () => !fastRefused && process.env.ARENA_FAST_MODE !== 'off'
+// switches it off. The thinking before the first word counts as writing too, so fast mode shortens that wait.
+// If the service refuses it (for example the account's usage tier doesn't include it), this server copy stops
+// asking for 30 minutes; if it is busy, for 1 minute. The reason shows on the admins' speed line.
+const fastState = { off: 'on', until: 0, why: '' } // off: 'on' | 'nofallbacks' (fast works only without the refusal fallback) | 'off'
+const fastMode = () => {
+  if (process.env.ARENA_FAST_MODE === 'off') return { fast: false, why: 'switched off' }
+  if (fastState.off === 'off' && Date.now() < fastState.until) return { fast: false, why: fastState.why }
+  if (fastState.off === 'off') { fastState.off = 'on'; fastState.why = '' }
+  return { fast: true, plain: fastState.off === 'nofallbacks', why: '' }
+}
+const fastPause = (ms, why) => { fastState.off = 'off'; fastState.until = Date.now() + ms; fastState.why = why }
 const MAX_MESSAGE = 2000 // characters in one learner turn
 const missingTable = (e) => /relation|schema cache|does not exist|column/i.test(e?.message || '')
 
@@ -296,7 +304,7 @@ async function turn(req, res, user, body) {
   let started = false
   let flushed = 0
   let header = {}
-  let firstMs = 0, fast = false
+  let firstMs = 0, fast = false, fastWhy = ''
   let r = null // the safety rules' answer for this line
   let stepChecked = false
   let stepEnd = null // the character's own step marker reached the fourth off-topic step: the app ends it
@@ -317,37 +325,50 @@ async function turn(req, res, user, body) {
     const out = shown()
     if (!started) {
       started = true; firstMs = Date.now() - t0
-      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};fast=${fast ? 1 : 0}`, ...header })
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};fast=${fast ? 1 : 0}${fastWhy ? ';why=' + encodeURIComponent(fastWhy) : ''}`, ...header })
     }
     if (out.length > flushed) { res.write(out.slice(flushed)); flushed = out.length }
   }
-  const ask = (quick) => client.beta.messages.stream({
+  // quick: fast mode; plain: without the refusal fallback (only tried if fast mode is refused together with it).
+  const ask = (quick, plain = false) => client.beta.messages.stream({
     model: MODEL, max_tokens: 16000,
     messages: [{ role: 'user', content: input }],
     // The counterpart's lines are short, so 'low' effort answers noticeably faster with the same quality;
     // PRACTICE_TURN_EFFORT=medium in Vercel switches back. The feedback report keeps 'medium'.
     output_config: { effort: ['low', 'medium', 'high'].includes(process.env.PRACTICE_TURN_EFFORT) ? process.env.PRACTICE_TURN_EFFORT : 'low' },
-    betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+    ...(plain ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
     ...(quick ? { speed: 'fast' } : {}),
-  }, { signal: charCtl.signal })
+  }, { signal: charCtl.signal, ...(quick ? { maxRetries: 0 } : {}) }) // busy fast mode: normal speed at once, no waiting
   const character = (async () => {
     // Fast mode (same model, same words, written up to 2.5 times faster, at twice the price per reply).
     // If it is busy or refused, the reply is written at normal speed instead, so it never fails because of it.
-    fast = fastOn()
-    let stream = ask(fast)
+    const m = fastMode()
+    fast = m.fast; fastWhy = m.why
+    let plain = !!m.plain
+    let stream = ask(fast, plain)
     for (;;) {
+      let refused = false
       try {
         for await (const ev of stream) {
           if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
             text += ev.delta.text
             if (!held && canShow()) flush()
-          }
+          } else if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') refused = true
         }
+        // Fast mode without the fallback was refused before writing anything: normal speed with the fallback.
+        if (refused && plain && !text) { fast = false; plain = false; fastWhy = 'refusal, normal speed'; stream = ask(false); continue }
         return
       } catch (e) {
-        if (!fast || text || charCtl.signal.aborted || ![400, 429, 529].includes(e?.status)) throw e
-        if (e.status === 400) { fastRefused = true; console.error('fast mode refused, normal speed from now on', String(e?.message || e).slice(0, 300)) }
-        fast = false
+        const st = e?.status
+        if (!fast || text || charCtl.signal.aborted || !st || st >= 500 && st !== 529) throw e
+        const msg = String(e?.message || e).slice(0, 300)
+        if (st === 429 || st === 529) { fastPause(60 * 1000, `fast mode busy (${st})`); fastWhy = fastState.why }
+        else if (!plain && st === 400 && /fallback/i.test(msg)) {
+          // Fast mode may not combine with the refusal fallback: try fast mode on its own.
+          console.error('fast mode refused with the fallback, trying without it', msg)
+          fastState.off = 'nofallbacks'; plain = true; stream = ask(true, true); continue
+        } else { fastPause(30 * 60 * 1000, `fast mode refused (${st})`); fastWhy = fastState.why; console.error('fast mode refused', st, msg) }
+        fast = false; plain = false
         stream = ask(false)
       }
     }
@@ -410,7 +431,7 @@ async function turn(req, res, user, body) {
   if (reply) await store(r.state, [...turns, { role: 'assistant', content: reply, at: Date.now() }])
   else await store(r.state)
   res.end()
-  console.log('arena timing', { prepMs, firstMs, totalMs: Date.now() - t0, fast, chars: reply.length })
+  console.log('arena timing', { prepMs, firstMs, totalMs: Date.now() - t0, fast, fastWhy, chars: reply.length })
 }
 
 // The feedback report and score for a finished role-play.
