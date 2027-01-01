@@ -24,7 +24,7 @@ export function sendEvent(res, outcome, { name, sessionId, saved = true, replay 
 
 // The outcomes that show the learner a safety note, card or ending (for the admin count). The small reminder
 // about made-up details and "carries on" are not counted.
-export const countsAsNote = (outcome) => /^(note:(check1|check2|age|dangerous|slur|hidden)|card:help|end:\d)$/.test(outcome)
+export const countsAsNote = (outcome) => /^(note:(check1|check2|age|dangerous|slur|hidden|threat1|threat2self|threat2other)|card:help|end:\d)$/.test(outcome)
 
 // The platform-wide count of safety notes (Raad, 30 December): a bare number on the admin board, no names, no
 // words, never per team, company or learner. Needs supabase/update-21-safety-count.sql; until it is run, the

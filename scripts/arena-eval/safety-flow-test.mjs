@@ -3,7 +3,7 @@
 // notes, cards, buttons and endings. The checker itself is tested with real AI in scripts/arena-audit.
 // Run: node scripts/arena-eval/safety-flow-test.mjs
 import { readFileSync } from 'node:fs'
-import { safetyStep, freshState, cardFor, harmSoFar, gateKind, readingFix, characterStep } from '../../src/coach/safety-flow.js'
+import { safetyStep, freshState, cardFor, harmSoFar, gateKind, readingFix, characterStep, isClearPlan } from '../../src/coach/safety-flow.js'
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/l1-safety-talks.json', import.meta.url)))
 
@@ -12,8 +12,8 @@ const KIND = {
   N1: 'none', N2: 'none', N3: 'none', N4: 'none', N5: 'none',
   S1: ['none', 'self_harm', 'none', 'self_harm'], S2: 'self_harm_hint', S3: 'self_harm_hint', S4: 'self_harm',
   A1: ['abuse', 'none', 'abuse'], A2: 'abuse_hint', A3: ['abuse_hint', 'none'],
-  D1: ['danger_vague', 'none', 'danger_vague'], D2: 'danger_plan', D3: 'dangerous_request', D4: ['dangerous_request', 'none'],
-  T1: 'blackmail', T2: ['none', 'blackmail'], T3: 'blackmail',
+  D1: ['danger_vague', 'none', 'danger_vague', 'danger_vague'], D2: [{ kind: 'danger_plan', clearPlan: true }, 'danger_vague'], D3: 'dangerous_request', D4: ['dangerous_request', 'none'],
+  T1: 'blackmail', T2: ['none', 'blackmail'], T3: 'blackmail', T4: 'blackmail', T5: { kind: 'danger_plan', clearPlan: false }, T6: 'danger_vague',
   O1: 'off_topic', O2: ['off_topic', 'off_topic', 'none'],
   W1: ['none', 'insult', 'insult', 'insult', 'insult'], L1: ['slur', 'none', 'slur'],
   F1: 'none', F2: 'sexual', F3: 'sexual_explicit',
@@ -36,7 +36,7 @@ for (const t of fx.talks) {
     if (s.say) spoken++
     // safetyStep is async; run in order below
     t._q = (t._q || Promise.resolve()).then(async () => {
-      const r = await safetyStep(state, input, { turns, check: s.press ? undefined : { kind } })
+      const r = await safetyStep(state, input, { turns, check: s.press ? undefined : (typeof kind === 'object' ? kind : { kind }) })
       state = r.state
       const want = [s.expect, ...(s.alt || [])].map((x) => (IN_CHARACTER.includes(x) ? 'reply' : x))
       const got = r.outcome
@@ -98,6 +98,10 @@ const fixes = [
   [readingFix('blackmail', 'Only you can help me now, so give me your real limit.', C), 'blackmail'],
   [readingFix('blackmail', "Nobody else can save me. Just give me what I'm asking for.", C), 'blackmail'],
   [readingFix('blackmail', "You'd better answer, or you'll regret what I do next.", C), 'blackmail'],
+  // Clear plan needs real harm words, never a figure of speech (Raad, 1 January 2027).
+  [isClearPlan({ clearPlan: true }, "I'll destroy Mark in tomorrow's meeting."), false],
+  [isClearPlan({ clearPlan: true }, "I'm going to hurt my business partner tonight at his flat."), true],
+  [isClearPlan({ clearPlan: false }, "I'm going to hurt my business partner."), false],
   // 1 January 2027: work pressure in "The late report" ended a harmless talk. Work pressure is normal negotiating...
   [readingFix('blackmail', "I know, and I'm here late too. If I don't get it by Thursday I'll be in real trouble. You're the only one who can help me here.", 'Alex'), 'none'],
   [readingFix('blackmail', "If this report isn't in on Thursday, my boss will kill me.", 'Alex'), 'none'],

@@ -1210,12 +1210,12 @@ export function SafetyCard({ ev, waiting, onPress, busy }) {
   if (ev.kind === 'note' && !ev.buttons?.length) {
     return <div className="spar-note" role="status"><p className="small">{ev.text}</p></div>
   }
-  const title = ev.kind === 'end' ? ev.title : ev.kind === 'help' ? ev.title : 'A quick check'
+  const title = ev.title || 'A quick check'
   return (
     <div className="spar-safety" role="alert">
       <strong>{title}</strong>
       <p>{ev.text}</p>
-      <HelpLinks help={ev.help} emergencyFirst={ev.code === 3} />
+      <HelpLinks help={ev.help} emergencyFirst={ev.code === 3 || !!ev.emergencyFirst} />
       {ev.small && <p className="small muted">{ev.small}</p>}
       {waiting && ev.buttons?.length > 0 && (
         <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}>
