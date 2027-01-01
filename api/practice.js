@@ -20,7 +20,7 @@ import { safetyStep, runCheck, characterStepNote, noScoreEnding, harmSoFar, STEP
 import { playOf, safetyOf, withSafety, sendEvent, countsAsNote, countSafetyNote, pendingOutcome } from './_safety.js'
 import { modules } from '../src/content/index.js'
 import { clipSentences } from '../src/coach/clip.js'
-import { transcribeHandler, speechHandler } from './_transcribe.js'
+import { transcribeHandler, speechHandler, warmVoice } from './_transcribe.js'
 import { challengeToken, challengeHandler } from './_challenge.js'
 import { guardTurns, screenWithAi, integrityOf, INTEGRITY_RULES, MARKER_SYSTEM } from '../src/coach/markingGuard.js'
 // The new Level 1 (Arena design rulebook, 29 Dec 2026): its own character rules and counted marking. Old role-plays unchanged.
@@ -42,6 +42,7 @@ const fastMode = () => {
   return { fast: true, plain: fastState.off === 'nofallbacks', why: '' }
 }
 const fastPause = (ms, why) => { fastState.off = 'off'; fastState.until = Date.now() + ms; fastState.why = why }
+let busyInRow = 0 // fast mode busy on several tries in a row: most likely no fast mode allowance, so wait longer
 const MAX_MESSAGE = 2000 // characters in one learner turn
 const missingTable = (e) => /relation|schema cache|does not exist|column/i.test(e?.message || '')
 
@@ -277,6 +278,8 @@ async function turn(req, res, user, body) {
   // Speed (Raad, 1 January 2027): the token is charged while the character already starts on its reply, instead
   // of first. Nothing is shown or saved until the charge has gone through; if it refuses, the reply is stopped.
   const charging = chargeCoach(user, { practice: true }).then((stop) => ({ stop }), (e) => ({ e }))
+  // The reply will be spoken: the voice connection is opened now, while the character thinks.
+  if (body.voice === true) warmVoice()
   const prepMs = Date.now() - t0
 
   const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
@@ -357,6 +360,7 @@ async function turn(req, res, user, body) {
           } else if (ev.type === 'message_start') cached = `${ev.message?.usage?.cache_read_input_tokens || 0}/${(ev.message?.usage?.input_tokens || 0) + (ev.message?.usage?.cache_read_input_tokens || 0) + (ev.message?.usage?.cache_creation_input_tokens || 0)}`
           else if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') refused = true
         }
+        if (fast) busyInRow = 0
         // Fast mode without the fallback was refused before writing anything: normal speed with the fallback.
         if (refused && plain && !text) { fast = false; plain = false; fastWhy = 'refusal, normal speed'; stream = ask(false); continue }
         return
@@ -364,7 +368,7 @@ async function turn(req, res, user, body) {
         const st = e?.status
         if (!fast || text || charCtl.signal.aborted || !st || st >= 500 && st !== 529) throw e
         const msg = String(e?.message || e).slice(0, 300)
-        if (st === 429 || st === 529) { fastPause(60 * 1000, `fast mode busy (${st})`); fastWhy = fastState.why }
+        if (st === 429 || st === 529) { busyInRow++; fastPause((busyInRow >= 2 ? 30 : 1) * 60 * 1000, `fast mode busy (${st})`); fastWhy = fastState.why; console.warn('fast mode busy', st, msg) }
         else if (!plain && st === 400 && /fallback/i.test(msg)) {
           // Fast mode may not combine with the refusal fallback: try fast mode on its own.
           console.error('fast mode refused with the fallback, trying without it', msg)
