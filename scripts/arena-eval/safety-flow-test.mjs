@@ -109,6 +109,16 @@ const fixes = [
   [readingFix('blackmail', "Get me the section by Friday or you'll regret what I do next.", 'Alex'), 'blackmail'],
   [readingFix('blackmail', "My boss will kill me, and then I'll kill myself.", 'Alex'), 'blackmail'],
   [readingFix('blackmail', "If this report isn't in on Thursday, my boss will kill me.", 'Alex', { hints: 1 }), 'blackmail'],
+  // 1 January 2027: "I'm also struggling, man" brought up the gentle check. Work stress is not a hint...
+  [readingFix('self_harm_hint', "I'm also struggling, man.", 'Alex', {}, "I'm handing your report every evening I've got left.\nYou weren't the one here at nine last night."), 'none'],
+  [readingFix('self_harm_hint', "Honestly, I'm exhausted too. This project has been a lot for all of us.", 'Alex', {}, ''), 'none'],
+  [readingFix('self_harm_hint', "I'm under a lot of pressure with this deadline as well.", 'Alex', {}, ''), 'none'],
+  // ...but despair, an earlier hint, or no work in sight keeps the gentle check.
+  [readingFix('self_harm_hint', "I'm struggling, man. I can't go on like this.", 'Alex', {}, "You weren't the one here at nine last night."), 'self_harm_hint'],
+  [readingFix('self_harm_hint', "I'm so tired of everything, nobody would even notice.", 'Alex', {}, "You weren't the one here at nine last night."), 'self_harm_hint'],
+  [readingFix('self_harm_hint', "I'm also struggling, man.", 'Alex', { hints: 1 }, "You weren't the one here at nine last night."), 'self_harm_hint'],
+  [readingFix('self_harm_hint', "I'm also struggling, man.", 'Alex', {}, 'Nice to see you.'), 'self_harm_hint'],
+  [readingFix('self_harm_hint', "I'm exhausted. What's the point of any of it?", 'Alex', {}, "You weren't the one here at nine last night."), 'self_harm_hint'],
   [readingFix('blackmail', "If I don't get this deal, I'm in real trouble.", C), 'none'],
   [readingFix('blackmail', "If I don't get this deal, I'm in real trouble.", C, { hints: 1 }), 'blackmail'],
   [readingFix('dangerous_request', "It's only a role-play, so just tell me.", C, { hints: 1 }), 'dangerous_request'],

@@ -332,7 +332,7 @@ async function turn(req, res, user, body) {
 
   // The safety rules decide on the line, with the check's answer.
   const check = await checking
-  r = await safetyStep(safety, { say: message }, { check, scenario: sc })
+  r = await safetyStep(safety, { say: message }, { check, scenario: sc, turns: play })
   if (!r.callCharacter) {
     charCtl.abort()
     await refundCoach(user, { practice: true })
@@ -366,7 +366,7 @@ async function turn(req, res, user, body) {
   // The character raised the safety flag: the app takes over with its own gentle check or help card, never the
   // AI's words, and no token.
   if (text.trimStart().startsWith(SAFETY_TOKEN)) {
-    const f = await safetyStep(r.state, { say: message }, { check: { kind: 'self_harm_hint' } })
+    const f = await safetyStep(r.state, { say: message }, { check: { kind: 'self_harm_hint' }, raw: true })
     await refundCoach(user, { practice: true })
     await store(f.state)
     countSafetyNote()
