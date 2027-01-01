@@ -31,6 +31,9 @@ import { newLevel1Live } from '../src/coach/level1/switch.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
+// The characters' spoken replies (Raad, 1 January 2027: try Sonnet for the talking, to start speaking sooner; the
+// reports, marking and safety check stay as they are). ARENA_TURN_MODEL=claude-opus-5-5 in Vercel switches back.
+const TURN_MODEL = process.env.ARENA_TURN_MODEL || 'claude-sonnet-5-6'
 // Fast mode for the character's replies (Raad, 1 January 2027: replies felt slow). OFF unless ARENA_FAST_MODE=on
 // in Vercel (Raad, 1 January 2027: leave it out for now; it costs more and the account's tier didn't allow it). The thinking before the first word counts as writing too, so fast mode shortens that wait.
 // If the service refuses it (for example the account's usage tier doesn't include it), this server copy stops
@@ -38,6 +41,7 @@ const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
 const fastState = { off: 'on', until: 0, why: '' } // off: 'on' | 'nofallbacks' (fast works only without the refusal fallback) | 'off'
 const fastMode = () => {
   if (process.env.ARENA_FAST_MODE !== 'on') return { fast: false, why: 'fast mode off' }
+  if (TURN_MODEL !== 'claude-opus-5-5') return { fast: false, why: 'no fast mode for this model' }
   if (fastState.off === 'off' && Date.now() < fastState.until) return { fast: false, why: `not asked, ${fastState.why} earlier` } // not tried on this reply: no time lost
   if (fastState.off === 'off') { fastState.off = 'on'; fastState.why = '' }
   return { fast: true, plain: fastState.off === 'nofallbacks', why: '' }
@@ -333,13 +337,13 @@ async function turn(req, res, user, body) {
     const out = shown()
     if (!started) {
       started = true; firstMs = Date.now() - t0
-      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};ai=${aiMs};check=${checkMs};cache=${cached};fast=${fast ? 1 : 0}${fastWhy ? ';why=' + encodeURIComponent(fastWhy) : ''}`, ...header })
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};ai=${aiMs};check=${checkMs};cache=${cached};fast=${fast ? 1 : 0};model=${TURN_MODEL.replace('claude-', '')}${fastWhy ? ';why=' + encodeURIComponent(fastWhy) : ''}`, ...header })
     }
     if (out.length > flushed) { res.write(out.slice(flushed)); flushed = out.length }
   }
   // quick: fast mode; plain: without the refusal fallback (only tried if fast mode is refused together with it).
   const ask = (quick, plain = false) => client.beta.messages.stream({
-    model: MODEL, max_tokens: 16000,
+    model: TURN_MODEL, max_tokens: 16000,
     messages: [{ role: 'user', content: input }],
     // The counterpart's lines are short, so 'low' effort answers noticeably faster with the same quality;
     // PRACTICE_TURN_EFFORT=medium in Vercel switches back. The feedback report keeps 'medium'.
