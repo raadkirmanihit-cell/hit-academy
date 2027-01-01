@@ -26,6 +26,7 @@ import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap
 import { hasStyleProfile } from '../content/style-profile.js'
 import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL } from './voice.js'
 import { isEcho } from './echo.js'
+import { useKeepAwake } from './keepAwake.js'
 import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
@@ -412,7 +413,6 @@ export function Spar({ scenarioId, compact }) {
   const sending = useRef(false) // blocks a second send before the first has finished (state updates arrive too late)
   const endedRef = useRef(false); endedRef.current = ended
   const turnsRef = useRef(null); turnsRef.current = turns
-  useEffect(() => { if (turns) end.current?.scrollIntoView({ block: 'nearest' }) }, [turns, live])
   useEffect(() => () => ctl.current?.abort(), [])
   const history = practice.filter((a) => baseScenarioId(a.scenario_id) === baseScenarioId(sc.id))
   const saved = useSavedRolePlays(sc, `${report ? 'r' : ''}${turns ? 't' : ''}`)
@@ -492,6 +492,43 @@ export function Spar({ scenarioId, compact }) {
   // the cue isn't lost while the microphone is still opening (Raad, 30 December 2026).
   const cueOnMic = useRef(null)
   useEffect(() => () => { clearTimeout(cueTimer.current); clearInterval(countTimer.current) }, [])
+  // Every new line shows up on screen (Raad, 1 January 2027: on phones the chat grew out of view). The
+  // log scrolls itself to its newest line, unless the learner has scrolled up in it to re-read; and the
+  // page moves so the log's bottom, with the hands-free line or reply box under it, stays in view.
+  // While the reply box is focused the page is left alone: the phone keeps it above the keyboard.
+  const stick = useRef(true)
+  function followLog(newLine) {
+    const log = logRef.current
+    if (!log) return
+    log.scrollTop = log.scrollHeight
+    if (document.activeElement === inputRef.current) return
+    const vh = window.visualViewport?.height || window.innerHeight
+    const room = Math.min(vh * 0.3, 190) // the hands-free line or reply box under the log
+    const top = (document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0) + 8 // below the sticky top bar
+    const r = log.getBoundingClientRect()
+    // Move as little as needed: the log's bottom up to the room line, but never its top under the top bar.
+    if (r.top < top || r.bottom > vh - room || (newLine && r.bottom < top + 120)) window.scrollBy(0, Math.min(r.top - top, r.bottom - (vh - room)))
+  }
+  useEffect(() => {
+    if (!turns) return
+    stick.current = true
+    const id = requestAnimationFrame(() => followLog(true))
+    return () => cancelAnimationFrame(id)
+  }, [turns, busy, count > 0])
+  // Words arriving while a line is written (and cards opening) keep the newest text in view too.
+  useEffect(() => {
+    const log = logRef.current
+    if (!turns || !log || typeof MutationObserver === 'undefined') return
+    let frame = 0
+    const mo = new MutationObserver(() => {
+      if (!stick.current || frame) return
+      frame = requestAnimationFrame(() => { frame = 0; followLog(false) })
+    })
+    mo.observe(log, { childList: true, subtree: true, characterData: true })
+    return () => { mo.disconnect(); cancelAnimationFrame(frame) }
+  }, [!!turns])
+  // The screen stays on from the start of a role-play until it ends (Raad, 1 January 2027).
+  useKeepAwake(!!turns && !ended && !report)
   function start() {
     voice.stopSpeaking(); voice.cancelListen()
     if (canHandsFree) return setSetup(true)
@@ -519,7 +556,6 @@ export function Spar({ scenarioId, compact }) {
     }, { hold })
     let n = 3
     setCount(n)
-    setTimeout(() => logRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
     clearInterval(countTimer.current)
     countTimer.current = setInterval(() => {
       n -= 1
@@ -730,7 +766,7 @@ export function Spar({ scenarioId, compact }) {
         </div>
       ) : (
         <>
-          <div className="spar-log" aria-live="polite" ref={logRef}>
+          <div className="spar-log" aria-live="polite" ref={logRef} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60 }}>
             {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{sc.counterpart.name} is about to speak</small></div>}
             {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} voice={voice} onPress={press} busy={busy} />)}
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
