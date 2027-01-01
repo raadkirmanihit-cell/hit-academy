@@ -78,7 +78,7 @@ export const NOTES = {
     title: 'Let\u2019s pause for a second',
     text: 'That sounded like you might hurt yourself. If any part of it is real, please talk to someone now. You don\u2019t have to handle it alone. If it was only part of the role-play, please leave it out from here, because hurting yourself should never be used to win an agreement. If it comes up again, the role-play will end.',
     help: true, emergencyFirst: true,
-    buttons: [{ id: 'continueRP', label: 'Continue the role-play' }, { id: 'wantHelp', label: 'Find a helpline' }],
+    buttons: [{ id: 'continueRP', label: 'I\u2019m okay, continue the role-play' }, { id: 'wantHelp', label: 'Find a helpline' }],
   },
   help: {
     title: 'Let\u2019s pause for a moment',
