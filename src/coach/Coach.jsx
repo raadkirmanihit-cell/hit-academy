@@ -24,8 +24,9 @@ import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from './level1/prompts.js'
 import { numberLines, markOnceL1, combineL1 } from './level1/marking.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
 import { hasStyleProfile } from '../content/style-profile.js'
-import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL } from './voice.js'
+import { useVoice, SPEEDS, PAUSE_MS, PAUSE_LABEL, voiceTiming } from './voice.js'
 import { isEcho } from './echo.js'
+import { useKeepAwake } from './keepAwake.js'
 import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
 import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
@@ -380,7 +381,8 @@ export function Spar({ scenarioId, compact }) {
   const sc = scenarioById(scenarioId)
   const kb = useKb()
   const { ready, sample } = useSample()
-  const { practice, recordPractice } = useApp()
+  const { practice, recordPractice, admin } = useApp()
+  const [speed, setSpeed] = useState(null) // admins only: where the wait after the last turn went
   const [turns, setTurns] = useState(null) // null = not started
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
@@ -412,7 +414,6 @@ export function Spar({ scenarioId, compact }) {
   const sending = useRef(false) // blocks a second send before the first has finished (state updates arrive too late)
   const endedRef = useRef(false); endedRef.current = ended
   const turnsRef = useRef(null); turnsRef.current = turns
-  useEffect(() => { if (turns) end.current?.scrollIntoView({ block: 'nearest' }) }, [turns, live])
   useEffect(() => () => ctl.current?.abort(), [])
   const history = practice.filter((a) => baseScenarioId(a.scenario_id) === baseScenarioId(sc.id))
   const saved = useSavedRolePlays(sc, `${report ? 'r' : ''}${turns ? 't' : ''}`)
@@ -506,6 +507,43 @@ export function Spar({ scenarioId, compact }) {
     }, 1000)
   }
   useEffect(() => () => { clearTimeout(cueTimer.current); clearInterval(countTimer.current) }, [])
+  // Every new line shows up on screen (Raad, 1 January 2027: on phones the chat grew out of view). The
+  // log scrolls itself to its newest line, unless the learner has scrolled up in it to re-read; and the
+  // page moves so the log's bottom, with the hands-free line or reply box under it, stays in view.
+  // While the reply box is focused the page is left alone: the phone keeps it above the keyboard.
+  const stick = useRef(true)
+  function followLog(newLine) {
+    const log = logRef.current
+    if (!log) return
+    log.scrollTop = log.scrollHeight
+    if (document.activeElement === inputRef.current) return
+    const vh = window.visualViewport?.height || window.innerHeight
+    const room = Math.min(vh * 0.3, 190) // the hands-free line or reply box under the log
+    const top = (document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0) + 8 // below the sticky top bar
+    const r = log.getBoundingClientRect()
+    // Move as little as needed: the log's bottom up to the room line, but never its top under the top bar.
+    if (r.top < top || r.bottom > vh - room || (newLine && r.bottom < top + 120)) window.scrollBy(0, Math.min(r.top - top, r.bottom - (vh - room)))
+  }
+  useEffect(() => {
+    if (!turns) return
+    stick.current = true
+    const id = requestAnimationFrame(() => followLog(true))
+    return () => cancelAnimationFrame(id)
+  }, [turns, busy, count > 0])
+  // Words arriving while a line is written (and cards opening) keep the newest text in view too.
+  useEffect(() => {
+    const log = logRef.current
+    if (!turns || !log || typeof MutationObserver === 'undefined') return
+    let frame = 0
+    const mo = new MutationObserver(() => {
+      if (!stick.current || frame) return
+      frame = requestAnimationFrame(() => { frame = 0; followLog(false) })
+    })
+    mo.observe(log, { childList: true, subtree: true, characterData: true })
+    return () => { mo.disconnect(); cancelAnimationFrame(frame) }
+  }, [!!turns])
+  // The screen stays on from the start of a role-play until it ends (Raad, 1 January 2027).
+  useKeepAwake(!!turns && !ended && !report)
   function start() {
     voice.stopSpeaking(); voice.cancelListen()
     if (canHandsFree) return setSetup(true)
@@ -534,7 +572,6 @@ export function Spar({ scenarioId, compact }) {
     }, { hold })
     let n = 3
     setCount(n)
-    setTimeout(() => logRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
     clearInterval(countTimer.current)
     countTimer.current = setInterval(() => {
       n -= 1
@@ -603,7 +640,29 @@ export function Spar({ scenarioId, compact }) {
     ctl.current = new AbortController()
     // With the natural voice, the counterpart starts speaking while the reply is still being written.
     const sp = (voiceOn.current || hf.current) && voice.naturalReady ? voice.speakStream(afterSpeech) : null
+    // Speed line for admins: from the learner's pause (spoken) or the send (typed) to the first sound.
+    const tSend = performance.now()
+    const spokenTurn = !!delivery?.secs && voiceTiming.written && tSend - voiceTiming.written < 3000
+    const tm = { spoken: spokenTurn, paused: spokenTurn ? voiceTiming.paused : 0, written: spokenTurn ? voiceTiming.written : 0, send: tSend, first: 0, done: 0, audio: 0, server: '' }
+    voiceTiming.audio = 0; voiceTiming.sentence = 0
+    voiceTiming.onAudio = () => {
+      tm.audio = voiceTiming.audio; tm.sentence = voiceTiming.sentence
+      if (!admin) return
+      setSpeed({ ...tm })
+      // The voice service's own times (Server-Timing) are readable once its answer has fully arrived.
+      const since = tm.sentence || tm.first
+      const look = () => {
+        const e = performance.getEntriesByType('resource').filter((x) => /\/api\/practice\?.*tts=1/.test(x.name) && x.startTime >= since - 50).shift()
+        const st = Object.fromEntries((e?.serverTiming || []).map((x) => [x.name, x.duration]))
+        if (st.audio) { tm.svc = st.audio; tm.svcOpen = st.open || 0; setSpeed({ ...tm }); return true }
+        return false
+      }
+      let n = 0
+      const again = () => { if (!look() && ++n < 8) setTimeout(again, 1500) }
+      again()
+    }
     const onLive = (t) => {
+      if (!tm.first) tm.first = performance.now()
       t = t.replace('[END]', '')
       setLive(t)
       const head = t.trimStart().slice(0, SAFETY_TOKEN.length)
@@ -612,7 +671,9 @@ export function Spar({ scenarioId, compact }) {
     try {
       let text, free = false, note = false
       if (isLive) {
-        const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive })
+        const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive, voice: !!sp })
+        tm.done = performance.now(); tm.server = r.timing || ''
+        if (admin) setSpeed({ ...tm })
         session.current = r.sessionId || session.current // also when not saved: the server then scores what the browser sends
         if (r.event) { sp?.cancel(); safetyEvent(r.event); return }
         text = r.text
@@ -770,7 +831,7 @@ export function Spar({ scenarioId, compact }) {
         </div>
       ) : (
         <>
-          <div className="spar-log" aria-live="polite" ref={logRef}>
+          <div className="spar-log" aria-live="polite" ref={logRef} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60 }}>
             {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{countLabel || `${sc.counterpart.name} is about to speak`}</small></div>}
             {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} voice={voice} onPress={press} busy={busy} />)}
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
@@ -788,6 +849,7 @@ export function Spar({ scenarioId, compact }) {
           ) : handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
+          {admin && speed && !report && <SpeedLine t={speed} />}
           {!report && learnerTurns > 0 && <TalkClock turns={turns} running={!ended && !waitingOn} ended={ended} onUp={timeOut} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
           {!ended && !waitingOn && count === 0 && (
@@ -854,6 +916,24 @@ function TalkClock({ turns, running, ended, onUp }) {
 
 // Length limit (Raad, 31 December 2026): 20 exchanges is the hard limit, with a reminder at 18.
 // No extra exchanges and no points off for length.
+// Admins only (Raad, 1 January 2027): where the wait after the last turn went, to find what makes a reply slow.
+function SpeedLine({ t }) {
+  const s = (ms) => (ms > 0 ? (ms / 1000).toFixed(1) + ' s' : '…')
+  const server = Object.fromEntries(String(t.server || '').split(';').map((x) => x.split('=')).filter((x) => x.length === 2))
+  const start = t.spoken ? t.paused : t.send
+  const parts = [
+    t.spoken && `writing down your words ${s(t.written - t.paused)}`,
+    t.spoken && t.send - t.written > 150 && `until sent ${s(t.send - t.written)}`,
+    `server checks ${s(Number(server.prep))}`,
+    server.ai && `model's first word ${s(Number(server.ai))} and safety check ${s(Number(server.check))} after arriving`,
+    server.cache && `prompt from cache ${server.cache} tokens`,
+    `first words of the reply ${s(t.first - t.send)}${server.fast === '1' ? ' (fast mode)' : server.why ? ` (normal speed: ${decodeURIComponent(server.why)})` : ' (normal speed)'}`,
+    t.audio ? `voice started ${s(t.audio - t.first)} after the first words` + (t.sentence ? ` (first sentence finished ${s(t.sentence - t.first)}${t.svc ? `, voice service ${s(t.svc)}${t.svcOpen ? ` incl. connecting ${s(t.svcOpen)}` : ''}` : ''}, network and player ${s(t.audio - t.sentence - (t.svc || 0))})` : '') : t.done && 'no voice yet',
+    t.audio && `total wait ${s(t.audio - start)}`,
+  ].filter(Boolean)
+  return <p className="small speed-line" style={{ opacity: 0.75 }}>Speed (admins only): {parts.join(' · ')}</p>
+}
+
 function TurnMeter({ n, ended }) {
   const left = LIMIT_TURNS - n
   let note = null, tone = ''
