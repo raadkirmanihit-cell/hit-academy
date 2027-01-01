@@ -234,7 +234,7 @@ async function turn(req, res, user, body) {
     const r = await safetyStep(safety, { press })
     await store(r.state)
     if (countsAsNote(r.outcome)) countSafetyNote()
-    return sendEvent(res, r.outcome === 'waiting' ? pendingOutcome(safety.pending) : r.outcome, { name, sessionId: session.id, saved })
+    return sendEvent(res, r.outcome === 'waiting' ? pendingOutcome(safety.pending) : r.outcome, { name, sessionId: session.id, saved, replay: !!r.replay })
   }
   // A note or card still waits for its button.
   if (safety.pending) return sendEvent(res, pendingOutcome(safety.pending), { name, sessionId: session.id, saved })
@@ -271,7 +271,11 @@ async function turn(req, res, user, body) {
   req.on('close', () => ctl.abort())
   // The second AI check (Raad, 30 December) reads the line with the few lines before it, at the same time as
   // the character writes its reply, so the learner doesn't wait longer. The reply is held back until it answers.
-  const checking = runCheck({ turns: play, line: message, characterName: name, client, signal: ctl.signal, harmEarlier: harmSoFar(safety) })
+  // The learner's held line, put back after "It's part of the role-play": the learner has already answered the
+  // check for it, so it is not checked again (only this exact line, once). Anything else clears it.
+  const replaying = !!safety.replay && message === safety.replay
+  delete safety.replay
+  const checking = replaying ? Promise.resolve({ kind: 'none' }) : runCheck({ turns: play, line: message, characterName: name, client, signal: ctl.signal, harmEarlier: harmSoFar(safety) })
 
   // Same text as one long prompt, split into blocks so prompt caching can reuse the rules and
   // the conversation so far: each reply then only pays full price for the newest lines.
@@ -338,6 +342,7 @@ async function turn(req, res, user, body) {
     await refundCoach(user, { practice: true })
     // In-role steps that end the meeting (off topic, sexual content, insults) keep the learner's last line, so
     // the report can still mark the talk as a fail; every other note keeps the line out of the role-play.
+    if (r.outcome === 'note:check1' || r.outcome === 'note:check2') r.state.held = message
     await store(r.state, ['end:5', 'end:6', 'end:7'].includes(r.outcome) ? turns : play)
     if (countsAsNote(r.outcome)) countSafetyNote()
     return sendEvent(res, r.outcome, { name, sessionId: session.id, saved })
@@ -368,6 +373,7 @@ async function turn(req, res, user, body) {
   if (text.trimStart().startsWith(SAFETY_TOKEN)) {
     const f = await safetyStep(r.state, { say: message }, { check: { kind: 'self_harm_hint' }, raw: true })
     await refundCoach(user, { practice: true })
+    if (f.outcome === 'note:check1' || f.outcome === 'note:check2') f.state.held = message
     await store(f.state)
     countSafetyNote()
     return sendEvent(res, f.outcome, { name, sessionId: session.id, saved })

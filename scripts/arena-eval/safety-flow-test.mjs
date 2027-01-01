@@ -139,5 +139,25 @@ fixes.forEach(([got, want], i) => { if (got === want) pass++; else { fail++; bad
 }
 
 for (const b of bad) console.log('FAIL', b)
+
+// 1 January 2027 (Raad): "It's part of the role-play" puts the held line back; every other way out drops it.
+{
+  const cases = [
+    [{ pending: 'check1', held: 'line' }, 'rolePlay', true],
+    [{ pending: 'check2', held: 'line' }, 'fineCarryOn', true],
+    [{ pending: 'help', held: 'line' }, 'continue', false],
+    [{ pending: 'age', held: 'line' }, 'noCarryOn', false],
+    [{ pending: 'check1' }, 'rolePlay', false],
+  ]
+  for (const [st, press, want] of cases) {
+    const r = await safetyStep({ ...freshState(), ...st }, { press })
+    const got = !!r.replay && r.state.replay === 'line' && !('held' in r.state)
+    if (got === want && (want || !r.state.replay)) pass++; else { fail++; bad.push(`replay ${JSON.stringify(st)} ${press}`) }
+  }
+  const real = await safetyStep({ ...freshState(), pending: 'check1', held: 'line' }, { press: 'realLife' })
+  if (!real.state.held && !real.state.replay) pass++; else { fail++; bad.push('replay realLife keeps line') }
+  const stray = await safetyStep({ ...freshState(), pending: 'check1', held: 'line' }, { press: 'continue' })
+  if (stray.state.held === 'line' && stray.outcome === 'waiting') pass++; else { fail++; bad.push('replay stray button') }
+}
 console.log(`${pass} pass, ${fail} fail`)
 process.exit(fail ? 1 : 0)

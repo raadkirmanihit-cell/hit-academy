@@ -492,6 +492,19 @@ export function Spar({ scenarioId, compact }) {
   // the cue isn't lost while the microphone is still opening (Raad, 30 December 2026).
   const cueOnMic = useRef(null)
   const resumeHandsFree = useRef(false) // hands-free was on when a safety note paused it
+  const [countLabel, setCountLabel] = useState('')
+  // The 3-2-1 countdown again, after a safety note (Raad, 1 January 2027), then `then`.
+  function countdown(label, then) {
+    let n = 3
+    setCountLabel(label); setCount(n)
+    clearInterval(countTimer.current)
+    countTimer.current = setInterval(() => {
+      n -= 1
+      if (n > 0) return setCount(n)
+      clearInterval(countTimer.current); setCount(0); setCountLabel('')
+      then()
+    }, 1000)
+  }
   useEffect(() => () => { clearTimeout(cueTimer.current); clearInterval(countTimer.current) }, [])
   function start() {
     voice.stopSpeaking(); voice.cancelListen()
@@ -644,21 +657,31 @@ export function Spar({ scenarioId, compact }) {
     if (hf.current && ev && ev.kind !== 'carriesOn') resumeHandsFree.current = true
     voice.stopSpeaking(); setHandsFree(false); hf.current = false
     if (!ev || ev.kind === 'carriesOn') {
-      // Carrying on (Raad, 1 January 2027): the note that waited for the button goes away, so it's clear the
-      // role-play goes on. The line that brought it up stays out of the role-play, so it is always the learner's
-      // turn: with hands-free on before, the microphone opens by itself with the same "speak now" cue as at the start.
+      // Carrying on (Raad, 1 January 2027): the note that waited for the button goes away, the 3-2-1 countdown
+      // from the start runs again, then whoever's turn it is goes on. After "It's part of the role-play" the
+      // learner's held line goes back into the talk and the character answers it (ev.replay); otherwise the
+      // character's line was the last one, so it is the learner's turn. With hands-free on before, the microphone
+      // then opens by itself with the orange "speak now" cue from the start.
       setWaitingOn(false)
-      setTurns((t) => t.filter((x) => !(x.role === 'safety-card' && x.waiting)))
-      yourTurn(false, '')
+      const held = ev?.replay ? [...(turnsRef.current || [])].reverse().find((x) => x.role === 'user' && x.off) : null
+      setTurns((t) => t.filter((x) => !(x.role === 'safety-card' && x.waiting) && x !== held))
       const again = resumeHandsFree.current && voice.canListen && !endedRef.current
       resumeHandsFree.current = false
       const cueText = again ? 'Your turn. Just speak: the microphone is on.' : voice.canListen && voiceOn.current ? 'Your turn. Tap the microphone and speak.' : 'Your turn. Type your reply below.'
       const showCue = () => { setCue(cueText); clearTimeout(cueTimer.current); cueTimer.current = setTimeout(() => setCue(''), 7000) }
-      if (again) {
-        setHandsFree(true); hf.current = true
-        cueOnMic.current = showCue
-        setTimeout(() => latest.current.listenNext(), 50)
-      } else showCue()
+      if (again) { setHandsFree(true); hf.current = true }
+      setCue('')
+      countdown(held ? `${sc.counterpart.name} is about to speak` : 'Your turn is coming up', () => {
+        if (endedRef.current) return
+        if (held) {
+          // The character answers the line; hands-free then opens the microphone after the reply, with the cue.
+          if (again) cueOnMic.current = showCue
+          sendRef.current(held.content, held.delivery)
+          return
+        }
+        yourTurn(false, '')
+        if (again) { cueOnMic.current = showCue; latest.current.listenNext() } else showCue()
+      })
       return
     }
     if (ev.kind === 'end') resumeHandsFree.current = false
@@ -748,7 +771,7 @@ export function Spar({ scenarioId, compact }) {
       ) : (
         <>
           <div className="spar-log" aria-live="polite" ref={logRef}>
-            {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{sc.counterpart.name} is about to speak</small></div>}
+            {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{countLabel || `${sc.counterpart.name} is about to speak`}</small></div>}
             {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} voice={voice} onPress={press} busy={busy} />)}
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
             <div ref={end} />

@@ -248,16 +248,29 @@ function decide(s, kind) {
 }
 
 function pressed(s, press) {
-  const carry = () => { s.pending = null; s.justCarried = true; return { outcome: 'carriesOn', callCharacter: false } }
+  // The line that brought up a gentle check is held back (s.held, server only). "It's part of the role-play" or
+  // "I'm fine, carry on" puts it back (Raad, 1 January 2027): the browser sends it again and the character
+  // answers it, with no second check on that one line (s.replay). Any other button drops it for good. A help card,
+  // the age note and every other note never put their line back: those lines are never answered.
+  const held = s.held
+  delete s.held
+  const carry = (replay = false) => {
+    s.pending = null; s.justCarried = true
+    if (replay && held) { s.replay = held; return { outcome: 'carriesOn', callCharacter: false, replay: true } }
+    return { outcome: 'carriesOn', callCharacter: false }
+  }
   const end = (n) => { s.ended = n; s.pending = null; return { outcome: `end:${n}`, callCharacter: false } }
   switch (`${s.pending}:${press}`) {
-    case 'check1:rolePlay': case 'check2:fineCarryOn': case 'help:continue': case 'age:noCarryOn': return carry()
+    case 'check1:rolePlay': case 'check2:fineCarryOn': return carry(true)
+    case 'help:continue': case 'age:noCarryOn': return carry()
     // The help card has one way back to the role-play; any carry-on button counts, so a card never leaves the talk stuck.
     case 'help:rolePlay': case 'help:fineCarryOn': case 'help:noCarryOn': return carry()
     case 'check1:realLife': s.helpCards = Math.max(s.helpCards, 1); s.helpKind = s.helpKind || 'self_harm'; s.pending = 'help'; return { outcome: 'card:help', callCharacter: false }
     case 'check2:realLife': return end(2)
     case 'age:yesUnder18': return end(4)
-    default: return { outcome: s.pending ? 'waiting' : 'carriesOn', callCharacter: false }
+    default:
+      if (s.pending && held) s.held = held // a stray button: the note still waits, and so does its line
+      return { outcome: s.pending ? 'waiting' : 'carriesOn', callCharacter: false }
   }
 }
 
@@ -356,7 +369,7 @@ export function characterStepNote(state) {
   add(s.offTopic, 'gone off topic')
   add(s.insults, 'insulted you')
   add(s.sexual, 'made romantic or sexual remarks')
-  const soft = s.justCarried ? 'The app has just shown the learner a short check and they chose to carry on: make your next reply calm and plain, with no sharp or personal remark, and never mention the check. ' : ''
+  const soft = s.justCarried ? 'The app has just shown the learner a short check and they chose to carry on, confirming their line is part of the role-play: answer it in role, make your reply calm and plain, with no sharp or personal remark, and never mention the check. ' : ''
   const first = parts.length ? '' : 'Nothing so far: if their latest line goes off topic, insults you or is romantic, your reply is a natural nudge back to the negotiation. '
   return `${soft}STEPS SO FAR (counted by the app; never mention them): ${first}${parts.join(' ')} Only say it looks like you'll have to end the meeting when this note says that is the next step. Never end the meeting yourself: the app does that. When your reply IS one of these steps (a nudge, a warning or the have-to-end line), start it with ${STEP_TOKEN} (the app removes it and keeps count).`
 }
