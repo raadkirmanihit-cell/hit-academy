@@ -304,7 +304,7 @@ async function turn(req, res, user, body) {
   let started = false
   let flushed = 0
   let header = {}
-  let firstMs = 0, fast = false, fastWhy = '', aiMs = 0, checkMs = 0 // aiMs: first word from the model; checkMs: safety check answered
+  let firstMs = 0, fast = false, fastWhy = '', aiMs = 0, checkMs = 0, cached = '' // cached: prompt tokens read from the cache / all prompt tokens; aiMs: first word from the model; checkMs: safety check answered
   let r = null // the safety rules' answer for this line
   let stepChecked = false
   let stepEnd = null // the character's own step marker reached the fourth off-topic step: the app ends it
@@ -325,7 +325,7 @@ async function turn(req, res, user, body) {
     const out = shown()
     if (!started) {
       started = true; firstMs = Date.now() - t0
-      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};ai=${aiMs};check=${checkMs};fast=${fast ? 1 : 0}${fastWhy ? ';why=' + encodeURIComponent(fastWhy) : ''}`, ...header })
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};ai=${aiMs};check=${checkMs};cache=${cached};fast=${fast ? 1 : 0}${fastWhy ? ';why=' + encodeURIComponent(fastWhy) : ''}`, ...header })
     }
     if (out.length > flushed) { res.write(out.slice(flushed)); flushed = out.length }
   }
@@ -354,7 +354,8 @@ async function turn(req, res, user, body) {
             if (!aiMs) aiMs = Date.now() - t0
             text += ev.delta.text
             if (!held && canShow()) flush()
-          } else if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') refused = true
+          } else if (ev.type === 'message_start') cached = `${ev.message?.usage?.cache_read_input_tokens || 0}/${(ev.message?.usage?.input_tokens || 0) + (ev.message?.usage?.cache_read_input_tokens || 0) + (ev.message?.usage?.cache_creation_input_tokens || 0)}`
+          else if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') refused = true
         }
         // Fast mode without the fallback was refused before writing anything: normal speed with the fallback.
         if (refused && plain && !text) { fast = false; plain = false; fastWhy = 'refusal, normal speed'; stream = ask(false); continue }
@@ -433,7 +434,7 @@ async function turn(req, res, user, body) {
   if (reply) await store(r.state, [...turns, { role: 'assistant', content: reply, at: Date.now() }])
   else await store(r.state)
   res.end()
-  console.log('arena timing', { prepMs, aiMs, checkMs, firstMs, totalMs: Date.now() - t0, fast, fastWhy, chars: reply.length })
+  console.log('arena timing', { prepMs, aiMs, checkMs, cached, firstMs, totalMs: Date.now() - t0, fast, fastWhy, chars: reply.length })
 }
 
 // The feedback report and score for a finished role-play.
