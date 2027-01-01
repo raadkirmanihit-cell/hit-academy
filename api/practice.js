@@ -37,7 +37,7 @@ const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
 const fastState = { off: 'on', until: 0, why: '' } // off: 'on' | 'nofallbacks' (fast works only without the refusal fallback) | 'off'
 const fastMode = () => {
   if (process.env.ARENA_FAST_MODE === 'off') return { fast: false, why: 'switched off' }
-  if (fastState.off === 'off' && Date.now() < fastState.until) return { fast: false, why: fastState.why }
+  if (fastState.off === 'off' && Date.now() < fastState.until) return { fast: false, why: `not asked, ${fastState.why} earlier` } // not tried on this reply: no time lost
   if (fastState.off === 'off') { fastState.off = 'on'; fastState.why = '' }
   return { fast: true, plain: fastState.off === 'nofallbacks', why: '' }
 }
