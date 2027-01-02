@@ -7,15 +7,29 @@ const words = (s) => String(s || '').toLowerCase().replace(/[’']/g, '').replac
 // Sounds and fillers carry no content, so they are left out of the comparison.
 const FILL = new Set(['um', 'umm', 'uhm', 'uh', 'uhh', 'erm', 'er', 'hmm', 'hm', 'mm', 'mmm', 'ah', 'aah', 'ahh', 'oh'])
 
-// True when most of text (at least 6 words) is copied from source, word for word. A learner who mirrors
-// a few words or quotes one phrase inside their own answer is never caught: at least 60 % of the turn
-// has to be the other side's words, in the same order.
-export function isEcho(text, source) {
+// Mirroring (repeating the other side's exact words back to them) is taught in the course, so it must
+// always get through (Raad, 2 January 2027: a word-for-word mirror of Alex was held back as an echo).
+// The microphone only opens once the character has finished speaking, so a real echo is the whole line
+// coming back (or the speech service writing back what it was given), never a part of it.
+//
+// isEcho(text, line): true only when text is, word for word, practically all of the character's line:
+// at least 8 words, at least 80 % of the turn copied from the line in the same order, and the copied part
+// covering at least 90 % of the line. Mirroring a few words, a phrase or a whole sentence always passes.
+//
+// { part: true }: for text the learner never says (the speech service's own example sentences): 80 %
+// of at least 8 words copied from it is enough.
+export function isEcho(text, source, { part = false } = {}) {
   const t = words(text).filter((w) => !FILL.has(w)), s = words(source).filter((w) => !FILL.has(w))
-  if (t.length < 6 || s.length < 4) return false
+  if (t.length < 8 || s.length < 4) return false
   const grams = new Set()
   for (let i = 0; i + 3 < s.length; i++) grams.add(s.slice(i, i + 4).join(' '))
   let hit = 0, all = 0
-  for (let i = 0; i + 3 < t.length; i++) { all++; if (grams.has(t.slice(i, i + 4).join(' '))) hit++ }
-  return all > 0 && hit / all >= 0.6
+  const copied = new Array(t.length).fill(false)
+  for (let i = 0; i + 3 < t.length; i++) {
+    all++
+    if (grams.has(t.slice(i, i + 4).join(' '))) { hit++; for (let k = i; k < i + 4; k++) copied[k] = true }
+  }
+  if (!all || hit / all < 0.8) return false
+  if (part) return true
+  return copied.filter(Boolean).length >= Math.max(8, Math.ceil(s.length * 0.9))
 }

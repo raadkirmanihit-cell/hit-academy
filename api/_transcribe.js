@@ -205,10 +205,10 @@ export async function transcribeHandler(req, res) {
       }
       return fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: form })
     }
-    let r = await ask(MODEL())
+    let r = await ask(MODEL()), usedOld = !isNew(MODEL())
     if (!r.ok && isNew(MODEL()) && r.status >= 400 && r.status < 500 && r.status !== 429) {
       console.error('transcribe (new model) refused, using the old one', r.status, (await r.text().catch(() => '')).slice(0, 300))
-      r = await ask(OLD_MODEL)
+      r = await ask(OLD_MODEL); usedOld = true
     }
     if (!r.ok) {
       console.error('transcribe failed', r.status, (await r.text().catch(() => '')).slice(0, 300))
@@ -216,8 +216,13 @@ export async function transcribeHandler(req, res) {
     }
     const data = await r.json()
     const text = String(data.text || '').trim()
-    // The context or the style example written back instead of what was said: treated as nothing heard.
-    if (isEcho(text, String(context || '')) || isEcho(text, VERBATIM_EXAMPLE)) return res.status(200).json({ text: '', echo: true })
+    // The speech service's own example or setting written back instead of what was said, or the
+    // character's lines coming back whole: treated as nothing heard. A learner mirroring the character's
+    // words is never caught here (see src/coach/echo.js); the old model also got the scenario as its
+    // prompt, so only its answers are checked against that.
+    const [setting, said = ''] = String(context || '').split(/just said:/i)
+    if (isEcho(text, said) || isEcho(text, VERBATIM_EXAMPLE, { part: true }) || isEcho(text, settingFor(true), { part: true }) ||
+      (usedOld && isEcho(text, setting, { part: true }))) return res.status(200).json({ text: '', echo: true })
     res.status(200).json({ text })
   } catch (e) {
     fail(res, e)

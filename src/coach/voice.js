@@ -72,7 +72,7 @@ async function transcribe(blob, context, verbatim) {
   const r = await transcribeClip(blob, context, { verbatim })
   // No voice access, or today's voice limit reached: the device's own recognition takes over.
   if (r.code === 'voice_access' || r.code === 'voice_limit') sttOff = r.code
-  return r.text
+  return r
 }
 // One recording written down by our speech service: { text, code } (code: '' when it worked, else
 // 'voice_access', 'voice_limit', 'signed_out' or 'error'). Also used by the microphone check and by
@@ -89,7 +89,8 @@ export async function transcribeClip(blob, context = '', { verbatim = false } = 
       const code = r.status === 403 || r.status === 429 ? (await r.json().catch(() => ({}))).code : ''
       return { text: '', code: code === 'voice_access' || code === 'voice_limit' ? code : 'error' }
     }
-    return { text: String((await r.json()).text || '').trim(), code: '' }
+    const d = await r.json()
+    return { text: String(d.text || '').trim(), code: '', echo: !!d.echo }
   } catch { return { text: '', code: 'error' } }
 }
 let sttOff = '' // set when the speech service said no for this page visit
@@ -477,11 +478,12 @@ export function useVoice({ alt = false, natural = null } = {}) {
       if (!heard) { c.stop().catch(() => {}); missed(nothingMs); return onNothing?.() }
       voiceTiming.paused = performance.now(); voiceTiming.written = 0
       setTranscribing(true); onText('')
-      let r = null, text = ''
+      let r = null, text = '', echo = false
       try {
         r = await c.stop()
         if (turn.cancelled) return
-        text = r.blob ? await transcribe(r.blob, context, verbatim) : ''
+        const w = r.blob ? await transcribe(r.blob, context, verbatim) : null
+        text = w?.text || ''; echo = !!w?.echo
       } catch { text = '' }
       finally { setTranscribing(false); voiceTiming.written = performance.now() }
       if (turn.cancelled) return
@@ -493,7 +495,9 @@ export function useVoice({ alt = false, natural = null } = {}) {
           ? 'You have reached today\'s limit for the accurate speech service, so your device\'s own speech recognition is used until midnight. If a turn didn\'t come through, tap the microphone and say it again.'
           : 'The accurate speech service comes with the Arena, so your device\'s own speech recognition is used. If a turn didn\'t come through, tap the microphone and say it again.')
       }
-      if (!text) text = (r?.transcript || '').trim() // service unreachable: the browser's own words
+      // Service unreachable: the browser's own words. Not when the service found an echo (the character's
+      // own line coming back): the browser heard the same sound, so nothing was said.
+      if (!text && !echo) text = (r?.transcript || '').trim()
       if (!text) { missed(nothingMs); return onNothing?.() }
       heardOk()
       const secs = Math.max(0.5, (te.last - te.first) / 1000)
