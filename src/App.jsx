@@ -32,7 +32,7 @@ import { ownedModules, hasArena } from './content/pricing.js'
 import { practiceHistory } from './coach/practiceApi.js'
 import { Universities } from './ui/Universities.jsx'
 import Community from './ui/Community.jsx'
-import { fromHash, writeHash } from './platform/route.js'
+import { fromHash, writeHash, toHash } from './platform/route.js'
 import { ThemeChoice } from './ui/ThemeSwitch.jsx'
 
 // The admin board loads on first use: students never download it.
@@ -258,9 +258,11 @@ export default function App() {
     return () => clearTimeout(saveTimer.current)
   }, [progress, user])
 
-  // Opening a role-play from the Arena (or going back to the list) starts at the top too (Raad, 2 January 2027:
-  // a role-play opened further down the list kept the list's scroll position, so the wheel seemed to do nothing).
-  useEffect(() => { window.scrollTo({ top: 0 }) }, [view.name, view.moduleId, view.threadId, view.scenarioId])
+  // Every new screen starts at the top, including a new page of the same kind: a role-play opened from the
+  // Arena list, another legal page, another self-check phase (Raad, 2 January 2027: a role-play opened further
+  // down the list kept the list's scroll position, so the wheel seemed to do nothing).
+  const screenKey = toHash(view) ?? view.name
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [screenKey])
 
   // Load the full lessons of every owned module that the website only has in outline.
   useEffect(() => {
