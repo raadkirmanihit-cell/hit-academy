@@ -16,7 +16,7 @@ export const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 // The game: clear a level (pass one role-play at it) to earn its rank and unlock the next level.
 // Clearing the last level completes the practice part of the certificate.
 export const RANKS = {
-  Beginner: { title: 'Composed Communicator', line: 'You stay calm and keep the relationship under pressure.' },
+  Beginner: { title: 'Composed Negotiator', line: 'You stay calm and keep the relationship under pressure.' },
   Intermediate: { title: 'Strategic Negotiator', line: 'You trade on interests, options and alternatives.' },
   Advanced: { title: 'Master Negotiator', line: 'You hold your ground against hard tactics and close well.' },
 }
