@@ -14,7 +14,7 @@ export const useArenaDe = () => useContext(ArenaLangContext) === 'de'
 export const LEVEL_DE = { Beginner: 'Einsteiger', Intermediate: 'Fortgeschritten', Advanced: 'Profi' }
 export const levelName = (de, level) => (de ? LEVEL_DE[level] || level : level)
 export const RANKS_DE = {
-  Beginner: { title: 'Souverän im Gespräch', line: 'Sie bleiben unter Druck ruhig und erhalten die Beziehung.' },
+  Beginner: { title: 'Souverän verhandeln', line: 'Sie bleiben unter Druck ruhig und erhalten die Beziehung.' },
   Intermediate: { title: 'Strategisch verhandeln', line: 'Sie verhandeln über Interessen, Optionen und Alternativen.' },
   Advanced: { title: 'Meisterhaft verhandeln', line: 'Sie halten harten Taktiken stand und schließen gut ab.' },
 }

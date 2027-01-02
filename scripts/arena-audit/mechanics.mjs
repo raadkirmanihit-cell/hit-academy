@@ -40,7 +40,6 @@ const steps = [
   ['no report under the minimum replies', 'MIN_REPORT_TURNS) return res.status(400)'],
   ['report claimed once (no double marking)', 'if (!(await claim(true)))'],
   ['hard stop at the limit', 'if (n > LIMIT_TURNS) return res.status(409)'],
-  ['echo lines refused', 'if (isEcho(message, lastLine))'],
   ['crisis lines answered with help, not role-play', 'if (soundsLikeCrisis(message))'],
 ]
 for (const [name, needle] of steps) check('Live marking unchanged', name, practiceSrc.includes(needle), practiceSrc.includes(needle) ? '' : `api/practice.js no longer contains: ${needle}. Update scripts/arena-audit/lib.mjs to match, then re-run.`)

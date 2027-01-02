@@ -72,7 +72,7 @@ async function transcribe(blob, context, verbatim, lang) {
   const r = await transcribeClip(blob, context, { verbatim, lang })
   // No voice access, or today's voice limit reached: the device's own recognition takes over.
   if (r.code === 'voice_access' || r.code === 'voice_limit') sttOff = r.code
-  return r.text
+  return r
 }
 // One recording written down by our speech service: { text, code } (code: '' when it worked, else
 // 'voice_access', 'voice_limit', 'signed_out' or 'error'). Also used by the microphone check and by
@@ -90,7 +90,8 @@ export async function transcribeClip(blob, context = '', { verbatim = false, lan
       const code = r.status === 403 || r.status === 429 ? (await r.json().catch(() => ({}))).code : ''
       return { text: '', code: code === 'voice_access' || code === 'voice_limit' ? code : 'error' }
     }
-    return { text: String((await r.json()).text || '').trim(), code: '' }
+    const d = await r.json()
+    return { text: String(d.text || '').trim(), code: '', echo: !!d.echo }
   } catch { return { text: '', code: 'error' } }
 }
 let sttOff = '' // set when the speech service said no for this page visit
@@ -379,8 +380,9 @@ export function useVoice({ alt = false, natural = null, lang = 'en' } = {}) {
     synth()?.cancel(); setSpeaking(false)
   }
 
-  // Listens for one turn; streams the words into onText and calls onFinal with the full text and how long
-  // the learner spoke ({ secs }), measured from the first to the last word heard.
+  // Listens for one turn; streams the words into onText and calls onFinal with the full text, how long
+  // the learner spoke ({ secs }), measured from the first to the last word heard, and { overlap }: true
+  // when the character's voice was playing while the turn was recorded (the only time an echo is checked).
   // The turn ends after a silence of pauseMs (so a short, deliberate pause doesn't cut the learner off),
   // or when the learner taps the microphone again.
   // On the live site the turn is recorded and written down by our speech service (much more accurate than
@@ -400,12 +402,13 @@ export function useVoice({ alt = false, natural = null, lang = 'en' } = {}) {
     stopSpeaking()
     const r = new R()
     r.lang = langRef.current === 'de' ? 'de-DE' : 'en-US'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1
-    let finalText = '', first = 0, last = 0, timer = 0, capture = null
+    let finalText = '', first = 0, last = 0, timer = 0, capture = null, overlap = false
     const stopAfter = (ms) => { clearTimeout(timer); timer = setTimeout(() => { try { r.stop() } catch { /* already stopped */ } }, ms) }
     stopAfter(nothingMs) // give up if nothing is said at all
     r.onresult = (e) => {
       if (rec.current !== r) return // the turn was sent or cancelled: late words must not refill the box
       const now = performance.now(); if (!first) first = now; last = now
+      if (speakingRef.current) overlap = true
       stopAfter(pauseMs)
       const j = joinResults(e.results)
       finalText = j.final
@@ -432,7 +435,7 @@ export function useVoice({ alt = false, natural = null, lang = 'en' } = {}) {
       const secs = first ? Math.max(0.5, (last - first) / 1000 + 0.5) : 0
       let voice = null
       try { voice = rec2 ? voiceSummary(analyse(rec2.frames, text)) : null } catch { voice = null }
-      onFinal(text, { secs, startedAt: first ? first - 500 : 0, ...(voice ? { voice } : {}) })
+      onFinal(text, { secs, startedAt: first ? first - 500 : 0, ...(voice ? { voice } : {}) }, { overlap })
     }
     rec.current = r
     try { r.start(); setListening(true); setMicNote(''); onStart?.() } catch { rec.current = null; setListening(false); return }
@@ -446,11 +449,12 @@ export function useVoice({ alt = false, natural = null, lang = 'en' } = {}) {
     const turn = { stop: () => finish() } // stands in rec.current while this turn runs
     rec.current = turn
     setMicNote('')
-    let c = null, done = false, timer = 0, quietShown = -1
+    let c = null, done = false, timer = 0, quietShown = -1, overlap = false
     const t0 = performance.now()
     const te = turnEnd({ pauseMs, nothingMs, maxMs: MAX_TURN_MS, t0 }) // see turnEnd.js
     const onLevel = (lv) => {
       if (done) return
+      if (speakingRef.current) overlap = true // the character's voice played while this turn was recorded
       const { end, left } = te.step(lv, performance.now())
       if (onQuiet && left !== quietShown) { quietShown = left; onQuiet(left) }
       if (end) finish()
@@ -482,11 +486,12 @@ export function useVoice({ alt = false, natural = null, lang = 'en' } = {}) {
       if (!heard) { c.stop().catch(() => {}); missed(nothingMs); return onNothing?.() }
       voiceTiming.paused = performance.now(); voiceTiming.written = 0
       setTranscribing(true); onText('')
-      let r = null, text = ''
+      let r = null, text = '', echo = false
       try {
         r = await c.stop()
         if (turn.cancelled) return
-        text = r.blob ? await transcribe(r.blob, context, verbatim, langRef.current) : ''
+        const w = r.blob ? await transcribe(r.blob, context, verbatim, langRef.current) : null
+        text = w?.text || ''; echo = !!w?.echo
       } catch { text = '' }
       finally { setTranscribing(false); voiceTiming.written = performance.now() }
       if (turn.cancelled) return
@@ -498,13 +503,15 @@ export function useVoice({ alt = false, natural = null, lang = 'en' } = {}) {
           ? 'You have reached today\'s limit for the accurate speech service, so your device\'s own speech recognition is used until midnight. If a turn didn\'t come through, tap the microphone and say it again.'
           : 'The accurate speech service comes with the Arena, so your device\'s own speech recognition is used. If a turn didn\'t come through, tap the microphone and say it again.')
       }
-      if (!text) text = (r?.transcript || '').trim() // service unreachable: the browser's own words
+      // Service unreachable: the browser's own words. Not when the service found an echo (the character's
+      // own line coming back): the browser heard the same sound, so nothing was said.
+      if (!text && !echo) text = (r?.transcript || '').trim()
       if (!text) { missed(nothingMs); return onNothing?.() }
       heardOk()
       const secs = Math.max(0.5, (te.last - te.first) / 1000)
       let voice = null
       try { voice = measure && r ? voiceSummary(analyse(r.frames, text)) : null } catch { voice = null }
-      onFinal(text, { secs, startedAt: te.first, ...(voice ? { voice } : {}) })
+      onFinal(text, { secs, startedAt: te.first, ...(voice ? { voice } : {}) }, { overlap })
     }
     turn.cancel = () => { turn.cancelled = true; done = true; onQuiet?.(0); closeMicLater(); clearTimeout(timer); if (rec.current === turn) rec.current = null; setListening(false); setTranscribing(false); c?.stop().catch(() => {}) }
   }
