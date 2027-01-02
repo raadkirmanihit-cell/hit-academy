@@ -3171,3 +3171,7 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .hint-ask { border: 1px solid var(--orange); border-radius: 10px; padding: .6rem .8rem; }
 .hint-btn { gap: .4rem; }
 .hint-btn .hint-cost { font-size: .8rem; font-weight: 400; color: var(--ink-2); }
+/* Practice only (model conversation opened): dimmed thumbnail with a tag, plus a note. Not a lock: it still opens. */
+.studio-card.practice-only img { filter: grayscale(.85); opacity: .6; }
+.studio-practice-tag { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; padding: .25rem .2rem; font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: #fff; background: rgba(11, 26, 68, .78); border-radius: 0 0 10px 10px; }
+.practice-only-note { color: var(--ink-2); font-style: italic; }

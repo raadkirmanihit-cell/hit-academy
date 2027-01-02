@@ -38,6 +38,7 @@ export function ModelTalkCard({ sc, refreshKey = 0, onTokens }) {
           {!st.passed && (
             <div className="model-warning small" role="note">
               <strong>Before you open it:</strong> once you've seen the model conversation, this role-play becomes practice only. You can still play it and get reports, but it can't count as your pass for this level. Any other role-play on this level still can.
+              {st.why === 'admin' && <> <em>(This is the warning students see. As admin, opening it changes nothing for your account.)</em></>}
               {st.last && <> <strong>This is the last role-play on this level that can still count for you.</strong> If you open it, you won't be able to pass this level in the Arena without help from us.</>}
             </div>
           )}
@@ -52,7 +53,7 @@ export function ModelTalkCard({ sc, refreshKey = 0, onTokens }) {
       )}
       {st.state === 'open' && st.talk && (
         <div className="stack" style={{ gap: '.6rem' }}>
-          <p className="small">One way a top-scoring talk can go: <strong>{st.talk.score}/100</strong>. {name} won't always answer the same way, so learn the moves, not the lines. This role-play is now practice only for you.</p>
+          <p className="small">One way a top-scoring talk can go: <strong>{st.talk.score}/100</strong>. {name} won't always answer the same way, so learn the moves, not the lines. {st.admin ? 'Students who open it get this role-play as practice only; as admin, yours still counts.' : 'This role-play is now practice only for you.'}</p>
           <div className="model-talk">
             {st.talk.turns.map((t, i) => (
               <p key={i} className={'small model-line ' + (t.role === 'user' ? 'you' : 'them')}><strong>{t.role === 'user' ? 'You' : name}:</strong> {t.text}</p>

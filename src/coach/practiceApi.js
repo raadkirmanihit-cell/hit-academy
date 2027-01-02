@@ -92,3 +92,9 @@ export async function prepHint(sessionId) {
   const r = await call('POST', { action: 'hint-prep', sessionId })
   return r.json()
 }
+
+// The role-plays that are practice only for this learner (they opened the model conversation). [] if unknown.
+export async function practiceOnlyList() {
+  const r = await call('GET', null, undefined, '?models=1')
+  return (await r.json()).practiceOnly || []
+}
