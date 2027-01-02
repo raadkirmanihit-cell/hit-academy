@@ -650,9 +650,10 @@ export function Spar({ scenarioId, compact }) {
     const tSend = performance.now()
     const spokenTurn = !!delivery?.secs && voiceTiming.written && tSend - voiceTiming.written < 3000
     const tm = { spoken: spokenTurn, endedBy: spokenTurn ? voiceTiming.endedBy : '', paused: spokenTurn ? voiceTiming.paused : 0, written: spokenTurn ? voiceTiming.written : 0, send: tSend, first: 0, done: 0, audio: 0, server: '' }
-    voiceTiming.audio = 0; voiceTiming.sentence = 0
+    voiceTiming.audio = 0; voiceTiming.sentence = 0; voiceTiming.fail = ''; voiceTiming.device = false
+    tm.sttFail = spokenTurn ? voiceTiming.sttFail : ''
     voiceTiming.onAudio = () => {
-      tm.audio = voiceTiming.audio; tm.sentence = voiceTiming.sentence
+      tm.audio = voiceTiming.audio; tm.sentence = voiceTiming.sentence; tm.fail = voiceTiming.fail; tm.device = voiceTiming.device
       if (!admin) return
       setSpeed({ ...tm })
       // The voice service's own times (Server-Timing) are readable once its answer has fully arrived.
@@ -977,13 +978,14 @@ function SpeedLine({ t }) {
   const start = t.spoken ? t.paused : t.send
   const parts = [
     t.spoken && t.endedBy && `turn ended by ${({ pause: 'your pause', words: 'no new words (background sound held the microphone open)', tap: 'a tap', max: 'the time limit' })[t.endedBy] || t.endedBy}`,
-    t.spoken && `writing down your words ${s(t.written - t.paused)}`,
+    t.spoken && `writing down your words ${s(t.written - t.paused)}${t.sttFail ? ` (speech service failed: ${t.sttFail}, so the browser wrote them down)` : ''}`,
     t.spoken && t.send - t.written > 150 && `until sent ${s(t.send - t.written)}`,
     `server checks ${s(Number(server.prep))}`,
     server.ai && `model's first word ${s(Number(server.ai))} and safety check ${s(Number(server.check))} after arriving`,
     server.cache && `prompt from cache ${server.cache} tokens`,
     `first words of the reply ${s(t.first - t.send)}${server.fast === '1' ? ' (fast mode)' : server.why ? ` (normal speed: ${decodeURIComponent(server.why)})` : ' (normal speed)'}`,
     t.audio ? `voice started ${s(t.audio - t.first)} after the first words` + (t.sentence ? ` (first sentence finished ${s(t.sentence - t.first)}${t.svc ? `, voice service ${s(t.svc)}${t.svcOpen ? ` incl. connecting ${s(t.svcOpen)}` : ''}` : ''}, network and player ${s(t.audio - t.sentence - (t.svc || 0))})` : '') : t.done && 'no voice yet',
+    t.fail && (t.device ? `AI voice failed: ${t.fail}, so the browser voice read the reply` : `AI voice failed once (${t.fail}), then worked`),
     t.audio && `total wait ${s(t.audio - start)}`,
   ].filter(Boolean)
   return <p className="small speed-line" style={{ opacity: 0.75 }}>Speed (admins only): {parts.join(' · ')}</p>
