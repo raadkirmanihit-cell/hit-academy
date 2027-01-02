@@ -518,11 +518,25 @@ export function Spar({ scenarioId, compact }) {
   // page moves so the log's bottom, with the hands-free line or reply box under it, stays in view.
   // While the reply box is focused the page is left alone: the phone keeps it above the keyboard.
   const stick = useRef(true)
+  // The learner's own scrolling wins (Raad, 2 January 2027: on a computer, wheel turns were lost while a reply
+  // was being written, because every new word moved the page back). For a moment after the learner scrolls
+  // the page themselves (wheel, touch, keys, scrollbar), the page is left where they put it.
+  const userScrollAt = useRef(0)
+  useEffect(() => {
+    if (!turns) return
+    const mark = () => { userScrollAt.current = performance.now() }
+    const keys = (e) => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key) && e.target === document.body) mark() }
+    const bar = (e) => { if (e.target === document.documentElement) mark() } // a press on the page's scrollbar
+    const opts = { passive: true }
+    window.addEventListener('wheel', mark, opts); window.addEventListener('touchmove', mark, opts); window.addEventListener('keydown', keys, opts); window.addEventListener('mousedown', bar, opts)
+    return () => { window.removeEventListener('wheel', mark, opts); window.removeEventListener('touchmove', mark, opts); window.removeEventListener('keydown', keys, opts); window.removeEventListener('mousedown', bar, opts) }
+  }, [!!turns])
   function followLog(newLine) {
     const log = logRef.current
     if (!log) return
     log.scrollTop = log.scrollHeight
     if (document.activeElement === inputRef.current) return
+    if (performance.now() - userScrollAt.current < 1500) return
     const vh = window.visualViewport?.height || window.innerHeight
     const room = Math.min(vh * 0.3, 190) // the hands-free line or reply box under the log
     const top = (document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0) + 8 // below the sticky top bar

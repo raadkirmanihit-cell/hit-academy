@@ -258,7 +258,9 @@ export default function App() {
     return () => clearTimeout(saveTimer.current)
   }, [progress, user])
 
-  useEffect(() => { window.scrollTo({ top: 0 }) }, [view.name, view.moduleId, view.threadId])
+  // Opening a role-play from the Arena (or going back to the list) starts at the top too (Raad, 2 January 2027:
+  // a role-play opened further down the list kept the list's scroll position, so the wheel seemed to do nothing).
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [view.name, view.moduleId, view.threadId, view.scenarioId])
 
   // Load the full lessons of every owned module that the website only has in outline.
   useEffect(() => {
