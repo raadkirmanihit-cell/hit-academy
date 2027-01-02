@@ -4,7 +4,6 @@
 //   POST { action: 'turn', scenarioId, sessionId?, message, delivery? }  -> streams the counterpart's reply
 //   POST { action: 'score', sessionId }                                -> { report, score }
 //   GET                                                                -> the student's attempts (history)
-import { isEcho } from '../src/coach/echo.js'
 import Anthropic from '@anthropic-ai/sdk'
 import { randomUUID } from 'node:crypto'
 import { env, db, requireUser, readJson, fail, chargeCoach, refundCoach, isAdmin } from './_lib.js'
@@ -254,10 +253,8 @@ async function turn(req, res, user, body) {
   // A note or card still waits for its button.
   if (safety.pending) return sendEvent(res, pendingOutcome(safety.pending), { name, sessionId: session.id, saved })
 
-  // The counterpart's own last line sent back as the learner's (a microphone or speech service echo):
-  // refused before any token is used, and not added to the role-play.
-  const lastLine = [...play].reverse().find((t) => t.role === 'assistant')?.content || ''
-  if (isEcho(message, lastLine)) return res.status(422).json({ error: `That was ${name}'s own line coming back, not your reply, so it wasn't sent and no token was used. Please say or type your answer again.`, code: 'echo' })
+  // (No check here for the counterpart's own line sent back: a learner may mirror it word for word, which
+  // the course teaches (Raad, 2 January 2027). Real echoes are caught in the browser; see src/coach/echo.js.)
   // The 20-minute clock (src/coach/clock.js): once the talk time is up, only the report is left. No token used.
   const now = Date.now()
   if (pastLimit(play, now)) return res.status(409).json({ error: `Your ${TALK_MINUTES} minutes for this role-play are up. Ask for your feedback report, or start again.`, code: 'time' })

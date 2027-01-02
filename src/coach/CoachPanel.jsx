@@ -249,14 +249,15 @@ export function CoachPanel({ ctx, subscribe, seed, hidden, onClose, onLesson }) 
     if (!hf.current || busyRef.current || chatRef.current?.ended || !voice.canListen) return
     if (!keepHint) setHint('')
     setQuiet(0)
-    voice.listen(setDraft, (t) => latest.current.heard(t), () => setHint('I didn\'t catch that. Tap Hands-free to turn it on again, or type.'),
+    voice.listen(setDraft, (t, d, x) => latest.current.heard(t, x), () => setHint('I didn\'t catch that. Tap Hands-free to turn it on again, or type.'),
       { auto: true, nothingMs: 60000, onQuiet: setQuiet, context: lastReply().slice(-700), onStart: () => setHint(''), verbatim: true })
   }
   // A spoken message: sent straight away in hands-free, else put in the box to check first. The other
   // side's own words coming back through the microphone (an echo) are never sent.
-  function heard(t) {
+  // (x.overlap: the reply was being read aloud while this was recorded; only then can it be an echo.)
+  function heard(t, x) {
     voice.setVoiceOn(true); voiceOn.current = true
-    if (isEcho(t, lastReply())) {
+    if (x?.overlap && isEcho(t, lastReply())) {
       setDraft('')
       setHint('That sounded like the reply being read aloud coming back through your microphone, so it wasn\'t sent. Please say it again.')
       if (hf.current) setTimeout(() => latest.current.listenNext(true), 50)

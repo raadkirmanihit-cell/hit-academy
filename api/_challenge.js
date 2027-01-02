@@ -20,7 +20,6 @@ import { clipSentences } from '../src/coach/clip.js'
 import { soundsLikeCrisis, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { safetyStep, runCheck, characterStepNote, harmSoFar, STEP_TOKEN, characterStep } from '../src/coach/safety-flow.js'
 import { playOf, safetyOf, withSafety, sendEvent, countsAsNote, countSafetyNote, pendingOutcome } from './_safety.js'
-import { isEcho } from '../src/coach/echo.js'
 import { CHALLENGE } from '../src/content/challenge.js'
 import { checkMarking, combineChallenge, challengeScore } from '../src/coach/challengeScore.js'
 import { guardTurns, screenWithAi, integrityOf, INTEGRITY_RULES, MARKER_SYSTEM } from '../src/coach/markingGuard.js'
@@ -148,8 +147,6 @@ async function turn(req, res, e, body) {
   const message = String(body.message || '').trim().slice(0, MAX_MESSAGE)
   if (!message) return res.status(400).json({ error: 'Nothing to answer.' })
   const before = play.length ? play : [{ role: 'assistant', content: s.opening }]
-  const lastLine = [...before].reverse().find((t) => t.role === 'assistant')?.content || ''
-  if (isEcho(message, lastLine)) return res.status(422).json({ error: `That was ${name}'s own line coming back through your microphone, so it wasn't sent. Please say your reply again.`, code: 'echo' })
   const secs = Number(body.delivery?.secs)
   const turns = [...before, { role: 'user', content: message, ...(secs > 0 && secs < 600 ? { delivery: { secs, mode: 'voice', ...(voiceOf(body.delivery.voice) ? { voice: voiceOf(body.delivery.voice) } : {}) } } : {}) }]
   const n = learnerCount(turns)
