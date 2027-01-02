@@ -34,6 +34,11 @@ export const LIMIT_TURNS = TARGET_TURNS
 // Tokens a feedback report uses (Raad, 31 December 2026: 5, so a role-play is at most 25; was 4, before that 1). A report needs at least
 // MIN_REPORT_TURNS replies from the learner (Raad, 13 December 2026: 3, so 6 messages in all; was 2).
 export const REPORT_TOKENS = 5
+export const MODEL_TOKENS = 25
+// In-role-play hints (Raad, 2 January 2027): each one costs HINT_POINTS off the overall score, at most HINTS_MAX per role-play.
+export const HINT_POINTS = 5
+export const HINTS_MAX = 3
+export const hintsUsed = (turns) => (Array.isArray(turns) ? turns.reduce((a, t) => a + (Array.isArray(t?.hints) ? t.hints.length : 0), 0) : 0) // opening a model conversation early (Raad, 31 December 2026; api/_model.js)
 export const MIN_REPORT_TURNS = 3
 // Most Arena tokens one role-play can use: one per learner reply plus the feedback report.
 export const MAX_TOKENS_PER_ROLEPLAY = LIMIT_TURNS + REPORT_TOKENS
