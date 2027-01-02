@@ -20,6 +20,8 @@ import { CoachPanel } from './CoachPanel.jsx'
 import { SAFETY_TOKEN } from './safetyToken.js'
 import { scenariosFor, scenarioById, baseScenarioId, designTag } from './scenarios.js'
 import { L1Skills, L1Debrief, GradedCard } from './level1/Level1Report.jsx'
+import { RouteCard } from './RouteCard.jsx'
+import { ModelTalkCard } from './ModelTalk.jsx'
 import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from './level1/prompts.js'
 import { numberLines, markOnceL1, combineL1 } from './level1/marking.js'
 import { StyleGate, StyleCard, StyleGapNote, counterpartStyle } from './StyleGap.jsx'
@@ -29,11 +31,11 @@ import { isEcho } from './echo.js'
 import { useKeepAwake } from './keepAwake.js'
 import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
-import { practiceTurn, practiceScore, practiceSessions } from './practiceApi.js'
+import { practiceTurn, practiceScore, practiceSessions, askHint, prepHint } from './practiceApi.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
 import { wakeAudio } from '../activities/audioShared.js'
 import { TALK_MINUTES, WRAP_MINUTES, timeLeftMs, timeUp } from './clock.js'
-import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, LIMIT_TURNS, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS } from './scoring.js'
+import { SKILLS, PASS_SCORE, PASS_MIN_SKILL, MIN_SKILLS, MIN_TURNS, TARGET_TURNS, WARN_TURNS, LIMIT_TURNS, LEVELS, RANKS, levelOpen, currentRank, computeScore, practiceSummary, rtGuide, fmtScore, rolePlaysFor, MAX_TOKENS_PER_ROLEPLAY, REPORT_TOKENS, MIN_REPORT_TURNS, HINT_POINTS, HINTS_MAX } from './scoring.js'
 import { ARENA_TOKENS } from '../content/pricing.js'
 import { dropFragment } from './clip.js'
 import { useCoachPlan, usedOneMessage, usedOnePractice, coachLocked, arenaLocked, CoachPaywall, PlanNote, PracticeCounter, useMentorOn, TopUpCard, ArenaUnlockCard, useArenaAccess, refreshCoachPlan } from './plan.jsx'
@@ -599,7 +601,7 @@ export function Spar({ scenarioId, compact }) {
   function resume(saved) {
     voice.stopSpeaking(); voice.cancelListen()
     session.current = saved.id
-    setTurns(saved.turns.map((t) => ({ role: t.role, content: t.content, ...(Number.isFinite(t.at) ? { at: t.at } : {}), ...(t.delivery ? { delivery: t.delivery } : {}) })))
+    setTurns(saved.turns.flatMap((t) => [{ role: t.role, content: t.content, ...(Number.isFinite(t.at) ? { at: t.at } : {}), ...(t.delivery ? { delivery: t.delivery } : {}) }, ...(Array.isArray(t.hints) ? t.hints.map((h) => ({ role: 'tip', off: true, content: h.text })) : [])]))
     // Reached the reply limit or the 20 minutes: only the report is left.
     const full = saved.turns.filter((t) => t.role === 'user').length >= LIMIT_TURNS || timeUp(saved.turns)
     const over = full || !!saved.endedEarly
@@ -811,6 +813,33 @@ export function Spar({ scenarioId, compact }) {
 
   const learnerTurns = turns ? turns.filter((t) => inPlay(t) && t.role === 'user').length : 0
   const [early, setEarly] = useState(false) // asking: end before the minimum replies?
+  // "Need a hint?" (Raad, 2 January 2027): a short nudge for the next reply, HINT_POINTS off the score each, at most HINTS_MAX.
+  const [hintAsk, setHintAsk] = useState(false)
+  const [hintBusy, setHintBusy] = useState(false)
+  const hintsTaken = turns ? turns.filter((t) => t.role === 'tip').length : 0
+  const hintPrep = useRef(null) // the hint being written while the warning is on screen
+  const [hintSpeed, setHintSpeed] = useState(null) // admins: how long the last hint took
+  // Every press shows the points warning, and the hint is written while it's read (Raad, 2 January 2027), so it is
+  // ready or nearly ready on "Yes". Points come off only on "Yes"; a prepared hint not taken is kept for next time.
+  // hintBusy blocks a double click; the server checks it too (expect).
+  function askForHint() {
+    if (hintBusy) return
+    setHintAsk(true)
+    hintPrep.current = prepHint(session.current).catch(() => null)
+  }
+  async function takeHint() {
+    if (hintBusy) return
+    setHintBusy(true); setErr('')
+    const t0 = performance.now()
+    try {
+      await hintPrep.current // a hint still being written is waited for, not written twice
+      hintPrep.current = null
+      const r = await askHint(session.current, hintsTaken)
+      setTurns((ts) => [...(ts || []), { role: 'tip', off: true, content: r.hint }])
+      setHintAsk(false)
+      if (r.speed) setHintSpeed({ ...r.speed, wait: Math.round(performance.now() - t0) })
+    } catch (e) { setErr(e.message) } finally { setHintBusy(false) }
+  }
   const canHandsFree = voice.canListen && voice.canSpeak
   return (
     <div className={'activity spar' + (compact ? ' compact' : '')}>
@@ -829,6 +858,8 @@ export function Spar({ scenarioId, compact }) {
       {sc.styleKey && <StyleGapNote sc={sc} />}
       {sc.background?.length > 0 && <BriefCards bg={sc.background} />}
       {sc.design === 'l1' && <GradedCard />}
+      <RouteCard sc={sc} />
+      {isLive && sc.design && <ModelTalkCard sc={sc} refreshKey={history.length} onTokens={refreshCoachPlan} />}
       {history.length > 0 && <ScoreHistory attempts={history} />}
       {lastScored && !report && !(turns || []).some((t) => t.role === 'user') && <LastAttempt x={lastScored} sc={sc} />}
       {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}
@@ -858,9 +889,23 @@ export function Spar({ scenarioId, compact }) {
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
           {admin && speed && !report && <SpeedLine t={speed} />}
+          {admin && hintSpeed && !report && <p className="small muted">Last hint: written in {(hintSpeed.ms / 1000).toFixed(1)} s{hintSpeed.prepared ? ' (prepared while the warning showed)' : ''}, you waited {(hintSpeed.wait / 1000).toFixed(1)} s after clicking.</p>}
           {admin && reportSpeed && report && <ReportSpeedLine t={reportSpeed} />}
           {!report && learnerTurns > 0 && <TalkClock turns={turns} running={!ended && !waitingOn} ended={ended} onUp={timeOut} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
+          {!ended && !waitingOn && count === 0 && !report && learnerTurns > 0 && session.current && !busy && turns[turns.length - 1]?.role === 'assistant' && (
+            hintsTaken >= HINTS_MAX ? <p className="small muted">You've used all {HINTS_MAX} hints for this role-play.</p>
+            : !hintAsk ? <div><button type="button" className="btn btn-sm hint-btn" disabled={hintBusy} onClick={askForHint}>{hintBusy ? 'Writing your hint…' : <>Need a hint? <span className="hint-cost">−{HINT_POINTS} points · {HINTS_MAX - hintsTaken} left</span></>}</button></div>
+            : (
+              <div className="hint-ask" role="alertdialog" aria-label="Take a hint?">
+                <p className="small"><strong>A hint takes {HINT_POINTS} points off your score for this role-play.</strong> It suggests your next move, not the words to say. {HINTS_MAX - hintsTaken} of {HINTS_MAX} left.</p>
+                <div className="row" style={{ gap: '.5rem' }}>
+                  <button className="btn btn-primary btn-sm" disabled={hintBusy} onClick={takeHint}>{hintBusy ? 'Writing your hint…' : `Yes, show a hint (−${HINT_POINTS})`}</button>
+                  <button className="btn btn-sm" disabled={hintBusy} onClick={() => setHintAsk(false)}>No, I'll try myself</button>
+                </div>
+              </div>
+            )
+          )}
           {!ended && !waitingOn && count === 0 && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft, spoken.current) }}>
               <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => { if (!typedAt.current && readyAt.current) typedAt.current = performance.now(); if (!e.target.value.trim()) spoken.current = null; setDraft(e.target.value) }} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : `Your reply to ${sc.counterpart.name}…`}
@@ -870,7 +915,7 @@ export function Spar({ scenarioId, compact }) {
                 {...(handsFree ? { onStop: stopHandsFree, stopLabel: 'Stop hands-free' } : {})} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
                 : handsFree && voice.listening ? <button type="button" className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>
-                : <button className="btn btn-primary btn-sm" disabled={!draft.trim()}>Send</button>}
+                : <button className="btn btn-primary btn-sm" disabled={!draft.trim() || hintBusy}>Send</button>}
             </form>
           )}
           {early && !report && !reporting && (
@@ -1272,6 +1317,7 @@ export function ReportProgress({ steps = REPORT_STEPS, done = false }) {
 const inPlay = (t) => !t.off && t.role !== 'safety' && t.role !== 'safety-card'
 
 export function SparLine({ t, sc, typing, voice, onPress, busy }) {
+  if (t.role === 'tip') return <div className="spar-tip" role="note"><strong>Hint</strong> <span className="small">{t.content}</span></div>
   if (t.role === 'safety-card') return <SafetyCard ev={t.ev} waiting={t.waiting} onPress={onPress} busy={busy} />
   if (t.role === 'safety') {
     return (
@@ -1466,7 +1512,8 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
           <div className="score-num"><strong className="tnum">{score.overall}</strong><span>/100</span></div>
           <div>
             <h4>{score.label}{noPass ? '' : score.passed ? ' · Passed' : ' · Not passed yet'}</h4>
-            {!noPass && <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'ended' ? 'This role-play ended early, so it couldn\'t pass.' : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'integrity' ? 'This attempt couldn\'t pass: part of what was said was addressed to the marker rather than to the other side, so it wasn\'t counted.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'ended' ? 'This role-play ended early, so it can\'t pass.' : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'integrity' ? 'This role-play can\'t pass: part of what you said was addressed to the marker rather than to the other side, so it wasn\'t counted. Speak only to the other side.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>}
+            {!noPass && <p className="small muted">{past ? (score.passed ? `You passed this ${sc.level} scenario with this attempt.` : score.blocked === 'model' ? 'Practice only: you had opened the model conversation for this role-play, so it can\'t count as your pass. Any other role-play on this level still can.' : score.blocked === 'ended' ? 'This role-play ended early, so it couldn\'t pass.' : score.blocked === 'conduct' ? 'This attempt couldn\'t pass because of the language used towards the other side.' : score.blocked === 'integrity' ? 'This attempt couldn\'t pass: part of what was said was addressed to the marker rather than to the other side, so it wasn\'t counted.' : score.blocked === 'short' ? `This attempt was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`) : score.passed ? `You passed this ${sc.level} scenario.` : score.blocked === 'model' ? 'Practice only: you opened the model conversation for this role-play, so it can\'t count as your pass. Any other role-play on this level still can.' : score.blocked === 'ended' ? 'This role-play ended early, so it can\'t pass.' : score.blocked === 'conduct' ? 'This role-play can\'t pass because of the language used towards the other side. Keep it respectful, even under pressure.' : score.blocked === 'integrity' ? 'This role-play can\'t pass: part of what you said was addressed to the marker rather than to the other side, so it wasn\'t counted. Speak only to the other side.' : score.blocked === 'short' ? `This role-play was too short to pass: a ${sc.level} scenario needs at least ${score.minTurns} replies from you, so the pressure moments can come up.` : `To pass: ${PASS_SCORE} or more, with no skill below ${PASS_MIN_SKILL}.`}{score.saved === false ? ' This score wasn\'t saved.' : ''}</p>}
+            {r.hints?.used > 0 && <p className="small muted">Hints: you took {r.hints.used}, so {r.hints.points} points came off your score ({r.hints.before} before hints). Your five skill marks are as marked.</p>}
             {score.overtime && <p className="small overtime-note">Includes {score.overtime.points} {score.overtime.points === 1 ? 'point' : 'points'} off for extra time ({score.overtime.turns} {score.overtime.turns === 1 ? 'exchange' : 'exchanges'} past {TARGET_TURNS}{score.overtime.agreement ? ', reduced because you closed with an agreement' : ''}). Score before: {score.overtime.before}.</p>}
           </div>
         </div>
@@ -1497,6 +1544,7 @@ export function Report({ r, sc, score, turns = [], past = false, noPass = false,
         </div>
       )}
       {r.design === 'l1' && <L1Debrief r={r} sc={sc} />}
+      <RouteCard sc={sc} after />
       <VoiceReport turns={turns} delivery={r.delivery} rt={r.responseTime} />
       {list(r.flags).length > 0 && <p className="small report-flags"><strong>Noted:</strong> {list(r.flags).join(' ')}</p>}
       {list(r.tactics).length > 0 && (
