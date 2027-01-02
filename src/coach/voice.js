@@ -31,7 +31,7 @@ const micAllowedByPage = () => {
 }
 
 // How long the learner can pause before their spoken turn is sent, and how long to wait for them to start.
-export const PAUSE_MS = 2500 // silence that ends a spoken turn (Raad 2026-12-08: 4 s felt too long; 1 January 2027: 2 s cut off breaths and soft endings, now 2.5 s)
+export const PAUSE_MS = 2000 // silence that ends a spoken turn (Raad 2026-12-08: 4 s felt too long; 1 January 2027: 2 s cut off soft endings, so 2.5 s; 2 January 2027: back to 2 s, with soft endings and live words counted as speech, see turnEnd.js)
 export const PAUSE_LABEL = `${PAUSE_MS / 1000}-second`
 const NOTHING_MS = 25000
 // Splits text at sentence ends into parts of at most about 600 characters (short first part, so the
@@ -99,7 +99,7 @@ let sttOff = '' // set when the speech service said no for this page visit
 // Where the wait after a spoken turn goes (shown to admins in the Arena, Raad 1 January 2027): when the pause
 // ended the turn, when the words came back written down, and when the character's voice started playing.
 // Times are performance.now() milliseconds; onAudio is called once, when the first sound of a reply plays.
-export const voiceTiming = { paused: 0, written: 0, sentence: 0, audio: 0, onAudio: null, fail: '', sttFail: '', device: false }
+export const voiceTiming = { paused: 0, written: 0, sentence: 0, audio: 0, onAudio: null, fail: '', sttFail: '', device: false, endedBy: '' } // endedBy: what ended the spoken turn (pause, words, tap, max)
 // fail / sttFail: why the natural voice / the speech service failed for the last reply (admins' speed line), '' when it worked // sentence: the first sentence was ready and sent to the voice service
 
 // Natural-voice audio already made on this visit, so "Listen" and replays don't pay for the same line
@@ -462,7 +462,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
   // written down on the server.
   function listenAccurate(onText, onFinal, onNothing, { pauseMs, measure, context, nothingMs, onStart, onQuiet, verbatim }) {
     stopSpeaking()
-    const turn = { stop: () => finish() } // stands in rec.current while this turn runs
+    const turn = { stop: () => finish('tap') } // stands in rec.current while this turn runs
     rec.current = turn
     setMicNote('')
     let c = null, done = false, timer = 0, quietShown = -1, overlap = false
@@ -473,15 +473,20 @@ export function useVoice({ alt = false, natural = null } = {}) {
       if (speakingRef.current) overlap = true // the character's voice played while this turn was recorded
       const { end, left } = te.step(lv, performance.now())
       if (onQuiet && left !== quietShown) { quietShown = left; onQuiet(left) }
-      if (end) finish()
+      if (end) finish(end)
     }
-    const preview = (t) => { if (!done && rec.current === turn) onText(t) }
+    const preview = (t) => {
+      if (done || rec.current !== turn) return
+      te.words(String(t || '').split(/\s+/).filter(Boolean).length, performance.now())
+      onText(t)
+    }
+    const wordsEnd = () => te.words(-1)
     // The microphone stays open between turns for a short while, so the next turn records from the very
     // first word (opening it takes up to half a second, which used to cut off the start of a sentence).
     clearTimeout(micIdle.current)
     const streamP = mic.current ||= openMic(!canMeasureVoice()).catch((e) => { mic.current = null; throw e })
     // (No live preview from Safari's own recogniser: running next to the recording, it can stop the recording.)
-    streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, recognise: !isPhone() && !isAppleWebKit(), bits: 48000 })).then((x) => {
+    streamP.then((stream) => startCapture({ stream, onLevel, onWords: preview, onWordsEnd: wordsEnd, recognise: !isPhone() && !isAppleWebKit(), bits: 48000 })).then((x) => {
       if (done || rec.current !== turn) { x.stop().catch(() => {}); return }
       c = x; cap.current = x
       setListening(true); onStart?.() // shown only once recording really runs: "speak now" is then true
@@ -489,9 +494,9 @@ export function useVoice({ alt = false, natural = null } = {}) {
       rec.current = null; setListening(false); done = true
       setMicNote('The microphone isn\'t available here. Please type instead, or check your browser\'s microphone permission.')
     })
-    timer = setTimeout(() => finish(), MAX_TURN_MS + 1000)
+    timer = setTimeout(() => finish('max'), MAX_TURN_MS + 1000)
 
-    async function finish() {
+    async function finish(how = 'tap') {
       if (done) return
       done = true; clearTimeout(timer); closeMicLater(); onQuiet?.(0)
       if (rec.current === turn) rec.current = null
@@ -500,7 +505,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       if (cap.current === c) cap.current = null
       const heard = te.heard()
       if (!heard) { c.stop().catch(() => {}); missed(nothingMs); return onNothing?.() }
-      voiceTiming.paused = performance.now(); voiceTiming.written = 0
+      voiceTiming.paused = performance.now(); voiceTiming.written = 0; voiceTiming.endedBy = how
       setTranscribing(true); onText('')
       let r = null, text = '', echo = false
       try {
