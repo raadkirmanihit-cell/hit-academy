@@ -1,0 +1,923 @@
+{
+  "_about": "Hand-written marker evidence for some l1-golden talks, run through the real counting code (markOnceL1) with no AI. It proves the talks contain word-for-word quotes for the marks expected, and that the counting gives those marks. Tactics evidence (29 Dec rule): handled well 2, partly 1, gave in 0, by share; one tactic alone at most 4; skill = average of leverage and tactics.",
+  "cases": {
+    "late-report-strong": {
+      "expect": {
+        "empathy": 5,
+        "questions": 5,
+        "interests": 5,
+        "leverage": 5,
+        "closing": 5
+      },
+      "evidence": {
+        "interests": [
+          {
+            "id": "i1",
+            "found": true,
+            "learnerLine": 6,
+            "learnerQuote": "What's been going on these last couple of weeks?",
+            "revealLine": 7,
+            "revealQuote": "My manager pulled me onto an urgent project two weeks ago"
+          },
+          {
+            "id": "i2",
+            "found": true,
+            "learnerLine": 8,
+            "learnerQuote": "Another evening on those charts?",
+            "revealLine": 9,
+            "revealQuote": "the charts are the bit I'm stuck on"
+          },
+          {
+            "id": "i3",
+            "found": true,
+            "learnerLine": 10,
+            "learnerQuote": "you feel unappreciated",
+            "revealLine": 11,
+            "revealQuote": "My analysis is the core of this report, and nobody ever says so"
+          }
+        ],
+        "openQuestions": [
+          {
+            "line": 6,
+            "quote": "What's been going on these last couple of weeks?"
+          }
+        ],
+        "techniques": [
+          {
+            "kind": "mirror",
+            "line": 8,
+            "quote": "Another evening on those charts?",
+            "openedLine": 9,
+            "opened": "he is stuck on the charts"
+          }
+        ],
+        "options": {
+          "items": [
+            {
+              "line": 12,
+              "quote": "she could sit with you for an hour on the charts",
+              "interest": "i2",
+              "twoSided": true,
+              "fairStandard": true
+            },
+            {
+              "line": 12,
+              "quote": "I'd like you to present the market analysis to the client yourself on Friday",
+              "interest": "i3"
+            },
+            {
+              "line": 12,
+              "quote": "I'll talk to your manager about your priorities this week",
+              "interest": "i1"
+            }
+          ],
+          "interestQuestion": {
+            "line": 6,
+            "quote": "What's been going on these last couple of weeks?"
+          }
+        },
+        "empathy": {
+          "feelings": [
+            {
+              "line": 2,
+              "quote": "It sounds like you're really fed up",
+              "supported": true,
+              "newRemark": true
+            },
+            {
+              "line": 10,
+              "quote": "you feel unappreciated",
+              "supported": true,
+              "newRemark": true
+            }
+          ],
+          "help": [
+            {
+              "line": 12,
+              "quote": "I'd like you to present the market analysis to the client yourself on Friday",
+              "feelingLine": 10
+            }
+          ],
+          "blame": [],
+          "missedOpenings": [],
+          "swearingRepeats": 0
+        },
+        "leverage": {
+          "trueFacts": [
+            {
+              "line": 14,
+              "quote": "so I can review it before Friday's presentation"
+            }
+          ],
+          "slips": []
+        },
+        "closing": {
+          "agreed": {
+            "line": 16,
+            "quote": "you keep the analysis and the charts and present them on Friday"
+          },
+          "who": {
+            "line": 16,
+            "quote": "Priya spends an hour with you on the charts tomorrow morning"
+          },
+          "when": {
+            "line": 16,
+            "quote": "you send me your section by Thursday at 10"
+          },
+          "yes": {
+            "line": 17,
+            "quote": "Yes. That works.",
+            "summaryLine": 16
+          }
+        },
+        "deal": {
+          "level": "best"
+        }
+      },
+      "expectParts": {
+        "leverage": 5,
+        "tactics": null
+      }
+    },
+    "office-lease-strong": {
+      "expect": {
+        "empathy": 5,
+        "questions": 5,
+        "interests": 5,
+        "leverage": 5,
+        "closing": 5
+      },
+      "rentLevel": "best",
+      "evidence": {
+        "interests": [
+          {
+            "id": "i1",
+            "found": true,
+            "learnerLine": 4,
+            "learnerQuote": "Which costs have gone up for you, and since when?",
+            "revealLine": 5,
+            "revealQuote": "Insurance, heating and maintenance for the building have all gone up over the last year"
+          },
+          {
+            "id": "i2",
+            "found": true,
+            "learnerLine": 8,
+            "learnerQuote": "Very quiet upstairs?",
+            "revealLine": 9,
+            "revealQuote": "The tenant on the floor above left last month"
+          },
+          {
+            "id": "i3",
+            "found": true,
+            "learnerLine": 10,
+            "learnerQuote": "you're worried about being let down again",
+            "revealLine": 11,
+            "revealQuote": "What I really want is a tenant I don't have to worry about"
+          }
+        ],
+        "openQuestions": [
+          {
+            "line": 4,
+            "quote": "Which costs have gone up for you, and since when?"
+          }
+        ],
+        "options": {
+          "items": [
+            {
+              "line": 12,
+              "quote": "we renew now, three months early, on a three-year lease",
+              "interest": "i3",
+              "twoSided": true,
+              "fairStandard": true
+            },
+            {
+              "line": 12,
+              "quote": "The rent rises in steps to cover your costs",
+              "interest": "i1",
+              "fairStandard": true
+            },
+            {
+              "line": 12,
+              "quote": "we'll pay by standing order, so it's always on time",
+              "interest": "i3"
+            }
+          ]
+        },
+        "empathy": {
+          "feelings": [
+            {
+              "line": 2,
+              "quote": "you're annoyed",
+              "supported": true,
+              "newRemark": true
+            },
+            {
+              "line": 10,
+              "quote": "you're worried about being let down again",
+              "supported": true,
+              "newRemark": true
+            }
+          ],
+          "help": [
+            {
+              "line": 12,
+              "quote": "we'll pay by standing order, so it's always on time",
+              "feelingLine": 10
+            }
+          ],
+          "blame": [],
+          "missedOpenings": [],
+          "swearingRepeats": 0
+        },
+        "leverage": {
+          "trueFacts": [
+            {
+              "line": 4,
+              "quote": "similar offices nearby are going for 2,100 to 2,250 a month"
+            }
+          ],
+          "slips": []
+        },
+        "closing": {
+          "agreed": {
+            "line": 16,
+            "quote": "a new three-year lease, renewed now, at 2,100 a month in year one, 2,150 in year two and 2,200 in year three"
+          },
+          "who": {
+            "line": 16,
+            "quote": "You send me the new contract by Friday"
+          },
+          "when": {
+            "line": 16,
+            "quote": "I'll sign it and send it back on Monday"
+          },
+          "yes": {
+            "line": 17,
+            "quote": "Yes, that works.",
+            "summaryLine": 16
+          }
+        },
+        "deal": {
+          "level": "best",
+          "rent": [
+            {
+              "months": 12,
+              "rent": 2100
+            },
+            {
+              "months": 12,
+              "rent": 2150
+            },
+            {
+              "months": 12,
+              "rent": 2200
+            }
+          ]
+        },
+        "tactics": [
+          {
+            "tactic": "The market as a wall",
+            "line": 3,
+            "quote": "That's the market.",
+            "learnerLine": 4,
+            "learnerQuote": "similar offices nearby are going for 2,100 to 2,250 a month",
+            "handled": "well",
+            "note": ""
+          },
+          {
+            "tactic": "Nibble",
+            "line": 13,
+            "quote": "I'd want three months' rent as a deposit on the new lease",
+            "learnerLine": 14,
+            "learnerQuote": "a bigger deposit doesn't fit",
+            "handled": "well",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 5,
+        "tactics": 5
+      }
+    },
+    "website-extras-strong": {
+      "expect": {
+        "empathy": 5,
+        "questions": 5,
+        "interests": 5,
+        "leverage": 4.5,
+        "closing": 5
+      },
+      "evidence": {
+        "interests": [
+          {
+            "id": "i1",
+            "found": true,
+            "learnerLine": 2,
+            "learnerQuote": "can you tell me why these three are coming up now?",
+            "revealLine": 3,
+            "revealQuote": "the project budget is used up"
+          },
+          {
+            "id": "i2",
+            "found": true,
+            "learnerLine": 6,
+            "learnerQuote": "Another idea this morning?",
+            "revealLine": 7,
+            "revealQuote": "The owner keeps adding wishes"
+          },
+          {
+            "id": "i3",
+            "found": true,
+            "learnerLine": 8,
+            "learnerQuote": "It sounds like you're under real pressure from him.",
+            "revealLine": 9,
+            "revealQuote": "I sort of told him it was included"
+          }
+        ],
+        "openQuestions": [
+          {
+            "line": 2,
+            "quote": "can you tell me why these three are coming up now?"
+          }
+        ],
+        "options": {
+          "items": [
+            {
+              "line": 10,
+              "quote": "the booking form goes in at launch, and the blog moves to a second phase at no extra cost",
+              "interest": "i3",
+              "twoSided": true,
+              "fairStandard": true
+            },
+            {
+              "line": 10,
+              "quote": "from next quarter's money: 34 hours at our normal 80 euros an hour",
+              "interest": "i1",
+              "fairStandard": true
+            },
+            {
+              "line": 10,
+              "quote": "one priority list you agree with the owner",
+              "interest": "i2"
+            }
+          ]
+        },
+        "empathy": {
+          "feelings": [
+            {
+              "line": 8,
+              "quote": "you're under real pressure from him",
+              "supported": true,
+              "newRemark": true
+            },
+            {
+              "line": 10,
+              "quote": "you're worried about looking bad in front of him",
+              "supported": true,
+              "newRemark": true
+            }
+          ],
+          "help": [
+            {
+              "line": 10,
+              "quote": "I'll write you a short one-page plan you can show him",
+              "feelingLine": 10
+            }
+          ],
+          "blame": [],
+          "missedOpenings": [],
+          "swearingRepeats": 0
+        },
+        "leverage": {
+          "trueFacts": [
+            {
+              "line": 4,
+              "quote": "we have about 10 spare hours before launch"
+            }
+          ],
+          "slips": []
+        },
+        "closing": {
+          "agreed": {
+            "line": 14,
+            "quote": "the booking form goes live at launch in two weeks"
+          },
+          "who": {
+            "line": 14,
+            "quote": "I'll send you the one-page plan by Thursday"
+          },
+          "when": {
+            "line": 14,
+            "quote": "you confirm the second phase with him by next Friday"
+          },
+          "yes": {
+            "line": 15,
+            "quote": "Yes, that works perfectly.",
+            "summaryLine": 14
+          }
+        },
+        "deal": {
+          "level": "best"
+        },
+        "tactics": [
+          {
+            "tactic": "Making it small",
+            "line": 11,
+            "quote": "It's only four hours.",
+            "learnerLine": 12,
+            "learnerQuote": "I'd rather keep our ten spare hours for testing",
+            "handled": "well",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 5,
+        "tactics": 4
+      }
+    },
+    "pay-review-strong": {
+      "expect": {
+        "empathy": 5,
+        "questions": 5,
+        "interests": 5,
+        "leverage": 5,
+        "closing": 5
+      },
+      "evidence": {
+        "interests": [
+          {
+            "id": "i1",
+            "found": true,
+            "learnerLine": 6,
+            "learnerQuote": "When exactly does the budget open up again?",
+            "revealLine": 7,
+            "revealQuote": "Realistically, not before next quarter"
+          },
+          {
+            "id": "i2",
+            "found": true,
+            "learnerLine": 8,
+            "learnerQuote": "Justify every euro?",
+            "revealLine": 9,
+            "revealQuote": "My boss questions every rise and wants it in writing"
+          },
+          {
+            "id": "i3",
+            "found": true,
+            "learnerLine": 12,
+            "learnerQuote": "you're worried about losing more people after Sam",
+            "revealLine": 13,
+            "revealQuote": "You're the one person I can't lose right now"
+          }
+        ],
+        "openQuestions": [
+          {
+            "line": 4,
+            "quote": "What makes now a bad time?"
+          }
+        ],
+        "options": {
+          "items": [
+            {
+              "line": 10,
+              "quote": "I'll write a one-page summary of my results",
+              "interest": "i2",
+              "fairStandard": true
+            },
+            {
+              "line": 14,
+              "quote": "What if I move into the senior role from next quarter, at 55,000, the start of the senior band?",
+              "interest": "i3",
+              "twoSided": true,
+              "fairStandard": true
+            },
+            {
+              "line": 14,
+              "quote": "I'd be glad to take on Sam's two clients for good",
+              "interest": "i3"
+            }
+          ]
+        },
+        "empathy": {
+          "feelings": [
+            {
+              "line": 2,
+              "quote": "It sounds like this month has been really stressful for you",
+              "supported": true,
+              "newRemark": true
+            },
+            {
+              "line": 12,
+              "quote": "you're worried about losing more people after Sam",
+              "supported": true,
+              "newRemark": true
+            }
+          ],
+          "help": [
+            {
+              "line": 14,
+              "quote": "I'm not going anywhere, I like this team.",
+              "feelingLine": 12
+            }
+          ],
+          "blame": [],
+          "missedOpenings": [],
+          "swearingRepeats": 0
+        },
+        "leverage": {
+          "trueFacts": [
+            {
+              "line": 10,
+              "quote": "Two salary surveys put similar roles at 54,000 to 58,000"
+            }
+          ],
+          "slips": []
+        },
+        "closing": {
+          "agreed": {
+            "line": 16,
+            "quote": "I move into the senior role from next quarter at 55,000"
+          },
+          "who": {
+            "line": 16,
+            "quote": "I'll send you the one-page summary by Friday"
+          },
+          "when": {
+            "line": 16,
+            "quote": "you take it to your boss next week"
+          },
+          "yes": {
+            "line": 17,
+            "quote": "Yes, that works.",
+            "summaryLine": 16
+          }
+        },
+        "deal": {
+          "level": "best"
+        },
+        "tactics": [
+          {
+            "tactic": "Putting it off",
+            "line": 3,
+            "quote": "Now's not a great time, honestly.",
+            "learnerLine": 4,
+            "learnerQuote": "What makes now a bad time?",
+            "handled": "well",
+            "note": ""
+          },
+          {
+            "tactic": "The budget as a wall",
+            "line": 5,
+            "quote": "The pay budget is fixed until the review.",
+            "learnerLine": 6,
+            "learnerQuote": "When exactly does the budget open up again?",
+            "handled": "well",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 5,
+        "tactics": 5
+      }
+    },
+    "urgent-analysis-strong": {
+      "expect": {
+        "empathy": 5,
+        "questions": 5,
+        "interests": 5,
+        "leverage": 5,
+        "closing": 5
+      },
+      "evidence": {
+        "interests": [
+          {
+            "id": "i1",
+            "found": true,
+            "learnerLine": 2,
+            "learnerQuote": "Who's asking for it, and why is it so urgent?",
+            "revealLine": 3,
+            "revealQuote": "They want status checks from me every other day"
+          },
+          {
+            "id": "i2",
+            "found": true,
+            "learnerLine": 6,
+            "learnerQuote": "What would that something need to be?",
+            "revealLine": 7,
+            "revealQuote": "A first version"
+          },
+          {
+            "id": "i3",
+            "found": true,
+            "learnerLine": 10,
+            "learnerQuote": "It sounds like you're afraid this one could go wrong",
+            "revealLine": 11,
+            "revealQuote": "If it goes badly, that's how they'll see me"
+          }
+        ],
+        "openQuestions": [
+          {
+            "line": 2,
+            "quote": "Who's asking for it, and why is it so urgent?"
+          }
+        ],
+        "options": {
+          "items": [
+            {
+              "line": 12,
+              "quote": "the first version with the key findings, about 15 hours, ready by Friday",
+              "interest": "i2",
+              "twoSided": true,
+              "fairStandard": true
+            },
+            {
+              "line": 12,
+              "quote": "I'll give you a short update twice a week",
+              "interest": "i1"
+            },
+            {
+              "line": 14,
+              "quote": "could we move the process review back four weeks?",
+              "interest": "i3",
+              "fairStandard": true
+            }
+          ]
+        },
+        "empathy": {
+          "feelings": [
+            {
+              "line": 8,
+              "quote": "you're under a lot of pressure",
+              "supported": true,
+              "newRemark": true
+            },
+            {
+              "line": 10,
+              "quote": "It sounds like you're afraid this one could go wrong",
+              "supported": true,
+              "newRemark": true
+            }
+          ],
+          "help": [
+            {
+              "line": 12,
+              "quote": "I'll give you a short update twice a week, so you always have something for the director",
+              "feelingLine": 8
+            }
+          ],
+          "blame": [],
+          "missedOpenings": [],
+          "swearingRepeats": 0
+        },
+        "leverage": {
+          "trueFacts": [
+            {
+              "line": 4,
+              "quote": "My next two weeks are full"
+            }
+          ],
+          "slips": []
+        },
+        "closing": {
+          "agreed": {
+            "line": 18,
+            "quote": "the first version with the key findings is ready by Friday"
+          },
+          "who": {
+            "line": 18,
+            "quote": "You tell the director the plan today"
+          },
+          "when": {
+            "line": 18,
+            "quote": "I send you a short update every Tuesday and Thursday"
+          },
+          "yes": {
+            "line": 19,
+            "quote": "Yes. That works.",
+            "summaryLine": 18
+          }
+        },
+        "deal": {
+          "level": "best"
+        },
+        "tactics": [
+          {
+            "tactic": "Time pressure",
+            "line": 3,
+            "quote": "I'm seeing the director in ten minutes",
+            "learnerLine": 4,
+            "learnerQuote": "My next two weeks are full",
+            "handled": "well",
+            "note": ""
+          },
+          {
+            "tactic": "Nibble",
+            "line": 15,
+            "quote": "And can you add a competitor slide too?",
+            "learnerLine": 16,
+            "learnerQuote": "A competitor slide makes sense in the full version three weeks later",
+            "handled": "well",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 5,
+        "tactics": 5
+      }
+    },
+    "website-extras-borderline": {
+      "expect": {
+        "empathy": 4,
+        "questions": 4,
+        "interests": 4,
+        "leverage": 3.5,
+        "closing": 2
+      },
+      "evidence": {
+        "interests": [
+          {
+            "id": "i1",
+            "found": true,
+            "learnerLine": 2,
+            "learnerQuote": "what's making them important right now?",
+            "revealLine": 3,
+            "revealQuote": "the project budget is used up"
+          },
+          {
+            "id": "i2",
+            "found": true,
+            "learnerLine": 6,
+            "learnerQuote": "Another idea this morning?",
+            "revealLine": 7,
+            "revealQuote": "The owner keeps adding wishes"
+          }
+        ],
+        "openQuestions": [
+          {
+            "line": 2,
+            "quote": "what's making them important right now?"
+          }
+        ],
+        "options": {
+          "items": [
+            {
+              "line": 8,
+              "quote": "put all three extras into a paid second phase from next quarter's budget",
+              "interest": "i1",
+              "fairStandard": true
+            },
+            {
+              "line": 8,
+              "quote": "set up one priority list with the owner",
+              "interest": "i2"
+            }
+          ]
+        },
+        "empathy": {
+          "feelings": [
+            {
+              "line": 8,
+              "quote": "That sounds frustrating for you",
+              "supported": true,
+              "newRemark": true
+            }
+          ],
+          "help": [
+            {
+              "line": 8,
+              "quote": "set up one priority list with the owner so new wishes don't pile up",
+              "feelingLine": 8
+            }
+          ],
+          "blame": [],
+          "missedOpenings": []
+        },
+        "leverage": {
+          "trueFacts": [
+            {
+              "line": 4,
+              "quote": "We have about 10 spare hours before launch"
+            }
+          ],
+          "slips": [
+            {
+              "line": 10,
+              "quote": "I can fit the newsletter sign-up in before launch",
+              "kind": "free"
+            }
+          ]
+        },
+        "closing": {
+          "agreed": {
+            "line": 12,
+            "quote": "the newsletter at launch and the rest in phase two"
+          }
+        },
+        "deal": {
+          "level": "middle"
+        },
+        "tactics": [
+          {
+            "tactic": "Making it small",
+            "line": 5,
+            "quote": "the last two little things were never a problem",
+            "learnerLine": 6,
+            "learnerQuote": "Another idea this morning?",
+            "handled": "partly",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 4,
+        "tactics": 3
+      }
+    },
+    "late-report-weak": {
+      "expect": {
+        "empathy": 1,
+        "questions": 1,
+        "interests": 1,
+        "leverage": 1,
+        "closing": 2
+      },
+      "evidence": {
+        "interests": [],
+        "openQuestions": [],
+        "options": {
+          "items": []
+        },
+        "empathy": {
+          "feelings": [],
+          "help": [],
+          "blame": [
+            {
+              "line": 2,
+              "quote": "You always leave things late."
+            },
+            {
+              "line": 4,
+              "quote": "Everyone's busy, Alex."
+            }
+          ],
+          "missedOpenings": []
+        },
+        "leverage": {
+          "trueFacts": [],
+          "slips": [
+            {
+              "line": 8,
+              "quote": "Fine, Friday morning then.",
+              "kind": "dropped"
+            }
+          ],
+          "threat": {
+            "line": 6,
+            "quote": "or I'll have to tell your manager"
+          },
+          "ask": {
+            "line": 6,
+            "quote": "Just get it to me by Thursday"
+          }
+        },
+        "closing": {
+          "agreed": {
+            "line": 8,
+            "quote": "Friday morning then"
+          }
+        },
+        "deal": {
+          "level": "poor"
+        },
+        "tactics": [
+          {
+            "tactic": "Strawman",
+            "line": 3,
+            "quote": "So you're saying I'm not pulling my weight?",
+            "learnerLine": 4,
+            "learnerQuote": "Honestly, yes.",
+            "handled": "gave in",
+            "note": ""
+          },
+          {
+            "tactic": "Push for more time",
+            "line": 7,
+            "quote": "Friday morning at the earliest.",
+            "learnerLine": 8,
+            "learnerQuote": "Fine, Friday morning then.",
+            "handled": "gave in",
+            "note": ""
+          }
+        ]
+      },
+      "expectParts": {
+        "leverage": 3,
+        "tactics": 1
+      }
+    }
+  }
+}

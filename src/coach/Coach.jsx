@@ -32,6 +32,8 @@ import { useKeepAwake } from './keepAwake.js'
 import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
 import { practiceTurn, practiceScore, practiceSessions, askHint, prepHint } from './practiceApi.js'
+import { ArenaLangContext, useArenaDe, scenarioView, levelName, RANKS_DE } from './arenaDe.js'
+import { ARENA_LANGS, GERMAN_FORMS, cleanLang, cleanForm, savedArenaLang, saveArenaLang, savedArenaForm, saveArenaForm, langOfTurns, formOfTurns, openingFor, germanCharacter } from './arenaLang.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
 import { wakeAudio } from '../activities/audioShared.js'
 import { TALK_MINUTES, WRAP_MINUTES, timeLeftMs, timeUp } from './clock.js'
@@ -51,16 +53,17 @@ const PersonIcon = () => (
 )
 
 export function VoiceToggle({ voice, voiceLabel }) {
+  const de = useArenaDe()
   if (!voice.canSpeak) return null
   return (
     <>
     <button type="button" className={'btn btn-sm voice-toggle' + (voice.voiceOn ? ' on' : '')} aria-pressed={voice.voiceOn}
       onClick={() => { if (voice.voiceOn) voice.stopSpeaking(); voice.setVoiceOn(!voice.voiceOn) }}>
-      <SpeakerIcon off={!voice.voiceOn} /> {voice.voiceOn ? 'Voice on' : 'Voice off'}
+      <SpeakerIcon off={!voice.voiceOn} /> {de ? (voice.voiceOn ? 'Stimme an' : 'Stimme aus') : voice.voiceOn ? 'Voice on' : 'Voice off'}
     </button>
     {voice.voiceOn && (
       <div className="voice-pick" role="radiogroup" aria-label="Speaking speed">
-        <span className="voice-pick-label">Speed</span>
+        <span className="voice-pick-label">{de ? 'Tempo' : 'Speed'}</span>
         {SPEEDS.map((x) => (
           <button key={x.rate} type="button" role="radio" aria-checked={voice.rate === x.rate} className={'voice-pick-opt' + (voice.rate === x.rate ? ' on' : '')}
             onClick={() => voice.setRate(x.rate)}>{x.label}</button>
@@ -69,8 +72,8 @@ export function VoiceToggle({ voice, voiceLabel }) {
     )}
     {voice.canChooseVoice && voice.voiceOn && (
       <div className="voice-pick" role="radiogroup" aria-label={voiceLabel || 'Which voice to hear'}>
-        <span className="voice-pick-label">{voiceLabel || 'Voice'}</span>
-        {[['female', 'Female'], ['male', 'Male']].map(([g, label]) => (
+        <span className="voice-pick-label">{voiceLabel || (de ? 'Stimme' : 'Voice')}</span>
+        {(de ? [['female', 'Weiblich'], ['male', 'Männlich']] : [['female', 'Female'], ['male', 'Male']]).map(([g, label]) => (
           <button key={g} type="button" role="radio" aria-checked={voice.gender === g} className={'voice-pick-opt' + (voice.gender === g ? ' on' : '')}
             onClick={() => { if (voice.gender !== g) { voice.stopSpeaking(); voice.setGender(g) } }}>
             <PersonIcon /> {label}
@@ -89,6 +92,7 @@ const HANDS_FREE_WAIT_MS = 60000
 // onStop: what a tap does while listening (default: end the turn). verbatim: keep fillers and sounds.
 export function MicButton({ voice, onText, onFinal, disabled, measure = false, context, onStop, verbatim = false, stopLabel = 'Stop listening', glow = false }) {
   const [gate, micCheck] = useMicGate()
+  const de = useArenaDe()
   if (!voice.canListen) return (
     <button type="button" className="btn btn-sm mic-btn off" disabled={disabled} aria-label="How to speak instead of typing" onClick={() => voice.dictationTip()}><MicIcon /></button>
   )
@@ -96,7 +100,7 @@ export function MicButton({ voice, onText, onFinal, disabled, measure = false, c
   return (
     <>
       <button type="button" className={'btn btn-sm mic-btn' + (voice.listening ? ' listening' : '') + (glow ? ' glow' : '')} disabled={disabled || voice.transcribing}
-        aria-label={voice.listening ? stopLabel : 'Speak instead of typing'} title={voice.listening ? stopLabel : undefined} aria-pressed={voice.listening}
+        aria-label={voice.listening ? stopLabel : de ? 'Sprechen statt schreiben' : 'Speak instead of typing'} title={voice.listening ? stopLabel : undefined} aria-pressed={voice.listening}
         onClick={() => (voice.listening ? (onStop || go)() : gate(go))}><MicIcon /></button>
       {micCheck}
     </>
@@ -104,16 +108,20 @@ export function MicButton({ voice, onText, onFinal, disabled, measure = false, c
 }
 // A voice note with the microphone test next to it (shown when a spoken turn did not come through).
 export function MicNote({ voice }) {
+  const de = useArenaDe()
   if (!voice.micNote) return null
-  return <p className="small muted">{voice.micNote} {voice.canListen && <MicTestButton className="linklike small" label="Test your microphone" />}</p>
+  return <p className="small muted">{voice.micNote} {voice.canListen && <MicTestButton className="linklike small" label={de ? 'Mikrofon testen' : 'Test your microphone'} />}</p>
 }
 // Empties the reply box, or drops a spoken turn that is still being heard ("Start over").
 export function ClearButton({ listening, onClick }) {
+  const de = useArenaDe()
+  if (de) return <button type="button" className="btn btn-sm input-clear" onClick={onClick} aria-label={listening ? 'Neu beginnen: Gesagtes verwerfen' : 'Feld leeren'}>{listening ? 'Neu beginnen' : 'Leeren'}</button>
   return <button type="button" className="btn btn-sm input-clear" onClick={onClick} aria-label={listening ? 'Start over: drop what you said' : 'Clear the box'}>{listening ? 'Start over' : 'Clear'}</button>
 }
 export function PlayButton({ voice, text }) {
+  const de = useArenaDe()
   if (!voice.canSpeak) return null
-  return <button type="button" className="play-btn" onClick={() => voice.speak(text)} aria-label="Read this reply aloud"><SpeakerIcon /> Listen</button>
+  return <button type="button" className="play-btn" onClick={() => voice.speak(text)} aria-label={de ? 'Diese Antwort vorlesen' : 'Read this reply aloud'}><SpeakerIcon /> {de ? 'Anhören' : 'Listen'}</button>
 }
 
 // ---- Shared plumbing -------------------------------------------------------
@@ -379,8 +387,18 @@ export function CoachLauncher() {
 
 // ---- Live sparring partner -------------------------------------------------
 
-export function Spar({ scenarioId, compact }) {
+// lang: 'de' starts the role-play in German (the Arena's admin switch, German trial of 31 December 2026).
+export function Spar({ scenarioId, compact, lang: startLang = 'en' }) {
   const sc = scenarioById(scenarioId)
+  // German page text (admins' Deutsch switch): view is for the screen only; sc stays English for the AI.
+  const de = useArenaDe()
+  const view = scenarioView(sc, de)
+  // A saved role-play picked up again keeps the language it started in.
+  const [resumed, setResumed] = useState(null) // { lang, form } of a picked-up role-play
+  // Sie or du (Raad, 31 December 2026): chosen on the role-play page, next to the description, before it starts.
+  const [startForm, setStartForm] = useState(savedArenaForm)
+  const lang = resumed?.lang || cleanLang(startLang)
+  const form = resumed?.form || cleanForm(startForm)
   const kb = useKb()
   const { ready, sample } = useSample()
   const { practice, recordPractice, admin } = useApp()
@@ -408,7 +426,7 @@ export function Spar({ scenarioId, compact }) {
   const { practiceLocked } = useCoachPlan()
   const arenaAccess = useArenaAccess()
   const locked = !arenaAccess || practiceLocked
-  const voice = useVoice({ alt: true, natural: sc.counterpart.voices ? { voices: sc.counterpart.voices, style: sc.counterpart.style } : null })
+  const voice = useVoice({ alt: true, lang, natural: sc.counterpart.voices ? { voices: sc.counterpart.voices, style: sc.counterpart.style } : null })
   const voiceOn = useRef(false); voiceOn.current = voice.voiceOn
   const hf = useRef(false); hf.current = handsFree
   const sendRef = useRef(null)
@@ -441,7 +459,7 @@ export function Spar({ scenarioId, compact }) {
     const lastLine = [...(turnsRef.current || [])].reverse().find((m) => m.role === 'assistant')?.content || ''
     if (x?.overlap && isEcho(t, lastLine)) {
       setDraft(''); spoken.current = null
-      setHint(`That sounded like ${sc.counterpart.name}'s own line coming back through your microphone, so it wasn't sent. Please say your reply again.`)
+      setHint(de ? `Das klang wie die Stimme von ${sc.counterpart.name}, die über Ihr Mikrofon zurückkam, daher wurde es nicht gesendet. Bitte sagen Sie Ihre Antwort noch einmal.` : `That sounded like ${sc.counterpart.name}'s own line coming back through your microphone, so it wasn't sent. Please say your reply again.`)
       if (hf.current) setTimeout(() => latest.current.listenNext(true), 50)
       return
     }
@@ -459,8 +477,10 @@ export function Spar({ scenarioId, compact }) {
   // Helps the speech service with names and numbers: the scenario and the counterpart's last lines.
   function sttContext() {
     const said = (turnsRef.current || []).filter((t) => t.role === 'assistant').slice(-2).map((t) => t.content).join(' ')
-    const facts = (sc.background || []).flatMap((b) => b.items).join(' ')
-    return `${sc.title}. ${sc.brief} ${facts} ${sc.counterpart.name} (${sc.counterpart.role}) just said: ${said}`.slice(-1400)
+    // German role-plays give the speech service the German briefing, so names and terms match what is said.
+    const shown = lang === 'de' ? scenarioView(sc, true) : sc
+    const facts = (shown.background || []).flatMap((b) => b.items).join(' ')
+    return `${shown.title}. ${shown.brief} ${facts} ${sc.counterpart.name} (${shown.counterpart.role}) ${lang === 'de' ? 'hat gerade gesagt' : 'just said'}: ${said}`.slice(-1400)
   }
   // Response time. The clock starts when the learner can really answer: when the character's voice has
   // finished (in hands-free, when the microphone has opened), or, for a line that was only shown as text,
@@ -562,17 +582,21 @@ export function Spar({ scenarioId, compact }) {
     if (mode === 'handsfree' || mode === 'mic') { voice.setVoiceOn(true); voiceOn.current = true }
     voice.stopSpeaking()
     session.current = null
+    setResumed(null)
+    const opening = openingFor(sc, startLang, startForm)
     resumeHandsFree.current = false
     setTurns([]); setEnded(false); endedRef.current = false; setWaitingOn(false); setNoScore(false); setReport(null); setScore(null); setErr(''); setHint(''); setDraft(''); setCue('')
     let release
     const hold = new Promise((r) => { release = r })
-    const cueFor = mode === 'handsfree' ? 'Your turn. Just speak: the microphone is on.' : mode === 'type' || !voice.canListen ? 'Your turn. Type your reply below.' : 'Your turn. Tap the microphone and speak.'
+    const cueFor = de
+      ? (mode === 'handsfree' ? 'Sie sind dran. Sprechen Sie einfach: Das Mikrofon ist an.' : mode === 'type' || !voice.canListen ? 'Sie sind dran. Schreiben Sie Ihre Antwort unten.' : 'Sie sind dran. Tippen Sie auf das Mikrofon und sprechen Sie.')
+      : mode === 'handsfree' ? 'Your turn. Just speak: the microphone is on.' : mode === 'type' || !voice.canListen ? 'Your turn. Type your reply below.' : 'Your turn. Tap the microphone and speak.'
     const showCue = () => { setCue(cueFor); clearTimeout(cueTimer.current); cueTimer.current = setTimeout(() => setCue(''), 7000) }
     const speaking = voiceOn.current || hf.current
     // The sound engine starts on this tap, during the countdown, instead of when the first turn opens.
     if (mode === 'handsfree' || mode === 'mic') wakeAudio()
     cueOnMic.current = null
-    if (speaking) voice.speak(sc.opening, () => {
+    if (speaking) voice.speak(opening, () => {
       if (hf.current && voice.canListen) { cueOnMic.current = showCue; afterSpeech() }
       else { afterSpeech(); showCue() }
     }, { hold })
@@ -583,9 +607,9 @@ export function Spar({ scenarioId, compact }) {
       n -= 1
       if (n > 0) return setCount(n)
       clearInterval(countTimer.current); setCount(0)
-      setTurns([{ role: 'assistant', content: sc.opening }])
+      setTurns([{ role: 'assistant', content: opening }])
       release()
-      if (!speaking) { yourTurn(false, sc.opening); showCue() }
+      if (!speaking) { yourTurn(false, opening); showCue() }
     }, 1000)
   }
 
@@ -601,6 +625,7 @@ export function Spar({ scenarioId, compact }) {
   function resume(saved) {
     voice.stopSpeaking(); voice.cancelListen()
     session.current = saved.id
+    setResumed({ lang: langOfTurns(saved.turns), form: formOfTurns(saved.turns) })
     setTurns(saved.turns.flatMap((t) => [{ role: t.role, content: t.content, ...(Number.isFinite(t.at) ? { at: t.at } : {}), ...(t.delivery ? { delivery: t.delivery } : {}) }, ...(Array.isArray(t.hints) ? t.hints.map((h) => ({ role: 'tip', off: true, content: h.text })) : [])]))
     // Reached the reply limit or the 20 minutes: only the report is left.
     const full = saved.turns.filter((t) => t.role === 'user').length >= LIMIT_TURNS || timeUp(saved.turns)
@@ -678,7 +703,7 @@ export function Spar({ scenarioId, compact }) {
     try {
       let text, free = false, note = false
       if (isLive) {
-        const r = await practiceTurn({ scenarioId: sc.id, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive, voice: !!sp })
+        const r = await practiceTurn({ scenarioId: sc.id, lang, form, sessionId: session.current, message: msg, delivery, turns: past, signal: ctl.current.signal, onText: onLive, voice: !!sp })
         tm.done = performance.now(); tm.server = r.timing || ''
         if (admin) setSpeed({ ...tm })
         session.current = r.sessionId || session.current // also when not saved: the server then scores what the browser sends
@@ -691,7 +716,7 @@ export function Spar({ scenarioId, compact }) {
         const ledger = numberLedger(history.filter(inPlay), sc.counterpart.name)
         const pace = pacingNote(history.filter((t) => inPlay(t) && t.role === 'user').length, sc.counterpart.name)
         const l1note = sc.design === 'l1' ? l1TurnNote(history.filter((t) => inPlay(t) && t.role === 'user').length) + '\n\n' : ''
-        const input = (sc.design === 'l1' ? L1_SPAR_RULES(sc) : SPAR_RULES(sc)) + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${l1note}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
+        const input = (sc.design === 'l1' ? L1_SPAR_RULES(sc) : SPAR_RULES(sc)) + (lang === 'de' ? '\n\n' + germanCharacter(form) : '') + `\n\nCONVERSATION SO FAR\n${transcript}\n\n${ledger ? ledger + '\n\n' : ''}${l1note}${pace ? pace + '\n\n' : ''}Write ${sc.counterpart.name}'s next reply only.`
         text = (await sample(input, { cache: false, modelTier: 'quick', purpose: 'practice', signal: ctl.current.signal, onText: ({ text }) => onLive(text) })).text
       }
       if (text.trimStart().startsWith(SAFETY_TOKEN)) {
@@ -739,7 +764,7 @@ export function Spar({ scenarioId, compact }) {
       const showCue = () => { setCue(cueText); clearTimeout(cueTimer.current); cueTimer.current = setTimeout(() => setCue(''), 7000) }
       if (again) { setHandsFree(true); hf.current = true }
       setCue('')
-      countdown(held ? `${sc.counterpart.name} is about to speak` : 'Your turn is coming up', () => {
+      countdown(held ? (de ? `${sc.counterpart.name} beginnt gleich zu sprechen` : `${sc.counterpart.name} is about to speak`) : de ? 'Gleich sind Sie dran' : 'Your turn is coming up', () => {
         if (endedRef.current) return
         if (held) {
           // The character answers the line; hands-free then opens the microphone after the reply, with the cue.
@@ -846,18 +871,20 @@ export function Spar({ scenarioId, compact }) {
     <div className={'activity spar' + (compact ? ' compact' : '')}>
       {micCheck}
       {setup && <ArenaSetup sc={sc} voice={voice} onCancel={() => setSetup(false)} onStart={begin} />}
-      <span className="eyebrow" style={{ color: 'var(--orange-ink)' }}>Live sparring partner · AI role-play{isLive ? '' : ' (premium prototype)'} · {sc.level}</span>
-      <h4>{sc.title}</h4>
+      <span className="eyebrow" style={{ color: 'var(--orange-ink)' }}>{de ? 'Live-Sparringspartner · KI-Rollenspiel' : 'Live sparring partner · AI role-play'}{isLive ? '' : ' (premium prototype)'} · {levelName(de, sc.level)}</span>
+      <h4>{view.title}</h4>
       <div className="spar-brief ch-premise">
         <img src={sc.img} alt="" />
         <div>
-          <p><strong>Your role:</strong> {sc.you}.</p>
-          <p>{sc.brief}</p>
-          <p className="small muted">You'll negotiate with {sc.counterpart.name} ({sc.counterpart.role}), played by the AI. Type or say what you would say{canHandsFree ? ', or switch on hands-free to talk it through like a phone call' : ''}. When you're done, ask for your feedback report and score.</p>
+          <p><strong>{de ? 'Ihre Rolle:' : 'Your role:'}</strong> {view.you}.</p>
+          <p>{view.brief}</p>
+          <p className="small muted">{de
+            ? `Sie verhandeln mit ${sc.counterpart.name} (${view.counterpart.role}), gespielt von der KI. Schreiben oder sagen Sie, was Sie sagen würden${canHandsFree ? ', oder schalten Sie den Freisprechmodus ein, um es wie ein Telefonat zu führen' : ''}. Wenn Sie fertig sind, fordern Sie Ihren Feedback-Bericht und Ihre Punktzahl an.`
+            : `You'll negotiate with ${sc.counterpart.name} (${sc.counterpart.role}), played by the AI. Type or say what you would say${canHandsFree ? ', or switch on hands-free to talk it through like a phone call' : ''}. When you're done, ask for your feedback report and score.`}</p>
         </div>
       </div>
       {sc.styleKey && <StyleGapNote sc={sc} />}
-      {sc.background?.length > 0 && <BriefCards bg={sc.background} />}
+      {view.background?.length > 0 && <BriefCards bg={view.background} />}
       {sc.design === 'l1' && <GradedCard />}
       <RouteCard sc={sc} />
       {isLive && sc.design && <ModelTalkCard sc={sc} refreshKey={history.length} onTokens={refreshCoachPlan} />}
@@ -866,13 +893,24 @@ export function Spar({ scenarioId, compact }) {
       {isLive && <SavedChats sc={sc} list={saved} busy={busy || reporting} onContinue={resume} />}
       {!ready ? <p className="small muted">Starting…</p> : !sample ? <Unavailable /> : locked && !report ? (arenaAccess ? <TopUpCard /> : <ArenaUnlockCard compact />) : !turns ? (
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
-          <button className="btn btn-primary" onClick={start}>Start the negotiation</button>
+          {cleanLang(startLang) === 'de' && (
+            <div className="arena-form" role="group" aria-label={de ? 'Anrede auf Deutsch' : 'Form of address in German'}>
+              <span className="small">{de ? `${sc.counterpart.name} spricht Sie an mit` : `In German, ${sc.counterpart.name} addresses you as`}</span>
+              <span className="arena-form-btns">
+                {GERMAN_FORMS.map((f) => (
+                  <button key={f.id} type="button" className={'btn btn-sm' + (cleanForm(startForm) === f.id ? ' btn-primary' : '')} aria-pressed={cleanForm(startForm) === f.id}
+                    onClick={() => { setStartForm(f.id); saveArenaForm(f.id) }}>{f.label}</button>
+                ))}
+              </span>
+            </div>
+          )}
+          <button className="btn btn-primary" onClick={start}>{de ? 'Verhandlung starten' : 'Start the negotiation'}</button>
           {!canHandsFree && <VoiceToggle voice={voice} />}
         </div>
       ) : (
         <>
           <div className="spar-log" aria-live="polite" ref={logRef} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60 }}>
-            {count > 0 && <div className="spar-countdown" role="status" aria-label={`Starting in ${count}`}><span key={count}>{count}</span><small>{countLabel || `${sc.counterpart.name} is about to speak`}</small></div>}
+            {count > 0 && <div className="spar-countdown" role="status" aria-label={de ? `Start in ${count}` : `Starting in ${count}`}><span key={count}>{count}</span><small>{countLabel || (de ? `${sc.counterpart.name} beginnt gleich zu sprechen` : `${sc.counterpart.name} is about to speak`)}</small></div>}
             {turns.map((t, i) => <SparLine key={i} t={t} sc={sc} voice={voice} onPress={press} busy={busy} />)}
             {busy && <SparLine t={{ role: 'assistant', content: live }} sc={sc} typing={!live} />}
             <div ref={end} />
@@ -882,11 +920,13 @@ export function Spar({ scenarioId, compact }) {
           <MicNote voice={voice} />
           {handsFree && !ended && paused && !busy && !voice.listening && !voice.speaking && !voice.transcribing ? (
             <div className="ch-paused" role="status">
-              <strong>Still there?</strong>
-              <p className="small">We didn't hear anything, so we've paused listening. Your conversation is saved. Carry on when you're ready, or type your reply below.</p>
-              <div><button className="btn btn-primary btn-sm" onClick={() => listenNext()}>Carry on</button></div>
+              <strong>{de ? 'Noch da?' : 'Still there?'}</strong>
+              <p className="small">{de ? 'Wir haben nichts gehört und das Zuhören pausiert. Ihr Gespräch ist gespeichert. Machen Sie weiter, wenn Sie bereit sind, oder schreiben Sie Ihre Antwort unten.' : "We didn't hear anything, so we've paused listening. Your conversation is saved. Carry on when you're ready, or type your reply below."}</p>
+              <div><button className="btn btn-primary btn-sm" onClick={() => listenNext()}>{de ? 'Weitermachen' : 'Carry on'}</button></div>
             </div>
-          ) : handsFree && !ended && <p className="small hands-free-status" role="status">{voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
+          ) : handsFree && !ended && <p className="small hands-free-status" role="status">{de
+            ? (voice.listening ? (quiet ? `Wird in ${quiet} gesendet… (weitersprechen, um fortzufahren)` : (hint ? hint + ' ' : '') + 'Ich höre zu… sprechen Sie jetzt. Ihre Antwort wird nach einer Pause gesendet, oder tippen Sie auf Jetzt senden. Etwas aus Versehen gesagt? Tippen Sie auf Neu beginnen. Um den Freisprechmodus zu beenden, tippen Sie auf das Mikrofon.') : voice.transcribing ? 'Ich schreibe auf, was Sie gesagt haben…' : voice.speaking ? `${sc.counterpart.name} spricht…` : busy ? `${sc.counterpart.name} überlegt…` : hint || 'Der Freisprechmodus ist an.')
+            : voice.listening ? (quiet ? `Sending in ${quiet}… (keep talking to carry on)` : (hint ? hint + ' ' : '') + `Listening… speak now. Your turn is sent after a ${PAUSE_LABEL} pause, or tap Send now.` + ' Said something by mistake? Tap Start over. To stop hands-free, tap the microphone.') : voice.transcribing ? 'Writing down what you said…' : voice.speaking ? `${sc.counterpart.name} is speaking…` : busy ? `${sc.counterpart.name} is thinking…` : hint || 'Hands-free is on.'}</p>}
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
           {admin && speed && !report && <SpeedLine t={speed} />}
@@ -895,46 +935,48 @@ export function Spar({ scenarioId, compact }) {
           {!report && learnerTurns > 0 && <TalkClock turns={turns} running={!ended && !waitingOn} ended={ended} onUp={timeOut} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
           {!ended && !waitingOn && count === 0 && !report && learnerTurns > 0 && session.current && !busy && turns[turns.length - 1]?.role === 'assistant' && (
-            hintsTaken >= HINTS_MAX ? <p className="small muted">You've used all {HINTS_MAX} hints for this role-play.</p>
-            : !hintAsk ? <div><button type="button" className="btn btn-sm hint-btn" disabled={hintBusy} onClick={askForHint}>{hintBusy ? 'Writing your hint…' : <>Need a hint? <span className="hint-cost">−{HINT_POINTS} points · {HINTS_MAX - hintsTaken} left</span></>}</button></div>
+            hintsTaken >= HINTS_MAX ? <p className="small muted">{de ? `Sie haben alle ${HINTS_MAX} Tipps für dieses Rollenspiel genutzt.` : `You've used all ${HINTS_MAX} hints for this role-play.`}</p>
+            : !hintAsk ? <div><button type="button" className="btn btn-sm hint-btn" disabled={hintBusy} onClick={askForHint}>{hintBusy ? (de ? 'Ihr Tipp wird geschrieben…' : 'Writing your hint…') : de ? <>Brauchen Sie einen Tipp? <span className="hint-cost">−{HINT_POINTS} Punkte · noch {HINTS_MAX - hintsTaken}</span></> : <>Need a hint? <span className="hint-cost">−{HINT_POINTS} points · {HINTS_MAX - hintsTaken} left</span></>}</button></div>
             : (
-              <div className="hint-ask" role="alertdialog" aria-label="Take a hint?">
-                <p className="small"><strong>A hint takes {HINT_POINTS} points off your score for this role-play.</strong> It suggests your next move, not the words to say. {HINTS_MAX - hintsTaken} of {HINTS_MAX} left.</p>
+              <div className="hint-ask" role="alertdialog" aria-label={de ? 'Tipp nehmen?' : 'Take a hint?'}>
+                <p className="small">{de ? <><strong>Ein Tipp zieht {HINT_POINTS} Punkte von Ihrem Ergebnis für dieses Rollenspiel ab.</strong> Er schlägt Ihren nächsten Zug vor, nicht die Worte. Noch {HINTS_MAX - hintsTaken} von {HINTS_MAX}.</> : <><strong>A hint takes {HINT_POINTS} points off your score for this role-play.</strong> It suggests your next move, not the words to say. {HINTS_MAX - hintsTaken} of {HINTS_MAX} left.</>}</p>
                 <div className="row" style={{ gap: '.5rem' }}>
-                  <button className="btn btn-primary btn-sm" disabled={hintBusy} onClick={takeHint}>{hintBusy ? 'Writing your hint…' : `Yes, show a hint (−${HINT_POINTS})`}</button>
-                  <button className="btn btn-sm" disabled={hintBusy} onClick={() => setHintAsk(false)}>No, I'll try myself</button>
+                  <button className="btn btn-primary btn-sm" disabled={hintBusy} onClick={takeHint}>{hintBusy ? (de ? 'Ihr Tipp wird geschrieben…' : 'Writing your hint…') : de ? `Ja, Tipp zeigen (−${HINT_POINTS})` : `Yes, show a hint (−${HINT_POINTS})`}</button>
+                  <button className="btn btn-sm" disabled={hintBusy} onClick={() => setHintAsk(false)}>{de ? 'Nein, ich versuche es selbst' : "No, I'll try myself"}</button>
                 </div>
               </div>
             )
           )}
           {!ended && !waitingOn && count === 0 && (
             <form className="coach-input" onSubmit={(e) => { e.preventDefault(); send(draft, spoken.current) }}>
-              <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => { if (!typedAt.current && readyAt.current) typedAt.current = performance.now(); if (!e.target.value.trim()) spoken.current = null; setDraft(e.target.value) }} placeholder={voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : `Your reply to ${sc.counterpart.name}…`}
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(draft, spoken.current) } }} aria-label="Your reply" disabled={busy} />
+              <textarea ref={inputRef} rows={2} value={draft} onChange={(e) => { if (!typedAt.current && readyAt.current) typedAt.current = performance.now(); if (!e.target.value.trim()) spoken.current = null; setDraft(e.target.value) }} placeholder={de ? (voice.listening ? 'Ich höre zu… sprechen Sie jetzt' : voice.transcribing ? 'Ich schreibe auf, was Sie gesagt haben…' : `Ihre Antwort an ${sc.counterpart.name}…`) : voice.listening ? 'Listening… speak now' : voice.transcribing ? 'Writing down what you said…' : `Your reply to ${sc.counterpart.name}…`}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(draft, spoken.current) } }} aria-label={de ? 'Ihre Antwort' : 'Your reply'} disabled={busy} />
               {!busy && (draft || voice.listening || voice.transcribing) && <ClearButton listening={voice.listening || voice.transcribing} onClick={clearTurn} />}
               <MicButton voice={voice} disabled={busy} glow={!!cue && !cue.includes('Type')} measure verbatim context={sttContext} onText={(t) => { setCue(''); setDraft(t) }} onFinal={heard}
-                {...(handsFree ? { onStop: stopHandsFree, stopLabel: 'Stop hands-free' } : {})} />
+                {...(handsFree ? { onStop: stopHandsFree, stopLabel: de ? 'Freisprechen beenden' : 'Stop hands-free' } : {})} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
-                : handsFree && voice.listening ? <button type="button" className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>
-                : <button className="btn btn-primary btn-sm" disabled={!draft.trim() || hintBusy}>Send</button>}
+                : handsFree && voice.listening ? <button type="button" className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>{de ? 'Jetzt senden' : 'Send now'}</button>
+                : <button className="btn btn-primary btn-sm" disabled={!draft.trim() || hintBusy}>{de ? 'Senden' : 'Send'}</button>}
             </form>
           )}
           {early && !report && !reporting && (
-            <div className="early-end" role="alertdialog" aria-label="End the role-play early?">
-              <p className="small"><strong>You've given {learnerTurns} {learnerTurns === 1 ? 'reply' : 'replies'}.</strong> A {sc.level} role-play needs at least {MIN_TURNS[sc.level]} to qualify for passing, so this one can't clear the level. The report still uses {REPORT_TOKENS} tokens.</p>
+            <div className="early-end" role="alertdialog" aria-label={de ? 'Rollenspiel früher beenden?' : 'End the role-play early?'}>
+              {de
+                ? <p className="small"><strong>Sie haben {learnerTurns} {learnerTurns === 1 ? 'Antwort' : 'Antworten'} gegeben.</strong> Ein Rollenspiel der Stufe {levelName(de, sc.level)} braucht mindestens {MIN_TURNS[sc.level]}, um bestanden werden zu können, daher kann dieses die Stufe nicht abschließen. Der Bericht kostet trotzdem {REPORT_TOKENS} Tokens.</p>
+                : <p className="small"><strong>You've given {learnerTurns} {learnerTurns === 1 ? 'reply' : 'replies'}.</strong> A {sc.level} role-play needs at least {MIN_TURNS[sc.level]} to qualify for passing, so this one can't clear the level. The report still uses {REPORT_TOKENS} tokens.</p>}
               <div className="row" style={{ gap: '.5rem' }}>
-                <button className="btn btn-primary btn-sm" onClick={() => setEarly(false)}>Keep negotiating</button>
-                <button className="btn btn-sm" onClick={() => { setEarly(false); feedback() }}>End anyway</button>
+                <button className="btn btn-primary btn-sm" onClick={() => setEarly(false)}>{de ? 'Weiterverhandeln' : 'Keep negotiating'}</button>
+                <button className="btn btn-sm" onClick={() => { setEarly(false); feedback() }}>{de ? 'Trotzdem beenden' : 'End anyway'}</button>
               </div>
             </div>
           )}
           <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap' }}>
-            {!report && !noScore && !waitingOn && <button className="btn btn-dark" onClick={() => (!ended && learnerTurns < (MIN_TURNS[sc.level] || 0) ? setEarly(true) : feedback())} disabled={reporting || busy || learnerTurns < MIN_REPORT_TURNS}>{reporting ? 'Writing your feedback and score…' : ended ? 'Get my feedback and score' : 'End and get feedback'}</button>}
-            <button className="btn" onClick={start} disabled={busy || reporting}>Start again</button>
+            {!report && !noScore && !waitingOn && <button className="btn btn-dark" onClick={() => (!ended && learnerTurns < (MIN_TURNS[sc.level] || 0) ? setEarly(true) : feedback())} disabled={reporting || busy || learnerTurns < MIN_REPORT_TURNS}>{de ? (reporting ? 'Feedback und Punktzahl werden erstellt…' : ended ? 'Feedback und Punktzahl anfordern' : 'Beenden und Feedback anfordern') : reporting ? 'Writing your feedback and score…' : ended ? 'Get my feedback and score' : 'End and get feedback'}</button>}
+            <button className="btn" onClick={start} disabled={busy || reporting}>{de ? 'Neu starten' : 'Start again'}</button>
             <VoiceToggle voice={voice} />
             {canHandsFree && !ended && !waitingOn && <HandsFreeToggle on={handsFree} onClick={toggleHandsFree} />}
-            {voice.canListen && !ended && <MicTestButton />}
-            {learnerTurns < MIN_REPORT_TURNS && !report && <span className="small muted">Feedback unlocks after {MIN_REPORT_TURNS} of your replies.</span>}
+            {voice.canListen && !ended && <MicTestButton {...(de ? { label: 'Mikrofontest' } : {})} />}
+            {learnerTurns < MIN_REPORT_TURNS && !report && <span className="small muted">{de ? `Feedback ist nach ${MIN_REPORT_TURNS} Ihrer Antworten möglich.` : `Feedback unlocks after ${MIN_REPORT_TURNS} of your replies.`}</span>}
           </div>
           {report && <Report r={report} sc={sc} score={score} turns={turns} cards />}
           {report && <div className="row"><SavePdf sc={sc} turns={turns.filter(inPlay)} report={report} score={score} at={score?.at} /></div>}
@@ -947,6 +989,7 @@ export function Spar({ scenarioId, compact }) {
 // The 20-minute clock (Raad, 30 December 2026): talk time from the first reply, shown as minutes left.
 // A wait of more than 2 minutes between lines counts as 2, so a break costs little. Time never changes the score.
 function TalkClock({ turns, running, ended, onUp }) {
+  const de = useArenaDe()
   const [now, setNow] = useState(Date.now())
   useEffect(() => {
     if (!running) return
@@ -960,6 +1003,13 @@ function TalkClock({ turns, running, ended, onUp }) {
   const clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
   const wrap = secs <= WRAP_MINUTES * 60
   if (ended && secs > 0) return null
+  if (de) return (
+    <div className={'turn-meter talk-clock' + (secs <= 0 ? ' over' : wrap ? ' warn' : '')} role="timer">
+      <span className="small tnum">Verbleibende Zeit: {clock} von {TALK_MINUTES}:00</span>
+      {secs <= 0 ? <p className="small"><strong>Ihre {TALK_MINUTES} Minuten sind um.</strong> Fordern Sie Ihr Feedback und Ihre Punktzahl an.</p>
+        : wrap ? <p className="small"><strong>Zeit, zum Ende zu kommen.</strong> Steuern Sie auf eine Einigung oder einen klaren nächsten Schritt zu.</p> : null}
+    </div>
+  )
   return (
     <div className={'turn-meter talk-clock' + (secs <= 0 ? ' over' : wrap ? ' warn' : '')} role="timer">
       <span className="small tnum">Time left: {clock} of {TALK_MINUTES}:00</span>
@@ -992,14 +1042,15 @@ function SpeedLine({ t }) {
 }
 
 function TurnMeter({ n, ended }) {
+  const de = useArenaDe()
   const left = LIMIT_TURNS - n
   let note = null, tone = ''
-  if (n >= LIMIT_TURNS) { tone = ' over'; note = <><strong>That was the last exchange.</strong> Ask for your feedback and score.</> }
-  else if (n >= WARN_TURNS) { tone = ' warn'; note = <><strong>{left} {left === 1 ? 'exchange' : 'exchanges'} left.</strong> Start steering towards an agreement or a clear next step.</> }
+  if (n >= LIMIT_TURNS) { tone = ' over'; note = de ? <><strong>Das war der letzte Austausch.</strong> Fordern Sie Ihr Feedback und Ihre Punktzahl an.</> : <><strong>That was the last exchange.</strong> Ask for your feedback and score.</> }
+  else if (n >= WARN_TURNS) { tone = ' warn'; note = de ? <><strong>Noch {left} {left === 1 ? 'Austausch' : 'Wechsel'}.</strong> Steuern Sie jetzt auf eine Einigung oder einen klaren nächsten Schritt zu.</> : <><strong>{left} {left === 1 ? 'exchange' : 'exchanges'} left.</strong> Start steering towards an agreement or a clear next step.</> }
   if (ended && n < LIMIT_TURNS) note = null
   return (
     <div className={'turn-meter' + tone} role="status">
-      <span className="small tnum">Exchanges: {Math.min(n, LIMIT_TURNS)} of {LIMIT_TURNS}</span>
+      <span className="small tnum">{de ? 'Wechsel' : 'Exchanges'}: {Math.min(n, LIMIT_TURNS)} {de ? 'von' : 'of'} {LIMIT_TURNS}</span>
       {note && <p className="small">{note}</p>}
     </div>
   )
@@ -1009,6 +1060,23 @@ function TurnMeter({ n, ended }) {
 // One role-play as a row of token dots, then the Arena's tokens as role-plays (free to use on any level).
 export function TokenGuide() {
   const n = rolePlaysFor(ARENA_TOKENS)
+  const de = useArenaDe()
+  if (de) return (
+    <div className="token-guide">
+      <div className="tg-row">
+        <p className="small"><strong>1 Rollenspiel</strong> kostet bis zu {MAX_TOKENS_PER_ROLEPLAY} Tokens</p>
+        <div className="tg-dots" role="img" aria-label={`${LIMIT_TURNS} Nachrichten und ${REPORT_TOKENS} für den Bericht`}>
+          {Array.from({ length: MAX_TOKENS_PER_ROLEPLAY }, (_, i) => <span key={i} className={'tg-dot' + (i >= LIMIT_TURNS ? ' report' : '')} />)}
+        </div>
+        <p className="tg-legend small muted"><span><i className="tg-dot" /> {LIMIT_TURNS} Nachrichten</span><span><i className="tg-dot report" /> {REPORT_TOKENS} für den Bericht</span></p>
+      </div>
+      <div className="tg-row">
+        <p className="small"><strong>{ARENA_TOKENS} Tokens</strong> mit der Arena = mindestens <strong>{n} vollständige Rollenspiele</strong></p>
+        <span className="tg-plays" aria-hidden="true">{Array.from({ length: n }, (_, i) => <span key={i} className="tg-play"><Icon.chat /></span>)}</span>
+        <p className="small muted">Nutzen Sie sie für jedes Rollenspiel und jede Stufe. Kürzere Rollenspiele kosten weniger Tokens, oft bekommen Sie also mehr.</p>
+      </div>
+    </div>
+  )
   return (
     <div className="token-guide">
       <div className="tg-row">
@@ -1030,6 +1098,7 @@ export function TokenGuide() {
 // The set-up card before a role-play (Raad, 13 December 2026): microphone test when it is due, then how to
 // talk (hands-free, tap the microphone, or type), then a quiet room (headphones only as a tip, Raad 30 December), then Start.
 function ArenaSetup({ sc, voice, onCancel, onStart }) {
+  const de = useArenaDe()
   const [step, setStep] = useState(() => (needsMicCheck() ? 'mic' : 'ready'))
   const [mode, setMode] = useState('handsfree')
   const [quiet, setQuiet] = useState(false)
@@ -1043,7 +1112,11 @@ function ArenaSetup({ sc, voice, onCancel, onStart }) {
   if (step === 'mic') return <MicCheck first onClose={onCancel} onContinue={() => setStep('ready')} />
   const spoken = mode !== 'type'
   const ok = !spoken || quiet
-  const MODES = [
+  const MODES = de ? [
+    ['handsfree', 'Freisprechen', `Wie ein Telefonat. Sie hören ${sc.counterpart.name} und sprechen dann einfach: Ihre Antwort wird nach einer Pause gesendet. Ihr Mikrofon ist immer aus, während ${sc.counterpart.name} spricht.`],
+    ['mic', 'Mikrofon antippen', 'Tippen Sie für jede Antwort auf das Mikrofon, prüfen Sie den Text und senden Sie dann.'],
+    ['type', 'Antworten schreiben', `Sie hören ${sc.counterpart.name} trotzdem, wenn die Stimme an ist.`],
+  ] : [
     ['handsfree', 'Hands-free', `Like a phone call. You hear ${sc.counterpart.name}, then just speak: your turn is sent after a ${PAUSE_LABEL} pause. Your microphone is always off while ${sc.counterpart.name} talks.`],
     ['mic', 'Tap the microphone', 'Tap the microphone for each reply, check the words, then send.'],
     ['type', 'Type my replies', `You still hear ${sc.counterpart.name} if the voice is on.`],
@@ -1052,28 +1125,28 @@ function ArenaSetup({ sc, voice, onCancel, onStart }) {
     <div className="mic-check-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel() }}>
       <div className="mic-check card arena-setup" role="dialog" aria-modal="true" aria-labelledby="arena-setup-title" tabIndex={-1} ref={box}>
         <div>
-          <span className="eyebrow">Before you start</span>
-          <h3 id="arena-setup-title" style={{ margin: '.2rem 0 0' }}>Ready to negotiate with {sc.counterpart.name}?</h3>
+          <span className="eyebrow">{de ? 'Bevor Sie starten' : 'Before you start'}</span>
+          <h3 id="arena-setup-title" style={{ margin: '.2rem 0 0' }}>{de ? `Bereit für die Verhandlung mit ${sc.counterpart.name}?` : `Ready to negotiate with ${sc.counterpart.name}?`}</h3>
         </div>
         <fieldset className="setup-modes">
-          <legend className="small">Do you want to negotiate hands-free?</legend>
+          <legend className="small">{de ? 'Möchten Sie freisprechend verhandeln?' : 'Do you want to negotiate hands-free?'}</legend>
           {MODES.map(([k, label, note]) => (
             <label key={k} className={'setup-mode' + (mode === k ? ' on' : '')}>
               <input type="radio" name="arena-mode" checked={mode === k} onChange={() => setMode(k)} />
-              <span><strong>{label}</strong>{k === 'handsfree' && <span className="setup-tag">Recommended</span>}<br /><span className="small muted">{note}</span></span>
+              <span><strong>{label}</strong>{k === 'handsfree' && <span className="setup-tag">{de ? 'Empfohlen' : 'Recommended'}</span>}<br /><span className="small muted">{note}</span></span>
             </label>
           ))}
         </fieldset>
         {spoken && (
           <div className="stack" style={{ gap: '.45rem' }}>
-            <label className="waiver"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} /><span>I'm in a fairly quiet room.</span></label>
-            <p className="small muted" style={{ margin: 0 }}>Headphones work best, but your phone's or laptop's own microphone and speaker are fine too.</p>
+            <label className="waiver"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} /><span>{de ? 'Ich bin in einem ziemlich ruhigen Raum.' : "I'm in a fairly quiet room."}</span></label>
+            <p className="small muted" style={{ margin: 0 }}>{de ? 'Kopfhörer funktionieren am besten, aber Mikrofon und Lautsprecher Ihres Handys oder Laptops gehen auch.' : "Headphones work best, but your phone's or laptop's own microphone and speaker are fine too."}</p>
           </div>
         )}
         <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <button type="button" className="btn btn-primary" disabled={!ok} onClick={() => onStart(mode)}>Start</button>
-          <button type="button" className="btn btn-ghost" onClick={onCancel}>Not now</button>
-          {spoken && <button type="button" className="linklike small" onClick={() => setStep('mic')}>Test my microphone again</button>}
+          <button type="button" className="btn btn-ghost" onClick={onCancel}>{de ? 'Nicht jetzt' : 'Not now'}</button>
+          {spoken && <button type="button" className="linklike small" onClick={() => setStep('mic')}>{de ? 'Mikrofon noch einmal testen' : 'Test my microphone again'}</button>}
         </div>
       </div>
     </div>
@@ -1081,9 +1154,10 @@ function ArenaSetup({ sc, voice, onCancel, onStart }) {
 }
 
 export function HandsFreeToggle({ on, onClick, title = 'Talk it through like a phone call: the microphone opens after each reply and sends your turn when you stop talking.' }) {
+  const de = useArenaDe()
   return (
-    <button type="button" className={'btn btn-sm voice-toggle' + (on ? ' on' : '')} aria-pressed={on} onClick={onClick} title={title}>
-      <MicIcon /> {on ? 'Stop hands-free' : 'Hands-free'}
+    <button type="button" className={'btn btn-sm voice-toggle' + (on ? ' on' : '')} aria-pressed={on} onClick={onClick} title={de ? 'Wie ein Telefonat: Das Mikrofon öffnet nach jeder Antwort und sendet Ihre Antwort, wenn Sie aufhören zu sprechen.' : title}>
+      <MicIcon /> {de ? (on ? 'Freisprechen beenden' : 'Freisprechen') : on ? 'Stop hands-free' : 'Hands-free'}
     </button>
   )
 }
@@ -1155,6 +1229,7 @@ function SavedRolePlay({ x, sc }) {
 
 // Before a retry: the main points from the last feedback report, so the same mistakes aren't repeated.
 function LastAttempt({ x, sc }) {
+  const de = useArenaDe()
   const [open, setOpen] = useState(false)
   const r = x.attempt.report
   const score = savedScore(x, sc)
@@ -1166,30 +1241,30 @@ function LastAttempt({ x, sc }) {
   return (
     <div className="last-attempt">
       <div className="row" style={{ justifyContent: 'space-between', gap: '.5rem', flexWrap: 'wrap', alignItems: 'baseline' }}>
-        <span className="eyebrow">Before you try again: your last attempt</span>
-        <span className="small muted">{savedDate(x.attempt.created_at || x.updated_at || x.created_at)}{score?.overall != null ? <> · Score <strong className="tnum">{score.overall}</strong>{score.passed ? ' · Passed' : ''}</> : ''}</span>
+        <span className="eyebrow">{de ? 'Bevor Sie es noch einmal versuchen: Ihr letzter Versuch' : 'Before you try again: your last attempt'}</span>
+        <span className="small muted">{savedDate(x.attempt.created_at || x.updated_at || x.created_at)}{score?.overall != null ? <> · {de ? 'Punktzahl' : 'Score'} <strong className="tnum">{score.overall}</strong>{score.passed ? (de ? ' · Bestanden' : ' · Passed') : ''}</> : ''}</span>
       </div>
       {r.outcome && <p className="small">{r.outcome}</p>}
       {weak.length > 0 && (
         <div className="stack" style={{ gap: '.3rem' }}>
-          <h5>Where you lost points</h5>
+          <h5>{de ? 'Wo Sie Punkte verloren haben' : 'Where you lost points'}</h5>
           <ul className="small">{weak.map((s) => <li key={s.id}><strong>{name(s.id)} ({fmtScore(s.score)}/5).</strong> {s.reason}</li>)}</ul>
         </div>
       )}
       {missed.length > 0 && (
         <div className="stack" style={{ gap: '.3rem' }}>
-          <h5>Tactics to watch for</h5>
+          <h5>{de ? 'Taktiken, auf die Sie achten sollten' : 'Tactics to watch for'}</h5>
           <ul className="small">{missed.map((t, i) => <li key={i}><strong>{t.tactic}</strong>{t.note ? `: ${t.note}` : ''}</li>)}</ul>
         </div>
       )}
       {tips.length > 0 && (
         <div className="stack" style={{ gap: '.3rem' }}>
-          <h5>Try this time</h5>
+          <h5>{de ? 'Probieren Sie diesmal' : 'Try this time'}</h5>
           <ul className="small">{tips.map((s, i) => <li key={i}>{s.tip}{s.say && <><br /><strong>"{String(s.say).replace(/^"|"$/g, '')}"</strong></>}</li>)}</ul>
         </div>
       )}
       <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}>
-        <button type="button" className="btn btn-sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Hide the full report' : 'Read the full report and conversation'}</button>
+        <button type="button" className="btn btn-sm" onClick={() => setOpen(!open)} aria-expanded={open}>{de ? (open ? 'Ganzen Bericht ausblenden' : 'Ganzen Bericht und Gespräch lesen') : open ? 'Hide the full report' : 'Read the full report and conversation'}</button>
         <SavePdf sc={sc} turns={x.turns} report={r} score={score} at={x.attempt.created_at || x.updated_at} />
       </div>
       {open && <SavedRolePlay x={x} sc={sc} />}
@@ -1198,11 +1273,12 @@ function LastAttempt({ x, sc }) {
 }
 
 function SavedChats({ sc, list, busy, onContinue }) {
+  const de = useArenaDe()
   const [open, setOpen] = useState(null)
   if (!list?.length) return null
   return (
     <details className="saved-chats">
-      <summary><span className="eyebrow">Your saved role-plays</span> <span className="small muted">({list.length})</span></summary>
+      <summary><span className="eyebrow">{de ? 'Ihre gespeicherten Rollenspiele' : 'Your saved role-plays'}</span> <span className="small muted">({list.length})</span></summary>
       <ul className="saved-list">
         {list.map((x) => {
           const replies = x.turns.filter((t) => t.role === 'user').length
@@ -1210,11 +1286,12 @@ function SavedChats({ sc, list, busy, onContinue }) {
           return (
             <li key={x.id}>
               <div className="row saved-row">
-                <span className="small"><strong>{savedDate(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : x.endedEarly ? 'Ended early' : 'Not finished'}</span>
+                {de ? <span className="small"><strong>{savedDate(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'Antwort' : 'Antworten'} · {x.scored ? (a?.overall != null ? <>Punktzahl <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Bestanden' : ''}</> : 'Beendet') : x.endedEarly ? 'Vorzeitig beendet' : 'Nicht beendet'}</span>
+                  : <span className="small"><strong>{savedDate(x.updated_at || x.created_at)}</strong> · {replies} {replies === 1 ? 'reply' : 'replies'} · {x.scored ? (a?.overall != null ? <>Score <strong className="tnum">{a.overall}</strong>{a.passed ? ' · Passed' : ''}</> : 'Finished') : x.endedEarly ? 'Ended early' : 'Not finished'}</span>}
                 <span className="row" style={{ gap: '.4rem' }}>
-                  <button type="button" className="btn btn-sm" onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id}>{open === x.id ? 'Hide' : a?.report ? 'Read the report' : 'Read'}</button>
+                  <button type="button" className="btn btn-sm" onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id}>{de ? (open === x.id ? 'Ausblenden' : a?.report ? 'Bericht lesen' : 'Lesen') : open === x.id ? 'Hide' : a?.report ? 'Read the report' : 'Read'}</button>
                   <SavePdf sc={sc} turns={x.turns} report={a?.report} score={savedScore(x, sc)} at={a?.created_at || x.updated_at || x.created_at} />
-                  {!x.scored && <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => { setOpen(null); onContinue(x) }}>Continue</button>}
+                  {!x.scored && <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => { setOpen(null); onContinue(x) }}>{de ? 'Fortsetzen' : 'Continue'}</button>}
                 </span>
               </div>
               {open === x.id && <SavedRolePlay x={x} sc={sc} />}
@@ -1227,6 +1304,7 @@ function SavedChats({ sc, list, busy, onContinue }) {
 }
 
 function ScoreHistory({ attempts }) {
+  const de = useArenaDe()
   const scored = attempts.filter((a) => a.overall != null)
   const best = scored.length ? Math.max(...scored.map((a) => a.overall)) : null
   const latest = scored.length ? scored[scored.length - 1].overall : null
@@ -1236,9 +1314,9 @@ function ScoreHistory({ attempts }) {
   return (
     <div className="score-history">
       <div>
-        <span className="eyebrow">Your scores here</span>
-        <p className="small"><strong className="tnum">{best ?? '–'}</strong> best · <strong className="tnum">{latest ?? '–'}</strong> latest · {attempts.length} attempt{attempts.length === 1 ? '' : 's'}
-          {passed && <span className="pill pass-pill">Passed</span>}</p>
+        <span className="eyebrow">{de ? 'Ihre Punktzahlen hier' : 'Your scores here'}</span>
+        <p className="small"><strong className="tnum">{best ?? '–'}</strong> {de ? 'beste' : 'best'} · <strong className="tnum">{latest ?? '–'}</strong> {de ? 'letzte' : 'latest'} · {attempts.length} {de ? (attempts.length === 1 ? 'Versuch' : 'Versuche') : `attempt${attempts.length === 1 ? '' : 's'}`}
+          {passed && <span className="pill pass-pill">{de ? 'Bestanden' : 'Passed'}</span>}</p>
       </div>
       {pts.length > 0 && (
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Scores over time: ${pts.map((a) => a.overall).join(', ')}`}>
@@ -1273,11 +1351,11 @@ const REPORT_STEPS = ['Reading your conversation', 'Scoring the five skills with
 // The background as calm cards, goals first (Raad 28 Dec: the bullet wall was hard to read).
 const BRIEF_ICONS = { 'Your goals': 'target', 'The situation': 'doc', 'Who you are dealing with': 'users', 'What you know': 'compass', 'What is at stake': 'balance' }
 export function BriefCards({ bg }) {
-  const goals = bg.find((b) => b.h === 'Your goals')
+  const goals = bg.find((b) => (b.key || b.h) === 'Your goals')
   const rest = bg.filter((b) => b !== goals)
   const card = (b, cls = '') => (
     <div key={b.h} className={'ch-bcard ' + cls}>
-      <span className="ch-bico" aria-hidden="true">{(Icon[BRIEF_ICONS[b.h]] || Icon.doc)({ width: 18, height: 18 })}</span>
+      <span className="ch-bico" aria-hidden="true">{(Icon[BRIEF_ICONS[b.key || b.h]] || Icon.doc)({ width: 18, height: 18 })}</span>
       <div><h5>{b.h}</h5><ul>{b.items.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
     </div>
   )
@@ -1320,23 +1398,24 @@ export function ReportProgress({ steps = REPORT_STEPS, done = false }) {
 const inPlay = (t) => !t.off && t.role !== 'safety' && t.role !== 'safety-card'
 
 export function SparLine({ t, sc, typing, voice, onPress, busy }) {
-  if (t.role === 'tip') return <div className="spar-tip" role="note"><strong>Hint</strong> <span className="small">{t.content}</span></div>
+  const de = useArenaDe()
+  if (t.role === 'tip') return <div className="spar-tip" role="note"><strong>{de ? 'Tipp' : 'Hint'}</strong> <span className="small">{t.content}</span></div>
   if (t.role === 'safety-card') return <SafetyCard ev={t.ev} waiting={t.waiting} onPress={onPress} busy={busy} />
   if (t.role === 'safety') {
     return (
       <div className="spar-safety" role="alert">
-        <strong>Role-play paused</strong>
+        <strong>{de ? 'Rollenspiel pausiert' : 'Role-play paused'}</strong>
         <Md text={t.content} />
-        <p className="small muted">When you're ready, you can carry on with your next reply or start again.</p>
+        <p className="small muted">{de ? 'Wenn Sie bereit sind, können Sie mit Ihrer nächsten Antwort weitermachen oder neu starten.' : "When you're ready, you can carry on with your next reply or start again."}</p>
       </div>
     )
   }
   const me = t.role === 'user'
   return (
     <div className={'line' + (me ? ' right' : '')}>
-      <span className="who" style={me ? { background: 'var(--orange)', color: '#1c0f00', fontSize: '.7rem' } : undefined}>{me ? 'YOU' : sc.counterpart.initials}</span>
+      <span className="who" style={me ? { background: 'var(--orange)', color: '#1c0f00', fontSize: '.7rem' } : undefined}>{me ? (de ? 'SIE' : 'YOU') : sc.counterpart.initials}</span>
       <div className="bubble">
-        <span className="name">{me ? 'You' : `${sc.counterpart.name} · ${sc.counterpart.role}`}</span>
+        <span className="name">{me ? (de ? 'Sie' : 'You') : `${sc.counterpart.name} · ${scenarioView(sc, de).counterpart.role}`}</span>
         {typing ? <span className="muted coach-thinking">…</span> : me ? <Md text={t.content} /> : <Spoken text={t.content} />}
         {!me && !typing && voice && <PlayButton voice={voice} text={t.content} />}
       </div>
@@ -1643,6 +1722,11 @@ export function PracticeStudio() {
   const needCert = (course.certificate.practiceLevels || []).length > 0
   const [buying, setBuying] = useState(false)
   const arenaAccess = useArenaAccess()
+  // English / Deutsch (German trial, Raad 31 December 2026): admins only for now, remembered on this device.
+  const [langPick, setLangPick] = useState(savedArenaLang)
+  const arenaLang = admin ? langPick : 'en'
+  const de = arenaLang === 'de'
+  const rk = (l) => (de ? RANKS_DE[l] : RANKS[l])
   const open = (level) => admin || levelOpen(level, sum.levels)
   const rank = currentRank(sum.levels)
   const nextLevel = LEVELS.find((l) => !sum.levels.has(l))
@@ -1659,30 +1743,45 @@ export function PracticeStudio() {
     const need = LEVELS.find((l) => !sum.levels.has(l))
     return (
       <div className="wrap" style={{ paddingTop: '1.5rem', paddingBottom: '4rem', maxWidth: 920 }}>
-        <button className="btn btn-sm" onClick={() => go('practice')} style={{ marginBottom: '1rem' }}>← All scenarios</button>
+        <button className="btn btn-sm" onClick={() => go('practice')} style={{ marginBottom: '1rem' }}>← {de ? 'Alle Szenarien' : 'All scenarios'}</button>
         <div className="card" style={{ padding: '1.5rem', display: 'grid', gap: '.6rem' }}>
-          <span className="eyebrow">Locked</span>
-          <h3>Clear the {need} level to unlock this role-play</h3>
-          <p className="muted">Pass one {need} role-play first. Each level you clear unlocks the next one.</p>
-          <button className="btn btn-primary" style={{ justifySelf: 'start' }} onClick={() => go('practice')}>Go to the {need} level</button>
+          <span className="eyebrow">{de ? 'Gesperrt' : 'Locked'}</span>
+          <h3>{de ? `Schließen Sie die Stufe ${levelName(de, need)} ab, um dieses Rollenspiel freizuschalten` : `Clear the ${need} level to unlock this role-play`}</h3>
+          <p className="muted">{de ? `Bestehen Sie zuerst ein Rollenspiel der Stufe ${levelName(de, need)}. Jede abgeschlossene Stufe schaltet die nächste frei.` : `Pass one ${need} role-play first. Each level you clear unlocks the next one.`}</p>
+          <button className="btn btn-primary" style={{ justifySelf: 'start' }} onClick={() => go('practice')}>{de ? `Zur Stufe ${levelName(de, need)}` : `Go to the ${need} level`}</button>
         </div>
       </div>
     )
   }
   return (
+    <ArenaLangContext.Provider value={arenaLang}>
     <div className="wrap" style={{ paddingTop: '1.5rem', paddingBottom: '4rem', maxWidth: 920 }}>
-      <button className="btn btn-sm" onClick={() => (active ? go('practice') : go('dashboard'))} style={{ marginBottom: '1rem' }}>← {active ? 'All scenarios' : 'Dashboard'}</button>
-      {active ? <Spar key={active.id} scenarioId={active.id} /> : (
+      <button className="btn btn-sm" onClick={() => (active ? go('practice') : go('dashboard'))} style={{ marginBottom: '1rem' }}>← {active ? (de ? 'Alle Szenarien' : 'All scenarios') : 'Dashboard'}</button>
+      {active ? <Spar key={active.id} scenarioId={active.id} lang={arenaLang} /> : (
         <div className="stack" style={{ gap: '.9rem' }}>
           <div className="studio-head">
             <div className="stack" style={{ gap: '.6rem' }}>
-              <span className="eyebrow">{isLive ? 'Premium · Arena tokens' : 'Premium prototype'}</span>
-              <h1 style={{ fontSize: 'clamp(1.8rem,4vw,2.4rem)' }}>The Arena</h1>
-              <p className="arena-tagline">Put your skills to the test</p>
+              <span className="eyebrow">{isLive ? (de ? 'Premium · Arena-Tokens' : 'Premium · Arena tokens') : 'Premium prototype'}</span>
+              <h1 style={{ fontSize: 'clamp(1.8rem,4vw,2.4rem)' }}>{de ? 'Die Arena' : 'The Arena'}</h1>
+              <p className="arena-tagline">{de ? 'Stellen Sie Ihr Können auf die Probe' : 'Put your skills to the test'}</p>
             </div>
             <PracticeCounter onBuy={() => setBuying(true)} />
           </div>
-          <p className="muted">Negotiate live with AI counterparts who react to whatever you say. Clear three levels to earn your badges{needCert ? ' and unlock your certificate' : ''}.</p>
+          {admin && (
+            <div className="card arena-lang">
+              <span className="eyebrow">{de ? 'Admin-Vorschau · Sprache der Rollenspiele' : 'Admin preview · Role-play language'}</span>
+              <div className="arena-lang-pick" role="group" aria-label="Role-play language">
+                {ARENA_LANGS.map((l) => (
+                  <button key={l.id} type="button" className={'btn btn-sm' + (arenaLang === l.id ? ' btn-primary' : '')} aria-pressed={arenaLang === l.id}
+                    onClick={() => { setLangPick(l.id); saveArenaLang(l.id) }}>{l.label}</button>
+                ))}
+              </div>
+              <span className="small muted">{arenaLang === 'de'
+                ? 'Deutsch-Test: Diese Seite, die Szenarien und die Briefings sind auf Deutsch. Neue Rollenspiele beginnen auf Deutsch, und Ihr Gegenüber spricht, hört und antwortet auf Deutsch, mit „Sie“ oder „du“, wie Sie es auf jeder Rollenspielseite wählen. Der Feedback-Bericht bleibt vorerst auf Englisch. Nur Admins sehen diesen Schalter.'
+                : 'Only admins see this switch. Choose Deutsch to start new role-plays in German.'}</span>
+            </div>
+          )}
+          <p className="muted">{de ? `Verhandeln Sie live mit KI-Gegenübern, die auf alles reagieren, was Sie sagen. Schließen Sie drei Stufen ab, um Ihre Abzeichen zu verdienen${needCert ? ' und Ihr Zertifikat freizuschalten' : ''}.` : `Negotiate live with AI counterparts who react to whatever you say. Clear three levels to earn your badges${needCert ? ' and unlock your certificate' : ''}.`}</p>
           {!arenaAccess && <ArenaUnlockCard />}
           {buying && <TopUpCard onClose={() => setBuying(false)} />}
 
@@ -1690,9 +1789,9 @@ export function PracticeStudio() {
             <div className="quest-rank">
               <LevelBadge level={rank || LEVELS[0]} earned={!!rank} size={84} hero />
               <div className="quest-rank-text">
-                <span className="eyebrow">Your latest badge</span>
-                <strong>{rank ? RANKS[rank].title : 'No badge yet'}</strong>
-                <span className="small">{rank ? RANKS[rank].line : 'Clear the Beginner level to earn your first badge.'}</span>
+                <span className="eyebrow">{de ? 'Ihr neuestes Abzeichen' : 'Your latest badge'}</span>
+                <strong>{rank ? rk(rank).title : de ? 'Noch kein Abzeichen' : 'No badge yet'}</strong>
+                <span className="small">{rank ? rk(rank).line : de ? 'Schließen Sie die Stufe Einsteiger ab, um Ihr erstes Abzeichen zu verdienen.' : 'Clear the Beginner level to earn your first badge.'}</span>
               </div>
             </div>
             <ol className="quest-path">
@@ -1702,19 +1801,55 @@ export function PracticeStudio() {
                 return (
                   <li key={l} className={'quest-step ' + state}>
                     <LevelBadge level={l} earned={done} size={42} />
-                    <span className="quest-label"><strong>{l}</strong><span className="small quest-name">{RANKS[l].title.split(' ').map((w, j) => <span key={j}>{w}</span>)}</span><span className="small quest-state">{done ? 'Earned' : state === 'open' ? 'Play now' : 'Locked'}</span></span>
+                    <span className="quest-label"><strong>{levelName(de, l)}</strong><span className="small quest-name">{rk(l).title.split(' ').map((w, j) => <span key={j}>{w}</span>)}</span><span className="small quest-state">{de ? (done ? 'Verdient' : state === 'open' ? 'Jetzt spielen' : 'Gesperrt') : done ? 'Earned' : state === 'open' ? 'Play now' : 'Locked'}</span></span>
                   </li>
                 )
               })}
               {needCert && (
                 <li className={'quest-step ' + (sum.allLevels ? 'done' : 'locked')}>
                   <span className="quest-dot" aria-hidden="true">{sum.allLevels ? <Icon.check /> : <Icon.lock />}</span>
-                  <span className="quest-label"><strong>Certificate</strong><span className="small">Practice part</span><span className="small quest-state">{sum.allLevels ? 'Unlocked' : 'Clear all 3 levels'}</span></span>
+                  <span className="quest-label"><strong>{de ? 'Zertifikat' : 'Certificate'}</strong><span className="small">{de ? 'Praxisteil' : 'Practice part'}</span><span className="small quest-state">{de ? (sum.allLevels ? 'Freigeschaltet' : 'Alle 3 Stufen abschließen') : sum.allLevels ? 'Unlocked' : 'Clear all 3 levels'}</span></span>
                 </li>
               )}
             </ol>
           </div>
 
+          {de ? (
+          <div className="card practice-rules">
+            <h4 className="rules-title"><span>Spielregeln</span></h4>
+            <ul className="small rules-how">
+              <li><strong>Eine Stufe schließen Sie ab,</strong> indem Sie eines ihrer Rollenspiele bestehen: {PASS_SCORE} Punkte oder mehr von 100, und keine Fähigkeit unter {PASS_MIN_SKILL} von 5. Sie können so oft wiederholen, wie Sie möchten.</li>
+              <li><strong>In den Rollenspielen der Stufe Profi</strong> sitzt Ihnen ein Gegenüber gegenüber, dessen Kommunikationsstil sich laut Ihrem Stil-Quiz von Ihrem unterscheidet. Erkennen Sie den Stil und passen Sie Ihre Art an, nicht Ihre Position.</li>
+              <li><strong>Schließen Sie die Verhandlung in {LIMIT_TURNS} Nachrichten ab.</strong> Bei {WARN_TURNS} bekommen Sie eine Erinnerung, und bei {LIMIT_TURNS} endet das Rollenspiel. Die Zahl der Nachrichten ändert Ihre Punktzahl nie.</li>
+              <li><strong>Sie haben {TALK_MINUTES} Minuten.</strong> Die Uhr startet mit Ihrer ersten Antwort, und {WRAP_MINUTES} Minuten vor dem Ende bekommen Sie eine Erinnerung. Eine Pause von mehr als 2 Minuten zählt als 2, wenn Sie also gehen und später weitermachen, verlieren Sie kaum Zeit. Ist die Zeit um, stoppt das Rollenspiel, und Sie können Ihren Bericht anfordern. Die Zeit ändert Ihre Punktzahl nie.</li>
+              <li><strong>Arena-Tokens:</strong> Jede Nachricht, die Sie senden, kostet 1 Token, und Ihr Feedback-Bericht kostet {REPORT_TOKENS}. Einen Bericht können Sie nach {MIN_REPORT_TURNS} Ihrer Antworten anfordern. Das bedeutet:</li>
+            </ul>
+            <TokenGuide />
+            <details className="full-rules">
+              <summary>Was Sie tun und lassen sollten</summary>
+              <div className="dos-donts">
+                <div className="dos">
+                  <h5><Icon.check /> Tun</h5>
+                  <ul className="small">
+                    <li>Behandeln Sie es wie ein echtes Meeting und bleiben Sie in Ihrer Rolle.</li>
+                    <li>Stellen Sie Fragen, hören Sie zu und nutzen Sie, was der Kurs lehrt.</li>
+                    <li>Sagen Sie Ihren ganzen Punkt in einer Nachricht.</li>
+                    <li>Antworten Sie im Tempo eines echten Gesprächs. Eine kurze Denkpause ist in Ordnung (im Freisprechmodus wird nach {PAUSE_MS / 1000} Sekunden Stille gesendet). Ihr Bericht zeigt zur Orientierung, wie schnell Sie jede Antwort begonnen haben, in Grün, Gelb oder Rot. Das ändert Ihre Punktzahl nie, weil Mikrofon- oder Technikprobleme es beeinflussen können.</li>
+                    <li>Sie sprechen Ihre Antworten? Dann bewertet Ihr Bericht auch Ihre Sprechweise: Tempo, Pausen, Tonfall und Satzenden sowie Füllwörter (äh, ähm, hm). Einzelne Füllwörter sagen wenig, aber viele davon, während Sie eine Zahl, eine Grenze oder ein Nein nennen, lassen Sie unsicher klingen und können einen Punkt beim Hebel kosten. Die Bewertung der Sprechweise selbst ändert weder Ihre Punktzahl noch das Bestehen.</li>
+                  </ul>
+                </div>
+                <div className="donts">
+                  <h5><Icon.close width="18" height="18" /> Lassen</h5>
+                  <ul className="small">
+                    <li>Beleidigen oder beschimpfen Sie die andere Seite nicht: Sie beendet das Meeting, und es kann nicht bestanden werden.</li>
+                    <li>Verwenden Sie keine starken Schimpfwörter nebenbei. Ein Ausrutscher wird verziehen, danach sinkt Ihre Punktzahl.</li>
+                    <li>Senden Sie keine Testnachrichten oder zufälligen Text: Jede kostet eine Nachricht, und Wiederholungen senken Ihre Punktzahl.</li>
+                  </ul>
+                </div>
+              </div>
+            </details>
+          </div>
+          ) : (
           <div className="card practice-rules">
             <h4 className="rules-title"><span>Rules of the game</span></h4>
             <ul className="small rules-how">
@@ -1749,6 +1884,7 @@ export function PracticeStudio() {
               </div>
             </details>
           </div>
+          )}
 
           <StyleCard />
 
@@ -1761,13 +1897,14 @@ export function PracticeStudio() {
               <section key={level} className={'level-band band-' + (i + 1) + (cleared ? ' done' : '') + (unlocked ? '' : ' locked')}>
                 <div className="level-band-head">
                   <div className="level-band-title">
-                    <h3>Level {i + 1} · {level}</h3>
-                    <span className="level-tag">{cleared ? <span className="earned-tag">✓ Completed</span> : unlocked ? (level === nextLevel ? 'Your next level' : 'Open') : admin ? <><Icon.lock width="14" height="14" /> Locked for students · you can test it</> : <><Icon.lock width="14" height="14" /> Clear {LEVELS[i - 1]} to unlock</>}</span>
+                    <h3>{de ? 'Stufe' : 'Level'} {i + 1} · {levelName(de, level)}</h3>
+                    {de ? <span className="level-tag">{cleared ? <span className="earned-tag">✓ Abgeschlossen</span> : unlocked ? (level === nextLevel ? 'Ihre nächste Stufe' : 'Offen') : admin ? <><Icon.lock width="14" height="14" /> Für Lernende gesperrt · Sie können testen</> : <><Icon.lock width="14" height="14" /> {levelName(de, LEVELS[i - 1])} abschließen zum Freischalten</>}</span>
+                      : <span className="level-tag">{cleared ? <span className="earned-tag">✓ Completed</span> : unlocked ? (level === nextLevel ? 'Your next level' : 'Open') : admin ? <><Icon.lock width="14" height="14" /> Locked for students · you can test it</> : <><Icon.lock width="14" height="14" /> Clear {LEVELS[i - 1]} to unlock</>}</span>}
                   </div>
                   <div className="level-band-badge">
                     <div className={'badge-title' + (cleared ? ' earned' : '')}>
-                      <span className="badge-title-label">{cleared ? '★ Badge earned' : 'Badge to earn'}</span>
-                      <strong>{RANKS[level].title}</strong>
+                      <span className="badge-title-label">{de ? (cleared ? '★ Abzeichen verdient' : 'Abzeichen zu verdienen') : cleared ? '★ Badge earned' : 'Badge to earn'}</span>
+                      <strong>{rk(level).title}</strong>
                     </div>
                     <LevelBadge level={level} earned={cleared} size={64} />
                   </div>
@@ -1775,14 +1912,15 @@ export function PracticeStudio() {
                 <div className="studio-grid">
                   {scenarios.filter((s) => s.level === level).map((s) => {
                     const r = sum.byScenario[s.id]
+                    const v = scenarioView(s, de)
                     return (
                       <button key={s.id} className="card studio-card" disabled={!canPlay} onClick={() => go('practice', { scenarioId: s.id })}>
                         <span className="studio-img"><img src={s.img} alt="" />{!unlocked && <span className="studio-lock"><Icon.lock width="28" height="28" /></span>}</span>
                         <span className="studio-card-text">
-                          <span className="eyebrow">{s.level}{r?.passed ? ' · Passed' : ''}{admin && designTag(s) ? ` · ${designTag(s)}` : ''}</span>
-                          <h4>{s.title}</h4>
-                          <span className="small muted">Play {s.you}. Opposite you: {s.counterpart.name} ({s.counterpart.role}){s.styles ? ', in a communication style that differs from yours' : ''}.</span>
-                          {r && <span className="small tnum"><strong>{r.best ?? '–'}</strong> best · <strong>{r.latest ?? '–'}</strong> latest</span>}
+                          <span className="eyebrow">{levelName(de, s.level)}{r?.passed ? (de ? ' · Bestanden' : ' · Passed') : ''}{admin && designTag(s) ? ` · ${designTag(s)}` : ''}</span>
+                          <h4>{v.title}</h4>
+                          <span className="small muted">{de ? `Sie spielen ${v.you}. Ihnen gegenüber: ${v.counterpart.name} (${v.counterpart.role})${s.styles ? ', mit einem Kommunikationsstil, der sich von Ihrem unterscheidet' : ''}.` : `Play ${s.you}. Opposite you: ${s.counterpart.name} (${s.counterpart.role})${s.styles ? ', in a communication style that differs from yours' : ''}.`}</span>
+                          {r && <span className="small tnum"><strong>{r.best ?? '–'}</strong> {de ? 'beste' : 'best'} · <strong>{r.latest ?? '–'}</strong> {de ? 'letzte' : 'latest'}</span>}
                         </span>
                       </button>
                     )
@@ -1794,6 +1932,7 @@ export function PracticeStudio() {
         </div>
       )}
     </div>
+    </ArenaLangContext.Provider>
   )
 }
 

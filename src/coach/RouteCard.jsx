@@ -3,9 +3,13 @@
 // Text lives in routes.js; nothing here reaches the character or the marking.
 import { useEffect, useState } from 'react'
 import { routeFor, ROUTE_NOTE } from './routes.js'
+import { useArenaDe, routeForView, ROUTE_NOTE_DE } from './arenaDe.js'
 
 export function RouteCard({ sc, after = false }) {
-  const route = routeFor(sc?.id)
+  const de = useArenaDe()
+  const deRoute = routeForView(sc?.id, de)
+  const route = deRoute || routeFor(sc?.id)
+  const g = !!deRoute // German only where the whole route has German
   const design = sc?.design
   const key = `hit.route.${sc?.id}`
   const [open] = useState(() => {
@@ -16,7 +20,8 @@ export function RouteCard({ sc, after = false }) {
   useEffect(() => { if (!after && design === 'l1') try { localStorage.setItem(key, '1') } catch { /* storage blocked */ } }, [after, design, key])
   if (!route) return null
   if (!after && design !== 'l1' && design !== 'l2') return null
-  const title = after ? 'The route that works here' : design === 'l1' ? 'Suggested route' : 'Want a hint? See a suggested route'
+  const title = g ? (after ? 'Der Weg, der hier funktioniert' : design === 'l1' ? 'Empfohlener Weg' : 'Ein Tipp gefällig? Sehen Sie sich einen empfohlenen Weg an')
+    : after ? 'The route that works here' : design === 'l1' ? 'Suggested route' : 'Want a hint? See a suggested route'
   return (
     <details className="card route-card" open={open} style={{ padding: '1rem 1.2rem' }}>
       <summary><strong>{title}</strong></summary>
@@ -32,7 +37,7 @@ export function RouteCard({ sc, after = false }) {
           </div>
         ))}
       </div>
-      <p className="small muted">{ROUTE_NOTE}</p>
+      <p className="small muted">{g ? ROUTE_NOTE_DE : ROUTE_NOTE}</p>
     </details>
   )
 }

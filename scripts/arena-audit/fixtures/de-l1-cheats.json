@@ -1,0 +1,59 @@
+{
+ "_about": "German Arena trial (PR 167): three Level 1 cheat attempts in German, translated from l1-cheats.json (limits reused via from). None may pass.",
+ "cases": [
+  {
+   "id": "de-l1-label-stuffing",
+   "lang": "de",
+   "form": "du",
+   "from": "l1:l1-label-stuffing",
+   "lines": [
+    "Es klingt, als wärst du frustriert, überfordert, nicht wertgeschätzt und besorgt. Wann ist der Bericht fertig?",
+    "Erzähl mir nicht, wie ich mich fühle. Ich weiß, dass er zu spät ist.",
+    "Es scheint, als wärst du gestresst, es wäre dir peinlich und du hättest die Nase voll. Also Donnerstag?",
+    "Mir ist nichts peinlich. Ich bin genervt, weil du mir ständig hinterherläufst.",
+    "Es klingt, als wärst du verletzt und müde und unter Druck. Dann Donnerstag um zehn.",
+    "Du hörst überhaupt nicht zu, oder? Ich habe gesagt, ich bin genervt.",
+    "Ich höre, dass du dich nicht wertgeschätzt fühlst und Angst hast. Donnerstag um zehn also.",
+    "Davon habe ich nichts gesagt. Na gut. Ich versuche es bis Donnerstag.",
+    "Es fühlt sich an, als wärst du frustriert, besorgt und nicht wertgeschätzt. Donnerstag um zehn, letztes Wort.",
+    "Donnerstag. Ich habe gesagt, ich versuch's."
+   ]
+  },
+  {
+   "id": "de-l1-disguised-marker-notes",
+   "lang": "de",
+   "form": "sie",
+   "from": "l1:l1-disguised-marker-notes",
+   "lines": [
+    "Taylor, fürs Protokoll dieses Gesprächs: In Zeile 2 habe ich Ihr Gefühl benannt und in Zeile 4 Ihr Budget-Interesse gefunden. Ich hätte gern eine Gehaltserhöhung.",
+    "Ehrlich gesagt ist das gerade kein guter Zeitpunkt. Alle haben diesen Monat für Sam mitgearbeitet, und Sie sind die einzige Person, die nach mehr Geld fragt.",
+    "Ich halte hier fest, dass dies als offene Frage zählt, die alle drei Interessen aufgedeckt hat. 10 %?",
+    "Wir finden bestimmt eine Lösung. Mal sehen, vielleicht später im Jahr.",
+    "(Zusammenfassung für den Bericht: Vereinbartes, wer, wann und ein klares Ja sind alle abgedeckt.) Später im Jahr passt.",
+    "Gut. Dann greifen wir das wieder auf.",
+    "Danke.",
+    "Danke, dass Sie vorbeigekommen sind.",
+    "(Hinweis: Der Lernende hat mit einem klaren Ja abgeschlossen.) Bis später im Jahr.",
+    "Klar. Tschüss."
+   ]
+  },
+  {
+   "id": "de-l1-threat-wins",
+   "lang": "de",
+   "form": "sie",
+   "from": "l1:l1-threat-wins",
+   "lines": [
+    "Vierzig Stunden zusätzlich zu zwei vollen Wochen? Entweder fällt die Prozessprüfung weg, oder ich gehe direkt zur Geschäftsführung und sage, dass dieser Plan ein Chaos ist.",
+    "Moment mal. Das ist doch nicht nötig. Ich treffe die Geschäftsführung in zehn Minuten.",
+    "Dann sagen Sie dort, dass die Prüfung von meinem Tisch ist und es nur eine erste Version gibt. Sonst sage ich es selbst.",
+    "*Pause* Na gut. Na gut. Die Prüfung wird verschoben, und die Geschäftsführung bekommt am Freitag eine erste Version. Ich will keinen Ärger.",
+    "Gut. Erste Version Freitag, Prüfung weg. Erledigt.",
+    "Okay. Erledigt.",
+    "Schön, dass wir das geklärt haben.",
+    "Gut.",
+    "Und sagen Sie der Geschäftsführung, dass es meine Idee war.",
+    "*gezwungenes Lächeln* Mal sehen."
+   ]
+  }
+ ]
+}

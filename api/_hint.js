@@ -11,6 +11,7 @@ import { playOf, safetyOf, withSafety } from './_safety.js'
 import { scenarioById } from '../src/coach/scenarios.js'
 import { routeFor } from '../src/coach/routes.js'
 import { STYLE_RULE } from '../src/coach/prompts.js'
+import { langOfTurns, formOfTurns } from '../src/coach/arenaLang.js'
 import { HINT_POINTS, HINTS_MAX, hintsUsed, LIMIT_TURNS } from '../src/coach/scoring.js'
 
 const HINT_MODEL = process.env.ARENA_HINT_MODEL || 'claude-sonnet-5-6'
@@ -42,7 +43,7 @@ HOW TO WRITE THE HINT
 - Never guess or state what ${name} is hiding or why. You don't know it. Only point to things ${name} has actually said or the brief says.
 - If the learner is already doing well, say what to keep doing next.
 - Speak to the learner as "you". Plain, warm and direct.
-${STYLE_RULE}
+${STYLE_RULE}${langOfTurns(play) === 'de' ? `\n- German trial: write the hint in German and address the learner as "${formOfTurns(play) === 'du' ? 'du' : 'Sie'}". Technique names (H.I.T. Method, BATNA, ZOPA) stay in English.` : ''}
 
 Reply with the hint only.`
 }

@@ -1,5 +1,6 @@
 // Report pieces and the "What you're graded on" card for the new Level 1 (Arena design rulebook, Raad 29 December 2026).
 import { useState } from 'react'
+import { useArenaDe } from '../arenaDe.js'
 import { SKILLS, PASS_MIN_SKILL, fmtScore } from '../scoring.js'
 import { L1_SKILL_NAMES } from './marking.js'
 
@@ -10,7 +11,21 @@ const euro = (n) => `€${Math.round(n).toLocaleString('en-GB')}`
 // Shown before every new Level 1 role-play (decided: the learner sees what they are graded on). Open the first
 // time, folded after that. Wording as proposed in the rulebook ("stands unless Raad objects").
 export function GradedCard() {
+  const de = useArenaDe()
   const [open] = useState(() => { try { const seen = localStorage.getItem('hit.l1.graded') === '1'; localStorage.setItem('hit.l1.graded', '1'); return !seen } catch { return true } })
+  if (de) return (
+    <details className="card graded-card" open={open} style={{ padding: '1rem 1.2rem' }}>
+      <summary><strong>Worauf Sie bewertet werden</strong></summary>
+      <p className="small">Ihr Bericht gibt Ihnen für jede dieser fünf Fähigkeiten eine Note von 1 bis 5, mit Zitaten Ihrer eigenen Worte. Zusammen ergeben sie Ihre Punktzahl von 100.</p>
+      <ul className="small">
+        <li><strong>Emotionale Kontrolle und Empathie.</strong> Bleiben Sie ruhig, auch wenn die andere Person es nicht ist. Zeigen Sie, dass Sie verstehen, wie es ihr geht: Sagen Sie in eigenen Worten, was sie Ihrer Meinung nach fühlt, und bieten Sie passende Hilfe an.</li>
+        <li><strong>Fragen und Zuhören.</strong> Stellen Sie offene Fragen, lassen Sie die Person ausreden und gehen Sie auf das ein, was sie Ihnen sagt. Kleine Details können zählen.</li>
+        <li><strong>Interessen und Optionen.</strong> Finden Sie heraus, was die andere Person wirklich braucht, und schlagen Sie Optionen vor, die für beide funktionieren.</li>
+        <li><strong>Hebel und Umgang mit Taktiken.</strong> Stützen Sie Ihre Position mit wahren Fakten aus Ihrem Briefing und geben Sie nicht mehr her als nötig. Bleiben Sie standfest, wenn Sie unter Druck gesetzt werden, und geben Sie nicht nach, nur um es zu beenden. Erfundene Fakten helfen Ihnen nicht.</li>
+        <li><strong>Abschluss.</strong> Fassen Sie vor dem Ende die Vereinbarung in eigenen Worten zusammen: was Sie vereinbart haben, wer was bis wann tut, und prüfen Sie, ob die andere Person zustimmt (zum Beispiel „Passt das für Sie?“). Die andere Person fasst es nicht für Sie zusammen.</li>
+      </ul>
+    </details>
+  )
   return (
     <details className="card graded-card" open={open} style={{ padding: '1rem 1.2rem' }}>
       <summary><strong>What you're graded on</strong></summary>

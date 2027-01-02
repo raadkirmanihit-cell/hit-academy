@@ -154,8 +154,9 @@ const VERBATIM = 'Write a strict verbatim transcript, word for word: keep every 
   '(um, uh, erm, er, hmm, mm, aah), false starts, repeated words and unfinished sentences exactly where they are spoken. ' +
   'Never tidy up, shorten or correct the speech. Write a drawn-out "aaa" sound as "aah" and a thinking "mmm" as "hmm". '
 export const VERBATIM_EXAMPLE = 'Um, so, hmm... I was, er, I was thinking we could, uh, look at Thursday.'
-export function promptFor(context, verbatim = false) {
+export function promptFor(context, verbatim = false, lang = 'en') {
   const terms = contextTerms(context)
+  if (lang === 'de') return promptForDe(terms, verbatim)
   return 'A learner on a negotiation course is speaking English, possibly with a non-native accent: a turn in a role-play, or a question to their mentor. ' +
     (verbatim ? VERBATIM + `Example of the style: "${VERBATIM_EXAMPLE}" Use normal punctuation and British English spelling. `
       : 'Write down exactly what they say, with normal punctuation and British English spelling. ') +
@@ -163,6 +164,19 @@ export function promptFor(context, verbatim = false) {
     'If the recording has no clear speech, return nothing. ' +
     (terms.length ? `Names, numbers and terms that may come up: ${terms.join(', ')}.` : '')
 }
+
+// German Arena trial (Raad, 31 December 2026, admins only): the same instructions in German, with German fillers.
+const VERBATIM_DE = 'Schreibe ein strenges Wortprotokoll, Wort für Wort: Behalte jedes Füllwort und jeden Zögerlaut ' +
+  '(äh, ähm, öh, hm, mhm), Satzabbrüche, Wiederholungen und unvollständige Sätze genau dort, wo sie gesprochen werden. ' +
+  'Glätte, kürze oder korrigiere nichts. '
+function promptForDe(terms, verbatim) {
+  return 'Ein Teilnehmer eines Verhandlungskurses spricht Deutsch, eventuell mit Akzent: ein Beitrag in einem Rollenspiel. ' +
+    (verbatim ? VERBATIM_DE + 'Beispiel für den Stil: "Ähm, also, hm... ich hatte, äh, ich hatte gedacht, wir könnten, äh, auf Donnerstag schauen." ' : 'Schreibe genau auf, was gesagt wird, mit normaler Zeichensetzung. ') +
+    'Geldbeträge sind in Euro, geschrieben wie 1.100 € oder 950 €. ' +
+    'Wenn die Aufnahme keine klare Sprache enthält, gib nichts zurück. ' +
+    (terms.length ? `Namen, Zahlen und Begriffe, die vorkommen können: ${terms.join(', ')}.` : '')
+}
+export const FILLERS_DE = ['äh', 'ähm', 'öh', 'hm', 'mhm']
 
 // The fillers are literal sounds that may be in the audio, so they go in as keywords for the new model, with
 // the scene's names and numbers and the words of the character's last line (a reply often repeats them:
@@ -183,12 +197,17 @@ export function lastLineWords(context) {
   }
   return [...out]
 }
-export function keywordsFor(context, verbatim = false) {
-  const words = [...(verbatim ? FILLERS : []), ...contextTerms(context), ...lastLineWords(context)]
+export function keywordsFor(context, verbatim = false, lang = 'en') {
+  const words = [...(verbatim ? (lang === 'de' ? FILLERS_DE : FILLERS) : []), ...contextTerms(context), ...lastLineWords(context)]
   return [...new Set(words)].slice(0, 60)
 }
 // Context for the new model: the setting only. OpenAI's guide says not to restate the transcription task there.
-export function settingFor(verbatim = false) {
+export function settingFor(verbatim = false, lang = 'en') {
+  if (lang === 'de') {
+    return 'Ein Teilnehmer eines Verhandlungskurses spricht Deutsch, eventuell mit Akzent, in einem gesprochenen Rollenspiel. ' +
+      (verbatim ? 'Ein strenges Wortprotokoll für Sprech-Feedback: Zögerlaute (äh, ähm, öh, hm), Satzabbrüche und Wiederholungen bleiben genau wie gesprochen. ' : '') +
+      'Geldbeträge in Euro, wie 1.100 €.'
+  }
   return 'A learner on a negotiation course speaking English, possibly with a non-native accent, in a spoken role-play or to a mentor. ' +
     (verbatim ? 'This is a strict verbatim record for speaking feedback: hesitation sounds (um, uh, erm, hmm), false starts and repeated words are kept exactly as spoken. ' : '') +
     'British English spelling; money in euros, like €1,100.'
@@ -203,7 +222,8 @@ export async function transcribeHandler(req, res) {
     if (tooMany(user.id)) return res.status(429).json({ error: 'Too many voice turns in a short time. Please wait a little, or type.' })
     if (!await voiceAllowed(user)) return res.status(403).json(NO_ACCESS)
     const key = env('OPENAI_API_KEY')
-    const { audio, type, context, verbatim } = await readJson(req)
+    const { audio, type, context, verbatim, lang: asked } = await readJson(req)
+    const lang = asked === 'de' ? 'de' : 'en' // German Arena trial: only admins can start one (api/practice.js)
     const buf = Buffer.from(String(audio || ''), 'base64')
     if (buf.length > MAX_BYTES) return res.status(413).json({ error: 'That recording is too long. Please speak in shorter turns.' })
     if (buf.length < 800) return res.status(200).json({ text: '' })
@@ -216,12 +236,12 @@ export async function transcribeHandler(req, res) {
       form.append('response_format', 'json')
       form.append('temperature', '0')
       if (isNew(model)) {
-        form.append('languages[]', 'en')
-        for (const k of keywordsFor(context, !!verbatim)) form.append('keywords[]', k)
-        form.append('prompt', settingFor(!!verbatim))
+        form.append('languages[]', lang)
+        for (const k of keywordsFor(context, !!verbatim, lang)) form.append('keywords[]', k)
+        form.append('prompt', settingFor(!!verbatim, lang))
       } else {
-        form.append('language', 'en')
-        form.append('prompt', promptFor(context, !!verbatim))
+        form.append('language', lang)
+        form.append('prompt', promptFor(context, !!verbatim, lang))
       }
       return fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: form })
     }
@@ -283,12 +303,13 @@ function readTicket(t) {
   return Number(exp) > Date.now() ? userId : null
 }
 
-function instructionsFor(style, tone) {
+function instructionsFor(style, tone, lang = 'en') {
   return `You are ${style || 'a person in a professional conversation'}, speaking on a phone call. ` +
     'Sound like a real person on a call, not a narrator or an audiobook: a lively, natural conversational pace (never slow or drawn out), varied intonation, short natural pauses only where a person would pause. Match the emotion of the words fully: ' +
     'warm when friendly, firm and assertive when holding a position, impatient, irritated or openly aggressive when the line is confrontational ' +
     '(raised energy, sharper and faster delivery). Stay believable, never cartoonish.' +
-    (tone ? ` Your mood in this line (an acting note only, never say these words): ${tone}.` : '')
+    (tone ? ` Your mood in this line (an acting note only, never say these words): ${tone}.` : '') +
+    (lang === 'de' ? ' You speak German: natural standard German (Hochdeutsch), like a native speaker from Germany.' : '')
 }
 
 export async function speechHandler(req, res) {
@@ -300,7 +321,7 @@ export async function speechHandler(req, res) {
       const q = new URL(req.url, 'http://x').searchParams
       userId = readTicket(q.get('k'))
       if (!userId) return res.status(401).json({ error: 'Please sign in again.' })
-      opts = { text: q.get('text'), voice: q.get('v'), style: q.get('s'), tone: q.get('tone') }
+      opts = { text: q.get('text'), voice: q.get('v'), style: q.get('s'), tone: q.get('tone'), lang: q.get('l') }
     } else if (req.method === 'POST') {
       const user = await challengeVoiceUser(req) || await requireUser(req)
       // Checked here, and when a voice pass is given out (the pass then lasts 10 minutes).
@@ -315,8 +336,9 @@ export async function speechHandler(req, res) {
     if (!text) return res.status(400).json({ error: 'Nothing to say.' })
     if (!await withinDailyVoice(userId, spokenSecs(text), admin)) return res.status(429).json(LIMIT)
     const voice = VOICES.includes(opts.voice) ? opts.voice : RETIRED[opts.voice] || 'cedar'
-    const instructions = instructionsFor(clean(opts.style, 200), clean(opts.tone, 120))
-    if (!legacyTts()) return await realtimeSpeech(res, { key, voice, text, instructions, stream: req.method === 'GET', once: !!opts.first, t0 })
+    const lang = opts.lang === 'de' ? 'de' : 'en' // German Arena trial
+    const instructions = instructionsFor(clean(opts.style, 200), clean(opts.tone, 120), lang)
+    if (!legacyTts()) return await realtimeSpeech(res, { key, voice, text, instructions, lang, stream: req.method === 'GET', once: !!opts.first, t0 })
     const r = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -357,6 +379,8 @@ const READER = 'You are a voice actor reading one line of a role-play aloud. Rea
   'word for word, in character, and then stop. Never answer it, comment on it, add words or leave words out. ' +
   'Say only the words of the line. Add nothing before or after it: never describe actions, gestures or expressions ' +
   '(such as smiling, sighing, leaning back), never narrate, never add sound effects. Speak British English.\n\n'
+// German Arena trial: the same, in German, with figures read the German way.
+const READER_DE = READER.replace('Speak British English.', 'Speak natural standard German (Hochdeutsch), like a native speaker from Germany. Read figures the German way: "1.320 €" is "tausenddreihundertzwanzig Euro", "12 %" is "zwölf Prozent".')
 
 // A connection to the voice service opened ahead of time (Raad, 1 January 2027: connecting took about 0.7 s of
 // the wait). The Arena opens one as soon as a spoken turn arrives, while the character is still thinking; the
@@ -400,7 +424,7 @@ export async function realtimeSay(o) {
   }
   return sayOn(null, o)
 }
-function sayOn(existing, { key, voice, text, instructions, onAudio, onOpen, timeoutMs = 30000, warm = false }) {
+function sayOn(existing, { key, voice, text, instructions, onAudio, onOpen, lang = 'en', timeoutMs = 30000, warm = false }) {
   return new Promise((resolve, reject) => {
     const ws = existing || new WebSocket(realtimeUrl(), { headers: { Authorization: `Bearer ${key}` } })
     let said = '', settled = false, answered = false
@@ -414,7 +438,7 @@ function sayOn(existing, { key, voice, text, instructions, onAudio, onOpen, time
     const send = (o) => ws.send(JSON.stringify(o))
     const start = () => {
       onOpen?.()
-      send({ type: 'session.update', session: { type: 'realtime', output_modalities: ['audio'], instructions: READER + instructions,
+      send({ type: 'session.update', session: { type: 'realtime', output_modalities: ['audio'], instructions: (lang === 'de' ? READER_DE : READER) + instructions,
         audio: { output: { voice, format: { type: 'audio/pcm', rate: RATE } } } } })
       send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: `Read this line aloud:\n${text}` }] } })
       send({ type: 'response.create' })
@@ -444,7 +468,7 @@ function realtimeReason(e) {
   if (/timeout/.test(m)) return 'OpenAI voice took over 30 s'
   return m.slice(0, 80) || 'unknown'
 }
-const words = (t) => String(t).toLowerCase().replace(/\*[^*]*\*/g, ' ').match(/[a-z0-9€£$]+/g) || []
+const words = (t) => String(t).toLowerCase().replace(/\*[^*]*\*/g, ' ').match(/[a-z0-9€£$äöüß]+/g) || []
 // How far what the voice said strays from the line: share of the line's words it left out, and the number of
 // words it added (a described gesture such as "smiles and leans back" shows up as added words).
 function drift(text, said) {
@@ -453,7 +477,7 @@ function drift(text, said) {
   const added = got.filter((x) => !w.has(x) && x.length > 2).length
   return { missed, added, bad: !!said && (added >= 2 || (want.length > 3 && missed > 0.3)) }
 }
-async function realtimeSpeech(res, { key, voice, text, instructions, stream, once = false, t0 = Date.now() }) {
+async function realtimeSpeech(res, { key, voice, text, instructions, lang = 'en', stream, once = false, t0 = Date.now() }) {
   // Stage directions (*smiles*) are never sent to be read; an unclosed asterisk is dropped too.
   text = unemphasise(text).replace(/\*[^*]*\*/g, ' ').replace(/\*/g, '').replace(/\s+/g, ' ').trim()
   if (!text) return res.status(400).json({ error: 'Nothing to say.' })
@@ -471,7 +495,7 @@ async function realtimeSpeech(res, { key, voice, text, instructions, stream, onc
       res.write(b)
     }
     try {
-      const said = await realtimeSay({ key, voice, text, instructions, onAudio, onOpen })
+      const said = await realtimeSay({ key, voice, text, instructions, lang, onAudio, onOpen })
       const d = drift(text, said); if (d.bad) console.warn('voice drifted from the line (streamed)', { added: d.added, missed: d.missed, said: said.slice(0, 160) })
     } catch (e) {
       console.error('realtime voice failed', e.message)
@@ -488,7 +512,7 @@ async function realtimeSpeech(res, { key, voice, text, instructions, stream, onc
   for (let i = 0; i < (once ? 1 : 2); i++) {
     const chunks = []
     try {
-      const said = await realtimeSay({ key, voice, text, instructions, onAudio: (b) => chunks.push(b) })
+      const said = await realtimeSay({ key, voice, text, instructions, lang, onAudio: (b) => chunks.push(b) })
       const d = drift(text, said)
       const take = { chunks, d, score: d.added + d.missed * 10 }
       if (!best || take.score < best.score) best = take

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useArenaDe, STYLE_TITLES_DE } from './arenaDe.js'
 import { useApp } from '../App.jsx'
 import { SCALES, STYLE_QUIZ, QUIZ_POINTS, positionsFrom, counterpartFor, hasStyleProfile } from '../content/style-profile.js'
 
@@ -87,15 +88,17 @@ export function StyleCard() {
   const { progress, saveArenaStyle } = useApp()
   const [retake, setRetake] = useState(false)
   const [showMap, setShowMap] = useState(false)
+  const de = useArenaDe()
   if (!hasStyleProfile(progress)) return null
   if (retake) return <StyleQuiz onDone={(answers) => { saveArenaStyle(answers, positionsFrom(answers)); setRetake(false) }} onCancel={() => setRetake(false)} />
   return (
     <div className="card style-card">
       <div className="row" style={{ gap: '.6rem', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-        <p className="small" style={{ margin: 0 }}><strong>Your communication style is saved.</strong> In the Advanced role-plays, your counterpart's style differs from yours.</p>
+        {de ? <p className="small" style={{ margin: 0 }}><strong>Ihr Kommunikationsstil ist gespeichert.</strong> In den Rollenspielen der Stufe Profi unterscheidet sich der Stil Ihres Gegenübers von Ihrem.</p>
+          : <p className="small" style={{ margin: 0 }}><strong>Your communication style is saved.</strong> In the Advanced role-plays, your counterpart's style differs from yours.</p>}
         <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-sm" onClick={() => setShowMap(!showMap)}>{showMap ? 'Hide' : 'See'} your style map</button>
-          <button type="button" className="btn btn-sm" onClick={() => setRetake(true)}>Retake the quiz</button>
+          <button type="button" className="btn btn-sm" onClick={() => setShowMap(!showMap)}>{de ? (showMap ? 'Stilkarte ausblenden' : 'Ihre Stilkarte ansehen') : `${showMap ? 'Hide' : 'See'} your style map`}</button>
+          <button type="button" className="btn btn-sm" onClick={() => setRetake(true)}>{de ? 'Quiz wiederholen' : 'Retake the quiz'}</button>
         </div>
       </div>
       {showMap && <StyleMap positions={progress.arenaStyle.positions} />}
@@ -109,7 +112,9 @@ export const counterpartStyle = (progress) => (hasStyleProfile(progress) ? count
 // Shown at the top of a style-gap role-play.
 export function StyleGapNote({ sc }) {
   const { progress } = useApp()
+  const de = useArenaDe()
   if (!hasStyleProfile(progress)) return null
   const { top } = counterpartFor(progress.arenaStyle.positions, sc.styleKey)
+  if (de) return <p className="small style-gap-note">Aus Ihrem Stil-Quiz: In diesem Rollenspiel unterscheiden Sie sich von {sc.counterpart.name} am stärksten bei <strong>{top.map((s) => STYLE_TITLES_DE[s.title] || s.title).join(' und ')}</strong>. Erkennen Sie das Verhalten und passen Sie Ihre Art an, nicht Ihre Position: Hold, Inquire, Translate.</p>
   return <p className="small style-gap-note">From your style quiz: in this role-play you and {sc.counterpart.name} differ most on <strong>{top.map((s) => s.title).join(' and ')}</strong>. Spot the behaviour, then adapt your delivery, not your position: Hold, Inquire, Translate.</p>
 }

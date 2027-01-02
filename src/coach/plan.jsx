@@ -3,6 +3,7 @@
 // - Arena tokens: free starter, course pack and extra packs, each valid 12 months (Arena only).
 // One shared copy for the whole page, so the coach panel, the Arena and the dashboard agree.
 import { useEffect, useState } from 'react'
+import { useArenaDe } from './arenaDe.js'
 import { backend, isLive } from '../platform/backend.js'
 import { TermsLink } from '../ui/Terms.jsx'
 import { LEGAL } from '../content/terms.js'
@@ -286,6 +287,7 @@ export function PracticeCounter({ onBuy }) {
   const { plan } = useCoachPlan()
   const access = useArenaAccess()
   const left = practiceMessagesLeft(plan)
+  const de = useArenaDe()
   if (!isLive || left == null || !access) return null
   return (
     <div className={'practice-counter' + (left <= 20 ? ' low' : '')} title={plan.arenaExpires ? arenaNote(plan) : undefined}>
@@ -294,9 +296,9 @@ export function PracticeCounter({ onBuy }) {
       </span>
       <span className="practice-counter-text">
         <span className="practice-counter-n tnum">{left}</span>
-        <span className="practice-counter-label">Arena token{left === 1 ? '' : 's'} left</span>
+        <span className="practice-counter-label">{de ? `Arena-Token${left === 1 ? '' : 's'} übrig` : `Arena token${left === 1 ? '' : 's'} left`}</span>
       </span>
-      <button type="button" className="practice-counter-buy" onClick={onBuy}>+ Buy more tokens</button>
+      <button type="button" className="practice-counter-buy" onClick={onBuy}>{de ? '+ Mehr Tokens kaufen' : '+ Buy more tokens'}</button>
     </div>
   )
 }
