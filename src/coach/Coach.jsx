@@ -517,36 +517,58 @@ export function Spar({ scenarioId, compact }) {
   // log scrolls itself to its newest line, unless the learner has scrolled up in it to re-read; and the
   // page moves so the log's bottom, with the hands-free line or reply box under it, stays in view.
   // While the reply box is focused the page is left alone: the phone keeps it above the keyboard.
-  const stick = useRef(true)
-  // The learner's own scrolling wins (Raad, 2 January 2027: on a computer, wheel turns were lost while a reply
-  // was being written, because every new word moved the page back). For a moment after the learner scrolls
-  // the page themselves (wheel, touch, keys, scrollbar), the page is left where they put it.
-  const userScrollAt = useRef(0)
+  // Following the newest line works like a chat app (Raad, 2 January 2027). Once the learner scrolls up, the
+  // chat stays where they put it, for as long as they like; it follows again only when they scroll back down to
+  // the newest message. This holds for the chat box (stick) and for the page around it (pageStick). Sending a
+  // reply, or starting again, brings both back to the newest line.
+  const stick = useRef(true), pageStick = useRef(true)
+  const userScrollAt = useRef(0) // when the learner last scrolled by hand (wheel, touch, keys, scrollbar)
+  // Where the page rests while it follows: the log's bottom, with the reply box or hands-free line under it, on screen.
+  const roomUnder = (vh) => Math.min(vh * 0.3, 190)
+  const atNewest = () => {
+    const log = logRef.current
+    if (!log) return true
+    const vh = window.visualViewport?.height || window.innerHeight
+    return log.getBoundingClientRect().bottom <= vh - roomUnder(vh) + 24
+  }
   useEffect(() => {
     if (!turns) return
     const mark = () => { userScrollAt.current = performance.now() }
-    const keys = (e) => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key) && e.target === document.body) mark() }
-    const bar = (e) => { if (e.target === document.documentElement) mark() } // a press on the page's scrollbar
+    // Scrolling up lets go at once, before the page could pull back (wheel inside the chat box moves only the box).
+    const wheel = (e) => { if (logRef.current?.contains(e.target)) return; mark(); if (e.deltaY < 0) pageStick.current = false }
+    const keys = (e) => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key) && e.target === document.body) { mark(); if (['ArrowUp', 'PageUp', 'Home'].includes(e.key)) pageStick.current = false } }
+    const bar = (e) => { if (e.target === document.documentElement) { mark(); pageStick.current = false } } // a press on the page's scrollbar
+    // Only scrolling the learner did decides; the page's own moves (below) never count.
+    // Up lets go; back down to the newest message picks it up again.
+    let lastY = window.scrollY
+    const moved = () => {
+      const y = window.scrollY, up = y < lastY - 1
+      lastY = y
+      if (performance.now() - userScrollAt.current > 600) return
+      if (up) pageStick.current = false
+      else if (atNewest()) pageStick.current = true
+    }
     const opts = { passive: true }
-    window.addEventListener('wheel', mark, opts); window.addEventListener('touchmove', mark, opts); window.addEventListener('keydown', keys, opts); window.addEventListener('mousedown', bar, opts)
-    return () => { window.removeEventListener('wheel', mark, opts); window.removeEventListener('touchmove', mark, opts); window.removeEventListener('keydown', keys, opts); window.removeEventListener('mousedown', bar, opts) }
+    window.addEventListener('wheel', wheel, opts); window.addEventListener('touchmove', mark, opts); window.addEventListener('keydown', keys, opts); window.addEventListener('mousedown', bar, opts); window.addEventListener('scroll', moved, opts)
+    return () => { window.removeEventListener('wheel', wheel, opts); window.removeEventListener('touchmove', mark, opts); window.removeEventListener('keydown', keys, opts); window.removeEventListener('mousedown', bar, opts); window.removeEventListener('scroll', moved, opts) }
   }, [!!turns])
   function followLog(newLine) {
     const log = logRef.current
     if (!log) return
-    log.scrollTop = log.scrollHeight
-    if (document.activeElement === inputRef.current) return
-    if (performance.now() - userScrollAt.current < 1500) return
+    if (stick.current) log.scrollTop = log.scrollHeight
+    if (!pageStick.current || document.activeElement === inputRef.current) return
     const vh = window.visualViewport?.height || window.innerHeight
-    const room = Math.min(vh * 0.3, 190) // the hands-free line or reply box under the log
+    const room = roomUnder(vh) // the hands-free line or reply box under the log
     const top = (document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0) + 8 // below the sticky top bar
     const r = log.getBoundingClientRect()
     // Move as little as needed: the log's bottom up to the room line, but never its top under the top bar.
     if (r.top < top || r.bottom > vh - room || (newLine && r.bottom < top + 120)) window.scrollBy(0, Math.min(r.top - top, r.bottom - (vh - room)))
   }
+  // The learner's own reply (and a fresh start) brings the chat and the page back to the newest line.
+  const lastRole = turns?.[turns.length - 1]?.role
   useEffect(() => {
     if (!turns) return
-    stick.current = true
+    if (lastRole === 'user' || count > 0) { stick.current = true; pageStick.current = true }
     const id = requestAnimationFrame(() => followLog(true))
     return () => cancelAnimationFrame(id)
   }, [turns, busy, count > 0])
@@ -556,7 +578,7 @@ export function Spar({ scenarioId, compact }) {
     if (!turns || !log || typeof MutationObserver === 'undefined') return
     let frame = 0
     const mo = new MutationObserver(() => {
-      if (!stick.current || frame) return
+      if ((!stick.current && !pageStick.current) || frame) return
       frame = requestAnimationFrame(() => { frame = 0; followLog(false) })
     })
     mo.observe(log, { childList: true, subtree: true, characterData: true })
