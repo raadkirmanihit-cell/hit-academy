@@ -26,11 +26,14 @@ export const level1Scenarios = [
         'It is Tuesday. The client presentation is on Friday morning, and you want the full draft by Thursday midday to review it.',
         'Alex owns the market analysis section and the data charts, and has missed two agreed deadlines for them.',
         'You\'ve already messaged Alex twice this week about the report.',
-        'The report goes to the client on Friday under the project team\'s names, and you present it.',
+        'The report goes to the client on Friday under the project team\'s names.',
+        'At past meetings, people often presented the part they wrote. For Friday, only your name is on the agenda so far.',
+        'As project lead, you decide the deadlines, who helps whom and who presents.',
       ] },
       { h: 'Who you are dealing with', items: [
         'Alex, a colleague of three years, usually reliable.',
-        'Alex reports to a different manager, not to you.',
+        'Until two weeks ago, Alex was ahead of schedule.',
+        'Alex reports to a different manager, not to you. You get on well with Alex\'s manager.',
       ] },
       { h: 'What you know', items: [
         'Without Alex\'s section, the report cannot go to the client.',
@@ -97,6 +100,7 @@ RAPPORT: cold = short, sharp, defensive ("I know it's late. You don't need to te
         'Your lease ends in 3 months. You pay €2,000 a month.',
         'Chris has written that the rent goes up to €2,400 a month with the new lease.',
         'Chris has tried to call you over the last two days, and you haven\'t called back.',
+        'A moving van was outside the building last week, and the floor above has been empty since.',
       ] },
       { h: 'Who you are dealing with', items: [
         'Chris, who owns the building and rents out the other floors too.',
@@ -106,6 +110,7 @@ RAPPORT: cold = short, sharp, defensive ("I know it's late. You don't need to te
         'Moving would cost you about €8,000.',
         'Your agency has healthy savings.',
         'Your agency has always handled small repairs in the office itself.',
+        'You have paid every month on time, by standing order.',
       ] },
       { h: 'What is at stake', items: [
         'Your monthly costs, and an office your team likes.',
@@ -122,9 +127,11 @@ RAPPORT: cold = short, sharp, defensive ("I know it's late. You don't need to te
     tactics: ['The deadline from the missed calls: "I need something today."', 'The market as a wall: "I can easily get €2,400 for this." (a bluff the true market prices answer)', 'One nibble once a deal is near: "And I\'d want three months\' rent as a deposit on the new lease."'],
     interests: [
       { id: 'i1', short: 'His running costs are up', unlocks: 'Rent that rises in steps instead of one jump.' },
-      { id: 'i2', short: 'A tenant has just left and he fears an empty office', unlocks: 'A longer lease for a lower rent.' },
+      { id: 'i2', short: 'He worries the empty floor above will stay empty', unlocks: 'A longer lease for a lower rent.' },
       { id: 'i3', short: 'He is tired of unreliable tenants (the hidden key)', unlocks: 'His best price for a dependable tenant who renews early.' },
     ],
+    // Raad 2026-12-31: the empty floor is in the learner's brief, so only Chris's worry counts as i2.
+    markNote: 'i2: the learner\'s brief already says the floor above has been empty since last week. Chris merely confirming that the tenant moved out does NOT count as found; i2 is found only when Chris reveals his worry that the floor stays empty or costs him.',
     deals: [
       { id: 'best', label: 'Best', found: 'All three, including the hidden key', text: 'An average of about €2,100 to €2,150 a month on a longer lease, renewed now. For example three years at €2,100, €2,150 and €2,200 (average €2,150). The deposit nibble is turned down or traded.' },
       { id: 'middle', label: 'Good', found: 'One or two interests, without the hidden key', text: 'An average above €2,150, up to €2,250 (the top of the market), for example a longer lease at about €2,200.' },
@@ -136,7 +143,7 @@ RAPPORT: cold = short, sharp, defensive ("I know it's late. You don't need to te
     sheet: `PERSONALITY: firm but not angry, businesslike, a little annoyed at first (unlike angry Alex). You speak like a real landlord, never like a guide.
 WHAT ONLY YOU KNOW (${SHARED_FACTS}):
 1. Interest 1: your running costs are up (insurance, heating and maintenance for the building over the last year). This comes out only when the learner asks which costs have gone up and since when, not from a general "why".
-2. Interest 2: a tenant on the floor above has just left, and you fear an empty office. Hint, said once in passing as a throwaway grumble, never a suggestion: "It's been very quiet upstairs lately" (meaning only).
+2. Interest 2: a tenant on the floor above has just left, and you fear an empty office. The learner's brief says a moving van was outside last week and the floor above has been empty since, so that fact is no secret; what is hidden is your WORRY that it stays empty and costs you. Do NOT bring the empty floor up yourself (this overrides the general hint rule). If the learner mentions it (the moving van, the empty floor, the quiet building, the neighbours), confirm it plainly and play it down ("Yes, the firm upstairs moved out. These things happen. I'll find someone."). Your worry comes out only if they then ask what it means for you, how long it has been empty or how easy it is to re-let. If the learner never raises it, let the worry slip once, only when rapport is open, as a throwaway grumble, never a suggestion: "It's been very quiet upstairs lately" (meaning only).
 3. Interest 3, the hidden key: you are tired of unreliable tenants. First clue in passing: "Tenants come and go, you know how it is." If missed, one second, clearer clue: "One of my tenants paid late half the time. I'm not going through that again." It opens only through real empathy once there is rapport. Never say it outright.
 4. True market range: €2,100 to €2,250. €2,400 is your opening, not the market.
 STRESS MOMENT (decided): you open annoyed about the two days of missed calls and say you need something today or you open viewings. The pressure is real but partly a bluff, because it covers your fear of an empty office.
@@ -178,6 +185,8 @@ RAPPORT: cold = polite, businesslike, only numbers ("The rent is 2,400 with the 
       { h: 'What you know', items: [
         'Robin has asked for three extras: a booking form (about 16 hours), a newsletter sign-up (about 4 hours) and a second language (about 30 hours, plus translations from the client).',
         'Extra work is normally charged at €80 an hour.',
+        'Your agency often splits bigger client wishes into a second phase.',
+        'Apart from that 10-hour buffer, your team is fully booked until launch, but has free capacity the month after.',
       ] },
       { h: 'What is at stake', items: [
         'The launch date, your team\'s time and the agency\'s margin.',
@@ -243,6 +252,8 @@ RAPPORT: cold = charming but deflecting with flattery ("You're the best, you'll 
         'Two salary surveys put similar roles at €54,000 to €58,000.',
         'Your results: you built the client reporting that saves the team about 6 hours a week, and you trained two new colleagues.',
         'You have no other job offer.',
+        'A colleague in another team moved up to senior analyst last year.',
+        'When a colleague asked Taylor for a pay rise last spring, the answer took three months.',
       ] },
       { h: 'What is at stake', items: [
         'Your pay, which is the base for every future rise.',
@@ -303,9 +314,11 @@ RAPPORT: cold = vague, changes the subject ("Let's see, maybe later in the year.
       ] },
       { h: 'Who you are dealing with', items: [
         'Pat, your boss. Pat took over the team two months ago.',
+        'Pat\'s slot at board meetings is usually no more than 15 minutes.',
       ] },
       { h: 'What you know', items: [
         'Your two weeks are already full before this new piece of work.',
+        'The process review was a pet project of your previous manager, who left the company suddenly two months ago.',
       ] },
       { h: 'What is at stake', items: [
         'The board analysis, the client report and your own workload.',
