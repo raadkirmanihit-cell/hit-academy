@@ -879,7 +879,7 @@ export function Spar({ scenarioId, compact }) {
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
           {!ended && !waitingOn && count === 0 && !report && learnerTurns > 0 && session.current && !busy && turns[turns.length - 1]?.role === 'assistant' && (
             hintsTaken >= HINTS_MAX ? <p className="small muted">You've used all {HINTS_MAX} hints for this role-play.</p>
-            : !hintAsk ? <div><button type="button" className="btn btn-ghost btn-sm" onClick={() => setHintAsk(true)}>Need a hint? (−{HINT_POINTS} points)</button></div>
+            : !hintAsk ? <div><button type="button" className="btn btn-sm hint-btn" onClick={() => setHintAsk(true)}>Need a hint? <span className="hint-cost">−{HINT_POINTS} points</span></button></div>
             : (
               <div className="hint-ask" role="alertdialog" aria-label="Take a hint?">
                 <p className="small"><strong>A hint takes {HINT_POINTS} points off your score for this role-play.</strong> It suggests your next move, not the words to say. {HINTS_MAX - hintsTaken} of {HINTS_MAX} left.</p>

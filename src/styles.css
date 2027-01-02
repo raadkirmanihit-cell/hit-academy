@@ -3169,3 +3169,5 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .spar-tip strong { margin-right: .35rem; }
 :root[data-theme="dark"] .spar-tip { background: var(--surface-2); }
 .hint-ask { border: 1px solid var(--orange); border-radius: 10px; padding: .6rem .8rem; }
+.hint-btn { gap: .4rem; }
+.hint-btn .hint-cost { font-size: .8rem; font-weight: 400; color: var(--ink-2); }
