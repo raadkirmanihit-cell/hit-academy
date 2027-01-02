@@ -205,10 +205,10 @@ export async function transcribeHandler(req, res) {
       }
       return fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: form })
     }
-    let r = await ask(MODEL())
+    let r = await ask(MODEL()), usedOld = !isNew(MODEL())
     if (!r.ok && isNew(MODEL()) && r.status >= 400 && r.status < 500 && r.status !== 429) {
       console.error('transcribe (new model) refused, using the old one', r.status, (await r.text().catch(() => '')).slice(0, 300))
-      r = await ask(OLD_MODEL)
+      r = await ask(OLD_MODEL); usedOld = true
     }
     if (!r.ok) {
       console.error('transcribe failed', r.status, (await r.text().catch(() => '')).slice(0, 300))
@@ -216,8 +216,14 @@ export async function transcribeHandler(req, res) {
     }
     const data = await r.json()
     const text = String(data.text || '').trim()
-    // The context or the style example written back instead of what was said: treated as nothing heard.
-    if (isEcho(text, String(context || '')) || isEcho(text, VERBATIM_EXAMPLE)) return res.status(200).json({ text: '', echo: true })
+    // The speech service's own example or setting written back instead of what was said: treated as
+    // nothing heard. The new model only gets single keywords, so it can't write back a line; the old one
+    // got the scenario and the character's lines as its prompt, so only its answers are checked against
+    // them (and only when practically all of the lines came back). A learner mirroring the character's
+    // words, even a whole line, is never caught by the new model (see src/coach/echo.js).
+    const [setting, said = ''] = String(context || '').split(/just said:/i)
+    if (isEcho(text, VERBATIM_EXAMPLE) || isEcho(text, settingFor(true)) ||
+      (usedOld && (isEcho(text, said, { whole: true }) || isEcho(text, setting)))) return res.status(200).json({ text: '', echo: true })
     res.status(200).json({ text })
   } catch (e) {
     fail(res, e)
@@ -266,6 +272,7 @@ function instructionsFor(style, tone) {
 
 export async function speechHandler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
+  const t0 = Date.now() // for the Server-Timing header (the admins' speed line reads it in the browser)
   try {
     let userId, opts
     if (req.method === 'GET') {
@@ -288,7 +295,7 @@ export async function speechHandler(req, res) {
     if (!await withinDailyVoice(userId, spokenSecs(text))) return res.status(429).json(LIMIT)
     const voice = VOICES.includes(opts.voice) ? opts.voice : RETIRED[opts.voice] || 'cedar'
     const instructions = instructionsFor(clean(opts.style, 200), clean(opts.tone, 120))
-    if (!legacyTts()) return await realtimeSpeech(res, { key, voice, text, instructions, stream: req.method === 'GET' })
+    if (!legacyTts()) return await realtimeSpeech(res, { key, voice, text, instructions, stream: req.method === 'GET', once: !!opts.first, t0 })
     const r = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -329,25 +336,70 @@ const READER = 'You are a voice actor reading one line of a role-play aloud. Rea
   'Say only the words of the line. Add nothing before or after it: never describe actions, gestures or expressions ' +
   '(such as smiling, sighing, leaning back), never narrate, never add sound effects. Speak British English.\n\n'
 
+// A connection to the voice service opened ahead of time (Raad, 1 January 2027: connecting took about 0.7 s of
+// the wait). The Arena opens one as soon as a spoken turn arrives, while the character is still thinking; the
+// first sentence then uses it if it reaches the same server copy (it usually does), otherwise it connects as
+// before. An open connection with nothing said costs nothing. It is used once, and only while fresh.
+const WARM_MS = 20000
+let spare = null // { ws, at }
+const realtimeUrl = () => `wss://api.openai.com/v1/realtime?model=${encodeURIComponent(TTS_MODEL())}`
+export function warmVoice() {
+  try {
+    if (legacyTts() || !process.env.OPENAI_API_KEY) return
+    if (spare && Date.now() - spare.at < WARM_MS / 2 && spare.ws.readyState <= 1) return
+    const ws = new WebSocket(realtimeUrl(), { headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` } })
+    const mine = { ws, at: Date.now() }
+    ws.onerror = () => { if (spare === mine) spare = null }
+    ws.onclose = () => { if (spare === mine) spare = null }
+    const old = spare; spare = mine
+    try { old?.ws.close() } catch { /* already closed */ }
+    const t = setTimeout(() => { if (spare === mine) spare = null; try { if (mine.ws !== takenWs) mine.ws.close() } catch { /* closed */ } }, WARM_MS)
+    t.unref?.()
+  } catch (e) { console.error('voice warm-up failed', e?.message || e) }
+}
+let takenWs = null
+function takeWarm() {
+  const s = spare
+  if (!s || s.ws.readyState !== 1 || Date.now() - s.at >= WARM_MS) return null
+  spare = null; takenWs = s.ws
+  return s.ws
+}
+
 // Reads one line; calls onAudio with each piece of PCM as it arrives. Resolves with the words actually spoken.
-export function realtimeSay({ key, voice, text, instructions, onAudio, timeoutMs = 30000 }) {
+// A warm connection that doesn't answer within 2 s (or fails before any sound) is dropped for a fresh one.
+export async function realtimeSay(o) {
+  const warm = takeWarm()
+  if (warm) {
+    let heard = false
+    try { return await sayOn(warm, { ...o, onAudio: (b) => { heard = true; o.onAudio(b) }, warm: true }) } catch (e) {
+      if (heard) throw e
+      console.warn('warm voice connection failed, connecting again', e?.message || e)
+    }
+  }
+  return sayOn(null, o)
+}
+function sayOn(existing, { key, voice, text, instructions, onAudio, onOpen, timeoutMs = 30000, warm = false }) {
   return new Promise((resolve, reject) => {
-    const ws = new WebSocket(`wss://api.openai.com/v1/realtime?model=${encodeURIComponent(TTS_MODEL())}`, { headers: { Authorization: `Bearer ${key}` } })
-    let said = '', settled = false
+    const ws = existing || new WebSocket(realtimeUrl(), { headers: { Authorization: `Bearer ${key}` } })
+    let said = '', settled = false, answered = false
     const end = (err) => {
-      if (settled) return; settled = true; clearTimeout(timer)
+      if (settled) return; settled = true; clearTimeout(timer); clearTimeout(quiet)
       try { ws.close() } catch { /* already closed */ }
       err ? reject(err) : resolve(said)
     }
     const timer = setTimeout(() => end(new Error('voice timeout')), timeoutMs)
+    let quiet = 0
     const send = (o) => ws.send(JSON.stringify(o))
-    ws.onopen = () => {
+    const start = () => {
+      onOpen?.()
       send({ type: 'session.update', session: { type: 'realtime', output_modalities: ['audio'], instructions: READER + instructions,
         audio: { output: { voice, format: { type: 'audio/pcm', rate: RATE } } } } })
       send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: `Read this line aloud:\n${text}` }] } })
       send({ type: 'response.create' })
+      if (warm) quiet = setTimeout(() => { if (!answered) end(new Error('warm connection silent')) }, 2000)
     }
     ws.onmessage = (m) => {
+      answered = true
       let ev; try { ev = JSON.parse(typeof m.data === 'string' ? m.data : Buffer.from(m.data).toString()) } catch { return }
       if (ev.type === 'response.output_audio.delta' || ev.type === 'response.audio.delta') { if (ev.delta) onAudio(Buffer.from(ev.delta, 'base64')) }
       else if (ev.type === 'response.output_audio_transcript.delta' || ev.type === 'response.audio_transcript.delta') said += ev.delta || ''
@@ -358,6 +410,7 @@ export function realtimeSay({ key, voice, text, instructions, onAudio, timeoutMs
     }
     ws.onerror = () => end(new Error('voice connection failed'))
     ws.onclose = () => end(settled ? null : new Error('voice connection closed'))
+    if (existing) { try { start() } catch (e) { end(e) } } else ws.onopen = start
   })
 }
 const words = (t) => String(t).toLowerCase().replace(/\*[^*]*\*/g, ' ').match(/[a-z0-9€£$]+/g) || []
@@ -369,20 +422,25 @@ function drift(text, said) {
   const added = got.filter((x) => !w.has(x) && x.length > 2).length
   return { missed, added, bad: !!said && (added >= 2 || (want.length > 3 && missed > 0.3)) }
 }
-async function realtimeSpeech(res, { key, voice, text, instructions, stream }) {
+async function realtimeSpeech(res, { key, voice, text, instructions, stream, once = false, t0 = Date.now() }) {
   // Stage directions (*smiles*) are never sent to be read; an unclosed asterisk is dropped too.
   text = unemphasise(text).replace(/\*[^*]*\*/g, ' ').replace(/\*/g, '').replace(/\s+/g, ' ').trim()
   if (!text) return res.status(400).json({ error: 'Nothing to say.' })
   if (stream) {
     // The first sentence plays as it arrives, so it can't be checked first; it is only logged.
-    let started = false
+    let started = false, opened = t0
+    const onOpen = () => { opened = Date.now() }
     const onAudio = (b) => {
       // Streamed straight into the player: the length isn't known yet, so the header says "as long as it runs".
-      if (!started) { started = true; res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }); res.write(wavHeader(0xffffffff)) }
+      if (!started) {
+        started = true
+        res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'Server-Timing': `open;dur=${opened - t0}, audio;dur=${Date.now() - t0}` })
+        res.write(wavHeader(0xffffffff))
+      }
       res.write(b)
     }
     try {
-      const said = await realtimeSay({ key, voice, text, instructions, onAudio })
+      const said = await realtimeSay({ key, voice, text, instructions, onAudio, onOpen })
       const d = drift(text, said); if (d.bad) console.warn('voice drifted from the line (streamed)', { added: d.added, missed: d.missed, said: said.slice(0, 160) })
     } catch (e) {
       console.error('realtime voice failed', e.message)
@@ -393,9 +451,10 @@ async function realtimeSpeech(res, { key, voice, text, instructions, stream }) {
   }
   // Later sentences are made whole before they are sent, so they are checked against the line: if the voice
   // added words (for example described a gesture) or skipped part of it, it is made once more and the
-  // closer take is used.
+  // closer take is used. The first sentence of a reply (fetched whole on iPhone, iPad and Safari) is made only
+  // once, like the streamed one elsewhere, so the character starts talking without waiting for a second take.
   let best = null
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < (once ? 1 : 2); i++) {
     const chunks = []
     try {
       const said = await realtimeSay({ key, voice, text, instructions, onAudio: (b) => chunks.push(b) })
@@ -409,5 +468,6 @@ async function realtimeSpeech(res, { key, voice, text, instructions, stream }) {
   if (!best?.chunks.length) return res.status(502).json({ error: 'The voice service did not answer.' })
   const audio = Buffer.concat(best.chunks)
   res.setHeader('Content-Type', 'audio/wav')
+  res.setHeader('Server-Timing', `audio;dur=${Date.now() - t0}`)
   res.status(200).send(Buffer.concat([wavHeader(audio.length), audio]))
 }

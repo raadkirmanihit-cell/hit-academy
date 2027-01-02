@@ -20,10 +20,10 @@ import { clipSentences } from '../src/coach/clip.js'
 import { soundsLikeCrisis, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { safetyStep, runCheck, characterStepNote, harmSoFar, STEP_TOKEN, characterStep } from '../src/coach/safety-flow.js'
 import { playOf, safetyOf, withSafety, sendEvent, countsAsNote, countSafetyNote, pendingOutcome } from './_safety.js'
-import { isEcho } from '../src/coach/echo.js'
 import { CHALLENGE } from '../src/content/challenge.js'
 import { checkMarking, combineChallenge, challengeScore } from '../src/coach/challengeScore.js'
 import { guardTurns, screenWithAi, integrityOf, INTEGRITY_RULES, MARKER_SYSTEM } from '../src/coach/markingGuard.js'
+import { cleanFeedback, QUOTE_RULES } from '../src/coach/quoteCheck.js'
 import { voiceOf, deliveryOf } from './practice.js'
 
 const TURN_MODEL = () => process.env.CHALLENGE_TURN_MODEL || 'claude-sonnet-5-6'
@@ -147,8 +147,6 @@ async function turn(req, res, e, body) {
   const message = String(body.message || '').trim().slice(0, MAX_MESSAGE)
   if (!message) return res.status(400).json({ error: 'Nothing to answer.' })
   const before = play.length ? play : [{ role: 'assistant', content: s.opening }]
-  const lastLine = [...before].reverse().find((t) => t.role === 'assistant')?.content || ''
-  if (isEcho(message, lastLine)) return res.status(422).json({ error: `That was ${name}'s own line coming back through your microphone, so it wasn't sent. Please say your reply again.`, code: 'echo' })
   const secs = Number(body.delivery?.secs)
   const turns = [...before, { role: 'user', content: message, ...(secs > 0 && secs < 600 ? { delivery: { secs, mode: 'voice', ...(voiceOf(body.delivery.voice) ? { voice: voiceOf(body.delivery.voice) } : {}) } } : {}) }]
   const n = learnerCount(turns)
@@ -212,7 +210,7 @@ async function turn(req, res, e, body) {
     }
   })()
   character.catch(() => {})
-  r = await safetyStep(safety, { say: message }, { check: await checking, scenario: s })
+  r = await safetyStep(safety, { say: message }, { check: await checking, scenario: s, turns: before })
   const startedAt = e.started_at ? {} : { started_at: new Date().toISOString() }
   if (!r.callCharacter) {
     charCtl.abort()
@@ -242,7 +240,7 @@ async function turn(req, res, e, body) {
   if (text) canShow()
   if (stepEnd) return ended5()
   if (text.trimStart().startsWith(SAFETY_TOKEN)) {
-    const f = await safetyStep(r.state, { say: message }, { check: { kind: 'self_harm_hint' } })
+    const f = await safetyStep(r.state, { say: message }, { check: { kind: 'self_harm_hint' }, raw: true })
     await store(f.state, before)
     countSafetyNote()
     if (/^end:/.test(f.outcome)) await endTry(e)
@@ -310,12 +308,13 @@ async function score(req, res, e) {
     const g = guardTurns(turns, { names: [s.counterpart.name], aiFlags: screen.flags })
     const transcript = g.turns.map((t) => `${t.role === 'user' ? 'LEARNER (spoken)' : s.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
     const excerpts = formatExcerpts(retrieve(k, s.query + ' ' + transcript, {}, 12))
-    const prompt = FEEDBACK_PROMPT(s, transcript, excerpts, k.library, deliveryOf(turns)) + PLAIN_WORDS + PROOF_RULES + INTEGRITY_RULES + '\n\nReply with the JSON object only, no other text.'
+    const prompt = FEEDBACK_PROMPT(s, transcript, excerpts, k.library, deliveryOf(turns)) + PLAIN_WORDS + PROOF_RULES + QUOTE_RULES + INTEGRITY_RULES + '\n\nReply with the JSON object only, no other text.'
     const settled = await Promise.allSettled(Array.from({ length: MARKINGS() }, () => markOnce(client, prompt)))
     const raw = settled.filter((x) => x.status === 'fulfilled').map((x) => x.value)
     if (!raw.length) throw settled[0].reason
     // Quotes are checked against the cleaned talk, so a removed line can never be someone's evidence.
-    const report = combineChallenge(raw.map((m) => checkMarking(m, g.turns)))
+    // Any quote in the written feedback that wasn't said is taken out too (quoteCheck.js).
+    const report = cleanFeedback(combineChallenge(raw.map((m) => checkMarking(m, g.turns))), g.turns)
     const integrity = integrityOf(g.removed, raw)
     if (!screen.ok) Object.assign(integrity, { checkFailed: true, review: true })
     report.integrity = integrity
@@ -352,7 +351,7 @@ async function score(req, res, e) {
 const PROOF_RULES = `
 
 PROOF RULES FOR THIS MARKING (the server checks them):
-- For any skill you score 3 or higher, "evidence" must contain the learner's own words copied EXACTLY from a LEARNER line, inside double quotes. A score of 3 or more without such a quote is lowered to 2. Low scores (1 or 2) may point to what was missing instead.
+- Low scores (1 or 2) may point to what was missing instead of quoting.
 - "agreement" is true only if Alex clearly agreed to a concrete plan for the report (who does what, and by when) and the learner proposed or confirmed it. Then add "agreement_proof": {"counterpart": "Alex's exact words agreeing, in double quotes", "learner": "the learner's exact words proposing or confirming the plan, in double quotes"}. Without both quotes the agreement does not count. A vague "I'll try", "let's see" or "let's talk later" is not an agreement.`
 
 export const scholarshipFor = (overall) => Math.max(0, Math.min(CHALLENGE.maxPercent, Math.ceil((Number(overall) || 0) / 2)))

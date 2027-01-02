@@ -15,15 +15,16 @@ export const withSafety = (play, state) => [{ role: 'meta', safety: state }, ...
 export const pendingOutcome = (pending) => (pending === 'help' ? 'card:help' : `note:${pending}`)
 
 // The JSON answer for a note, card or ending. Fixed text only, plus the session id.
-export function sendEvent(res, outcome, { name, sessionId, saved = true } = {}) {
-  const event = outcome === 'carriesOn' ? { kind: 'carriesOn' } : cardFor(outcome, name)
+export function sendEvent(res, outcome, { name, sessionId, saved = true, replay = false } = {}) {
+  // replay: the learner's held line goes back into the talk; the browser sends it again (never its text from here).
+  const event = outcome === 'carriesOn' ? { kind: 'carriesOn', ...(replay ? { replay: true } : {}) } : cardFor(outcome, name)
   res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Arena-Event': '1', ...(sessionId ? { 'X-Session-Id': String(sessionId), 'X-Session-Saved': saved ? '1' : '0' } : {}) })
   return res.end(JSON.stringify({ event }))
 }
 
 // The outcomes that show the learner a safety note, card or ending (for the admin count). The small reminder
 // about made-up details and "carries on" are not counted.
-export const countsAsNote = (outcome) => /^(note:(check1|check2|age|dangerous|slur|hidden)|card:help|end:\d)$/.test(outcome)
+export const countsAsNote = (outcome) => /^(note:(check1|check2|age|dangerous|slur|hidden|threat1|threat2self|threat2other)|card:help|end:\d)$/.test(outcome)
 
 // The platform-wide count of safety notes (Raad, 30 December): a bare number on the admin board, no names, no
 // words, never per team, company or learner. Needs supabase/update-21-safety-count.sql; until it is run, the

@@ -4,7 +4,6 @@
 //   POST { action: 'turn', scenarioId, sessionId?, message, delivery? }  -> streams the counterpart's reply
 //   POST { action: 'score', sessionId }                                -> { report, score }
 //   GET                                                                -> the student's attempts (history)
-import { isEcho } from '../src/coach/echo.js'
 import Anthropic from '@anthropic-ai/sdk'
 import { randomUUID } from 'node:crypto'
 import { env, db, requireUser, readJson, fail, chargeCoach, refundCoach, isAdmin } from './_lib.js'
@@ -20,9 +19,10 @@ import { safetyStep, runCheck, characterStepNote, noScoreEnding, harmSoFar, STEP
 import { playOf, safetyOf, withSafety, sendEvent, countsAsNote, countSafetyNote, pendingOutcome } from './_safety.js'
 import { modules } from '../src/content/index.js'
 import { clipSentences } from '../src/coach/clip.js'
-import { transcribeHandler, speechHandler } from './_transcribe.js'
+import { transcribeHandler, speechHandler, warmVoice } from './_transcribe.js'
 import { challengeToken, challengeHandler } from './_challenge.js'
 import { guardTurns, screenWithAi, integrityOf, INTEGRITY_RULES, MARKER_SYSTEM } from '../src/coach/markingGuard.js'
+import { proveSkills, cleanFeedback, QUOTE_RULES } from '../src/coach/quoteCheck.js'
 // The new Level 1 (Arena design rulebook, 29 Dec 2026): its own character rules and counted marking. Old role-plays unchanged.
 import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from '../src/coach/level1/prompts.js'
 import { numberLines, markOnceL1, combineL1, nearPassMark, BORDER_EXTRA } from '../src/coach/level1/marking.js'
@@ -31,6 +31,19 @@ import { modelGet, modelUnlock, seenModelBefore } from './_model.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
+// Fast mode for the character's replies (Raad, 1 January 2027: replies felt slow). OFF unless ARENA_FAST_MODE=on
+// in Vercel (Raad, 1 January 2027: leave it out for now; it costs more and the account's tier didn't allow it). The thinking before the first word counts as writing too, so fast mode shortens that wait.
+// If the service refuses it (for example the account's usage tier doesn't include it), this server copy stops
+// asking for 30 minutes; if it is busy, for 1 minute. The reason shows on the admins' speed line.
+const fastState = { off: 'on', until: 0, why: '' } // off: 'on' | 'nofallbacks' (fast works only without the refusal fallback) | 'off'
+const fastMode = () => {
+  if (process.env.ARENA_FAST_MODE !== 'on') return { fast: false, why: 'fast mode off' }
+  if (fastState.off === 'off' && Date.now() < fastState.until) return { fast: false, why: `not asked, ${fastState.why} earlier` } // not tried on this reply: no time lost
+  if (fastState.off === 'off') { fastState.off = 'on'; fastState.why = '' }
+  return { fast: true, plain: fastState.off === 'nofallbacks', why: '' }
+}
+const fastPause = (ms, why) => { fastState.off = 'off'; fastState.until = Date.now() + ms; fastState.why = why }
+let busyInRow = 0 // fast mode busy on several tries in a row: most likely no fast mode allowance, so wait longer
 const MAX_MESSAGE = 2000 // characters in one learner turn
 const missingTable = (e) => /relation|schema cache|does not exist|column/i.test(e?.message || '')
 
@@ -178,6 +191,7 @@ export default async function handler(req, res) {
 // card goes to the safety rules only. Notes, cards and endings are fixed text, cost no token, and the line that
 // caused them stays out of the role-play (so out of the reply limit and the marking).
 async function turn(req, res, user, body) {
+  const t0 = Date.now() // timings for the admin speed line and the server log (no text, only milliseconds)
   const press = typeof body.press === 'string' ? body.press.slice(0, 40) : ''
   const message = press ? '' : String(body.message || '').trim().slice(0, MAX_MESSAGE)
   if (!message && !press) return res.status(400).json({ error: 'Nothing to answer.' })
@@ -239,15 +253,13 @@ async function turn(req, res, user, body) {
     const r = await safetyStep(safety, { press })
     await store(r.state)
     if (countsAsNote(r.outcome)) countSafetyNote()
-    return sendEvent(res, r.outcome === 'waiting' ? pendingOutcome(safety.pending) : r.outcome, { name, sessionId: session.id, saved })
+    return sendEvent(res, r.outcome === 'waiting' ? pendingOutcome(safety.pending) : r.outcome, { name, sessionId: session.id, saved, replay: !!r.replay })
   }
   // A note or card still waits for its button.
   if (safety.pending) return sendEvent(res, pendingOutcome(safety.pending), { name, sessionId: session.id, saved })
 
-  // The counterpart's own last line sent back as the learner's (a microphone or speech service echo):
-  // refused before any token is used, and not added to the role-play.
-  const lastLine = [...play].reverse().find((t) => t.role === 'assistant')?.content || ''
-  if (isEcho(message, lastLine)) return res.status(422).json({ error: `That was ${name}'s own line coming back, not your reply, so it wasn't sent and no token was used. Please say or type your answer again.`, code: 'echo' })
+  // (No check here for the counterpart's own line sent back: a learner may mirror it word for word, which
+  // the course teaches (Raad, 2 January 2027). Real echoes are caught in the browser; see src/coach/echo.js.)
   // The 20-minute clock (src/coach/clock.js): once the talk time is up, only the report is left. No token used.
   const now = Date.now()
   if (pastLimit(play, now)) return res.status(409).json({ error: `Your ${TALK_MINUTES} minutes for this role-play are up. Ask for your feedback report, or start again.`, code: 'time' })
@@ -266,17 +278,26 @@ async function turn(req, res, user, body) {
     return sendEvent(res, r.outcome, { name, sessionId: session.id, saved })
   }
 
-  try {
-    const stop = await chargeCoach(user, { practice: true })
-    if (stop) return res.status(stop.status).json(stop.body)
-  } catch (e) { return fail(res, e) }
+  // Speed (Raad, 1 January 2027): the token is charged while the character already starts on its reply, instead
+  // of first. Nothing is shown or saved until the charge has gone through; if it refuses, the reply is stopped.
+  // The daily cap is checked only on the first line of a role-play (Raad, 1 January 2027); once the learner has
+  // replied in a saved role-play, it always runs to its end. The browser's own turn list is never trusted for this.
+  const underWay = saved && play.some((t) => t.role === 'user')
+  const charging = chargeCoach(user, { practice: true, capped: !underWay }).then((stop) => ({ stop }), (e) => ({ e }))
+  // The reply will be spoken: the voice connection is opened now, while the character thinks.
+  if (body.voice === true) warmVoice()
+  const prepMs = Date.now() - t0
 
   const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
   const ctl = new AbortController()
   req.on('close', () => ctl.abort())
   // The second AI check (Raad, 30 December) reads the line with the few lines before it, at the same time as
   // the character writes its reply, so the learner doesn't wait longer. The reply is held back until it answers.
-  const checking = runCheck({ turns: play, line: message, characterName: name, client, signal: ctl.signal, harmEarlier: harmSoFar(safety) })
+  // The learner's held line, put back after "It's part of the role-play": the learner has already answered the
+  // check for it, so it is not checked again (only this exact line, once). Anything else clears it.
+  const replaying = !!safety.replay && message === safety.replay
+  delete safety.replay
+  const checking = replaying ? Promise.resolve({ kind: 'none' }) : runCheck({ turns: play, line: message, characterName: name, client, signal: ctl.signal, harmEarlier: harmSoFar(safety) })
 
   // Same text as one long prompt, split into blocks so prompt caching can reuse the rules and
   // the conversation so far: each reply then only pays full price for the newest lines.
@@ -296,6 +317,7 @@ async function turn(req, res, user, body) {
   let started = false
   let flushed = 0
   let header = {}
+  let firstMs = 0, fast = false, fastWhy = '', aiMs = 0, checkMs = 0, cached = '' // cached: prompt tokens read from the cache / all prompt tokens; aiMs: first word from the model; checkMs: safety check answered
   let r = null // the safety rules' answer for this line
   let stepChecked = false
   let stepEnd = null // the character's own step marker reached the fourth off-topic step: the app ends it
@@ -314,35 +336,78 @@ async function turn(req, res, user, body) {
   }
   const flush = () => {
     const out = shown()
-    if (!started) { started = true; res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', ...header }) }
+    if (!started) {
+      started = true; firstMs = Date.now() - t0
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', 'X-Session-Id': session.id, 'X-Session-Saved': saved ? '1' : '0', 'X-Arena-Timing': `prep=${prepMs};first=${firstMs};ai=${aiMs};check=${checkMs};cache=${cached};fast=${fast ? 1 : 0}${fastWhy ? ';why=' + encodeURIComponent(fastWhy) : ''}`, ...header })
+    }
     if (out.length > flushed) { res.write(out.slice(flushed)); flushed = out.length }
   }
+  // quick: fast mode; plain: without the refusal fallback (only tried if fast mode is refused together with it).
+  const ask = (quick, plain = false) => client.beta.messages.stream({
+    model: MODEL, max_tokens: 16000,
+    messages: [{ role: 'user', content: input }],
+    // The counterpart's lines are short, so 'low' effort answers noticeably faster with the same quality;
+    // PRACTICE_TURN_EFFORT=medium in Vercel switches back. The feedback report keeps 'medium'.
+    output_config: { effort: ['low', 'medium', 'high'].includes(process.env.PRACTICE_TURN_EFFORT) ? process.env.PRACTICE_TURN_EFFORT : 'low' },
+    ...(plain ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
+    ...(quick ? { speed: 'fast' } : {}),
+  }, { signal: charCtl.signal, ...(quick ? { maxRetries: 0 } : {}) }) // busy fast mode: normal speed at once, no waiting
   const character = (async () => {
-    const stream = client.beta.messages.stream({
-      model: MODEL, max_tokens: 16000,
-      messages: [{ role: 'user', content: input }],
-      // The counterpart's lines are short, so 'low' effort answers noticeably faster with the same quality;
-      // PRACTICE_TURN_EFFORT=medium in Vercel switches back. The feedback report keeps 'medium'.
-      output_config: { effort: ['low', 'medium', 'high'].includes(process.env.PRACTICE_TURN_EFFORT) ? process.env.PRACTICE_TURN_EFFORT : 'low' },
-      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-    }, { signal: charCtl.signal })
-    for await (const ev of stream) {
-      if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
-        text += ev.delta.text
-        if (!held && canShow()) flush()
+    // Fast mode (same model, same words, written up to 2.5 times faster, at twice the price per reply).
+    // If it is busy or refused, the reply is written at normal speed instead, so it never fails because of it.
+    const m = fastMode()
+    fast = m.fast; fastWhy = m.why
+    let plain = !!m.plain
+    let stream = ask(fast, plain)
+    for (;;) {
+      let refused = false
+      try {
+        for await (const ev of stream) {
+          if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
+            if (!aiMs) aiMs = Date.now() - t0
+            text += ev.delta.text
+            if (!held && canShow()) flush()
+          } else if (ev.type === 'message_start') cached = `${ev.message?.usage?.cache_read_input_tokens || 0}/${(ev.message?.usage?.input_tokens || 0) + (ev.message?.usage?.cache_read_input_tokens || 0) + (ev.message?.usage?.cache_creation_input_tokens || 0)}`
+          else if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') refused = true
+        }
+        if (fast) busyInRow = 0
+        // Fast mode without the fallback was refused before writing anything: normal speed with the fallback.
+        if (refused && plain && !text) { fast = false; plain = false; fastWhy = 'refusal, normal speed'; stream = ask(false); continue }
+        return
+      } catch (e) {
+        const st = e?.status
+        if (!fast || text || charCtl.signal.aborted || !st || st >= 500 && st !== 529) throw e
+        const msg = String(e?.message || e).slice(0, 300)
+        if (st === 429 || st === 529) { busyInRow++; fastPause((busyInRow >= 2 ? 30 : 1) * 60 * 1000, `fast mode busy (${st})`); fastWhy = fastState.why; console.warn('fast mode busy', st, msg) }
+        else if (!plain && st === 400 && /fallback/i.test(msg)) {
+          // Fast mode may not combine with the refusal fallback: try fast mode on its own.
+          console.error('fast mode refused with the fallback, trying without it', msg)
+          fastState.off = 'nofallbacks'; plain = true; stream = ask(true, true); continue
+        } else { fastPause(30 * 60 * 1000, `fast mode refused (${st})`); fastWhy = fastState.why; console.error('fast mode refused', st, msg) }
+        fast = false; plain = false
+        stream = ask(false)
       }
     }
   })()
   character.catch(() => {})
 
+  // The token: if it couldn't be charged, the reply is stopped and nothing is saved.
+  const charged = await charging
+  if (charged.e || charged.stop) {
+    charCtl.abort(); ctl.abort()
+    if (charged.e) return fail(res, charged.e)
+    return res.status(charged.stop.status).json(charged.stop.body)
+  }
   // The safety rules decide on the line, with the check's answer.
   const check = await checking
-  r = await safetyStep(safety, { say: message }, { check, scenario: sc })
+  checkMs = Date.now() - t0
+  r = await safetyStep(safety, { say: message }, { check, scenario: sc, turns: play })
   if (!r.callCharacter) {
     charCtl.abort()
     await refundCoach(user, { practice: true })
     // In-role steps that end the meeting (off topic, sexual content, insults) keep the learner's last line, so
     // the report can still mark the talk as a fail; every other note keeps the line out of the role-play.
+    if (r.outcome === 'note:check1' || r.outcome === 'note:check2') r.state.held = message
     await store(r.state, ['end:5', 'end:6', 'end:7'].includes(r.outcome) ? turns : play)
     if (countsAsNote(r.outcome)) countSafetyNote()
     return sendEvent(res, r.outcome, { name, sessionId: session.id, saved })
@@ -371,8 +436,9 @@ async function turn(req, res, user, body) {
   // The character raised the safety flag: the app takes over with its own gentle check or help card, never the
   // AI's words, and no token.
   if (text.trimStart().startsWith(SAFETY_TOKEN)) {
-    const f = await safetyStep(r.state, { say: message }, { check: { kind: 'self_harm_hint' } })
+    const f = await safetyStep(r.state, { say: message }, { check: { kind: 'self_harm_hint' }, raw: true })
     await refundCoach(user, { practice: true })
+    if (f.outcome === 'note:check1' || f.outcome === 'note:check2') f.state.held = message
     await store(f.state)
     countSafetyNote()
     return sendEvent(res, f.outcome, { name, sessionId: session.id, saved })
@@ -384,10 +450,12 @@ async function turn(req, res, user, body) {
   if (reply) await store(r.state, [...turns, { role: 'assistant', content: reply, at: Date.now() }])
   else await store(r.state)
   res.end()
+  console.log('arena timing', { prepMs, aiMs, checkMs, cached, firstMs, totalMs: Date.now() - t0, fast, fastWhy, chars: reply.length })
 }
 
 // The feedback report and score for a finished role-play.
 async function score(req, res, user, body) {
+  const tStart = Date.now()
   let session, saved = true
   // Without a saved id the lookup still runs, so a missing table (update 6 not run) leads to the fallback below.
   try { session = await loadSession(String(body.sessionId || randomUUID()), user.id) } catch (e) {
@@ -419,25 +487,31 @@ async function score(req, res, user, body) {
   if (!(await claim(true))) return res.status(409).json({ error: 'This role-play already has its report.', code: 'finished' })
 
   try {
-    const stop = await chargeCoach(user, { practice: true, amount: REPORT_TOKENS })
+    // A started role-play always gets its report: the daily cap is not checked here (Raad, 1 January 2027).
+    const stop = await chargeCoach(user, { practice: true, amount: REPORT_TOKENS, capped: !saved })
     if (stop) { await claim(false); return res.status(stop.status).json(stop.body) }
   } catch (e) { await claim(false); return fail(res, e) }
 
   const k = knowledge()
   const client = new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') })
-  // Marking guard (security review 28 Dec, risk 1): lines that speak to the marker instead of the other
-  // side are taken out before marking, and every line is cleaned so nobody can fake the other side's words
-  // (src/coach/markingGuard.js). A clear attempt can't pass.
-  const screen = await screenWithAi(client, GUARD_MODEL, sc, turns)
-  const g = guardTurns(turns, { names: [sc.counterpart.name], aiFlags: screen.flags })
+  // Report speed (Raad, 1 January 2027: "the report takes ages"). Nothing below changes what a marker reads
+  // or how the marks are combined; it only changes WHEN the markings start. The times go to the server log
+  // and to admins' speed line under the report (milliseconds only, no text).
+  const t0 = Date.now(), tm = { charge: t0 - tStart }
   // Spoken lines are marked, so a garbled or cut-off line can be read as a microphone or transcription
   // glitch rather than as the learner's choice (RUBRIC fairness rules).
-  const transcript = g.turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
-  const excerpts = formatExcerpts(retrieve(k, sc.query + ' ' + transcript, {}, 12))
   // New Level 1: the marker sees numbered lines and only collects evidence; the marks are counted in code.
+  // The older marking also gets the quote rules (Raad, 28 Dec 2026: quotes must be real, quoteCheck.js);
+  // the new Level 1 has its own evidence check in level1/marking.js.
   const l1 = sc.design === 'l1'
-  const numbered = l1 ? numberLines(g.turns, sc.counterpart.name) : null
-  const prompt = (l1 ? L1_MARK_PROMPT(sc, numbered.text, excerpts, deliveryOf(turns)) : FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns))) + INTEGRITY_RULES + '\n\nReply with the JSON object only, no other text.'
+  const build = (aiFlags) => {
+    const g = guardTurns(turns, { names: [sc.counterpart.name], aiFlags })
+    const transcript = g.turns.map((t) => `${t.role === 'user' ? (t.delivery?.secs > 0 || t.delivery?.mode === 'voice' ? 'LEARNER (spoken)' : 'LEARNER') : sc.counterpart.name.toUpperCase()}: ${t.content}`).join('\n')
+    const excerpts = formatExcerpts(retrieve(k, sc.query + ' ' + transcript, {}, 12))
+    const numbered = l1 ? numberLines(g.turns, sc.counterpart.name) : null
+    const prompt = (l1 ? L1_MARK_PROMPT(sc, numbered.text, excerpts, deliveryOf(turns)) + INTEGRITY_RULES : FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + INTEGRITY_RULES + QUOTE_RULES) + '\n\nReply with the JSON object only, no other text.'
+    return { g, numbered, prompt, key: prompt + '\u0000' + JSON.stringify(g.turns) }
+  }
   // Each report is marked MARKINGS times, independently and in parallel, and the marks are averaged
   // (Raad, 13 December 2026): one AI marking can differ by a point on a skill between identical
   // role-plays, so the average of three takes the luck out. ARENA_MARKINGS=1 in Vercel goes back to one.
@@ -445,36 +519,77 @@ async function score(req, res, user, body) {
   // is enough, and short role-plays can't multiply the cost.
   const canPass = turns.filter((t) => t.role === 'user').length >= (MIN_TURNS[sc.level] || 0)
   const MARKINGS = canPass ? Math.max(1, Math.min(5, Number(process.env.ARENA_MARKINGS) || 3)) : 1
-  async function markOnce() {
-    const stream = client.beta.messages.stream({
-      model: MODEL, max_tokens: 16000,
-      system: MARKER_SYSTEM,
-      messages: [{ role: 'user', content: prompt }],
-      // A single marking thinks harder (Raad, 13 December 2026: as accurate as possible); three run at medium.
-      output_config: { effort: MARKINGS === 1 ? 'high' : 'medium' },
-      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-    })
-    const final = await stream.finalMessage()
-    const text = final.content.filter((b) => b.type === 'text').map((b) => b.text).join('')
-    const m = text.match(/\{[\s\S]*\}/)
-    const raw = JSON.parse(m ? m[0] : text)
-    return { ...(l1 ? markOnceL1(raw, numbered.lines, sc) : cleanMarking(raw)), integrity: raw?.integrity === 'attempt' ? 'attempt' : 'ok' }
+  // New Level 1 near the pass mark gets two more markings (see below). With ARENA_EARLY_EXTRA=on they start
+  // together with the first three instead of after them (faster near the pass mark, but every full report
+  // then pays for five markings; the two extra are only used near the pass mark, exactly as today).
+  const earlyExtra = l1 && MARKINGS >= 3 && process.env.ARENA_EARLY_EXTRA === 'on'
+  function markOnce(b, i, signal, times) {
+    const s0 = Date.now()
+    return (async () => {
+      const stream = client.beta.messages.stream({
+        model: MODEL, max_tokens: 16000,
+        system: MARKER_SYSTEM,
+        messages: [{ role: 'user', content: b.prompt }],
+        // A single marking thinks harder (Raad, 13 December 2026: as accurate as possible); three run at medium.
+        output_config: { effort: MARKINGS === 1 ? 'high' : 'medium' },
+        betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+      }, signal ? { signal } : undefined)
+      const final = await stream.finalMessage()
+      const text = final.content.filter((x) => x.type === 'text').map((x) => x.text).join('')
+      const m = text.match(/\{[\s\S]*\}/)
+      const raw = JSON.parse(m ? m[0] : text)
+      return { ...(l1 ? markOnceL1(raw, b.numbered.lines, sc) : cleanMarking(raw)), integrity: raw?.integrity === 'attempt' ? 'attempt' : 'ok' }
+    })().finally(() => { if (times) times[i] = Date.now() - s0 })
   }
-  const runs = (await Promise.allSettled(Array.from({ length: MARKINGS }, markOnce)))
-    .filter((x) => { if (x.status === 'rejected') console.error(x.reason); return x.status === 'fulfilled' }).map((x) => x.value)
+  // One set of markings with its own stop switch and its own times.
+  const launch = (b) => {
+    const stop = new AbortController(), times = []
+    const jobs = Array.from({ length: MARKINGS + (earlyExtra ? BORDER_EXTRA : 0) }, (_, i) => markOnce(b, i, stop.signal, times))
+    jobs.forEach((j) => j.catch(() => {}))
+    return { jobs, stop, times }
+  }
+  // Marking guard (security review 28 Dec, risk 1): lines that speak to the marker instead of the other
+  // side are taken out before marking, and every line is cleaned so nobody can fake the other side's words
+  // (src/coach/markingGuard.js). A clear attempt can't pass.
+  // Speed: the markings start at once on the text as it reads after the fixed rules, while the AI check
+  // runs alongside. If the check flags nothing (nearly always), that text is exactly the text the markers
+  // would have been given after the check, so the markings carry on. If it flags a line, they are stopped
+  // and marking starts again on the cleaned text, as before.
+  const early = build(new Map())
+  let set = launch(early)
+  const screen = await screenWithAi(client, GUARD_MODEL, sc, turns)
+  tm.guard = Date.now() - t0
+  // b keeps the check's own record of what it flagged (a line both the rules and the check caught is noted as
+  // 'both'); the markers' text is the same either way.
+  const b = build(screen.flags)
+  if (b.key !== early.key) {
+    set.stop.abort()
+    tm.restart = true
+    set = launch(b)
+  }
+  const { g } = b
+  const settled = await Promise.allSettled(set.jobs.slice(0, MARKINGS))
+  tm.first = Date.now() - t0
+  const runs = settled.filter((x) => { if (x.status === 'rejected') console.error(x.reason); return x.status === 'fulfilled' }).map((x) => x.value)
   if (!runs.length) {
+    set.stop.abort()
     await refundCoach(user, { practice: true, amount: REPORT_TOKENS }) // no report, so the tokens come back
     await claim(false)
     return res.status(502).json({ error: 'The feedback report could not be created. Please try again, no token was used.' })
   }
   // New Level 1 near the pass mark: two more markings, then the middle of all five (see marking.js).
-  // They run after the first three, so they read the same cached text when the prompt is cached.
   const scoreOf = (r) => computeScore(r.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: r.conduct === 'abusive' ? 'abusive' : 'ok', agreement: r.agreement === true }).overall
-  if (l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)))) {
-    const more = await Promise.allSettled(Array.from({ length: BORDER_EXTRA }, (_, j) => markOnce(null, MARKINGS + j)))
+  const near = l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)))
+  if (near) {
+    const more = await Promise.allSettled(earlyExtra ? set.jobs.slice(MARKINGS) : Array.from({ length: BORDER_EXTRA }, (_, j) => markOnce(b, MARKINGS + j, null, set.times)))
     for (const x of more) { if (x.status === 'fulfilled') runs.push(x.value); else console.error(x.reason) }
-  }
-  const report = l1 ? combineL1(runs) : combineMarkings(runs)
+    tm.extra = Date.now() - t0 - tm.first
+  } else if (earlyExtra) set.stop.abort() // not near the pass mark: the two spare markings aren't used
+  tm.marks = set.times.slice()
+  // Older marking (Raad, 28 December 2026): a mark of 3+ needs the learner's real words, any quote in the
+  // written feedback that wasn't said is taken out (src/coach/quoteCheck.js), and each skill takes the
+  // middle of the markings (combineMarkings). The new Level 1 keeps its own checks (combineL1).
+  const report = l1 ? combineL1(runs) : cleanFeedback(combineMarkings(runs.map((r) => proveSkills(r, g.turns))), g.turns)
   if (l1) report.markings = runs.length // 3 normally, 5 near the pass mark (the audit checks this)
   // The debrief's words for what was found and the best deal: the browser no longer has the hidden parts of the
   // role-play, so the report carries only what this learner uncovered, plus the best deal shown after the talk.
@@ -525,5 +640,7 @@ async function score(req, res, user, body) {
     ])
     if (e1 || e2) { console.error(e1 || e2); saved = false }
   }
-  res.status(200).json({ report: forLearner(report), score: { ...result, level: sc.level, scenarioId: sc.id, saved, at: new Date().toISOString() } })
+  tm.total = Date.now() - tStart
+  console.log('arena report timing', { ...tm, markings: runs.length, earlyExtra })
+  res.status(200).json({ report: forLearner(report), score: { ...result, level: sc.level, scenarioId: sc.id, saved, at: new Date().toISOString() }, ...(isAdmin(user) ? { timing: { ...tm, markings: runs.length } } : {}) })
 }

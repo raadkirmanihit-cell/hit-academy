@@ -16,7 +16,7 @@ export const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 // The game: clear a level (pass one role-play at it) to earn its rank and unlock the next level.
 // Clearing the last level completes the practice part of the certificate.
 export const RANKS = {
-  Beginner: { title: 'Composed Communicator', line: 'You stay calm and keep the relationship under pressure.' },
+  Beginner: { title: 'Composed Negotiator', line: 'You stay calm and keep the relationship under pressure.' },
   Intermediate: { title: 'Strategic Negotiator', line: 'You trade on interests, options and alternatives.' },
   Advanced: { title: 'Master Negotiator', line: 'You hold your ground against hard tactics and close well.' },
 }
@@ -86,10 +86,11 @@ export function computeScore(skills, { turns = Infinity, level, conduct } = {}) 
 }
 
 // Several independent markings of one role-play -> one report (Raad, 13 December 2026).
-// Each skill is the average of the markings that scored it, with two decimals; it is "not shown" only
-// when most markings left it unscored. conduct and agreement follow the majority. The written feedback
-// comes from the marking closest to the average, and each skill's reason and quote from a marking whose
-// own score is closest to that skill's average, so the words match the number.
+// Each skill is the MIDDLE mark of the markings that scored it (Raad, 28 December 2026: was the average,
+// so one far-off marking could pull the score; same method as the scholarship challenge). With two
+// markings it is their average. A skill is "not shown" only when most markings left it unscored. conduct and agreement follow the majority. The written feedback
+// comes from the marking closest to the middle marks, and each skill's reason and quote from a marking
+// whose own score is closest to that skill's middle mark, so the words match the number.
 export function combineMarkings(runs) {
   const list = (Array.isArray(runs) ? runs : []).filter((r) => r && Array.isArray(r.skills))
   if (list.length <= 1) return list[0] || null
@@ -98,7 +99,9 @@ export function combineMarkings(runs) {
   const skills = SKILLS.map(({ id }) => {
     const scored = list.map((r) => skillOf(r, id)).filter((s) => s.score >= 1 && s.score <= 5)
     if (scored.length * 2 <= list.length) return { ...skillOf(list[0], id), id, score: null }
-    const mean = avg(scored.map((s) => s.score))
+    const marks = scored.map((s) => s.score).sort((a, b) => a - b)
+    const mid = marks.length >> 1
+    const mean = marks.length % 2 ? marks[mid] : avg([marks[mid - 1], marks[mid]])
     const best = [...scored].sort((a, b) => Math.abs(a.score - mean) - Math.abs(b.score - mean))[0]
     return { id, score: mean, evidence: best.evidence, reason: best.reason, markings: scored.map((s) => s.score) }
   })
