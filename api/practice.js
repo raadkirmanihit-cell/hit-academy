@@ -27,7 +27,7 @@ import { proveSkills, cleanFeedback, QUOTE_RULES } from '../src/coach/quoteCheck
 import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from '../src/coach/level1/prompts.js'
 import { numberLines, markOnceL1, combineL1, nearPassMark, BORDER_EXTRA } from '../src/coach/level1/marking.js'
 import { newLevel1Live } from '../src/coach/level1/switch.js'
-import { modelGet, modelUnlock, seenModelBefore } from './_model.js'
+import { modelGet, modelOpen, practiceOnly } from './_model.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
@@ -182,7 +182,7 @@ export default async function handler(req, res) {
 
   let body
   try { body = await readJson(req) } catch { return res.status(400).json({ error: 'Bad request.' }) }
-  if (body.action === 'model-unlock') { try { return await modelUnlock(res, user, String(body.scenarioId || '')) } catch (e) { return fail(res, e) } }
+  if (body.action === 'model-open') { try { return await modelOpen(res, user, String(body.scenarioId || '')) } catch (e) { return fail(res, e) } }
   return body.action === 'score' ? score(req, res, user, body) : turn(req, res, user, body)
 }
 
@@ -626,7 +626,8 @@ async function score(req, res, user, body) {
   if (ended) { result.passed = false; result.blocked = result.blocked || 'ended' }
   // The whole report is kept with the role-play, score summary included, so the learner can read it
   // again before a retry (Raad, 13 December 2026).
-  if (seenModelBefore(user, sc.id, session.created_at)) report.afterModel = true // shown on the admin board
+  // Practice only after the learner opened the model conversation (Raad, 2 January 2027): a report, never a pass.
+  if (await practiceOnly(user, sc.id).catch(() => false)) { report.afterModel = true; result.passed = false; result.blocked = result.blocked || 'model' }
   report.score = { overall: result.overall, label: result.label, passed: result.passed, blocked: result.blocked || null, minTurns: result.minTurns, overtime: result.overtime || null }
   const attempt = {
     user_id: user.id, session_id: session.id, scenario_id: sc.id, level: sc.level,

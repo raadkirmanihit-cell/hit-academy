@@ -75,7 +75,8 @@ export async function modelTalk(scenarioId) {
   return r.json()
 }
 
-export async function unlockModelTalk(scenarioId) {
-  const r = await call('POST', { action: 'model-unlock', scenarioId })
+// Opens it (free when available, tokens when it can only be bought). The role-play is practice only afterwards.
+export async function openModelTalk(scenarioId) {
+  const r = await call('POST', { action: 'model-open', scenarioId })
   return r.json()
 }

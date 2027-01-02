@@ -3163,3 +3163,5 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .model-line { margin: 0; padding: .5rem .7rem; border-radius: 10px; background: var(--surface-2); }
 .model-line.you { background: var(--info-soft); margin-left: 1.2rem; }
 :root[data-theme="dark"] .model-line.you { background: var(--navy-2); }
+.model-warning { background: var(--orange-soft); border: 1px solid var(--orange); border-radius: 10px; padding: .6rem .8rem; color: var(--ink); }
+:root[data-theme="dark"] .model-warning { background: var(--surface-2); }
