@@ -3165,3 +3165,7 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 :root[data-theme="dark"] .model-line.you { background: var(--navy-2); }
 .model-warning { background: var(--orange-soft); border: 1px solid var(--orange); border-radius: 10px; padding: .6rem .8rem; color: var(--ink); }
 :root[data-theme="dark"] .model-warning { background: var(--surface-2); }
+.spar-tip { margin: .4rem auto; max-width: 92%; background: var(--orange-soft); border: 1px dashed var(--orange); border-radius: 10px; padding: .5rem .75rem; color: var(--ink); }
+.spar-tip strong { margin-right: .35rem; }
+:root[data-theme="dark"] .spar-tip { background: var(--surface-2); }
+.hint-ask { border: 1px solid var(--orange); border-radius: 10px; padding: .6rem .8rem; }

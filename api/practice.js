@@ -12,7 +12,7 @@ import { scenarioById } from '../src/coach/scenarios.js'
 import { numberLedger } from '../src/coach/ledger.js'
 import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/knowledge.js'
 import { pastLimit, TALK_MINUTES } from '../src/coach/clock.js'
-import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS, MIN_TURNS, REPORT_TOKENS, MIN_REPORT_TURNS } from '../src/coach/scoring.js'
+import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS, MIN_TURNS, REPORT_TOKENS, MIN_REPORT_TURNS, PASS_SCORE, HINT_POINTS, hintsUsed, band } from '../src/coach/scoring.js'
 import { fillerRate, fillerBand } from '../src/activities/speechMetrics.js'
 import { soundsLikeCrisis, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { safetyStep, runCheck, characterStepNote, noScoreEnding, harmSoFar, STEP_TOKEN, characterStep } from '../src/coach/safety-flow.js'
@@ -28,6 +28,7 @@ import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from '../src/coach/level1/p
 import { numberLines, markOnceL1, combineL1, nearPassMark, BORDER_EXTRA } from '../src/coach/level1/marking.js'
 import { newLevel1Live } from '../src/coach/level1/switch.js'
 import { modelGet, modelOpen, practiceOnly } from './_model.js'
+import { hintHandler } from './_hint.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
@@ -182,6 +183,7 @@ export default async function handler(req, res) {
 
   let body
   try { body = await readJson(req) } catch { return res.status(400).json({ error: 'Bad request.' }) }
+  if (body.action === 'hint') { try { return await hintHandler(res, user, body) } catch (e) { return fail(res, e) } }
   if (body.action === 'model-open') { try { return await modelOpen(res, user, String(body.scenarioId || '')) } catch (e) { return fail(res, e) } }
   return body.action === 'score' ? score(req, res, user, body) : turn(req, res, user, body)
 }
@@ -579,7 +581,8 @@ async function score(req, res, user, body) {
   }
   // New Level 1 near the pass mark: two more markings, then the middle of all five (see marking.js).
   const scoreOf = (r) => computeScore(r.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: r.conduct === 'abusive' ? 'abusive' : 'ok', agreement: r.agreement === true }).overall
-  const near = l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)))
+  const hintPoints = hintsUsed(turns) * HINT_POINTS // the hints taken during the talk (see _hint.js)
+  const near = l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)) - hintPoints)
   if (near) {
     const more = await Promise.allSettled(earlyExtra ? set.jobs.slice(MARKINGS) : Array.from({ length: BORDER_EXTRA }, (_, j) => markOnce(b, MARKINGS + j, null, set.times)))
     for (const x of more) { if (x.status === 'fulfilled') runs.push(x.value); else console.error(x.reason) }
@@ -620,6 +623,15 @@ async function score(req, res, user, body) {
     report.responseTime = { median: rt.median, timed: rt.timed, spoken: part(rt.spoken), typed: part(rt.typed), deduction: 0, guide: true }
   }
   const result = computeScore(report.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: report.conduct, agreement: report.agreement })
+  // Hints (Raad, 2 January 2027): HINT_POINTS off the overall score for each hint taken; the five skill marks stay
+  // as marked. The pass then needs the reduced score to reach the pass mark (the other pass rules are unchanged).
+  if (hintPoints && result.overall != null) {
+    const before = result.overall
+    result.overall = Math.max(0, before - hintPoints)
+    result.label = band(result.overall)
+    if (result.overall < PASS_SCORE) result.passed = false
+    report.hints = { used: hintsUsed(turns), points: hintPoints, before }
+  }
   report.integrity = integrityOf(g.removed, runs)
   if (!screen.ok) Object.assign(report.integrity, { checkFailed: true, review: true })
   if (report.integrity.blocked) { result.passed = false; result.blocked = 'integrity' }

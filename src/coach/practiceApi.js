@@ -80,3 +80,9 @@ export async function openModelTalk(scenarioId) {
   const r = await call('POST', { action: 'model-open', scenarioId })
   return r.json()
 }
+
+// "Need a hint?" (api/_hint.js): one short hint for the next reply. Each hint takes points off this role-play's score.
+export async function askHint(sessionId) {
+  const r = await call('POST', { action: 'hint', sessionId })
+  return r.json()
+}
