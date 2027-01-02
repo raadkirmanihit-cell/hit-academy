@@ -28,7 +28,7 @@ import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from '../src/coach/level1/p
 import { numberLines, markOnceL1, combineL1, nearPassMark, BORDER_EXTRA } from '../src/coach/level1/marking.js'
 import { newLevel1Live } from '../src/coach/level1/switch.js'
 import { modelGet, modelOpen, practiceOnly } from './_model.js'
-import { hintHandler } from './_hint.js'
+import { hintHandler, hintPrepHandler } from './_hint.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
@@ -167,7 +167,7 @@ export default async function handler(req, res) {
     const by = new Map((att || []).map((a) => [a.session_id, a]))
     // The safety state never leaves the server: the learner sees the role-play's own lines, and an ended role-play
     // only as "Ended early", never why (safety rules page, 30 December 2026).
-    return res.status(200).json({ sessions: (data || []).map((x) => ({ ...x, turns: playOf(x.turns), ...(safetyOf(x.turns).ended ? { endedEarly: true } : {}), attempt: by.get(x.id) ? { ...by.get(x.id), report: forLearner(by.get(x.id).report) } : null })) })
+    return res.status(200).json({ sessions: (data || []).map((x) => ({ ...x, turns: playOf(x.turns).map(({ hintDraft, ...t }) => t), ...(safetyOf(x.turns).ended ? { endedEarly: true } : {}), attempt: by.get(x.id) ? { ...by.get(x.id), report: forLearner(by.get(x.id).report) } : null })) })
   }
   // The model conversation for one role-play (Raad, 31 December 2026): see _model.js for the unlock rules.
   const model = /[?&]model=([\w-]+)/.exec(req.url || '')
@@ -183,6 +183,7 @@ export default async function handler(req, res) {
 
   let body
   try { body = await readJson(req) } catch { return res.status(400).json({ error: 'Bad request.' }) }
+  if (body.action === 'hint-prep') { try { return await hintPrepHandler(res, user, body) } catch (e) { return fail(res, e) } }
   if (body.action === 'hint') { try { return await hintHandler(res, user, body) } catch (e) { return fail(res, e) } }
   if (body.action === 'model-open') { try { return await modelOpen(res, user, String(body.scenarioId || '')) } catch (e) { return fail(res, e) } }
   return body.action === 'score' ? score(req, res, user, body) : turn(req, res, user, body)

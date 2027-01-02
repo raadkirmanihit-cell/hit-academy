@@ -31,7 +31,7 @@ import { isEcho } from './echo.js'
 import { useKeepAwake } from './keepAwake.js'
 import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
-import { practiceTurn, practiceScore, practiceSessions, askHint } from './practiceApi.js'
+import { practiceTurn, practiceScore, practiceSessions, askHint, prepHint } from './practiceApi.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
 import { wakeAudio } from '../activities/audioShared.js'
 import { TALK_MINUTES, WRAP_MINUTES, timeLeftMs, timeUp } from './clock.js'
@@ -817,12 +817,27 @@ export function Spar({ scenarioId, compact }) {
   const [hintAsk, setHintAsk] = useState(false)
   const [hintBusy, setHintBusy] = useState(false)
   const hintsTaken = turns ? turns.filter((t) => t.role === 'tip').length : 0
+  const hintPrep = useRef(null) // the hint being written while the warning is on screen
+  const [hintSpeed, setHintSpeed] = useState(null) // admins: how long the last hint took
+  // Every press shows the points warning, and the hint is written while it's read (Raad, 2 January 2027), so it is
+  // ready or nearly ready on "Yes". Points come off only on "Yes"; a prepared hint not taken is kept for next time.
+  // hintBusy blocks a double click; the server checks it too (expect).
+  function askForHint() {
+    if (hintBusy) return
+    setHintAsk(true)
+    hintPrep.current = prepHint(session.current).catch(() => null)
+  }
   async function takeHint() {
+    if (hintBusy) return
     setHintBusy(true); setErr('')
+    const t0 = performance.now()
     try {
-      const r = await askHint(session.current)
+      await hintPrep.current // a hint still being written is waited for, not written twice
+      hintPrep.current = null
+      const r = await askHint(session.current, hintsTaken)
       setTurns((ts) => [...(ts || []), { role: 'tip', off: true, content: r.hint }])
       setHintAsk(false)
+      if (r.speed) setHintSpeed({ ...r.speed, wait: Math.round(performance.now() - t0) })
     } catch (e) { setErr(e.message) } finally { setHintBusy(false) }
   }
   const canHandsFree = voice.canListen && voice.canSpeak
@@ -874,17 +889,18 @@ export function Spar({ scenarioId, compact }) {
           <PlanNote practice />
           {!report && learnerTurns > 0 && <TurnMeter n={learnerTurns} ended={ended} />}
           {admin && speed && !report && <SpeedLine t={speed} />}
+          {admin && hintSpeed && !report && <p className="small muted">Last hint: written in {(hintSpeed.ms / 1000).toFixed(1)} s{hintSpeed.prepared ? ' (prepared while the warning showed)' : ''}, you waited {(hintSpeed.wait / 1000).toFixed(1)} s after clicking.</p>}
           {admin && reportSpeed && report && <ReportSpeedLine t={reportSpeed} />}
           {!report && learnerTurns > 0 && <TalkClock turns={turns} running={!ended && !waitingOn} ended={ended} onUp={timeOut} />}
           {cue && !ended && <p className="turn-cue" role="status">{cue}</p>}
           {!ended && !waitingOn && count === 0 && !report && learnerTurns > 0 && session.current && !busy && turns[turns.length - 1]?.role === 'assistant' && (
             hintsTaken >= HINTS_MAX ? <p className="small muted">You've used all {HINTS_MAX} hints for this role-play.</p>
-            : !hintAsk ? <div><button type="button" className="btn btn-sm hint-btn" onClick={() => setHintAsk(true)}>Need a hint? <span className="hint-cost">−{HINT_POINTS} points</span></button></div>
+            : !hintAsk ? <div><button type="button" className="btn btn-sm hint-btn" disabled={hintBusy} onClick={askForHint}>{hintBusy ? 'Writing your hint…' : <>Need a hint? <span className="hint-cost">−{HINT_POINTS} points · {HINTS_MAX - hintsTaken} left</span></>}</button></div>
             : (
               <div className="hint-ask" role="alertdialog" aria-label="Take a hint?">
                 <p className="small"><strong>A hint takes {HINT_POINTS} points off your score for this role-play.</strong> It suggests your next move, not the words to say. {HINTS_MAX - hintsTaken} of {HINTS_MAX} left.</p>
                 <div className="row" style={{ gap: '.5rem' }}>
-                  <button className="btn btn-primary btn-sm" disabled={hintBusy} onClick={takeHint}>{hintBusy ? 'Thinking…' : `Yes, show a hint (−${HINT_POINTS})`}</button>
+                  <button className="btn btn-primary btn-sm" disabled={hintBusy} onClick={takeHint}>{hintBusy ? 'Writing your hint…' : `Yes, show a hint (−${HINT_POINTS})`}</button>
                   <button className="btn btn-sm" disabled={hintBusy} onClick={() => setHintAsk(false)}>No, I'll try myself</button>
                 </div>
               </div>
@@ -899,7 +915,7 @@ export function Spar({ scenarioId, compact }) {
                 {...(handsFree ? { onStop: stopHandsFree, stopLabel: 'Stop hands-free' } : {})} />
               {busy ? <button type="button" className="btn btn-sm" onClick={() => ctl.current?.abort()}>Stop</button>
                 : handsFree && voice.listening ? <button type="button" className="btn btn-primary btn-sm" onClick={() => voice.endTurn()}>Send now</button>
-                : <button className="btn btn-primary btn-sm" disabled={!draft.trim()}>Send</button>}
+                : <button className="btn btn-primary btn-sm" disabled={!draft.trim() || hintBusy}>Send</button>}
             </form>
           )}
           {early && !report && !reporting && (

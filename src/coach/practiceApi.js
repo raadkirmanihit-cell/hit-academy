@@ -82,7 +82,13 @@ export async function openModelTalk(scenarioId) {
 }
 
 // "Need a hint?" (api/_hint.js): one short hint for the next reply. Each hint takes points off this role-play's score.
-export async function askHint(sessionId) {
-  const r = await call('POST', { action: 'hint', sessionId })
+export async function askHint(sessionId, expect) {
+  const r = await call('POST', { action: 'hint', sessionId, expect })
+  return r.json()
+}
+
+// Starts writing the hint while the learner reads the points warning (nothing taken off, no text returned).
+export async function prepHint(sessionId) {
+  const r = await call('POST', { action: 'hint-prep', sessionId })
   return r.json()
 }
