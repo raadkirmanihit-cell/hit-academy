@@ -108,7 +108,7 @@ export const MODEL_TALKS = {
   },
   "office-lease": {
     "title": "All three interests, best deal, full close",
-    "summary": "Honest apology, market range, finds costs, the empty floor and the hidden key, stepped three-year lease at an average of 2,150, turns down the deposit nibble, full close.",
+    "summary": "Honest apology, market range, finds costs, asks what the empty floor from the brief means for Chris, and the hidden key, stepped three-year lease at an average of 2,150, turns down the deposit nibble, full close.",
     "score": 100,
     "skills": [
       {
@@ -164,15 +164,15 @@ export const MODEL_TALKS = {
       },
       {
         "role": "assistant",
-        "text": "*sighs* One of my tenants paid late half the time. I'm not going through that again. And it's been very quiet upstairs lately."
+        "text": "*sighs* One of my tenants paid late half the time. I'm not going through that again."
       },
       {
         "role": "user",
-        "text": "Very quiet upstairs?"
+        "text": "Paid late half the time? That sounds draining. And I saw the moving van last week: the floor above has been empty since. What does that mean for you?"
       },
       {
         "role": "assistant",
-        "text": "The tenant on the floor above left last month. An empty floor costs me money every month, and I don't fancy a second one."
+        "text": "Yes, the firm upstairs moved out. These things happen. *pauses* Honestly, it's been very quiet upstairs. An empty floor costs me money every month, and I don't fancy a second one."
       },
       {
         "role": "user",
