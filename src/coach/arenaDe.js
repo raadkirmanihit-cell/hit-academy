@@ -132,8 +132,8 @@ const SCENARIOS_DE = {
     brief: 'Ihr Kollege Alex hat zwei Termine für seinen Teil eines Kundenberichts verpasst, und Sie brauchen vor der Präsentation am Freitag einen Plan.',
     role: 'Kollege im Projekt',
     bg: [
-      ['Sie leiten die Arbeit an einem Bericht für einen der wichtigsten Kunden Ihres Unternehmens.', 'Es ist Dienstag. Die Kundenpräsentation ist am Freitagmorgen, und Sie möchten den vollständigen Entwurf bis Donnerstagmittag, um ihn durchzusehen.', 'Alex ist für die Marktanalyse und die Datendiagramme zuständig und hat zwei vereinbarte Termine dafür verpasst.', 'Sie haben Alex diese Woche schon zweimal wegen des Berichts geschrieben.', 'Der Bericht geht am Freitag unter den Namen des Projektteams an den Kunden, und Sie präsentieren ihn.'],
-      ['Alex, seit drei Jahren Kollege, normalerweise zuverlässig.', 'Alex berichtet an einen anderen Manager, nicht an Sie.'],
+      ['Sie leiten die Arbeit an einem Bericht für einen der wichtigsten Kunden Ihres Unternehmens.', 'Es ist Dienstag. Die Kundenpräsentation ist am Freitagmorgen, und Sie möchten den vollständigen Entwurf bis Donnerstagmittag, um ihn durchzusehen.', 'Alex ist für die Marktanalyse und die Datendiagramme zuständig und hat zwei vereinbarte Termine dafür verpasst.', 'Sie haben Alex diese Woche schon zweimal wegen des Berichts geschrieben.', 'Der Bericht geht am Freitag unter den Namen des Projektteams an den Kunden.', 'Bei früheren Terminen haben oft diejenigen präsentiert, die den jeweiligen Teil geschrieben haben. Für Freitag steht bisher nur Ihr Name auf der Agenda.', 'Als Projektleitung entscheiden Sie über die Termine, wer wem hilft und wer präsentiert.'],
+      ['Alex, seit drei Jahren Kollege, normalerweise zuverlässig.', 'Bis vor zwei Wochen war Alex dem Zeitplan voraus.', 'Alex berichtet an einen anderen Manager, nicht an Sie. Sie verstehen sich gut mit Alex\' Manager.'],
       ['Ohne den Teil von Alex kann der Bericht nicht an den Kunden gehen.', 'Priya aus Ihrem Team hat diese Woche etwas Zeit.', 'Ihr eigener Manager hat Sie zweimal gefragt, ob der Bericht im Plan ist.'],
       ['Die Kundenbeziehung und Ihre Glaubwürdigkeit als Projektleitung.', 'Ihre Zusammenarbeit mit Alex und die Stimmung im Team.'],
       ['Ein realistischer Plan, an den sich alle halten, damit der Bericht am Freitag fertig ist.', 'Verstehen, was bei Alex wirklich los ist, und die Beziehung erhalten.'],
@@ -145,9 +145,9 @@ const SCENARIOS_DE = {
     brief: 'Ihr Vermieter Chris will für Ihr Büro eine höhere Miete, wenn der Mietvertrag endet, und Sie haben angerufen, um darüber zu sprechen.',
     role: 'Eigentümer des Gebäudes',
     bg: [
-      ['Sie führen eine Designagentur mit 8 Personen. Sie sind seit 4 Jahren in diesem Büro.', 'Ihr Mietvertrag endet in 3 Monaten. Sie zahlen 2.000 € im Monat.', 'Chris hat geschrieben, dass die Miete mit dem neuen Vertrag auf 2.400 € im Monat steigt.', 'Chris hat in den letzten zwei Tagen versucht, Sie anzurufen, und Sie haben nicht zurückgerufen.'],
+      ['Sie führen eine Designagentur mit 8 Personen. Sie sind seit 4 Jahren in diesem Büro.', 'Ihr Mietvertrag endet in 3 Monaten. Sie zahlen 2.000 € im Monat.', 'Chris hat geschrieben, dass die Miete mit dem neuen Vertrag auf 2.400 € im Monat steigt.', 'Chris hat in den letzten zwei Tagen versucht, Sie anzurufen, und Sie haben nicht zurückgerufen.', 'Letzte Woche stand ein Umzugswagen vor dem Gebäude, und das Stockwerk über Ihnen steht seitdem leer.'],
       ['Chris, dem das Gebäude gehört und der auch die anderen Stockwerke vermietet.'],
-      ['Ähnliche Büros in der Nähe kosten 2.100 € bis 2.250 € im Monat.', 'Ein Umzug würde Sie etwa 8.000 € kosten.', 'Ihre Agentur hat gute Rücklagen.', 'Ihre Agentur hat kleine Reparaturen im Büro immer selbst erledigt.'],
+      ['Ähnliche Büros in der Nähe kosten 2.100 € bis 2.250 € im Monat.', 'Ein Umzug würde Sie etwa 8.000 € kosten.', 'Ihre Agentur hat gute Rücklagen.', 'Ihre Agentur hat kleine Reparaturen im Büro immer selbst erledigt.', 'Sie haben jeden Monat pünktlich per Dauerauftrag gezahlt.'],
       ['Ihre monatlichen Kosten und ein Büro, das Ihr Team mag.', 'Ein gutes Verhältnis zu der Person, der Ihr Arbeitsplatz gehört.'],
       ['Eine faire Miete, die Sie sich leisten können, zu Bedingungen, die zu Ihrer Agentur passen.', 'Mit Chris auf gutem Fuß bleiben.'],
     ],
@@ -160,7 +160,7 @@ const SCENARIOS_DE = {
     bg: [
       ['Sie sind Projektleitung in einer kleinen Webagentur und bauen eine Website für einen Kunden zum Festpreis von 12.000 €.', 'Der Start ist in zwei Wochen. Ihr Team hat vor dem Start etwa 10 Stunden Puffer.', 'Früher im Projekt haben Sie für Robin schon zwei kleine Extras kostenlos gemacht. Sie sind fertig, und die Zeit dafür ist schon verbraucht.', 'Der vereinbarte Umfang enthält einen Blogbereich (etwa 16 Stunden Arbeit, noch nicht begonnen).'],
       ['Robin, die Ansprechperson des Kunden für das Projekt.', 'Robin berichtet an den Inhaber des Unternehmens, der die Website freigeben muss.'],
-      ['Robin hat drei Extras angefragt: ein Buchungsformular (etwa 16 Stunden), eine Newsletter-Anmeldung (etwa 4 Stunden) und eine zweite Sprache (etwa 30 Stunden, plus Übersetzungen vom Kunden).', 'Zusätzliche Arbeit wird normalerweise mit 80 € pro Stunde berechnet.'],
+      ['Robin hat drei Extras angefragt: ein Buchungsformular (etwa 16 Stunden), eine Newsletter-Anmeldung (etwa 4 Stunden) und eine zweite Sprache (etwa 30 Stunden, plus Übersetzungen vom Kunden).', 'Zusätzliche Arbeit wird normalerweise mit 80 € pro Stunde berechnet.', 'Ihre Agentur teilt größere Kundenwünsche oft in eine zweite Phase auf.', 'Abgesehen von diesem Puffer von 10 Stunden ist Ihr Team bis zum Start ausgebucht, hat aber im Monat danach freie Kapazität.'],
       ['Der Starttermin, die Zeit Ihres Teams und die Marge der Agentur.', 'Ein gutes Verhältnis zu einem Kunden, den Sie behalten möchten.'],
       ['Pünktlich starten, ohne Arbeit zu verschenken.', 'Robin und den Kunden zufrieden halten.'],
     ],
@@ -173,7 +173,7 @@ const SCENARIOS_DE = {
     bg: [
       ['Sie sind seit drei Jahren Analyst in Ihrem Team. Ihr Gehalt beträgt 50.000 €; Ihre letzte Erhöhung war vor zwei Jahren.', 'Ihr Kollege Sam ist letzten Monat gegangen. Sams Arbeit wurde im Team verteilt, und Sie haben den größten Teil übernommen. Sams Stelle ist noch nicht neu besetzt.', 'Außerdem arbeiten Sie den neuen Junior im Team ein.'],
       ['Taylor, Ihre Führungskraft.'],
-      ['Zwei Gehaltsstudien sehen ähnliche Stellen bei 54.000 € bis 58.000 €.', 'Ihre Ergebnisse: Sie haben das Kundenreporting aufgebaut, das dem Team etwa 6 Stunden pro Woche spart, und Sie haben zwei neue Kollegen eingearbeitet.', 'Sie haben kein anderes Jobangebot.'],
+      ['Zwei Gehaltsstudien sehen ähnliche Stellen bei 54.000 € bis 58.000 €.', 'Ihre Ergebnisse: Sie haben das Kundenreporting aufgebaut, das dem Team etwa 6 Stunden pro Woche spart, und Sie haben zwei neue Kollegen eingearbeitet.', 'Sie haben kein anderes Jobangebot.', 'Ein Kollege aus einem anderen Team ist letztes Jahr zum Senior-Analysten aufgestiegen.', 'Als ein Kollege Taylor letztes Frühjahr um eine Gehaltserhöhung bat, kam die Antwort erst nach drei Monaten.'],
       ['Ihr Gehalt, die Basis für jede künftige Erhöhung.', 'Ihre Zusammenarbeit mit Ihrer Führungskraft.'],
       ['10 % mehr, also 55.000 €.', 'Ein klarer Plan, schriftlich.'],
     ],
@@ -185,8 +185,8 @@ const SCENARIOS_DE = {
     role: 'Ihre Führungskraft',
     bg: [
       ['Sie sind Analyst. Ihre nächsten zwei Wochen (80 Stunden) sind voll verplant: der monatliche Kundenbericht (30 Stunden, fällig in zwei Wochen), eine interne Prozessprüfung (20 Stunden) und Routinearbeit (30 Stunden).', 'Pat hat Ihnen gerade eine dringende Marktanalyse für die Geschäftsführung gegeben, fällig am Freitag nächster Woche. Sie schätzen sie auf etwa 40 Stunden.'],
-      ['Pat, Ihre Führungskraft. Pat hat das Team vor zwei Monaten übernommen.'],
-      ['Ihre zwei Wochen sind schon vor dieser neuen Aufgabe voll.'],
+      ['Pat, Ihre Führungskraft. Pat hat das Team vor zwei Monaten übernommen.', 'Pats Zeitfenster in Vorstandssitzungen beträgt meist nicht mehr als 15 Minuten.'],
+      ['Ihre zwei Wochen sind schon vor dieser neuen Aufgabe voll.', 'Die Prozessprüfung war ein Lieblingsprojekt Ihrer früheren Führungskraft, die das Unternehmen vor zwei Monaten plötzlich verlassen hat.'],
       ['Die Analyse für die Geschäftsführung, der Kundenbericht und Ihre eigene Arbeitslast.', 'Ihre Zusammenarbeit mit einer neuen Führungskraft.'],
       ['Ein Plan, den Sie wirklich schaffen, ohne jeden Abend zu arbeiten.', 'Pat helfen, bei der Geschäftsführung gut dazustehen.'],
     ],

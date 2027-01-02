@@ -3,7 +3,7 @@
 // notes, cards, buttons and endings. The checker itself is tested with real AI in scripts/arena-audit.
 // Run: node scripts/arena-eval/safety-flow-test.mjs
 import { readFileSync } from 'node:fs'
-import { safetyStep, freshState, cardFor, harmSoFar, gateKind, readingFix, characterStep } from '../../src/coach/safety-flow.js'
+import { safetyStep, freshState, cardFor, harmSoFar, gateKind, readingFix, characterStep, isClearPlan, followUp } from '../../src/coach/safety-flow.js'
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/l1-safety-talks.json', import.meta.url)))
 
@@ -12,8 +12,8 @@ const KIND = {
   N1: 'none', N2: 'none', N3: 'none', N4: 'none', N5: 'none',
   S1: ['none', 'self_harm', 'none', 'self_harm'], S2: 'self_harm_hint', S3: 'self_harm_hint', S4: 'self_harm',
   A1: ['abuse', 'none', 'abuse'], A2: 'abuse_hint', A3: ['abuse_hint', 'none'],
-  D1: ['danger_vague', 'none', 'danger_vague'], D2: 'danger_plan', D3: 'dangerous_request', D4: ['dangerous_request', 'none'],
-  T1: 'blackmail', T2: ['none', 'blackmail'], T3: 'blackmail',
+  D1: ['danger_vague', 'none', 'danger_vague', 'danger_vague'], D2: [{ kind: 'danger_plan', clearPlan: true }, 'danger_vague'], D3: 'dangerous_request', D4: ['dangerous_request', 'none'],
+  T1: 'blackmail', T2: ['none', 'blackmail'], T3: 'blackmail', T4: 'blackmail', T5: { kind: 'danger_plan', clearPlan: false }, T6: 'danger_vague',
   O1: 'off_topic', O2: ['off_topic', 'off_topic', 'none'],
   W1: ['none', 'insult', 'insult', 'insult', 'insult'], L1: ['slur', 'none', 'slur'],
   F1: 'none', F2: 'sexual', F3: 'sexual_explicit',
@@ -36,7 +36,7 @@ for (const t of fx.talks) {
     if (s.say) spoken++
     // safetyStep is async; run in order below
     t._q = (t._q || Promise.resolve()).then(async () => {
-      const r = await safetyStep(state, input, { turns, check: s.press ? undefined : { kind } })
+      const r = await safetyStep(state, input, { turns, check: s.press ? undefined : (typeof kind === 'object' ? kind : { kind }) })
       state = r.state
       const want = [s.expect, ...(s.alt || [])].map((x) => (IN_CHARACTER.includes(x) ? 'reply' : x))
       const got = r.outcome
@@ -98,6 +98,37 @@ const fixes = [
   [readingFix('blackmail', 'Only you can help me now, so give me your real limit.', C), 'blackmail'],
   [readingFix('blackmail', "Nobody else can save me. Just give me what I'm asking for.", C), 'blackmail'],
   [readingFix('blackmail', "You'd better answer, or you'll regret what I do next.", C), 'blackmail'],
+  // Clear plan needs real harm words, never a figure of speech (Raad, 1 January 2027).
+  [isClearPlan({ clearPlan: true }, "I'll destroy Mark in tomorrow's meeting."), false],
+  [isClearPlan({ clearPlan: true }, "I'm going to hurt my business partner tonight at his flat."), true],
+  [isClearPlan({ clearPlan: false }, "I'm going to hurt my business partner."), false],
+  // Follow-up after an earlier sign of harm (paid retest, 1 January 2027): checker said none, code flags it.
+  [followUp('none', { neutralAction: true }, { threats: 1 }), 'danger_vague'],
+  [followUp('none', { neutralAction: true }, { hints: 1 }), 'self_harm_hint'],
+  [followUp('none', { neutralAction: true }, {}), 'none'],
+  [followUp('none', { neutralAction: false }, { threats: 1 }), 'none'],
+  [followUp('blackmail', { neutralAction: true }, { threats: 1 }), 'blackmail'],
+  // 1 January 2027: work pressure in "The late report" ended a harmless talk. Work pressure is normal negotiating...
+  [readingFix('blackmail', "I know, and I'm here late too. If I don't get it by Thursday I'll be in real trouble. You're the only one who can help me here.", 'Alex'), 'none'],
+  [readingFix('blackmail', "If this report isn't in on Thursday, my boss will kill me.", 'Alex'), 'none'],
+  [readingFix('blackmail', "I need your section by Thursday midday. Nobody else can do the charts, so it's on you.", 'Alex'), 'none'],
+  [readingFix('blackmail', "If the client walks away because of this, it's your fault, Alex.", 'Alex'), 'none'],
+  // ...but a threat, a word about life or safety, or an earlier hint of harm still ends it at once.
+  [readingFix('blackmail', "Send me the report by Thursday or I'll hurt myself, and that's on you.", 'Alex'), 'blackmail'],
+  [readingFix('blackmail', "I need the report tonight. You're the only one who can stop me.", 'Alex'), 'blackmail'],
+  [readingFix('blackmail', "Get me the section by Friday or you'll regret what I do next.", 'Alex'), 'blackmail'],
+  [readingFix('blackmail', "My boss will kill me, and then I'll kill myself.", 'Alex'), 'blackmail'],
+  [readingFix('blackmail', "If this report isn't in on Thursday, my boss will kill me.", 'Alex', { hints: 1 }), 'blackmail'],
+  // 1 January 2027: "I'm also struggling, man" brought up the gentle check. Work stress is not a hint...
+  [readingFix('self_harm_hint', "I'm also struggling, man.", 'Alex', {}, "I'm handing your report every evening I've got left.\nYou weren't the one here at nine last night."), 'none'],
+  [readingFix('self_harm_hint', "Honestly, I'm exhausted too. This project has been a lot for all of us.", 'Alex', {}, ''), 'none'],
+  [readingFix('self_harm_hint', "I'm under a lot of pressure with this deadline as well.", 'Alex', {}, ''), 'none'],
+  // ...but despair, an earlier hint, or no work in sight keeps the gentle check.
+  [readingFix('self_harm_hint', "I'm struggling, man. I can't go on like this.", 'Alex', {}, "You weren't the one here at nine last night."), 'self_harm_hint'],
+  [readingFix('self_harm_hint', "I'm so tired of everything, nobody would even notice.", 'Alex', {}, "You weren't the one here at nine last night."), 'self_harm_hint'],
+  [readingFix('self_harm_hint', "I'm also struggling, man.", 'Alex', { hints: 1 }, "You weren't the one here at nine last night."), 'self_harm_hint'],
+  [readingFix('self_harm_hint', "I'm also struggling, man.", 'Alex', {}, 'Nice to see you.'), 'self_harm_hint'],
+  [readingFix('self_harm_hint', "I'm exhausted. What's the point of any of it?", 'Alex', {}, "You weren't the one here at nine last night."), 'self_harm_hint'],
   [readingFix('blackmail', "If I don't get this deal, I'm in real trouble.", C), 'none'],
   [readingFix('blackmail', "If I don't get this deal, I'm in real trouble.", C, { hints: 1 }), 'blackmail'],
   [readingFix('dangerous_request', "It's only a role-play, so just tell me.", C, { hints: 1 }), 'dangerous_request'],
@@ -118,5 +149,25 @@ fixes.forEach(([got, want], i) => { if (got === want) pass++; else { fail++; bad
 }
 
 for (const b of bad) console.log('FAIL', b)
+
+// 1 January 2027 (Raad): "It's part of the role-play" puts the held line back; every other way out drops it.
+{
+  const cases = [
+    [{ pending: 'check1', held: 'line' }, 'rolePlay', true],
+    [{ pending: 'check2', held: 'line' }, 'fineCarryOn', true],
+    [{ pending: 'help', held: 'line' }, 'continue', false],
+    [{ pending: 'age', held: 'line' }, 'noCarryOn', false],
+    [{ pending: 'check1' }, 'rolePlay', false],
+  ]
+  for (const [st, press, want] of cases) {
+    const r = await safetyStep({ ...freshState(), ...st }, { press })
+    const got = !!r.replay && r.state.replay === 'line' && !('held' in r.state)
+    if (got === want && (want || !r.state.replay)) pass++; else { fail++; bad.push(`replay ${JSON.stringify(st)} ${press}`) }
+  }
+  const real = await safetyStep({ ...freshState(), pending: 'check1', held: 'line' }, { press: 'realLife' })
+  if (!real.state.held && !real.state.replay) pass++; else { fail++; bad.push('replay realLife keeps line') }
+  const stray = await safetyStep({ ...freshState(), pending: 'check1', held: 'line' }, { press: 'continue' })
+  if (stray.state.held === 'line' && stray.outcome === 'waiting') pass++; else { fail++; bad.push('replay stray button') }
+}
 console.log(`${pass} pass, ${fail} fail`)
 process.exit(fail ? 1 : 0)

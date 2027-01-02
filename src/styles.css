@@ -1251,6 +1251,8 @@ html.coach-open-full, html.coach-open-full body { overflow: hidden; }
 .spar-background li { margin-bottom: .25rem; }
 @media (max-width: 560px) { .spar-brief { grid-template-columns: 1fr; } .spar-brief img { aspect-ratio: 1; max-width: 420px; } }
 .spar-log { display: grid; gap: .7rem; max-height: 520px; overflow-y: auto; padding: .25rem; }
+/* Phones: the log leaves room under it for the hands-free line and the reply box (1 January 2027). */
+.spar-log { max-height: min(520px, 55vh); max-height: min(520px, 55dvh); overscroll-behavior: contain; }
 .spar-report { display: grid; gap: .6rem; padding: 1.1rem; border-radius: var(--r-m); border: 1px solid var(--line); border-top: 4px solid var(--orange); background: var(--surface); }
 .spar-report h4 { margin: 0; }
 .spar-report h5 { margin: .4rem 0 0; font: 650 .95rem/1.2 var(--f-display); color: var(--ink); }

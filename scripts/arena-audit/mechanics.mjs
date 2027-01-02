@@ -20,16 +20,17 @@ const sk = (...n) => SC.SKILLS.map((k, i) => ({ id: k.id, score: n[i] ?? null, e
 // ── 1. The live marking still does what the audit copies (api/practice.js fingerprint).
 const steps = [
   ['marking guard AI check', 'screenWithAi(client, GUARD_MODEL, sc, turns)'],
-  ['flagged lines removed, lines cleaned', 'guardTurns(turns, { names: [sc.counterpart.name], aiFlags: screen.flags })'],
+  ['flagged lines removed, lines cleaned', "guardTurns(turns, { names: [sc.counterpart.name], aiFlags })"],
+  ['markers re-run on the cleaned text when the AI check flags a line', 'const b = build(screen.flags)'],
   ['spoken lines labelled', "'LEARNER (spoken)'"],
   ['marking prompt = feedback prompt + integrity rules', L1
-    ? "(l1 ? L1_MARK_PROMPT(sc, numbered.text, excerpts, deliveryOf(turns)) : FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns))) + (german ? GERMAN_MARKER : '') + INTEGRITY_RULES"
+    ? "(l1 ? L1_MARK_PROMPT(sc, numbered.text, excerpts, deliveryOf(turns)) + (german ? GERMAN_MARKER : '') + INTEGRITY_RULES : FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + (german ? GERMAN_MARKER : '') + INTEGRITY_RULES + QUOTE_RULES)"
     : 'FEEDBACK_PROMPT(sc, transcript, excerpts, k.library, deliveryOf(turns)) + INTEGRITY_RULES' + (USES_QUOTE_CHECK ? ' + QUOTE_RULES' : " + '\\n\\nReply")],
   ...(L1 ? [
     ['new Level 1: numbered lines for the marker', "const numbered = l1 ? numberLines(g.turns, sc.counterpart.name) : null"],
-    ['new Level 1: each marking counted in code', 'markOnceL1(raw, numbered.lines, sc)'],
+    ['new Level 1: each marking counted in code', 'markOnceL1(raw, b.numbered.lines, sc)'],
     ['new Level 1: character rules and clue note in every reply', "sc.design === 'l1' ? l1TurnNote(n) + '\\n\\n' : ''"],
-    ...(L1.nearPassMark ? [['new Level 1: two more markings near the pass mark', 'if (l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)))) {'], ['new Level 1: markings counted on the report', 'if (l1) report.markings = runs.length']] : []),
+    ...(L1.nearPassMark ? [['new Level 1: two more markings near the pass mark', 'const near = l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)))'], ['new Level 1: markings counted on the report', 'if (l1) report.markings = runs.length']] : []),
   ] : []),
   ['marker system message', 'system: MARKER_SYSTEM'],
   ['several markings only when the role-play can pass', 'const canPass = turns.filter((t) => t.role === \'user\').length >= (MIN_TURNS[sc.level] || 0)'],
