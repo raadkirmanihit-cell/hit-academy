@@ -58,7 +58,8 @@ const pairOf = ([pitch, g]) => ({ pitch, g })
 
 // Records the microphone, samples loudness and pitch every 30 ms, and transcribes where the browser can.
 // stream: an open microphone to reuse (it is then left open on stop), so recording starts instantly.
-export async function startCapture({ onLevel, onWords, recognise = true, bits, stream: given } = {}) {
+// onWordsEnd: the live recogniser stopped on its own before the recording did (so its silence means nothing).
+export async function startCapture({ onLevel, onWords, onWordsEnd, recognise = true, bits, stream: given } = {}) {
   const stream = given || await openMic()
   // The page's one shared sound engine, started by the learner's tap (see audioShared.js). A new engine per
   // turn stayed switched off on iPhone and iPad, so the microphone level read zero there.
@@ -86,7 +87,7 @@ export async function startCapture({ onLevel, onWords, recognise = true, bits, s
 
   // Live transcript (Chrome, Edge, Safari). Other browsers: the learner types what they said.
   const R = window.SpeechRecognition || window.webkitSpeechRecognition
-  let sr = null, finalText = '', interim = ''
+  let sr = null, finalText = '', interim = '', stopping = false
   if (R && recognise) {
     try {
       sr = new R()
@@ -96,6 +97,7 @@ export async function startCapture({ onLevel, onWords, recognise = true, bits, s
         onWords?.(addSegment(finalText, interim))
       }
       sr.onerror = () => {}
+      sr.onend = () => { if (!stopping) onWordsEnd?.() }
       sr.start()
     } catch { sr = null }
   }
@@ -104,6 +106,7 @@ export async function startCapture({ onLevel, onWords, recognise = true, bits, s
     hasTranscript: !!sr,
     async stop() {
       clearInterval(timer)
+      stopping = true
       const blob = await new Promise((res) => {
         if (!rec || rec.state === 'inactive') return res(null)
         rec.onstop = () => res(new Blob(chunks, chunks[0]?.type || rec.mimeType ? { type: chunks[0]?.type || rec.mimeType } : undefined))

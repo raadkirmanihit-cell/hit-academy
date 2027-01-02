@@ -647,7 +647,7 @@ export function Spar({ scenarioId, compact }) {
     // Speed line for admins: from the learner's pause (spoken) or the send (typed) to the first sound.
     const tSend = performance.now()
     const spokenTurn = !!delivery?.secs && voiceTiming.written && tSend - voiceTiming.written < 3000
-    const tm = { spoken: spokenTurn, paused: spokenTurn ? voiceTiming.paused : 0, written: spokenTurn ? voiceTiming.written : 0, send: tSend, first: 0, done: 0, audio: 0, server: '' }
+    const tm = { spoken: spokenTurn, endedBy: spokenTurn ? voiceTiming.endedBy : '', paused: spokenTurn ? voiceTiming.paused : 0, written: spokenTurn ? voiceTiming.written : 0, send: tSend, first: 0, done: 0, audio: 0, server: '' }
     voiceTiming.audio = 0; voiceTiming.sentence = 0
     voiceTiming.onAudio = () => {
       tm.audio = voiceTiming.audio; tm.sentence = voiceTiming.sentence
@@ -931,6 +931,7 @@ function SpeedLine({ t }) {
   const server = Object.fromEntries(String(t.server || '').split(';').map((x) => x.split('=')).filter((x) => x.length === 2))
   const start = t.spoken ? t.paused : t.send
   const parts = [
+    t.spoken && t.endedBy && `turn ended by ${({ pause: 'your pause', words: 'no new words (background sound held the microphone open)', tap: 'a tap', max: 'the time limit' })[t.endedBy] || t.endedBy}`,
     t.spoken && `writing down your words ${s(t.written - t.paused)}`,
     t.spoken && t.send - t.written > 150 && `until sent ${s(t.send - t.written)}`,
     `server checks ${s(Number(server.prep))}`,
