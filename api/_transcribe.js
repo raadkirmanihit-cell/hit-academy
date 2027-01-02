@@ -46,7 +46,7 @@ async function usedToday(userId) {
 }
 export async function voiceAllowed(user) {
   if (user?.challenge) return true // checked when the challenge link was read (challengeVoiceUser)
-  if (isAdmin(user)) { allowed.set(user.id, { ok: true, paid: true, until: Date.now() + ACCESS_MS }); return true }
+  if (isAdmin(user)) { allowed.set(user.id, { ok: true, paid: true, admin: true, until: Date.now() + ACCESS_MS }); return true }
   const hit = allowed.get(user.id)
   if (hit && hit.until > Date.now()) return hit.ok
   const a = await coachAccess(user)
@@ -85,8 +85,28 @@ async function withinDailyVoice(userId, secs, admin = false) {
   const { data, error } = await db().rpc('bump_voice_usage', { p_user: userId, p_secs: Math.ceil(secs) })
   if (error) { console.warn('voice usage not counted (run supabase/update-14-voice-usage.sql)', error.message); return true }
   const minutes = admin || await paidVoice(userId) ? VOICE_DAILY_MINUTES : VOICE_FREE_DAILY_MINUTES
-  return data <= minutes * 60
+  if (data <= minutes * 60) return true
+  // Admins are never stopped by the daily voice limit (Raad, 2 January 2027, like the Arena token cap in PR 177):
+  // their minutes are still counted, only the limit doesn't apply. Looked up only once past the limit.
+  return admin || await adminVoice(userId)
 }
+async function adminVoice(userId) {
+  if (allowed.get(userId)?.admin) return true
+  const { data } = await db().auth.admin.getUserById(userId).catch(() => ({ data: null }))
+  return isAdmin(data?.user)
+}
+// Why OpenAI refused, in a few words, for the admins' speed line and the Vercel log (never the key or the text).
+// OpenAI's own error code where there is one (insufficient_quota = no credit left, invalid_api_key, model_not_found,
+// rate_limit_exceeded), else the HTTP status.
+export function openaiReason(status, body = '') {
+  const code = (/"code"\s*:\s*"([\w.-]{2,60})"/.exec(String(body)) || [])[1] || ''
+  if (code === 'insufficient_quota') return 'no OpenAI credit left (insufficient_quota)'
+  if (code === 'invalid_api_key' || status === 401) return 'OpenAI key refused' + (code ? ` (${code})` : '')
+  if (code) return code
+  if (status === 429) return 'OpenAI rate limit (429)'
+  return status ? `OpenAI answered ${status}` : 'could not reach OpenAI'
+}
+const failed = (reason) => ({ error: 'The voice service did not answer.', code: 'voice_failed', reason })
 // Seconds of speech: recordings are made at 48 kbit/s (6,000 bytes a second); a line of text is
 // read at about 15 characters a second.
 // iPhone, iPad and Safari turns arrive as WAV (16 kHz, 16-bit mono: 32,000 bytes a second), read from its header.
@@ -211,8 +231,9 @@ export async function transcribeHandler(req, res) {
       r = await ask(OLD_MODEL); usedOld = true
     }
     if (!r.ok) {
-      console.error('transcribe failed', r.status, (await r.text().catch(() => '')).slice(0, 300))
-      return res.status(502).json({ error: 'The speech service did not answer.' })
+      const body = (await r.text().catch(() => '')).slice(0, 300)
+      console.error('transcribe failed', r.status, body)
+      return res.status(502).json({ error: 'The speech service did not answer.', code: 'stt_failed', reason: openaiReason(r.status, body) })
     }
     const data = await r.json()
     const text = String(data.text || '').trim()
@@ -274,7 +295,7 @@ export async function speechHandler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   const t0 = Date.now() // for the Server-Timing header (the admins' speed line reads it in the browser)
   try {
-    let userId, opts
+    let userId, opts, admin = false
     if (req.method === 'GET') {
       const q = new URL(req.url, 'http://x').searchParams
       userId = readTicket(q.get('k'))
@@ -286,13 +307,13 @@ export async function speechHandler(req, res) {
       if (!await voiceAllowed(user)) return res.status(403).json(NO_ACCESS)
       const body = await readJson(req)
       if (body.ticket) return res.status(200).json({ ticket: makeTicket(user.id), ttl: TICKET_MS })
-      userId = user.id; opts = body
+      userId = user.id; opts = body; admin = isAdmin(user)
     } else return res.status(405).json({ error: 'Method not allowed' })
     if (tooMany(userId + ':tts', 400)) return res.status(429).json({ error: 'Too many voice replies in a short time.' })
     const key = env('OPENAI_API_KEY')
     const text = clean(opts.text, 2000)
     if (!text) return res.status(400).json({ error: 'Nothing to say.' })
-    if (!await withinDailyVoice(userId, spokenSecs(text))) return res.status(429).json(LIMIT)
+    if (!await withinDailyVoice(userId, spokenSecs(text), admin)) return res.status(429).json(LIMIT)
     const voice = VOICES.includes(opts.voice) ? opts.voice : RETIRED[opts.voice] || 'cedar'
     const instructions = instructionsFor(clean(opts.style, 200), clean(opts.tone, 120))
     if (!legacyTts()) return await realtimeSpeech(res, { key, voice, text, instructions, stream: req.method === 'GET', once: !!opts.first, t0 })
@@ -302,8 +323,9 @@ export async function speechHandler(req, res) {
       body: JSON.stringify({ model: TTS_MODEL(), voice, input: text, instructions, response_format: 'mp3' }),
     })
     if (!r.ok || !r.body) {
-      console.error('tts failed', r.status, (await r.text().catch(() => '')).slice(0, 300))
-      return res.status(502).json({ error: 'The voice service did not answer.' })
+      const body = (await r.text().catch(() => '')).slice(0, 300)
+      console.error('tts failed', r.status, body)
+      return res.status(502).json(failed(openaiReason(r.status, body)))
     }
     // Passed on as it is generated, so playback can start before the whole line is ready.
     res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' })
@@ -413,6 +435,15 @@ function sayOn(existing, { key, voice, text, instructions, onAudio, onOpen, time
     if (existing) { try { start() } catch (e) { end(e) } } else ws.onopen = start
   })
 }
+// The realtime errors carry OpenAI's error event (with its code) or a connection problem (no details: a refused
+// connection, for example no credit or a wrong key, often shows up only as this).
+function realtimeReason(e) {
+  const m = String(e?.message || '')
+  if (/^voice (error|response)/.test(m)) return openaiReason(0, m) === 'could not reach OpenAI' ? m.slice(0, 80) : openaiReason(0, m)
+  if (/connection failed|connection closed/.test(m)) return 'OpenAI voice connection refused or dropped'
+  if (/timeout/.test(m)) return 'OpenAI voice took over 30 s'
+  return m.slice(0, 80) || 'unknown'
+}
 const words = (t) => String(t).toLowerCase().replace(/\*[^*]*\*/g, ' ').match(/[a-z0-9€£$]+/g) || []
 // How far what the voice said strays from the line: share of the line's words it left out, and the number of
 // words it added (a described gesture such as "smiles and leans back" shows up as added words).
@@ -444,16 +475,16 @@ async function realtimeSpeech(res, { key, voice, text, instructions, stream, onc
       const d = drift(text, said); if (d.bad) console.warn('voice drifted from the line (streamed)', { added: d.added, missed: d.missed, said: said.slice(0, 160) })
     } catch (e) {
       console.error('realtime voice failed', e.message)
-      if (!started) return res.status(502).json({ error: 'The voice service did not answer.' })
+      if (!started) return res.status(502).json(failed(realtimeReason(e)))
     }
-    if (!started) return res.status(502).json({ error: 'The voice service did not answer.' })
+    if (!started) return res.status(502).json(failed('no sound came back'))
     return res.end()
   }
   // Later sentences are made whole before they are sent, so they are checked against the line: if the voice
   // added words (for example described a gesture) or skipped part of it, it is made once more and the
   // closer take is used. The first sentence of a reply (fetched whole on iPhone, iPad and Safari) is made only
   // once, like the streamed one elsewhere, so the character starts talking without waiting for a second take.
-  let best = null
+  let best = null, why = ''
   for (let i = 0; i < (once ? 1 : 2); i++) {
     const chunks = []
     try {
@@ -463,9 +494,9 @@ async function realtimeSpeech(res, { key, voice, text, instructions, stream, onc
       if (!best || take.score < best.score) best = take
       if (!d.bad) break
       console.warn('voice drifted from the line', { try: i + 1, added: d.added, missed: d.missed, said: said.slice(0, 160) })
-    } catch (e) { console.error('realtime voice failed', e.message) }
+    } catch (e) { console.error('realtime voice failed', e.message); why = realtimeReason(e) }
   }
-  if (!best?.chunks.length) return res.status(502).json({ error: 'The voice service did not answer.' })
+  if (!best?.chunks.length) return res.status(502).json(failed(why || 'no sound came back'))
   const audio = Buffer.concat(best.chunks)
   res.setHeader('Content-Type', 'audio/wav')
   res.setHeader('Server-Timing', `audio;dur=${Date.now() - t0}`)
