@@ -69,3 +69,27 @@ export async function practiceSessions() {
   const r = await call('GET', null, undefined, '?sessions=1')
   return (await r.json()).sessions || []
 }
+
+// The model conversation for one role-play (Raad, 31 December 2026). Returns { state, why?, tokens?, talk? }.
+export async function modelTalk(scenarioId) {
+  const r = await call('GET', null, undefined, `?model=${encodeURIComponent(scenarioId)}`)
+  return r.json()
+}
+
+// Opens it (free when available, tokens when it can only be bought). The role-play is practice only afterwards.
+export async function openModelTalk(scenarioId) {
+  const r = await call('POST', { action: 'model-open', scenarioId })
+  return r.json()
+}
+
+// "Need a hint?" (api/_hint.js): one short hint for the next reply. Each hint takes points off this role-play's score.
+export async function askHint(sessionId, expect) {
+  const r = await call('POST', { action: 'hint', sessionId, expect })
+  return r.json()
+}
+
+// Starts writing the hint while the learner reads the points warning (nothing taken off, no text returned).
+export async function prepHint(sessionId) {
+  const r = await call('POST', { action: 'hint-prep', sessionId })
+  return r.json()
+}

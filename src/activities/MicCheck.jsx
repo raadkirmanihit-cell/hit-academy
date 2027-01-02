@@ -231,6 +231,7 @@ export default function MicCheck({ onClose, onContinue, first = false }) {
         {phase === 'intro' && (
           <div className="stack" style={{ gap: '.8rem' }}>
             <p style={{ margin: 0 }}>{first ? 'Before your first spoken turn, let\'s make sure your words come through clearly, so no message is wasted on a misheard turn.' : 'Check that your microphone, browser and room give clear, accurately written words.'} You stay quiet for 3 seconds, then read one sentence aloud.</p>
+            <p className="small mic-check-note" style={{ margin: 0 }}><strong>Please do not speak during the first 3 seconds.</strong> We first measure your room's background sound, and talking then spoils the result.</p>
             {problems.map((p, i) => <p key={i} className={'small mic-check-note' + (p.hard ? ' bad' : '')}>{p.text}</p>)}
             {blocked && <p className="small mic-check-note bad"><strong>Microphone access is blocked for this site.</strong> {permissionHelp(browser)}</p>}
             <Settings browser={browser} devices={devices} prefs={prefs} clean={clean} onChange={change} />
@@ -245,8 +246,8 @@ export default function MicCheck({ onClose, onContinue, first = false }) {
         {(phase === 'quiet' || phase === 'speak') && (
           <div className="stack" style={{ gap: '.8rem' }}>
             {phase === 'quiet'
-              ? <><strong>Step 1 of 2: stay quiet for 3 seconds</strong><p className="small muted" style={{ margin: 0 }}>We are listening to your room's background sound.</p></>
-              : <><strong>Step 2 of 2: read this aloud, in your normal voice</strong><p className="mic-check-sentence">"{sentence}"</p><p className="small muted" style={{ margin: 0 }}>Speak as you would in a meeting, at your usual distance from the microphone. The test ends by itself when you stop.</p></>}
+              ? <><p className="mic-check-hush" role="alert">Do not speak yet</p><strong>Step 1 of 2: stay quiet for 3 seconds</strong><p className="small muted" style={{ margin: 0 }}>We are listening to your room's background sound. If you talk now, your voice is counted as background noise and the result will be wrong. We will tell you when to speak.</p></>
+              : <><p className="mic-check-go">Now speak</p><strong>Step 2 of 2: read this aloud, in your normal voice</strong><p className="mic-check-sentence">"{sentence}"</p><p className="small muted" style={{ margin: 0 }}>Speak as you would in a meeting, at your usual distance from the microphone. The test ends by itself when you stop.</p></>}
             <div className="rec-level mic-check-meter" aria-hidden="true"><span style={{ width: Math.round(meter * 100) + '%', background: level > -3 ? 'var(--bad)' : 'var(--good)' }} /></div>
             <div className="mic-check-progress" aria-hidden="true"><span style={{ width: Math.round(progress * 100) + '%' }} /></div>
             <div className="row" style={{ gap: '.6rem' }}>

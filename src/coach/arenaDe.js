@@ -211,3 +211,26 @@ export function scenarioView(sc, de) {
 }
 export const hasGermanView = (id) => !!SCENARIOS_DE[baseScenarioId(id)]
 export const SCENARIO_IDS_DE = Object.keys(SCENARIOS_DE)
+
+// "Suggested route" in German (PR 169 routes, 2 January 2027). Same five phases and the same steps as routes.js,
+// display only. Only the Level 1 role-plays that have a German page are covered; the rest stay English.
+export const PHASES_DE = ['Eröffnen', 'Interessen erkunden', 'Tiefer nachfragen', 'Optionen entwickeln und tauschen', 'Abschließen']
+export const ROUTE_NOTE_DE = 'Ein Leitfaden, kein Drehbuch. Nutzen Sie Ihre eigenen Worte und passen Sie sich an, wenn das Gespräch eine andere Richtung nimmt. Ein Schritt zählt erst, wenn er wirkt.'
+const routeDe = (start, open, name) => ({
+  start,
+  steps: [
+    { t: PHASES_DE[0], d: open },
+    { t: PHASES_DE[1], d: `Stellen Sie offene Fragen dazu, was ${name} wichtig ist, und lassen Sie ${name} ausreden.` },
+    { t: PHASES_DE[2], d: 'Greifen Sie auf, was nebenbei gesagt wird. Spiegeln Sie es oder fragen Sie nach.' },
+    { t: PHASES_DE[3], d: 'Bieten Sie Optionen an, die die Bedürfnisse beider Seiten erfüllen. Tauschen Sie, statt etwas zu verschenken.' },
+    { t: PHASES_DE[4], d: 'Vereinbaren Sie, wer was bis wann tut. Sprechen Sie es selbst aus und holen Sie sich ein klares Ja.' },
+  ],
+})
+export const ROUTES_DE = {
+  'late-report': routeDe('Alex ist wütend, bevor Sie ein Wort gesagt haben.', 'Lassen Sie ihn Dampf ablassen. Erkennen Sie seine Gefühle an, bevor Sie die Frist ansprechen.', 'Alex'),
+  'office-lease': routeDe('Chris ist verärgert über Ihre verpassten Anrufe und will heute eine Antwort.', 'Übernehmen Sie in einem Satz Verantwortung für die verpassten Anrufe. Lassen Sie sich von „heute“ nicht zu einer Zahl drängen.', 'Chris'),
+  'website-extras': routeDe('Robin ist charmant und nennt die Extras „winzig“.', 'Seien Sie herzlich, aber sagen Sie nicht vorschnell Ja, bevor Sie wissen, was die Extras kosten.', 'Robin'),
+  'pay-review': routeDe('Sie haben um dieses Gespräch gebeten, und Taylor weicht schwierigen Themen aus.', 'Sagen Sie, warum Sie hier sind, gestützt auf Ihre Ergebnisse. Führen Sie das Gespräch freundlich zurück, wenn es abschweift.', 'Taylor'),
+  'urgent-analysis': routeDe('Pat hat es eilig und lädt eine große Anfrage bei Ihnen ab.', 'Zeigen Sie, dass Sie helfen wollen. Beginnen Sie nicht mit „Ich kann nicht“, und bleiben Sie ruhig, wenn Pat Sie unterbricht.', 'Pat'),
+}
+export const routeForView = (id, de) => (de && ROUTES_DE[id]) || null

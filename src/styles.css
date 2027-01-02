@@ -2440,6 +2440,8 @@ table.data.seat-bands { min-width: 0; }
 .mic-check-head h3 { margin: .1rem 0 0; }
 .mic-check-note { margin: 0; padding: .6rem .8rem; border-radius: var(--r-s); background: var(--orange-soft); }
 .mic-check-note.bad { background: var(--bad-soft); }
+.mic-check-hush { margin: 0; padding: .7rem 1rem; border-radius: var(--r-s); background: var(--bad-soft); color: var(--bad); border: 2px solid var(--bad); font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 800; text-align: center; letter-spacing: .01em; }
+.mic-check-go { margin: 0; padding: .7rem 1rem; border-radius: var(--r-s); background: var(--good-soft, var(--orange-soft)); color: var(--good); border: 2px solid var(--good); font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 800; text-align: center; }
 .mic-check-sentence { margin: 0; padding: .8rem 1rem; border-radius: var(--r-s); background: var(--surface-2); font-size: 1.1rem; line-height: 1.5; }
 .mic-check-meter { height: 12px; }
 .mic-check-progress { height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
@@ -3151,3 +3153,26 @@ details.research-fold .research-fold-body { display: grid; gap: .6rem; padding: 
 .spar-brief.ch-premise { background: linear-gradient(150deg, #0b1a44, #1b2c66); color: #f4f6fb; padding: 1.1rem; }
 .spar-brief.ch-premise strong { color: #ffb26b; }
 .spar-brief.ch-premise p.small, .spar-brief.ch-premise .muted { color: rgba(244, 246, 251, .78); }
+
+/* Arena "Suggested route": a vertical flow chart of steps (Raad, 31 Dec 2026). */
+.route-flow { display: flex; flex-direction: column; margin: .6rem 0 .4rem; }
+.route-node { display: flex; gap: .7rem; align-items: flex-start; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: .6rem .8rem; }
+.route-node.last { background: var(--good-soft); border-color: var(--good); }
+.route-node p { margin: .15rem 0 0; color: var(--ink-2); }
+.route-num { flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--navy); color: var(--on-navy); display: grid; place-items: center; font-size: .8rem; font-weight: 700; }
+.route-node.last .route-num { background: var(--good); }
+.route-arrow { text-align: center; color: var(--orange); font-weight: 700; line-height: 1; padding: .2rem 0; }
+:root[data-theme="dark"] .route-node.last { background: var(--surface-2); }
+/* Model conversation card (Raad, 31 Dec 2026). */
+.model-talk { display: flex; flex-direction: column; gap: .4rem; }
+.model-line { margin: 0; padding: .5rem .7rem; border-radius: 10px; background: var(--surface-2); }
+.model-line.you { background: var(--info-soft); margin-left: 1.2rem; }
+:root[data-theme="dark"] .model-line.you { background: var(--navy-2); }
+.model-warning { background: var(--orange-soft); border: 1px solid var(--orange); border-radius: 10px; padding: .6rem .8rem; color: var(--ink); }
+:root[data-theme="dark"] .model-warning { background: var(--surface-2); }
+.spar-tip { margin: .4rem auto; max-width: 92%; background: var(--orange-soft); border: 1px dashed var(--orange); border-radius: 10px; padding: .5rem .75rem; color: var(--ink); }
+.spar-tip strong { margin-right: .35rem; }
+:root[data-theme="dark"] .spar-tip { background: var(--surface-2); }
+.hint-ask { border: 1px solid var(--orange); border-radius: 10px; padding: .6rem .8rem; }
+.hint-btn { gap: .4rem; }
+.hint-btn .hint-cost { font-size: .8rem; font-weight: 400; color: var(--ink-2); }

@@ -74,4 +74,20 @@ ok(keywordsFor('', true, 'de').includes('ähm') && keywordsFor('', true).include
   ok(scenarioView(scenarioById('fleet@reactive'), true).title === scenarioView(scenarioById('fleet'), true).title, 'style variants get the German text too')
 }
 
+// Suggested route in German (PR 169): same phases and steps as English, Sie, no dashes, German only where it exists.
+{
+  const { ROUTES } = await import('../../src/coach/routes.js')
+  const { ROUTES_DE, routeForView, PHASES_DE } = await import('../../src/coach/arenaDe.js')
+  const { hintPrompt } = await import('../../api/_hint.js')
+  for (const [id, r] of Object.entries(ROUTES_DE)) {
+    ok(ROUTES[id] && ROUTES[id].steps.length === r.steps.length && r.steps.length === PHASES_DE.length, `${id}: German route has the same steps`)
+    const all = [r.start, ...r.steps.flatMap((x) => [x.t, x.d])].join(' ')
+    ok(!/[\u2013\u2014]/.test(all) && !/\b(du|dich|dir|dein\w*)\b/i.test(all), `${id}: German route uses Sie, no dashes`)
+  }
+  ok(routeForView('late-report', false) === null && routeForView('job-offer', true) === null, 'German route only when German is on and exists')
+  const sc = scenarioById('late-report')
+  ok(!/German trial/.test(hintPrompt(sc, [{ role: 'assistant', content: 'x' }])), 'English hint prompt unchanged')
+  ok(/in German and address the learner as "du"/.test(hintPrompt(sc, [{ role: 'assistant', content: 'x', lang: 'de', form: 'du' }])), 'German hint in the chosen form')
+}
+
 console.log(`${n} German trial checks passed`)

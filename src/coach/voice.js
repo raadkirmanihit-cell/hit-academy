@@ -87,24 +87,27 @@ export async function transcribeClip(blob, context = '', { verbatim = false, lan
     const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob) })
     const r = await fetch('/api/practice?stt=1', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ audio: b64, type: await recordingType(blob), context: String(context || '').slice(-700), verbatim, ...(lang === 'de' ? { lang } : {}) }) })
     if (!r.ok) {
-      const code = r.status === 403 || r.status === 429 ? (await r.json().catch(() => ({}))).code : ''
-      return { text: '', code: code === 'voice_access' || code === 'voice_limit' ? code : 'error' }
+      const j = await r.json().catch(() => ({}))
+      const code = r.status === 403 || r.status === 429 ? j.code : ''
+      return { text: '', code: code === 'voice_access' || code === 'voice_limit' ? code : 'error', reason: j.reason || (code === 'voice_limit' ? 'daily voice limit reached' : `answered ${r.status}`) }
     }
     const d = await r.json()
     return { text: String(d.text || '').trim(), code: '', echo: !!d.echo }
-  } catch { return { text: '', code: 'error' } }
+  } catch { return { text: '', code: 'error', reason: 'could not reach the speech service' } }
 }
 let sttOff = '' // set when the speech service said no for this page visit
 
 // Where the wait after a spoken turn goes (shown to admins in the Arena, Raad 1 January 2027): when the pause
 // ended the turn, when the words came back written down, and when the character's voice started playing.
 // Times are performance.now() milliseconds; onAudio is called once, when the first sound of a reply plays.
-export const voiceTiming = { paused: 0, written: 0, sentence: 0, audio: 0, onAudio: null } // sentence: the first sentence was ready and sent to the voice service
+export const voiceTiming = { paused: 0, written: 0, sentence: 0, audio: 0, onAudio: null, fail: '', sttFail: '', device: false }
+// fail / sttFail: why the natural voice / the speech service failed for the last reply (admins' speed line), '' when it worked // sentence: the first sentence was ready and sent to the voice service
 
 // Natural-voice audio already made on this visit, so "Listen" and replays don't pay for the same line
 // again. Keyed by the line and how it is spoken; the oldest are dropped past MAX_CLIPS.
 const clips = new Map()
 const MAX_CLIPS = 80
+const RETRY_MS = 3000 // the longest extra wait for the one retry of a failed voice part
 const streamedLines = new Set() // lines already streamed once (a replay fetches them whole and keeps them)
 const clipKey = (o) => [o.voice, o.style, o.tone, o.text].join('|')
 function keepClip(key, blob) {
@@ -282,7 +285,23 @@ export function useVoice({ alt = false, natural = null, lang = 'en' } = {}) {
         method: 'POST', signal: ac.signal,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ text: t, voice: voiceName(), style: nat.style, tone, ...(lang ? { lang } : {}), ...(first ? { first: true } : {}) }),
-      }).then((r) => (r.ok ? r.blob() : null)) : null)).then((b) => { keepClip(key, b); return b }).catch(() => null)
+      }).then(async (r) => {
+        if (r.ok) return r.blob()
+        const j = await r.json().catch(() => ({}))
+        voiceTiming.fail = j.reason || (j.code === 'voice_limit' ? 'daily voice limit reached' : `answered ${r.status}`)
+        lastCode = j.code || ''
+        return null
+      }) : ((voiceTiming.fail = 'signed out'), null))).then((b) => { keepClip(key, b); return b }).catch(() => { if (!ac.signal.aborted) voiceTiming.fail ||= 'could not reach the voice service'; return null })
+    }
+    // One more try (Raad, 2 January 2027) when a part fails for a reason that may pass in a moment (OpenAI busy or
+    // a dropped connection), never when it can't work (no credit, wrong key, daily limit). It gets at most
+    // RETRY_MS, so the browser voice starts at most that much later than before.
+    let lastCode = '', retried = false
+    const lasting = () => lastCode === 'voice_limit' || lastCode === 'voice_access' || /credit|key refused|quota|signed out/i.test(voiceTiming.fail)
+    const retry = (t) => {
+      if (retried || lasting()) return Promise.resolve(null)
+      retried = true
+      return Promise.race([get(t), new Promise((r) => setTimeout(() => r(null), RETRY_MS))])
     }
     // The first part streams straight into the player (sound starts with the first audio the service makes);
     // later parts are fetched whole in the background while the earlier ones play, so there are no gaps.
@@ -326,12 +345,14 @@ export function useVoice({ alt = false, natural = null, lang = 'en' } = {}) {
             if (!live()) return
             let ok = !!src && await playBlob(src, live)
             if (!ok && typeof src === 'string' && live()) { src = await get(parts[i].text); ok = !!src && live() && await playBlob(src, live) } // stream failed: fetch it whole
+            if (!ok && live()) { src = await retry(parts[i].text); ok = !!src && live() && await playBlob(src, live) } // one more try, if it may help
             if (!live()) return
             if (!ok) break // service failed or playback blocked
             i++
           } else if (finished) { setSpeaking(false); onEnd?.(); return } else await new Promise((r) => { wake = r })
         }
         // Fallback: the device's own voice reads what is left, once the reply is complete.
+        voiceTiming.fail ||= 'sound could not play'; voiceTiming.device = true
         while (!finished && live()) await new Promise((r) => { wake = r })
         if (live()) speakDevice(parts.slice(i).map((p) => p.text).join(' '), onEnd)
       } catch { if (live()) { setSpeaking(false); onEnd?.() } }
@@ -492,6 +513,7 @@ export function useVoice({ alt = false, natural = null, lang = 'en' } = {}) {
         if (turn.cancelled) return
         const w = r.blob ? await transcribe(r.blob, context, verbatim, langRef.current) : null
         text = w?.text || ''; echo = !!w?.echo
+        voiceTiming.sttFail = w?.code ? w.reason || w.code : ''
       } catch { text = '' }
       finally { setTranscribing(false); voiceTiming.written = performance.now() }
       if (turn.cancelled) return
