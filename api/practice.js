@@ -12,7 +12,7 @@ import { scenarioById } from '../src/coach/scenarios.js'
 import { numberLedger } from '../src/coach/ledger.js'
 import { buildChunks, retrieve, formatExcerpts, library } from '../src/coach/knowledge.js'
 import { pastLimit, TALK_MINUTES } from '../src/coach/clock.js'
-import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS, MIN_TURNS, REPORT_TOKENS, MIN_REPORT_TURNS } from '../src/coach/scoring.js'
+import { computeScore, combineMarkings, SKILLS, LEVELS, LIMIT_TURNS, MIN_TURNS, REPORT_TOKENS, MIN_REPORT_TURNS, PASS_SCORE, HINT_POINTS, hintsUsed, band } from '../src/coach/scoring.js'
 import { fillerRate, fillerBand } from '../src/activities/speechMetrics.js'
 import { soundsLikeCrisis, SAFETY_TOKEN } from '../src/coach/safety.js'
 import { safetyStep, runCheck, characterStepNote, noScoreEnding, harmSoFar, STEP_TOKEN, characterStep } from '../src/coach/safety-flow.js'
@@ -27,6 +27,8 @@ import { proveSkills, cleanFeedback, QUOTE_RULES } from '../src/coach/quoteCheck
 import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from '../src/coach/level1/prompts.js'
 import { numberLines, markOnceL1, combineL1, nearPassMark, BORDER_EXTRA } from '../src/coach/level1/marking.js'
 import { newLevel1Live } from '../src/coach/level1/switch.js'
+import { modelGet, modelOpen, practiceOnly } from './_model.js'
+import { hintHandler, hintPrepHandler } from './_hint.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
 const GUARD_MODEL = process.env.MARKING_GUARD_MODEL || 'claude-sonnet-5-6'
@@ -165,8 +167,11 @@ export default async function handler(req, res) {
     const by = new Map((att || []).map((a) => [a.session_id, a]))
     // The safety state never leaves the server: the learner sees the role-play's own lines, and an ended role-play
     // only as "Ended early", never why (safety rules page, 30 December 2026).
-    return res.status(200).json({ sessions: (data || []).map((x) => ({ ...x, turns: playOf(x.turns), ...(safetyOf(x.turns).ended ? { endedEarly: true } : {}), attempt: by.get(x.id) ? { ...by.get(x.id), report: forLearner(by.get(x.id).report) } : null })) })
+    return res.status(200).json({ sessions: (data || []).map((x) => ({ ...x, turns: playOf(x.turns).map(({ hintDraft, ...t }) => t), ...(safetyOf(x.turns).ended ? { endedEarly: true } : {}), attempt: by.get(x.id) ? { ...by.get(x.id), report: forLearner(by.get(x.id).report) } : null })) })
   }
+  // The model conversation for one role-play (Raad, 31 December 2026): see _model.js for the unlock rules.
+  const model = /[?&]model=([\w-]+)/.exec(req.url || '')
+  if (req.method === 'GET' && model) { try { return await modelGet(res, user, model[1]) } catch (e) { return fail(res, e) } }
   if (req.method === 'GET') {
     const { data, error } = await db().from('practice_attempts').select('id, scenario_id, level, overall, passed, skills, created_at')
       .eq('user_id', user.id).order('created_at', { ascending: true }).limit(500)
@@ -178,6 +183,9 @@ export default async function handler(req, res) {
 
   let body
   try { body = await readJson(req) } catch { return res.status(400).json({ error: 'Bad request.' }) }
+  if (body.action === 'hint-prep') { try { return await hintPrepHandler(res, user, body) } catch (e) { return fail(res, e) } }
+  if (body.action === 'hint') { try { return await hintHandler(res, user, body) } catch (e) { return fail(res, e) } }
+  if (body.action === 'model-open') { try { return await modelOpen(res, user, String(body.scenarioId || '')) } catch (e) { return fail(res, e) } }
   return body.action === 'score' ? score(req, res, user, body) : turn(req, res, user, body)
 }
 
@@ -574,7 +582,8 @@ async function score(req, res, user, body) {
   }
   // New Level 1 near the pass mark: two more markings, then the middle of all five (see marking.js).
   const scoreOf = (r) => computeScore(r.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: r.conduct === 'abusive' ? 'abusive' : 'ok', agreement: r.agreement === true }).overall
-  const near = l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)))
+  const hintPoints = hintsUsed(turns) * HINT_POINTS // the hints taken during the talk (see _hint.js)
+  const near = l1 && MARKINGS >= 3 && runs.length >= 3 && nearPassMark(scoreOf(combineL1(runs)) - hintPoints)
   if (near) {
     const more = await Promise.allSettled(earlyExtra ? set.jobs.slice(MARKINGS) : Array.from({ length: BORDER_EXTRA }, (_, j) => markOnce(b, MARKINGS + j, null, set.times)))
     for (const x of more) { if (x.status === 'fulfilled') runs.push(x.value); else console.error(x.reason) }
@@ -615,12 +624,23 @@ async function score(req, res, user, body) {
     report.responseTime = { median: rt.median, timed: rt.timed, spoken: part(rt.spoken), typed: part(rt.typed), deduction: 0, guide: true }
   }
   const result = computeScore(report.skills, { turns: turns.filter((t) => t.role === 'user').length, level: sc.level, conduct: report.conduct, agreement: report.agreement })
+  // Hints (Raad, 2 January 2027): HINT_POINTS off the overall score for each hint taken; the five skill marks stay
+  // as marked. The pass then needs the reduced score to reach the pass mark (the other pass rules are unchanged).
+  if (hintPoints && result.overall != null) {
+    const before = result.overall
+    result.overall = Math.max(0, before - hintPoints)
+    result.label = band(result.overall)
+    if (result.overall < PASS_SCORE) result.passed = false
+    report.hints = { used: hintsUsed(turns), points: hintPoints, before }
+  }
   report.integrity = integrityOf(g.removed, runs)
   if (!screen.ok) Object.assign(report.integrity, { checkFailed: true, review: true })
   if (report.integrity.blocked) { result.passed = false; result.blocked = 'integrity' }
   if (ended) { result.passed = false; result.blocked = result.blocked || 'ended' }
   // The whole report is kept with the role-play, score summary included, so the learner can read it
   // again before a retry (Raad, 13 December 2026).
+  // Practice only after the learner opened the model conversation (Raad, 2 January 2027): a report, never a pass.
+  if (await practiceOnly(user, sc.id).catch(() => false)) { report.afterModel = true; result.passed = false; result.blocked = result.blocked || 'model' }
   report.score = { overall: result.overall, label: result.label, passed: result.passed, blocked: result.blocked || null, minTurns: result.minTurns, overtime: result.overtime || null }
   const attempt = {
     user_id: user.id, session_id: session.id, scenario_id: sc.id, level: sc.level,

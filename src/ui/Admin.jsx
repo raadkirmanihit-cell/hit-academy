@@ -402,7 +402,7 @@ function Practice({ data }) {
                   <td>{dateTime(a.at)}</td>
                   <td><b>{a.name || '–'}</b><br /><span className="small muted">{a.email}</span></td>
                   <td>{scenarioName(a.scenario)}<br /><span className="small muted">{a.level}</span></td>
-                  <td className="tnum">{a.overall != null ? <><b>{a.overall}</b>/100 </> : <span className="muted">Too short </span>}{a.passed ? <span className="pill good">Passed</span> : <span className="pill">Not yet</span>}</td>
+                  <td className="tnum">{a.overall != null ? <><b>{a.overall}</b>/100 </> : <span className="muted">Too short </span>}{a.passed ? <span className="pill good">Passed</span> : <span className="pill">Not yet</span>}{a.afterModel && <span className="pill" title="The learner had opened the model conversation, so this role-play is practice only for them"> Practice only (model talk)</span>}</td>
                   <td className="small">{SKILLS.map((k) => `${k.name.split(' ')[0]} ${a.skills?.find((s) => s.id === k.id)?.score ?? '–'}`).join(' · ')}</td>
                 </tr>
               ))}

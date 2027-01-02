@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       db().from('messages').select('*').order('created_at', { ascending: false }).limit(500),
       db().from('coach_subscriptions').select('*').order('started_at', { ascending: false }),
       db().from('coach_payments').select('*').order('paid_at', { ascending: false }),
-      db().from('practice_attempts').select('id, user_id, scenario_id, level, overall, passed, skills, learner_turns, created_at').order('created_at', { ascending: false }).limit(5000),
+      db().from('practice_attempts').select('id, user_id, scenario_id, level, overall, passed, skills, learner_turns, after_model:report->afterModel, created_at').order('created_at', { ascending: false }).limit(5000),
       db().from('coach_feedback').select('*').order('created_at', { ascending: false }).limit(2000),
       db().from('teams').select('*').order('created_at', { ascending: false }),
     ])
@@ -81,7 +81,7 @@ export default async function handler(req, res) {
     // The Arena scores need database update 6; until then the list is empty.
     const practice = {
       ready: !attempts.error,
-      attempts: tries.map((a) => ({ ...who(a.user_id), scenario: a.scenario_id, level: a.level, overall: a.overall, passed: a.passed, skills: a.skills, turns: a.learner_turns, at: a.created_at })),
+      attempts: tries.map((a) => ({ ...who(a.user_id), scenario: a.scenario_id, level: a.level, overall: a.overall, passed: a.passed, skills: a.skills, turns: a.learner_turns, afterModel: !!a.after_model, at: a.created_at })),
     }
     // Messages need database update 2; until then the inbox is simply empty.
     // Company teams need database update 16; until then the list is null.
