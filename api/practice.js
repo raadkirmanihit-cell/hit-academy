@@ -27,7 +27,7 @@ import { proveSkills, cleanFeedback, QUOTE_RULES } from '../src/coach/quoteCheck
 import { L1_SPAR_RULES, l1TurnNote, L1_MARK_PROMPT } from '../src/coach/level1/prompts.js'
 import { numberLines, markOnceL1, combineL1, nearPassMark, BORDER_EXTRA } from '../src/coach/level1/marking.js'
 import { newLevel1Live } from '../src/coach/level1/switch.js'
-import { modelGet, modelOpen, practiceOnly } from './_model.js'
+import { modelGet, modelOpen, practiceOnly, practiceOnlyIds } from './_model.js'
 import { hintHandler, hintPrepHandler } from './_hint.js'
 
 const MODEL = process.env.COACH_MODEL || 'claude-opus-5-5'
@@ -171,6 +171,7 @@ export default async function handler(req, res) {
   }
   // The model conversation for one role-play (Raad, 31 December 2026): see _model.js for the unlock rules.
   const model = /[?&]model=([\w-]+)/.exec(req.url || '')
+  if (req.method === 'GET' && /[?&]models=1\b/.test(req.url || '')) { try { return res.status(200).json({ practiceOnly: await practiceOnlyIds(user) }) } catch (e) { return fail(res, e) } }
   if (req.method === 'GET' && model) { try { return await modelGet(res, user, model[1]) } catch (e) { return fail(res, e) } }
   if (req.method === 'GET') {
     const { data, error } = await db().from('practice_attempts').select('id, scenario_id, level, overall, passed, skills, created_at')

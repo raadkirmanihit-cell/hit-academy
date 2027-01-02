@@ -31,7 +31,7 @@ import { isEcho } from './echo.js'
 import { useKeepAwake } from './keepAwake.js'
 import MicCheck, { MicTestButton, useMicGate } from '../activities/MicCheck.jsx'
 import { needsMicCheck } from '../activities/micAnalysis.js'
-import { practiceTurn, practiceScore, practiceSessions, askHint, prepHint } from './practiceApi.js'
+import { practiceTurn, practiceScore, practiceSessions, askHint, prepHint, practiceOnlyList } from './practiceApi.js'
 import { combineVoice, readings, raisedVoice, raisedVoiceText, RAISED_NOTE } from '../activities/speechMetrics.js'
 import { wakeAudio } from '../activities/audioShared.js'
 import { TALK_MINUTES, WRAP_MINUTES, timeLeftMs, timeUp } from './clock.js'
@@ -1646,6 +1646,14 @@ export function PracticeStudio() {
   const open = (level) => admin || levelOpen(level, sum.levels)
   const rank = currentRank(sum.levels)
   const nextLevel = LEVELS.find((l) => !sum.levels.has(l))
+  // Role-plays whose model conversation this learner opened: practice only, marked on their cards (Raad, 2 January 2027).
+  const [practiceOnlyIds, setPracticeOnlyIds] = useState([])
+  useEffect(() => {
+    if (!isLive) return
+    let live = true
+    practiceOnlyList().then((ids) => live && setPracticeOnlyIds(ids)).catch(() => {})
+    return () => { live = false }
+  }, [view.scenarioId])
   // The style quiz comes before anything else in the Arena (Raad, 4 December 2026). Saved once; retake on the Arena page.
   if (!hasStyleProfile(progress)) {
     return (
@@ -1775,14 +1783,16 @@ export function PracticeStudio() {
                 <div className="studio-grid">
                   {scenarios.filter((s) => s.level === level).map((s) => {
                     const r = sum.byScenario[s.id]
+                    const onlyPractice = practiceOnlyIds.includes(s.id)
                     return (
-                      <button key={s.id} className="card studio-card" disabled={!canPlay} onClick={() => go('practice', { scenarioId: s.id })}>
-                        <span className="studio-img"><img src={s.img} alt="" />{!unlocked && <span className="studio-lock"><Icon.lock width="28" height="28" /></span>}</span>
+                      <button key={s.id} className={'card studio-card' + (onlyPractice ? ' practice-only' : '')} disabled={!canPlay} onClick={() => go('practice', { scenarioId: s.id })}>
+                        <span className="studio-img"><img src={s.img} alt="" />{!unlocked && <span className="studio-lock"><Icon.lock width="28" height="28" /></span>}{onlyPractice && <span className="studio-practice-tag">Practice only</span>}</span>
                         <span className="studio-card-text">
                           <span className="eyebrow">{s.level}{r?.passed ? ' · Passed' : ''}{admin && designTag(s) ? ` · ${designTag(s)}` : ''}</span>
                           <h4>{s.title}</h4>
                           <span className="small muted">Play {s.you}. Opposite you: {s.counterpart.name} ({s.counterpart.role}){s.styles ? ', in a communication style that differs from yours' : ''}.</span>
                           {r && <span className="small tnum"><strong>{r.best ?? '–'}</strong> best · <strong>{r.latest ?? '–'}</strong> latest</span>}
+                          {onlyPractice && <span className="small practice-only-note">Practice only: you've seen the model conversation, so this role-play no longer counts towards your certificate.{admin ? ' (What students see. As admin, your passes still count.)' : ''}</span>}
                         </span>
                       </button>
                     )

@@ -54,7 +54,7 @@ export async function modelState(user, scenarioId, meta) {
   const sc = scenarioById(scenarioId)
   if (!sc || !MODEL_TALKS[scenarioId]) return { state: 'none' }
   meta ||= await metaOf(user)
-  if (opened(meta, scenarioId)) return { state: 'open' }
+  if (opened(meta, scenarioId)) return { state: 'open', ...(isAdmin(user) ? { admin: true } : {}) }
   if (isAdmin(user)) return { state: 'available', why: 'admin' }
   const { data, error } = await db().from('practice_attempts').select('scenario_id, passed, learner_turns, report').eq('user_id', user.id).eq('level', sc.level).limit(500)
   if (error) throw error
@@ -91,12 +91,18 @@ export async function modelOpen(res, user, scenarioId) {
   }
   const now = new Date().toISOString()
   await remember(user, meta, scenarioId, { seenAt: now, ...(st.state === 'buy' ? { bought: now } : {}) })
-  return res.status(200).json({ state: 'open', talk: MODEL_TALKS[scenarioId] })
+  return res.status(200).json({ state: 'open', talk: MODEL_TALKS[scenarioId], ...(isAdmin(user) ? { admin: true } : {}) })
 }
 
 // Practice only: the learner has opened this role-play's model conversation (checked when a report is made,
 // whenever the role-play started, so opening it in another tab mid-talk doesn't help).
 export async function practiceOnly(user, scenarioId) {
-  if (!MODEL_TALKS[scenarioId]) return false
+  if (!MODEL_TALKS[scenarioId] || isAdmin(user)) return false // admins are never locked out of anything (Raad, 2 January 2027)
   return opened(await metaOf(user), scenarioId)
+}
+
+// The role-plays that are practice only for this learner (model conversation opened), for the Arena picker.
+export async function practiceOnlyIds(user) {
+  const talks = (await metaOf(user))?.model_talks || {}
+  return Object.keys(talks).filter((id) => talks[id]?.seenAt && MODEL_TALKS[id])
 }
