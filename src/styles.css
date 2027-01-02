@@ -2435,6 +2435,8 @@ table.data.seat-bands { min-width: 0; }
 .mic-check-head h3 { margin: .1rem 0 0; }
 .mic-check-note { margin: 0; padding: .6rem .8rem; border-radius: var(--r-s); background: var(--orange-soft); }
 .mic-check-note.bad { background: var(--bad-soft); }
+.mic-check-hush { margin: 0; padding: .7rem 1rem; border-radius: var(--r-s); background: var(--bad-soft); color: var(--bad); border: 2px solid var(--bad); font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 800; text-align: center; letter-spacing: .01em; }
+.mic-check-go { margin: 0; padding: .7rem 1rem; border-radius: var(--r-s); background: var(--good-soft, var(--orange-soft)); color: var(--good); border: 2px solid var(--good); font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 800; text-align: center; }
 .mic-check-sentence { margin: 0; padding: .8rem 1rem; border-radius: var(--r-s); background: var(--surface-2); font-size: 1.1rem; line-height: 1.5; }
 .mic-check-meter { height: 12px; }
 .mic-check-progress { height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
