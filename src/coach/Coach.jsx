@@ -427,15 +427,17 @@ export function Spar({ scenarioId, compact }) {
     if (!hf.current || endedRef.current || !voice.canListen) return
     if (!keepHint) setHint('')
     setQuiet(0); setPaused(false)
-    voice.listen(setDraft, (t, d) => heardRef.current(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now(); const c = cueOnMic.current; cueOnMic.current = null; c?.() } })
+    voice.listen(setDraft, (t, d, x) => heardRef.current(t, d, x), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: sttContext(), nothingMs: HANDS_FREE_WAIT_MS, onStart: () => { if (readyAt.current) readyAt.current = performance.now(); const c = cueOnMic.current; cueOnMic.current = null; c?.() } })
   }
   // A spoken turn goes into the box first, so the learner can fix or delete a slip before sending it
   // (in hands-free mode it is sent straight away, as the learner chose).
   // A turn that is really the character's own line coming back (an echo) is never sent.
-  function heard(t, d) {
+  // Only checked when the character's voice was playing while the turn was recorded: a learner mirroring
+  // the character's exact words, even a whole line, must always get through (Raad, 2 January 2027).
+  function heard(t, d, x) {
     voice.setVoiceOn(true); voiceOn.current = true
-    const lastLine = [...(turnsRef.current || [])].reverse().find((x) => x.role === 'assistant')?.content || ''
-    if (isEcho(t, lastLine)) {
+    const lastLine = [...(turnsRef.current || [])].reverse().find((m) => m.role === 'assistant')?.content || ''
+    if (x?.overlap && isEcho(t, lastLine)) {
       setDraft(''); spoken.current = null
       setHint(`That sounded like ${sc.counterpart.name}'s own line coming back through your microphone, so it wasn't sent. Please say your reply again.`)
       if (hf.current) setTimeout(() => latest.current.listenNext(true), 50)

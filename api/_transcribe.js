@@ -216,13 +216,14 @@ export async function transcribeHandler(req, res) {
     }
     const data = await r.json()
     const text = String(data.text || '').trim()
-    // The speech service's own example or setting written back instead of what was said, or the
-    // character's lines coming back whole: treated as nothing heard. A learner mirroring the character's
-    // words is never caught here (see src/coach/echo.js); the old model also got the scenario as its
-    // prompt, so only its answers are checked against that.
+    // The speech service's own example or setting written back instead of what was said: treated as
+    // nothing heard. The new model only gets single keywords, so it can't write back a line; the old one
+    // got the scenario and the character's lines as its prompt, so only its answers are checked against
+    // them (and only when practically all of the lines came back). A learner mirroring the character's
+    // words, even a whole line, is never caught by the new model (see src/coach/echo.js).
     const [setting, said = ''] = String(context || '').split(/just said:/i)
-    if (isEcho(text, said) || isEcho(text, VERBATIM_EXAMPLE, { part: true }) || isEcho(text, settingFor(true), { part: true }) ||
-      (usedOld && isEcho(text, setting, { part: true }))) return res.status(200).json({ text: '', echo: true })
+    if (isEcho(text, VERBATIM_EXAMPLE) || isEcho(text, settingFor(true)) ||
+      (usedOld && (isEcho(text, said, { whole: true }) || isEcho(text, setting)))) return res.status(200).json({ text: '', echo: true })
     res.status(200).json({ text })
   } catch (e) {
     fail(res, e)

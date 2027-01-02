@@ -103,11 +103,13 @@ function Challenge({ token, start }) {
     setQuiet(0); setPaused(false)
     // After a minute of silence (or nothing understood) listening stops. Nothing is sent or charged, and
     // the visitor gets a clear way back in (Raad 28 Dec: there was no microphone to tap in hands-free).
-    voice.listen(() => {}, (t, d) => latest.current.heard(t, d), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: context(), nothingMs: WAIT_MS })
+    voice.listen(() => {}, (t, d, x) => latest.current.heard(t, d, x), () => { setHint(''); setPaused(true) }, { auto: true, measure: true, verbatim: true, onQuiet: setQuiet, context: context(), nothingMs: WAIT_MS })
   }
-  function heard(t, d) {
-    const last = [...(turnsRef.current || [])].reverse().find((x) => x.role === 'assistant')?.content || ''
-    if (isEcho(t, last)) { setHint(`That sounded like ${sc.counterpart.name}'s own line coming back through your speakers, so it wasn't sent. Please say your reply again.`); setTimeout(() => latest.current.listenNext(true), 50); return }
+  // Only when the character's voice played while the turn was recorded: mirroring their exact words,
+  // even a whole line, always gets through (Raad, 2 January 2027).
+  function heard(t, d, x) {
+    const last = [...(turnsRef.current || [])].reverse().find((m) => m.role === 'assistant')?.content || ''
+    if (x?.overlap && isEcho(t, last)) { setHint(`That sounded like ${sc.counterpart.name}'s own line coming back through your speakers, so it wasn't sent. Please say your reply again.`); setTimeout(() => latest.current.listenNext(true), 50); return }
     send(t, d)
   }
   latest.current = { heard, listenNext }

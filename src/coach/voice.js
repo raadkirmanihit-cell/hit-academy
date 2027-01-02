@@ -375,8 +375,9 @@ export function useVoice({ alt = false, natural = null } = {}) {
     synth()?.cancel(); setSpeaking(false)
   }
 
-  // Listens for one turn; streams the words into onText and calls onFinal with the full text and how long
-  // the learner spoke ({ secs }), measured from the first to the last word heard.
+  // Listens for one turn; streams the words into onText and calls onFinal with the full text, how long
+  // the learner spoke ({ secs }), measured from the first to the last word heard, and { overlap }: true
+  // when the character's voice was playing while the turn was recorded (the only time an echo is checked).
   // The turn ends after a silence of pauseMs (so a short, deliberate pause doesn't cut the learner off),
   // or when the learner taps the microphone again.
   // On the live site the turn is recorded and written down by our speech service (much more accurate than
@@ -396,12 +397,13 @@ export function useVoice({ alt = false, natural = null } = {}) {
     stopSpeaking()
     const r = new R()
     r.lang = 'en-US'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1
-    let finalText = '', first = 0, last = 0, timer = 0, capture = null
+    let finalText = '', first = 0, last = 0, timer = 0, capture = null, overlap = false
     const stopAfter = (ms) => { clearTimeout(timer); timer = setTimeout(() => { try { r.stop() } catch { /* already stopped */ } }, ms) }
     stopAfter(nothingMs) // give up if nothing is said at all
     r.onresult = (e) => {
       if (rec.current !== r) return // the turn was sent or cancelled: late words must not refill the box
       const now = performance.now(); if (!first) first = now; last = now
+      if (speakingRef.current) overlap = true
       stopAfter(pauseMs)
       const j = joinResults(e.results)
       finalText = j.final
@@ -428,7 +430,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       const secs = first ? Math.max(0.5, (last - first) / 1000 + 0.5) : 0
       let voice = null
       try { voice = rec2 ? voiceSummary(analyse(rec2.frames, text)) : null } catch { voice = null }
-      onFinal(text, { secs, startedAt: first ? first - 500 : 0, ...(voice ? { voice } : {}) })
+      onFinal(text, { secs, startedAt: first ? first - 500 : 0, ...(voice ? { voice } : {}) }, { overlap })
     }
     rec.current = r
     try { r.start(); setListening(true); setMicNote(''); onStart?.() } catch { rec.current = null; setListening(false); return }
@@ -442,11 +444,12 @@ export function useVoice({ alt = false, natural = null } = {}) {
     const turn = { stop: () => finish() } // stands in rec.current while this turn runs
     rec.current = turn
     setMicNote('')
-    let c = null, done = false, timer = 0, quietShown = -1
+    let c = null, done = false, timer = 0, quietShown = -1, overlap = false
     const t0 = performance.now()
     const te = turnEnd({ pauseMs, nothingMs, maxMs: MAX_TURN_MS, t0 }) // see turnEnd.js
     const onLevel = (lv) => {
       if (done) return
+      if (speakingRef.current) overlap = true // the character's voice played while this turn was recorded
       const { end, left } = te.step(lv, performance.now())
       if (onQuiet && left !== quietShown) { quietShown = left; onQuiet(left) }
       if (end) finish()
@@ -503,7 +506,7 @@ export function useVoice({ alt = false, natural = null } = {}) {
       const secs = Math.max(0.5, (te.last - te.first) / 1000)
       let voice = null
       try { voice = measure && r ? voiceSummary(analyse(r.frames, text)) : null } catch { voice = null }
-      onFinal(text, { secs, startedAt: te.first, ...(voice ? { voice } : {}) })
+      onFinal(text, { secs, startedAt: te.first, ...(voice ? { voice } : {}) }, { overlap })
     }
     turn.cancel = () => { turn.cancelled = true; done = true; onQuiet?.(0); closeMicLater(); clearTimeout(timer); if (rec.current === turn) rec.current = null; setListening(false); setTranscribing(false); c?.stop().catch(() => {}) }
   }
